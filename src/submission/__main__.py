@@ -38,6 +38,12 @@ def main() -> None:
     )
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Chạy tiếp lần chạy bị ngắt: dùng lại các dòng hợp lệ của prediction.txt.part "
+        "(bước validate cuối vẫn kiểm tra toàn bộ file)",
+    )
+    parser.add_argument(
         "--validate-only",
         action="store_true",
         help="Kiểm tra submission đã xuất, không cần checkpoint",
@@ -89,6 +95,7 @@ def main() -> None:
         batch_size=args.batch_size,
         limit=args.limit,
         overwrite=args.overwrite,
+        resume=args.resume,
     )
     print(f"prediction.txt: {target / 'prediction.txt'}")
     print(f"prediction.zip: {target / 'prediction.zip'}")

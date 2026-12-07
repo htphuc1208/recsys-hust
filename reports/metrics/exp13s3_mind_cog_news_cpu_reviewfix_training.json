@@ -1,0 +1,158 @@
+{
+  "config": {
+    "experiment_name": "smoke_A_nologq",
+    "seed": 42,
+    "data": {
+      "train_impressions": "data/processed/mind_large/temporal/subtrain/impressions",
+      "val_impressions": "data/processed/mind_large/temporal/val/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items",
+      "users_mapping": "data/processed/mind_large/mappings/users",
+      "news_paths": [
+        "data/processed/mind_large/train/news",
+        "data/processed/mind_large/dev/news",
+        "data/processed/mind_large/test/news"
+      ],
+      "feature_dir": "data/processed/mind_large/features/b4",
+      "cache_dir": "data/processed/mind_large/features/cog",
+      "entity_vec_paths": [
+        "data/raw/mind_large/MINDlarge_train/entity_embedding.vec",
+        "data/raw/mind_large/MINDlarge_dev/entity_embedding.vec",
+        "data/raw/mind_large/MINDlarge_test/entity_embedding.vec"
+      ],
+      "max_train_impressions": 40000,
+      "max_val_impressions": 5000,
+      "item_first_seen": "data/processed/mind_large/features/item_first_seen.npy"
+    },
+    "news_encoder": {
+      "backbone": "features",
+      "plm_name": "microsoft/deberta-v3-base",
+      "max_tokens": 96,
+      "trainable_layers": 4,
+      "gradient_checkpointing": true,
+      "svd_dim": 128,
+      "history_cache": "auto",
+      "cache_beta": 0.002,
+      "cache_expire_steps": 20,
+      "cache_max_encode": null,
+      "cache_refresh_steps": null,
+      "cache_refresh_at": []
+    },
+    "model": {
+      "dim": 128,
+      "max_history": 50,
+      "layers": 2,
+      "heads": 8,
+      "num_interests": 16,
+      "user_residual": false,
+      "user_dropout": 0.25,
+      "dropout": 0.1,
+      "disagreement_weight": 0.05,
+      "in_batch_negatives": true,
+      "in_batch_logq": false,
+      "num_negatives": 4,
+      "category_aware": true,
+      "category_dim": 64,
+      "popularity": true,
+      "recency_buckets": 32,
+      "name": "cog_news"
+    },
+    "graph": {
+      "enabled": false,
+      "coclick_top_k": 10,
+      "coclick_window": 20,
+      "coclick_min_count": 2,
+      "layers": 2,
+      "heads": 4
+    },
+    "train": {
+      "device": "auto",
+      "batch_size": 128,
+      "epochs_text": 2,
+      "epochs_graph": 0,
+      "lr_head": 0.0003,
+      "lr_plm": 2e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.05,
+      "grad_accum": 1,
+      "amp": true,
+      "num_workers": 2,
+      "max_steps_per_epoch": 300,
+      "max_steps_per_epoch_graph": 60,
+      "time_budget_hours": null,
+      "graph_time_fraction": 0.35,
+      "eval_reserve_minutes": 10.0,
+      "log_every": 100
+    },
+    "output": {
+      "checkpoint": "/tmp/claude-1000/smoke/A_nologq.pkl",
+      "news_table": "/tmp/claude-1000/smoke/A_nologq_table.npy",
+      "summary": "/tmp/claude-1000/smoke/A_nologq_summary.json"
+    },
+    "dataset": {
+      "dev_impressions": "data/processed/mind_large/dev/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items",
+      "name": "mind_large",
+      "train_interactions": "data/processed/mind_large/train/positive_interactions"
+    },
+    "evaluation": {
+      "bootstrap": {
+        "batch_size": 32,
+        "confidence_level": 0.95,
+        "enabled": true,
+        "num_resamples": 1000,
+        "seed": 42,
+        "unit": "user"
+      },
+      "item_slicing": {
+        "head_fraction": 0.2
+      },
+      "slices": [
+        "overall",
+        "cold_item",
+        "warm_item",
+        "cold_user",
+        "warm_user",
+        "head_item",
+        "long_tail_item",
+        "zero_click_item",
+        "catalog_cold_item",
+        "catalog_warm_item"
+      ],
+      "top_k_list": [
+        5,
+        10,
+        20
+      ]
+    }
+  },
+  "num_items": 130379,
+  "device": "cpu",
+  "stage_text": {
+    "epochs": 2,
+    "stopped_by_time_budget": false,
+    "history": [
+      {
+        "epoch": 1,
+        "steps": 300,
+        "train_ce": 4.68049,
+        "val_ndcg@10": 0.37356,
+        "seconds": 318.3
+      },
+      {
+        "epoch": 2,
+        "steps": 300,
+        "train_ce": 3.71754,
+        "val_ndcg@10": 0.37935,
+        "seconds": 308.5
+      }
+    ],
+    "best_epoch": 2,
+    "best_val_ndcg@10": 0.37935
+  },
+  "selected_stage": "text",
+  "cache_stats": {
+    "encoded": 0,
+    "looked_up": 0
+  },
+  "total_seconds": 630.7
+}

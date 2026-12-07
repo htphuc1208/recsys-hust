@@ -18,7 +18,14 @@ from src.evaluation.item_slices import (
     split_relevant_items_by_popularity,
 )
 from src.evaluation.p3_evaluation import evaluate_p3_impressions
-from src.evaluation.ranking_metrics import hit_rate_at_k, mrr_at_k, ndcg_at_k, recall_at_k
+from src.evaluation.ranking_metrics import (
+    auc_score,
+    hit_rate_at_k,
+    mind_mrr,
+    mrr_at_k,
+    ndcg_at_k,
+    recall_at_k,
+)
 from src.models.base import BaseRecommender
 from src.reranking.pipeline import RerankingPipeline, load_train_click_counts
 
@@ -69,6 +76,7 @@ def evaluate_impressions(
             for metric_name in ("NDCG", "Recall", "HitRate", "MRR")
             for k in k_list
         }
+        | {"AUC": [], "MRR": []}  # official MIND definitions (leaderboard-comparable)
         for slice_name in slices
     }
 
@@ -107,7 +115,8 @@ def evaluate_impressions(
     total_evaluated = 0
     start_time = time.perf_counter()
 
-    for batch in dataset.to_batches(columns=required_cols):
+    read_cols = required_cols + (["timestamp"] if "timestamp" in dataset.schema.names else [])
+    for batch in dataset.to_batches(columns=read_cols):
         pydict = batch.to_pydict()
         num_rows = len(pydict["impression_id"])
 
@@ -122,11 +131,13 @@ def evaluate_impressions(
             candidate_train_mask = pydict["candidate_seen_in_train_mask"][i]
 
             model_history = history if use_impression_history else None
+            timestamps = pydict.get("timestamp")
             scores = np.asarray(
                 model.predict(
                     np.array([user_idx]),
                     np.array(candidates),
                     history_item_idxs=model_history,
+                    **_time_kwargs(timestamps[i] if timestamps else None),
                 ),
                 dtype=np.float64,
             ).reshape(-1)
@@ -154,6 +165,14 @@ def evaluate_impressions(
                 impression_metrics[f"Recall@{k}"] = recall_at_k(ranked_candidates, true_items, k)
                 impression_metrics[f"HitRate@{k}"] = hit_rate_at_k(ranked_candidates, true_items, k)
                 impression_metrics[f"MRR@{k}"] = mrr_at_k(ranked_candidates, true_items, k)
+            # Official MIND AUC / MRR on the final order (position scores after re-ranking).
+            order_scores = _order_scores(candidates, ranked_candidates, scores, reranking_pipeline)
+            impression_metrics["AUC"] = auc_score(
+                order_scores, [c in true_items for c in candidates]
+            )
+            impression_metrics["MRR"] = mind_mrr(
+                order_scores, [c in true_items for c in candidates]
+            )
 
             # Giữ nguyên convention chung của project cho cold/warm impression.
             has_cold_candidate = False in candidate_train_mask
@@ -203,6 +222,9 @@ def evaluate_impressions(
                         ranked_candidates, slice_true_items, k
                     )
                     item_metrics[f"MRR@{k}"] = mrr_at_k(ranked_candidates, slice_true_items, k)
+                slice_labels = [c in slice_true_items for c in candidates]
+                item_metrics["AUC"] = auc_score(order_scores, slice_labels)
+                item_metrics["MRR"] = mind_mrr(order_scores, slice_labels)
                 for metric_name, value in item_metrics.items():
                     slice_metrics[slice_name][metric_name].append(value)
                 if settings.enabled and slice_name != "overall":
@@ -305,10 +327,45 @@ def evaluate_impressions(
     return results
 
 
+def _unix_seconds(value: Any) -> int | None:
+    if value is None:
+        return None
+    if hasattr(value, "utctimetuple"):
+        import calendar
+
+        return int(calendar.timegm(value.utctimetuple()))
+    return int(value)
+
+
+def _time_kwargs(value: Any) -> dict[str, int]:
+    """Pass ``impression_time`` only when the data has one (custom models may lack **kwargs)."""
+    seconds = _unix_seconds(value)
+    return {} if seconds is None else {"impression_time": seconds}
+
+
+def _order_scores(
+    candidates: list[int], ranked: list[int], scores: np.ndarray, reranker: Any
+) -> np.ndarray:
+    """Raw scores, or (after re-ranking) scores that reproduce the final order."""
+    if reranker is None:
+        return np.asarray(scores, dtype=np.float64)
+    position = {item: rank for rank, item in enumerate(ranked)}
+    return -np.asarray([position.get(item, len(ranked)) for item in candidates], dtype=np.float64)
+
+
 def format_markdown_table(results: dict[str, Any]) -> str:
     """Tạo report cho model thường, gồm slicing và bootstrap CI."""
     slices = results.get("slices", {})
-    metrics_to_show = ["NDCG@5", "NDCG@10", "NDCG@20", "Recall@10", "Recall@20", "MRR@10"]
+    metrics_to_show = [
+        "AUC",
+        "MRR",
+        "NDCG@5",
+        "NDCG@10",
+        "NDCG@20",
+        "Recall@10",
+        "Recall@20",
+        "MRR@10",
+    ]
 
     headers = ["Metric", "Overall", "Cold Item", "Warm Item", "Cold User", "Warm User"]
     rows = [

@@ -1,0 +1,21 @@
+{
+  "cutoff": "2019-11-14",
+  "subtrain_range": "[start, 2019-11-14)",
+  "val_range": "[2019-11-14, end of train]",
+  "num_items": 130379,
+  "subtrain_catalog_items": 97165,
+  "subtrain_impressions": 1801231,
+  "val_impressions": 431517,
+  "val_candidates": 17400106,
+  "val_candidates_unseen_in_subtrain": 988789,
+  "val_candidates_unseen_in_subtrain_pct": 5.6827,
+  "val_impressions_with_cold_candidate_pct": 44.331,
+  "positive_interactions": {
+    "subtrain": 2712612,
+    "val": 671044
+  },
+  "pointwise": {
+    "subtrain": 12894210,
+    "val": 3258011
+  }
+}

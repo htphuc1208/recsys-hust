@@ -1,0 +1,35 @@
+# GPU job (Kaggle/Colab): ID-SASRec on *all* 3.38M train clicks (fixes exp05: 50K samples) via streaming fit_from_path
+experiment_name: "exp05c_mind_sasrec_full"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/train/impressions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+model:
+  name: "sasrec"
+  user_col: "user_idx"
+  item_col: "candidate_item_idxs"
+  label_col: "labels"
+  history_col: "history_item_idxs"
+  num_items: 130379
+  embedding_dim: 64
+  max_seq_len: 50
+  num_blocks: 2
+  num_heads: 2
+  dropout_rate: 0.2
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 3
+  batch_size: 1024
+  max_train_samples: null
+  shuffle_buffer_size: 262144
+  read_batch_size: 20000
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  eval_batch_size: 10000
+  metrics: ["ndcg", "recall", "hit_rate", "mrr", "coverage", "gini"]
+  slices: ["overall", "cold_item", "warm_item", "cold_user", "warm_user", "head_item", "long_tail_item", "zero_click_item", "catalog_cold_item", "catalog_warm_item"]

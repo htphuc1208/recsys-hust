@@ -86,6 +86,9 @@ artifacts/indexes/*
 !artifacts/indexes/.gitkeep
 artifacts/serving/*
 !artifacts/serving/.gitkeep
+# CoG-News news tables and downloaded Kaggle kernel outputs (checkpoints, ~GBs)
+artifacts/cog_news/
+artifacts/kaggle/
 *.pt
 *.pth
 *.onnx

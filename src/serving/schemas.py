@@ -19,6 +19,7 @@ class FallbackReason(str, Enum):
     RETRIEVER_ERROR = "RETRIEVER_ERROR"
     RANKER_TIMEOUT = "RANKER_TIMEOUT"
     RANKER_ERROR = "RANKER_ERROR"
+    RANKER_OVERLOADED = "RANKER_OVERLOADED"
 
 
 class RequestContext(BaseModel):
@@ -40,6 +41,13 @@ class RecommendationRequest(BaseModel):
         default=True, description="Whether to filter out previously interacted items"
     )
     context: RequestContext = Field(default_factory=RequestContext)
+    diversify: bool | None = Field(
+        default=None,
+        description="Apply responsible re-ranking (P3/UA-P3); null uses the server default",
+    )
+    explain: bool = Field(
+        default=False, description="Return the ranker's mean branch weights (CA-Gate) on top-k"
+    )
 
 
 class RecommendedItem(BaseModel):
@@ -58,6 +66,11 @@ class RecommendationResponse(BaseModel):
     degraded: bool = False
     fallback_reason: FallbackReason | None = None
     latency_ms: float = Field(ge=0)
+    cold_user: bool = Field(default=False, description="User ID unknown to the model")
+    diversified: bool = Field(default=False, description="Responsible re-ranking was applied")
+    branch_weights: dict[str, float] | None = Field(
+        default=None, description="Mean gate weight per ranker branch over the returned items"
+    )
 
 
 class HealthResponse(BaseModel):

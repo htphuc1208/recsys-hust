@@ -1,0 +1,119 @@
+# CoG-News full-power run (GPU: Kaggle 2xT4 / P100, Colab L4 / A100).
+# Temporal protocol: train on Sub-Train (09-13/11), select epochs on Temporal Val (14/11);
+# Dev (15/11) stays untouched until the final evaluation.
+# Stage 1: DeBERTa-v3-base (top 4 layers) + MI-CASRec, SpeedyFeed cache (Algorithm 2).
+# Stage 2: News-Entity-CoClick RGAT on the frozen text table + MI-CASRec fine-tuning.
+# MI-CASRec = MINER poly attention (target-aware aggregation + category-aware weighting)
+# + DIN-style recency target attention + LSTUR residual + PP-Rec time-aware popularity.
+# Pushed to Kaggle with: python scripts/kaggle/push_cognews.py --mode full
+experiment_name: "exp13_mind_cog_news"
+seed: 42
+
+# Read by src.evaluate (Dev offline test) — training uses the `data` block below.
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/train/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  slices: ["overall", "cold_item", "warm_item", "cold_user", "warm_user", "head_item", "long_tail_item", "zero_click_item", "catalog_cold_item", "catalog_warm_item"]
+  item_slicing:
+    head_fraction: 0.20
+  bootstrap:
+    enabled: true
+    num_resamples: 1000
+    confidence_level: 0.95
+    unit: "user"
+    seed: 42
+    batch_size: 32
+
+data:
+  train_impressions: "data/processed/mind_large/temporal/subtrain/impressions"
+  val_impressions: "data/processed/mind_large/temporal/val/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+  users_mapping: "data/processed/mind_large/mappings/users"
+  news_paths:
+    - "data/processed/mind_large/train/news"
+    - "data/processed/mind_large/dev/news"
+    - "data/processed/mind_large/test/news"
+  feature_dir: "data/processed/mind_large/features/b4"
+  cache_dir: "data/processed/mind_large/features/cog"
+  entity_vec_paths:
+    - "data/raw/mind_large/MINDlarge_train/entity_embedding.vec"
+    - "data/raw/mind_large/MINDlarge_dev/entity_embedding.vec"
+    - "data/raw/mind_large/MINDlarge_test/entity_embedding.vec"
+  max_train_impressions: null
+  max_val_impressions: 20000
+  item_first_seen: "data/processed/mind_large/features/item_first_seen.npy"
+
+news_encoder:
+  backbone: "plm"
+  plm_name: "microsoft/deberta-v3-base"   # ablation: roberta-base
+  max_tokens: 96
+  trainable_layers: 4
+  gradient_checkpointing: true
+  history_cache: "auto"
+  # SpeedyFeed (Xiao et al. 2021): lookup prob 1-exp(-beta t), expiry gamma (paper values).
+  cache_beta: 0.002
+  cache_expire_steps: 20
+  # Single-T4 budget: at most 384 news through the PLM per step (candidates first); the
+  # rest use a fallback cache re-encoded early (steps 250/750/1500) and every 3000 steps.
+  cache_max_encode: 384
+  cache_refresh_steps: 3000
+  cache_refresh_at: [250, 750, 1500]
+
+model:
+  name: "cog_news"   # lets src.evaluate / src.submission load the checkpoint
+  dim: 256
+  max_history: 50
+  layers: 2
+  heads: 8
+  num_interests: 16
+  user_residual: true
+  user_dropout: 0.25
+  dropout: 0.1
+  disagreement_weight: 0.05
+  in_batch_negatives: true
+  in_batch_logq: false
+  num_negatives: 4
+  category_aware: true
+  category_dim: 64
+  popularity: true
+  recency_buckets: 32
+
+graph:
+  enabled: true
+  coclick_top_k: 10
+  coclick_window: 20
+  coclick_min_count: 2
+  layers: 2
+  heads: 4
+
+train:
+  device: "auto"
+  batch_size: 64
+  epochs_text: 2
+  epochs_graph: 2
+  lr_head: 0.0003
+  lr_plm: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_schedule: steps  # "time" failed on Kaggle (see lr_factor docstring)
+  grad_accum: 1
+  amp: true
+  num_workers: 2
+  max_steps_per_epoch: 12000
+  max_steps_per_epoch_graph: 6000
+  # Kaggle GPU sessions stop at 12 h: both stages stop early enough to evaluate and save,
+  # and the stage-1 checkpoint is written before stage 2 starts.
+  time_budget_hours: 10.8
+  graph_time_fraction: 0.25
+  eval_reserve_minutes: 15
+  log_every: 500
+
+output:
+  checkpoint: "artifacts/checkpoints/exp13_mind_cog_news_cog_news.pkl"
+  news_table: "artifacts/cog_news/exp13_news_table.npy"
+  summary: "reports/metrics/exp13_mind_cog_news_training.json"

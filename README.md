@@ -410,6 +410,54 @@ Dừng container bằng Ctrl+C trong terminal chạy Compose, hoặc:
 docker compose down
 ```
 
+## CoG-News roadmap: temporal protocol, audit fixes and new algorithms
+
+Architecture overview (Vietnamese, with references): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Status, numbers and what still needs a GPU: [reports/cog_news_progress.md](reports/cog_news_progress.md).
+
+```bash
+# 1. Sub-Train (09-13/11) / Temporal Val (14/11); Dev (15/11) stays the offline test
+python -m src.features.temporal_split
+
+# 2. Branches trained on Sub-Train only
+python -m src.train --config configs/experiment/temporal/exp04t_mind_bpr_subtrain.yaml
+python -m src.train --config configs/experiment/temporal/exp05t_mind_content_subtrain.yaml
+
+# 3. Gates trained on Temporal Val (old hybrid with real training, then CA-Gate)
+python -m src.train --config configs/experiment/temporal/exp10t_mind_hybrid_gate.yaml
+python -m src.train --config configs/experiment/temporal/exp14t_mind_cagate.yaml
+
+# 4. Paired significance test between any models on identical Dev impressions
+python -m src.evaluation.compare_models \
+  --model content=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl \
+  --model cagate=artifacts/checkpoints/exp14t_mind_cagate_ca_gate.pkl \
+  --reference content --sample-size 50000
+
+# 5. Static P3 vs UA-P3 Pareto (select on Val, report on Dev)
+python -m src.reranking.evaluate_uap3 \
+  --checkpoint artifacts/checkpoints/exp05t_mind_content_subtrain_content_based.pkl \
+  --impressions data/processed/mind_large/temporal/val/impressions \
+  --train-interactions data/processed/mind_large/temporal/subtrain/positive_interactions
+
+# 6. CoG-News: CPU pipeline check, then the GPU run
+python -m src.models.cog_news.data            # item_first_seen.npy (PP-Rec recency, label-free)
+python -m src.models.cog_news.train --config configs/experiment/exp13s_mind_cog_news_cpu.yaml
+python -m src.models.cog_news.train --config configs/experiment/exp13_mind_cog_news.yaml
+# ... or on a Kaggle T4 (needs KAGGLE_API_TOKEN in .env and the private data dataset):
+python scripts/kaggle/push_cognews.py --mode smoke      # ~10 min environment check
+python scripts/kaggle/push_cognews.py --mode full       # time-budgeted full run
+python scripts/kaggle/push_cognews.py --mode full --download   # outputs -> artifacts/kaggle/full
+
+# 7. Error analysis and the clean source ZIP
+python -m src.analysis.error_analysis --checkpoint artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl
+python scripts/package_source.py --output dist/recsys-hust-source.zip
+```
+
+Serving: requests accept `"diversify": true` (online P3/UA-P3 when the bundle was built with
+`--news-paths/--train-interactions`); unknown users that send a history are ranked
+(`cold_user: true`, not degraded). `configs/serving/*.yaml` may set `request_deadline_ms`,
+`rank_max_inflight` and `reranking.method: ua_p3`.
+
 ## Matrix Factorization
 
 Phần Matrix Factorization nằm trong một package riêng:

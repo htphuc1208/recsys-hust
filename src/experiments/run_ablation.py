@@ -1,125 +1,127 @@
-"""Ablation Study Runner for Core Contribution (P1 & P2 Adaptive Gating).
+"""Ablation study for the hybrid ranker with paired significance tests.
 
-Compares:
-  1. Full Adaptive Gating (Adaptive Weights)
-  2. Static Fusion (Static Weights: 0.4 CF, 0.4 Seq, 0.2 Content)
-  3. No Collaborative Filtering Branch (w_c = 0)
-  4. No Sequential Branch (w_s = 0)
-  5. No Content / Item Branch (w_t = 0)
+Variants (all share the *same* loaded branch checkpoints, so differences come only from
+fusion):
+  1. Adaptive gating — the gate trained by ``fit_gate`` (only when a trained hybrid
+     checkpoint is supplied; an untrained gate is not a meaningful variant).
+  2. Static fusion (signal-masked, renormalized weights).
+  3. No CF / 4. No Sequential / 5. No Content branch.
+  6. Every single branch alone (content-only, CF-only, sequential-only).
+
+Every variant scores identical impressions; deltas vs the reference variant get a
+user-clustered paired bootstrap CI and p-value (``src.evaluation.compare_models``).
+Default sample is 50,000 impressions (the old runner used 500).
 """
 
+from __future__ import annotations
+
 import argparse
+import copy
 import json
 from pathlib import Path
 from typing import Any
 
 from src.common.logger import setup_logger
-from src.evaluate import evaluate_impressions
+from src.evaluation.bootstrap import BootstrapSettings
+from src.evaluation.compare_models import compare_models, format_comparison_markdown
+from src.models.base import BaseRecommender
 from src.models.hybrid import AdaptiveGatingHybrid
+
+DEFAULT_CHECKPOINTS = {
+    "cf": "artifacts/checkpoints/exp04_mind_bpr_bpr.pkl",
+    "seq": "artifacts/checkpoints/exp05_mind_sasrec_sasrec.pkl",
+    "content": "artifacts/checkpoints/exp05_mind_content_content_based.pkl",
+}
+
+
+def _variant(base: AdaptiveGatingHybrid, mode: str, weights: tuple[float, float, float]) -> Any:
+    model = copy.copy(base)  # shallow: branch models and the gate are shared, not reloaded
+    model.mode = mode
+    model.static_weights = weights
+    return model
+
+
+def build_variants(
+    hybrid_checkpoint: str | Path | None = None,
+    checkpoints: dict[str, str] | None = None,
+    static_weights: tuple[float, float, float] = (0.4, 0.4, 0.2),
+) -> dict[str, BaseRecommender]:
+    if hybrid_checkpoint is not None:
+        base = BaseRecommender.load(hybrid_checkpoint)
+        if not isinstance(base, AdaptiveGatingHybrid):
+            raise TypeError("hybrid checkpoint must contain an AdaptiveGatingHybrid")
+    else:
+        paths = {**DEFAULT_CHECKPOINTS, **(checkpoints or {})}
+        base = AdaptiveGatingHybrid(
+            mode="static",
+            static_weights=static_weights,
+            cf_checkpoint=paths["cf"],
+            seq_checkpoint=paths["seq"],
+            content_checkpoint=paths["content"],
+        )
+        base.is_fitted = True
+    w_cf, w_seq, w_content = static_weights
+    variants: dict[str, BaseRecommender] = {}
+    if getattr(base, "gate_trained", False):
+        variants["adaptive_gate"] = _variant(base, "adaptive", static_weights)
+    variants.update(
+        {
+            "static_fusion": _variant(base, "static", static_weights),
+            "no_cf": _variant(base, "no_cf", (0.0, w_seq, w_content)),
+            "no_seq": _variant(base, "no_seq", (w_cf, 0.0, w_content)),
+            "no_content": _variant(base, "no_content", (w_cf, w_seq, 0.0)),
+            "content_only": base.content_model,
+            "cf_only": base.cf_model,
+            "seq_only": base.seq_model,
+        }
+    )
+    return variants
 
 
 def run_ablation_study(
     dev_path: str | Path,
-    sample_size: int = 500,
-    k_list: list[int] | None = None,
+    sample_size: int | None = 50_000,
     output_path: str | Path = "reports/metrics/ablation_study.json",
+    hybrid_checkpoint: str | Path | None = None,
+    reference: str | None = None,
+    num_resamples: int = 1000,
 ) -> dict[str, Any]:
-    if k_list is None:
-        k_list = [5, 10, 20]
-
     logger = setup_logger("ablation_study")
-    logger.info(f"Starting Ablation Study (sample_size={sample_size}, k_list={k_list})")
-
-    configurations = {
-        "Adaptive Gating (Full Proposed)": {
-            "mode": "adaptive",
-            "static_weights": (0.4, 0.4, 0.2),
-        },
-        "Static Fusion (No Gating Net)": {
-            "mode": "static",
-            "static_weights": (0.4, 0.4, 0.2),
-        },
-        "Ablation: No CF Branch": {
-            "mode": "no_cf",
-            "static_weights": (0.0, 0.6, 0.4),
-        },
-        "Ablation: No Sequential Branch": {
-            "mode": "no_seq",
-            "static_weights": (0.6, 0.0, 0.4),
-        },
-        "Ablation: No Content Branch": {
-            "mode": "no_content",
-            "static_weights": (0.5, 0.5, 0.0),
-        },
-    }
-
-    results: dict[str, Any] = {}
-
-    cf_ckpt = Path("artifacts/checkpoints/exp04_mind_bpr_bpr.pkl")
-    seq_ckpt = Path("artifacts/checkpoints/exp05_mind_sasrec_sasrec.pkl")
-    content_ckpt = Path("artifacts/checkpoints/exp05_mind_content_content_based.pkl")
-    pop_ckpt = Path("artifacts/checkpoints/exp01_mind_popularity_popularity.pkl")
-
-    for name, params in configurations.items():
-        logger.info(f"Evaluating variant: {name} (mode={params['mode']})...")
-        model = AdaptiveGatingHybrid(
-            mode=params["mode"],
-            static_weights=params["static_weights"],
-            cf_checkpoint=cf_ckpt if cf_ckpt.exists() else None,
-            seq_checkpoint=seq_ckpt if seq_ckpt.exists() else None,
-            content_checkpoint=content_ckpt
-            if content_ckpt.exists()
-            else (pop_ckpt if pop_ckpt.exists() else None),
-        )
-        model.is_fitted = True
-        if hasattr(model.cf_model, "item_factors"):
-            model.item_factors = model.cf_model.item_factors
-        # Note: in real benchmark, sub-models are pre-fitted or loaded from checkpoints
-        eval_result = evaluate_impressions(
-            model=model,
-            impressions_path=Path(dev_path),
-            k_list=k_list,
-            sample_size=sample_size,
-        )
-        overall_metrics = eval_result.get("slices", {}).get("overall", {}).get("metrics", {})
-        results[name] = {
-            "mode": params["mode"],
-            "metrics": overall_metrics,
-        }
-
-    # Save to reports
+    variants = build_variants(hybrid_checkpoint)
+    reference = reference or ("adaptive_gate" if "adaptive_gate" in variants else "content_only")
+    logger.info(f"Ablation: {list(variants)} | reference={reference} | sample_size={sample_size}")
+    report = compare_models(
+        variants,
+        dev_path,
+        reference=reference,
+        sample_size=sample_size,
+        settings=BootstrapSettings(num_resamples=num_resamples),
+    )
+    report["hybrid_checkpoint"] = str(hybrid_checkpoint) if hybrid_checkpoint else None
     out_file = Path(output_path)
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2)
-
+    out_file.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    out_file.with_suffix(".md").write_text(format_comparison_markdown(report), encoding="utf-8")
     logger.info(f"Ablation study saved to {out_file}")
-    return results
+    return report
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Ablation Study for Adaptive Gating Hybrid")
-    parser.add_argument(
-        "--dev-impressions",
-        default="data/processed/mind_large/dev/impressions",
-        help="Path to dev impressions parquet dataset",
-    )
-    parser.add_argument(
-        "--sample-size",
-        type=int,
-        default=500,
-        help="Number of dev impressions to evaluate per variant",
-    )
-    parser.add_argument(
-        "--output",
-        default="reports/metrics/ablation_study.json",
-        help="Output JSON report path",
-    )
+    parser = argparse.ArgumentParser(description="Hybrid ablation with paired bootstrap CIs")
+    parser.add_argument("--dev-impressions", default="data/processed/mind_large/dev/impressions")
+    parser.add_argument("--sample-size", type=int, default=50_000, help="<=0 means full set")
+    parser.add_argument("--hybrid-checkpoint", default=None)
+    parser.add_argument("--reference", default=None)
+    parser.add_argument("--num-resamples", type=int, default=1000)
+    parser.add_argument("--output", default="reports/metrics/ablation_study.json")
     args = parser.parse_args()
     run_ablation_study(
         dev_path=args.dev_impressions,
-        sample_size=args.sample_size,
+        sample_size=args.sample_size if args.sample_size and args.sample_size > 0 else None,
         output_path=args.output,
+        hybrid_checkpoint=args.hybrid_checkpoint,
+        reference=args.reference,
+        num_resamples=args.num_resamples,
     )
 
 

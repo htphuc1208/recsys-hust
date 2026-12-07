@@ -1,5 +1,6 @@
 """SASRec Recommender wrapper compatible with BaseRecommender and PyTorchRecommenderBase."""
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -38,6 +39,8 @@ class SASRecRecommender(PyTorchRecommenderBase):
         device: str | None = None,
         max_train_samples: int | None = None,
         num_items: int | None = None,
+        shuffle_buffer_size: int = 262_144,
+        read_batch_size: int = 20_000,
         **kwargs: Any,
     ) -> None:
         super().__init__(
@@ -60,7 +63,11 @@ class SASRecRecommender(PyTorchRecommenderBase):
         self.num_heads = num_heads
         self.dropout_rate = dropout_rate
         self.num_items = num_items or 0
+        self.shuffle_buffer_size = shuffle_buffer_size
+        self.read_batch_size = read_batch_size
         self.torch_model: SASRec | None = None
+        # Item chưa từng xuất hiện khi train giữ embedding khởi tạo ngẫu nhiên → không chấm.
+        self.observed_item_mask: np.ndarray | None = None
 
     def _pad_sequence(self, seq: list[int] | tuple[int, ...]) -> list[int]:
         """Right-pad or truncate sequence to max_seq_len using padding_idx (self.num_items)."""
@@ -267,6 +274,190 @@ class SASRecRecommender(PyTorchRecommenderBase):
         self.is_fitted = True
         return self
 
+    # ------------------------------------------------------------------
+    # Streaming training directly from impression Parquet (no df.iterrows()).
+    # ------------------------------------------------------------------
+    def _padded_histories(self, histories: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Vectorized right-padding of the last ``max_seq_len`` valid history items."""
+        import pyarrow.compute as pc
+
+        offsets = histories.offsets.to_numpy().astype(np.int64)
+        flat = pc.list_flatten(histories).to_numpy(zero_copy_only=False).astype(np.int64)
+        flat = np.where((flat >= 0) & (flat < self.num_items), flat, self.num_items)
+        flat = np.append(flat, self.num_items)  # sentinel for safe gathers
+        starts, ends = offsets[:-1], offsets[1:]
+        lengths = np.minimum(ends - starts, self.max_seq_len)
+        positions = np.arange(self.max_seq_len, dtype=np.int64)
+        gather = (ends - lengths)[:, None] + positions[None, :]
+        valid = positions[None, :] < lengths[:, None]
+        padded = np.where(valid, flat[np.minimum(gather, flat.size - 1)], self.num_items)
+        return padded, lengths
+
+    def _triplets_from_batch(
+        self, batch: Any, rng: np.random.Generator
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(history, clicked item, same-impression negative) for every click in a batch."""
+        import pyarrow.compute as pc
+
+        padded, lengths = self._padded_histories(batch.column(self.history_col))
+        candidates = batch.column(self.item_col)
+        cand_offsets = candidates.offsets.to_numpy().astype(np.int64)
+        cand_flat = pc.list_flatten(candidates).to_numpy(zero_copy_only=False).astype(np.int64)
+        label_flat = (
+            pc.list_flatten(batch.column(self.label_col)).to_numpy(zero_copy_only=False) == 1
+        )
+        rows = np.repeat(np.arange(len(lengths)), np.diff(cand_offsets))
+        in_catalog = (cand_flat >= 0) & (cand_flat < self.num_items)
+
+        positive = label_flat & in_catalog & (lengths[rows] > 0)
+        negative = ~label_flat & in_catalog
+        pos_rows = rows[positive]
+        pos_items = cand_flat[positive]
+        if pos_items.size == 0:
+            empty = np.empty(0, dtype=np.int64)
+            return np.empty((0, self.max_seq_len), dtype=np.int64), empty, empty
+
+        neg_items_flat = cand_flat[negative]
+        neg_counts = np.bincount(rows[negative], minlength=len(lengths))
+        neg_starts = np.concatenate([[0], np.cumsum(neg_counts)[:-1]])
+        counts_for_pos = neg_counts[pos_rows]
+        draw = np.floor(rng.random(pos_rows.size) * np.maximum(counts_for_pos, 1)).astype(np.int64)
+        neg_items = np.empty(pos_rows.size, dtype=np.int64)
+        has_neg = counts_for_pos > 0
+        if neg_items_flat.size:
+            neg_items[has_neg] = neg_items_flat[neg_starts[pos_rows[has_neg]] + draw[has_neg]]
+        if np.any(~has_neg):
+            neg_items[~has_neg] = rng.integers(0, self.num_items, size=int((~has_neg).sum()))
+        return padded[pos_rows], pos_items, neg_items
+
+    def _scan_catalog(self, dataset: Any) -> None:
+        """Pass 1: catalog size, observed items and popularity fallback."""
+        import pyarrow.compute as pc
+
+        columns = [self.history_col, self.item_col, self.label_col]
+        if not self.num_items:
+            maximum = -1
+            for batch in dataset.to_batches(columns=columns[:2], batch_size=self.read_batch_size):
+                for name in columns[:2]:
+                    value = pc.max(pc.list_flatten(batch.column(name))).as_py()
+                    if value is not None:
+                        maximum = max(maximum, int(value))
+            self.num_items = maximum + 1
+        observed = np.zeros(self.num_items, dtype=bool)
+        clicks = np.zeros(self.num_items, dtype=np.int64)
+        for batch in dataset.to_batches(columns=columns, batch_size=self.read_batch_size):
+            hist = pc.list_flatten(batch.column(self.history_col)).to_numpy(zero_copy_only=False)
+            cand = pc.list_flatten(batch.column(self.item_col)).to_numpy(zero_copy_only=False)
+            labels = pc.list_flatten(batch.column(self.label_col)).to_numpy(zero_copy_only=False)
+            for values in (hist, cand):
+                values = values[(values >= 0) & (values < self.num_items)]
+                observed[values] = True
+            clicked = cand[(labels == 1) & (cand >= 0) & (cand < self.num_items)]
+            clicks += np.bincount(clicked, minlength=self.num_items)
+        self.observed_item_mask = observed
+        order = np.argsort(-clicks, kind="stable")
+        self.popular_items_fallback = [int(x) for x in order[:1000] if clicks[x] > 0]
+
+    def fit_from_path(self, data_path: str | Path) -> "SASRecRecommender":
+        """Train on every click of an impressions Parquet dataset with bounded memory.
+
+        Each click becomes (history, clicked item, negative sampled from the same
+        impression) — the MIND display distribution — and triplets are shuffled through a
+        bounded buffer, so the full 3.38M-click train set fits on a laptop.
+        """
+        import pyarrow.dataset as ds
+
+        set_seed(self.seed)
+        rng = np.random.default_rng(self.seed)
+        dataset = ds.dataset(str(data_path), format="parquet")
+        missing = {self.history_col, self.item_col, self.label_col} - set(dataset.schema.names)
+        if missing:
+            raise ValueError(f"Impressions thiếu cột cho SASRec: {sorted(missing)}")
+        self._scan_catalog(dataset)
+
+        self.torch_model = SASRec(
+            num_items=self.num_items,
+            embedding_dim=self.embedding_dim,
+            max_seq_len=self.max_seq_len,
+            num_blocks=self.num_blocks,
+            num_heads=self.num_heads,
+            dropout_rate=self.dropout_rate,
+        ).to(self.device)
+        optimizer = torch.optim.AdamW(
+            self.torch_model.parameters(), lr=self.learning_rate, weight_decay=self.weight_decay
+        )
+        columns = [self.history_col, self.item_col, self.label_col]
+        self.train_losses: list[float] = []
+
+        for _epoch in range(1, self.epochs + 1):
+            self.torch_model.train()
+            files = list(dataset.files)
+            rng.shuffle(files)
+            buffer: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+            buffered = 0
+            produced = 0
+            epoch_loss = 0.0
+            epoch_steps = 0
+            limit = self.max_train_samples
+            for file in files:
+                part = ds.dataset(file, format="parquet")
+                for batch in part.to_batches(columns=columns, batch_size=self.read_batch_size):
+                    triplet = self._triplets_from_batch(batch, rng)
+                    if limit is not None:
+                        triplet = tuple(arr[: max(0, limit - produced)] for arr in triplet)
+                    produced += len(triplet[1])
+                    buffer.append(triplet)
+                    buffered += len(triplet[1])
+                    if buffered >= self.shuffle_buffer_size:
+                        loss, steps = self._train_buffer(buffer, optimizer, rng)
+                        epoch_loss, epoch_steps = epoch_loss + loss, epoch_steps + steps
+                        buffer, buffered = [], 0
+                    if limit is not None and produced >= limit:
+                        break
+                if limit is not None and produced >= limit:
+                    break
+            if buffer:
+                loss, steps = self._train_buffer(buffer, optimizer, rng)
+                epoch_loss, epoch_steps = epoch_loss + loss, epoch_steps + steps
+            self.train_losses.append(epoch_loss / max(1, epoch_steps))
+
+        self.item_factors = (
+            self.torch_model.item_embedding.weight[: self.num_items]
+            .detach()
+            .cpu()
+            .numpy()
+            .astype(np.float32)
+        )
+        self.is_fitted = True
+        return self
+
+    def _train_buffer(
+        self,
+        buffer: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
+        optimizer: torch.optim.Optimizer,
+        rng: np.random.Generator,
+    ) -> tuple[float, int]:
+        assert self.torch_model is not None
+        seqs = np.concatenate([part[0] for part in buffer])
+        pos = np.concatenate([part[1] for part in buffer])
+        neg = np.concatenate([part[2] for part in buffer])
+        order = rng.permutation(len(pos))
+        total = 0.0
+        steps = 0
+        for start in range(0, len(order), self.batch_size):
+            index = order[start : start + self.batch_size]
+            seq_b = torch.from_numpy(seqs[index]).to(self.device)
+            pos_b = torch.from_numpy(pos[index]).to(self.device)
+            neg_b = torch.from_numpy(neg[index]).to(self.device)
+            optimizer.zero_grad()
+            pos_logits, neg_logits = self.torch_model(seq_b, pos_b, neg_b)
+            loss = -F.logsigmoid(pos_logits - neg_logits).mean()
+            loss.backward()
+            optimizer.step()
+            total += float(loss.item())
+            steps += 1
+        return total, steps
+
     def encode_history(self, history_item_idxs: list[int] | tuple[int, ...]) -> np.ndarray:
         """Encode a sequence of historical item indices into a user vector."""
         if not self.is_fitted:
@@ -315,6 +506,10 @@ class SASRecRecommender(PyTorchRecommenderBase):
             # Cold sequence fallback: uniform or mean item factor
             u_vec = np.zeros(self.embedding_dim, dtype=np.float32)
 
+        observed = getattr(self, "observed_item_mask", None)
+        if observed is not None and len(observed) == self.num_items:
+            # Embedding của item chưa train là nhiễu khởi tạo → điểm 0 (không có tín hiệu).
+            valid_mask &= observed[np.clip(candidates, 0, self.num_items - 1)]
         valid_items = candidates[valid_mask]
         valid_scores = np.dot(self.item_factors[valid_items], u_vec)
         scores[valid_mask] = valid_scores

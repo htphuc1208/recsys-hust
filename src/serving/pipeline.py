@@ -41,46 +41,48 @@ class RecommendationPipeline:
         ranking_positions = np.arange(len(retrieval))
         ranker_failed = False
         ranker_timed_out = False
+        ranker_overloaded = False
 
-        rerank_limit = (
-            self.resources.config.rerank_limit if self.resources.config is not None else 200
-        )
-        rank_timeout_s = (
-            self.resources.config.rank_timeout_ms / 1000.0
-            if self.resources.config is not None
-            else 0.1
-        )
+        config = self.resources.config
+        rerank_limit = config.rerank_limit if config is not None else 200
+        rank_timeout_s = config.rank_timeout_ms / 1000.0 if config is not None else 0.1
+        if config is not None and config.request_deadline_ms is not None:
+            # Whole-request budget: the ranker only gets what retrieval left over.
+            remaining = config.request_deadline_ms / 1000.0 - (time.perf_counter() - start)
+            rank_timeout_s = min(rank_timeout_s, remaining)
 
-        if self.resources.ranker is not None and user_idx is not None and len(retrieval):
+        # Unknown users are still ranked from the history they send (session cold start);
+        # only a request with neither identity nor history skips the model.
+        can_rank = user_idx is not None or bool(history)
+        if self.resources.ranker is not None and can_rank and len(retrieval):
             # Retrieval output is already sorted by fused score; rerank only its head.
             item_ids = retrieval.item_ids[: max(rerank_limit, request.top_k)]
-
-            assert self.resources.ranker_executor is not None
-            future = self.resources.ranker_executor.submit(
-                self.resources.ranker.predict,
-                np.array([user_idx], dtype=np.int64),
-                item_ids,
-                history_item_idxs=list(history),
-                context=query.context,
-            )
-            try:
-                ranker_scores = np.asarray(future.result(timeout=rank_timeout_s), dtype=np.float64)
-                if len(ranker_scores) != len(item_ids) or not np.isfinite(ranker_scores).all():
-                    raise ValueError("ranker returned invalid scores")
-                scores[: len(item_ids)] = ranker_scores
-                # Model scores and RRF scores have unrelated scales. Once ranking
-                # succeeds, select only among candidates scored by the model.
-                ranking_positions = np.arange(len(item_ids))
-            except TimeoutError:
-                # Drop it if still queued so an overloaded pool doesn't build a backlog.
-                future.cancel()
+            slots = self.resources.rank_slots
+            if rank_timeout_s <= 0:
                 ranker_timed_out = True
-            except Exception:  # noqa: BLE001 - fused retrieval score is the safe fallback
-                ranker_failed = True
+            elif slots is not None and not slots.acquire(blocking=False):
+                ranker_overloaded = True
+            else:
+                assert self.resources.ranker_executor is not None
+                ranker_scores, ranker_timed_out, ranker_failed = self._run_ranker(
+                    user_idx, item_ids, history, query.context, rank_timeout_s, slots
+                )
+                if ranker_scores is not None:
+                    scores[: len(item_ids)] = ranker_scores
+                    # Model scores and RRF scores have unrelated scales. Once ranking
+                    # succeeds, select only among candidates scored by the model.
+                    ranking_positions = np.arange(len(item_ids))
 
         order = np.lexsort((retrieval.item_ids[ranking_positions], -scores[ranking_positions]))
-        top_positions = ranking_positions[order[: request.top_k]]
+        ranked_positions = ranking_positions[order]
+        top_positions, diversified = self._select_top(
+            request, retrieval.item_ids, scores, ranked_positions, history
+        )
         ranked = [retrieval.candidate(int(position)) for position in top_positions]
+        branch_weights = None
+        ranker_succeeded = not (ranker_failed or ranker_timed_out or ranker_overloaded)
+        if request.explain and ranker_succeeded and can_rank and len(top_positions):
+            branch_weights = self._explain(user_idx, retrieval.item_ids[top_positions], history)
         recommendations: list[RecommendedItem] = []
         for position, candidate in zip(top_positions, ranked, strict=True):
             news_id = mappings.idx_to_news.get(candidate.item_idx)
@@ -100,13 +102,15 @@ class RecommendationPipeline:
         fallback_reason = None
         if ranker_timed_out:
             fallback_reason = FallbackReason.RANKER_TIMEOUT
+        elif ranker_overloaded:
+            fallback_reason = FallbackReason.RANKER_OVERLOADED
         elif ranker_failed:
             fallback_reason = FallbackReason.RANKER_ERROR
         elif any(reason == "timeout" for reason in retrieval.failed_sources.values()):
             fallback_reason = FallbackReason.RETRIEVER_TIMEOUT
         elif retrieval.failed_sources:
             fallback_reason = FallbackReason.RETRIEVER_ERROR
-        elif user_idx is None:
+        elif user_idx is None and not history:
             fallback_reason = FallbackReason.COLD_USER
 
         has_personalized_source = any(
@@ -121,4 +125,90 @@ class RecommendationPipeline:
             degraded=fallback_reason is not None,
             fallback_reason=fallback_reason,
             latency_ms=round((time.perf_counter() - start) * 1000.0, 3),
+            cold_user=user_idx is None,
+            diversified=diversified,
+            branch_weights=branch_weights,
         )
+
+    def _explain(
+        self, user_idx: int | None, item_ids: np.ndarray, history: tuple[int, ...]
+    ) -> dict[str, float] | None:
+        explain = getattr(self.resources.ranker, "explain", None)
+        if not callable(explain):
+            return None
+        try:
+            output = explain(user_idx if user_idx is not None else -1, item_ids, list(history))
+        except Exception:  # noqa: BLE001 - explanations are best-effort
+            return None
+        return {
+            key[2:]: round(float(np.mean(value)), 4)
+            for key, value in output.items()
+            if key.startswith("w_")
+        }
+
+    def _run_ranker(
+        self,
+        user_idx: int | None,
+        item_ids: np.ndarray,
+        history: tuple[int, ...],
+        context: dict,
+        timeout_s: float,
+        slots,
+    ) -> tuple[np.ndarray | None, bool, bool]:
+        """Return (scores or None, timed_out, failed); never leaks an admission slot."""
+        assert self.resources.ranker is not None and self.resources.ranker_executor is not None
+        try:
+            future = self.resources.ranker_executor.submit(
+                self.resources.ranker.predict,
+                np.array([user_idx if user_idx is not None else -1], dtype=np.int64),
+                item_ids,
+                history_item_idxs=list(history),
+                context=context,
+            )
+        except Exception:  # noqa: BLE001 - e.g. executor shut down: fall back, free the slot
+            if slots is not None:
+                slots.release()
+            return None, False, True
+        if slots is not None:
+            # Released when the task really ends (or is cancelled while queued), even if
+            # this request already moved on to the fallback.
+            future.add_done_callback(lambda _future: slots.release())
+        try:
+            ranker_scores = np.asarray(future.result(timeout=timeout_s), dtype=np.float64)
+            if len(ranker_scores) != len(item_ids) or not np.isfinite(ranker_scores).all():
+                raise ValueError("ranker returned invalid scores")
+            return ranker_scores, False, False
+        except TimeoutError:
+            # Drop it if still queued so an overloaded pool doesn't build a backlog.
+            future.cancel()
+            return None, True, False
+        except Exception:  # noqa: BLE001 - fused retrieval score is the safe fallback
+            return None, False, True
+
+    def _select_top(
+        self,
+        request: RecommendationRequest,
+        item_ids: np.ndarray,
+        scores: np.ndarray,
+        ranked_positions: np.ndarray,
+        history: tuple[int, ...],
+    ) -> tuple[np.ndarray, bool]:
+        """Take the top-k positions, optionally re-ranked by the responsible stage."""
+        top_k = request.top_k
+        reranker = self.resources.reranker
+        config = self.resources.config
+        default_on = config.reranking.default_on if config is not None else False
+        wants = request.diversify if request.diversify is not None else default_on
+        if not wants or reranker is None or len(ranked_positions) < 2:
+            return ranked_positions[:top_k], False
+        pool_size = config.reranking.pool_size if config is not None else 50
+        pool = ranked_positions[: max(pool_size, top_k)]
+        try:
+            ordered_items = reranker.rerank(
+                item_ids[pool], scores[pool], min(top_k, len(pool)), history_item_idxs=history
+            )
+        except Exception:  # noqa: BLE001 - never fail a request because of re-ranking
+            return ranked_positions[:top_k], False
+        position_of = {int(item_ids[position]): int(position) for position in pool}
+        chosen = np.asarray([position_of[int(item)] for item in ordered_items[:top_k]])
+        return chosen.astype(np.int64), True

@@ -46,9 +46,18 @@ class ContentBasedRecommender(BaseRecommender):
         item_col: str = "item_idx",
         label_col: str = "label",
         recommendation_batch_size: int = 8192,
+        recency_half_life: float | None = None,
+        max_history: int | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
+        if recency_half_life is not None and not recency_half_life > 0:
+            raise ValueError("recency_half_life phải dương hoặc để None.")
+        if max_history is not None and max_history <= 0:
+            raise ValueError("max_history phải dương hoặc để None.")
+        # None = hồ sơ trung bình đều như exp05 (tương thích ngược checkpoint cũ).
+        self.recency_half_life = recency_half_life
+        self.max_history = max_history
         self.feature_dir = Path(feature_dir)
         self.feature_weights = self._validate_weights(feature_weights)
         if cold_user_strategy not in ("popularity", "zero"):
@@ -189,11 +198,48 @@ class ContentBasedRecommender(BaseRecommender):
         valid = (item_ids >= 0) & (item_ids < self.num_items)
         return np.unique(item_ids[valid])
 
+    def _ordered_history(self, history: list[int] | np.ndarray | None) -> np.ndarray:
+        """Giữ thứ tự thời gian (cũ → mới), bài lặp chỉ giữ lần đọc gần nhất."""
+        if history is None:
+            return np.empty(0, dtype=np.int64)
+        item_ids = np.asarray(history, dtype=np.int64).reshape(-1)
+        item_ids = item_ids[(item_ids >= 0) & (item_ids < self.num_items)]
+        if item_ids.size == 0:
+            return item_ids
+        reversed_ids = item_ids[::-1]
+        _, first_in_reversed = np.unique(reversed_ids, return_index=True)
+        keep = np.sort(item_ids.size - 1 - first_in_reversed)
+        ordered = item_ids[keep]
+        max_history = getattr(self, "max_history", None)
+        if max_history is not None:
+            ordered = ordered[-max_history:]
+        return ordered
+
+    def _history_weights(self, length: int) -> np.ndarray | None:
+        """Trọng số suy giảm hàm mũ theo vị trí click; None = trung bình đều."""
+        half_life = getattr(self, "recency_half_life", None)
+        if half_life is None:
+            return None
+        age = np.arange(length - 1, -1, -1, dtype=np.float64)
+        weights = np.power(0.5, age / float(half_life))
+        return (weights / weights.sum()).astype(np.float32)
+
+    def _profile_inputs(
+        self, history: list[int] | np.ndarray | None
+    ) -> tuple[np.ndarray, np.ndarray | None]:
+        if (
+            getattr(self, "recency_half_life", None) is None
+            and getattr(self, "max_history", None) is None
+        ):
+            return self._clean_history(history), None
+        ordered = self._ordered_history(history)
+        return ordered, self._history_weights(ordered.size)
+
     def _build_profiles(
         self, history: list[int] | np.ndarray | None
     ) -> dict[str, sparse.csr_matrix | np.ndarray]:
-        """Lấy trung bình vector history và chuẩn hóa L2 theo từng feature."""
-        history_ids = self._clean_history(history)
+        """Lấy trung bình (đều hoặc theo recency) vector history, chuẩn hóa L2 từng feature."""
+        history_ids, weights = self._profile_inputs(history)
         if history_ids.size == 0:
             return {}
         self._ensure_features_loaded()
@@ -201,13 +247,18 @@ class ContentBasedRecommender(BaseRecommender):
 
         for name, matrix in self._features.items():
             if name in ENTITY_FEATURE_NAMES:
-                profile = np.asarray(matrix[history_ids], dtype=np.float32).mean(axis=0)
+                rows = np.asarray(matrix[history_ids], dtype=np.float32)
+                profile = rows.mean(axis=0) if weights is None else weights @ rows
                 norm = float(np.linalg.norm(profile))
                 if norm > 0:
                     profiles[name] = profile / norm
                 continue
 
-            profile = sparse.csr_matrix(matrix[history_ids].mean(axis=0), dtype=np.float32)
+            rows = matrix[history_ids]
+            if weights is None:
+                profile = sparse.csr_matrix(rows.mean(axis=0), dtype=np.float32)
+            else:
+                profile = sparse.csr_matrix(sparse.csr_matrix(weights[None, :]) @ rows)
             norm = float(np.sqrt(profile.multiply(profile).sum()))
             if norm > 0:
                 profiles[name] = profile / norm

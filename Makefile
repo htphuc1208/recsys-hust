@@ -93,6 +93,8 @@ build-serving-bundle:
 		--output-dir $(SERVING_BUNDLE) \
 		--model-version $(MODEL_VERSION) \
 		--git-commit $(GIT_COMMIT) \
+		--news-paths data/processed/mind_large/train/news data/processed/mind_large/dev/news data/processed/mind_large/test/news \
+		--train-interactions data/processed/mind_large/train/positive_interactions \
 		--overwrite
 
 evaluate:

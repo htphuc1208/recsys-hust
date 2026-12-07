@@ -69,3 +69,37 @@ def compute_ranking_metrics(
             results[f"MRR@{k}"].append(mrr_at_k(user_recs, true_items, k))
 
     return {metric: float(np.mean(vals)) if vals else 0.0 for metric, vals in results.items()}
+
+
+# --- Official MIND benchmark metrics (msnews/MIND evaluate.py) -----------------------
+# The leaderboard averages, over impressions, AUC, MRR, nDCG@5 and nDCG@10 computed on the
+# impression's own candidate list. MIND's MRR is *not* MRR@k of the first hit: it averages
+# the reciprocal rank of *every* clicked candidate over the full list.
+
+
+def auc_score(scores: np.ndarray | list[float], labels: np.ndarray | list[int]) -> float:
+    """ROC AUC with average ranks for ties (= sklearn ``roc_auc_score``).
+
+    Returns 0.5 when the impression has only one class (MIND impressions always have
+    both a click and a non-click, so this only guards slice/edge cases).
+    """
+    from scipy.stats import rankdata
+
+    values = np.asarray(scores, dtype=np.float64).reshape(-1)
+    positive = np.asarray(labels).reshape(-1) > 0
+    num_pos = int(positive.sum())
+    num_neg = positive.size - num_pos
+    if num_pos == 0 or num_neg == 0:
+        return 0.5
+    ranks = rankdata(values)
+    return float((ranks[positive].sum() - num_pos * (num_pos + 1) / 2.0) / (num_pos * num_neg))
+
+
+def mind_mrr(scores: np.ndarray | list[float], labels: np.ndarray | list[int]) -> float:
+    """MIND MRR: mean reciprocal rank over all clicked candidates (untruncated)."""
+    values = np.asarray(scores, dtype=np.float64).reshape(-1)
+    truth = (np.asarray(labels).reshape(-1) > 0).astype(np.float64)
+    if truth.sum() == 0:
+        return 0.0
+    ordered = truth[np.argsort(-values, kind="stable")]
+    return float((ordered / np.arange(1, ordered.size + 1)).sum() / ordered.sum())

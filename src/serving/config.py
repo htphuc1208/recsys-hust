@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -37,15 +38,40 @@ class RetrievalConfig(BaseModel):
         return self
 
 
+class RerankServingConfig(BaseModel):
+    """Responsible re-ranking stage (P3 / UA-P3) applied after the ranker."""
+
+    enabled: bool = True  # Loaded at startup when the bundle ships rerank metadata.
+    default_on: bool = False  # Used when a request does not set ``diversify``.
+    method: Literal["p3", "ua_p3"] = "p3"
+    relevance: float = Field(default=0.80, ge=0.0, le=1.0)
+    diversity: float = Field(default=0.15, ge=0.0, le=1.0)
+    long_tail: float = Field(default=0.05, ge=0.0, le=1.0)
+    calibration: float = Field(default=0.0, ge=0.0, le=1.0)
+    pool_size: int = Field(default=50, ge=1, le=10_000)
+
+    @model_validator(mode="after")
+    def validate_weights(self) -> "RerankServingConfig":
+        if abs(self.relevance + self.diversity + self.long_tail - 1.0) > 1e-6:
+            raise ValueError("relevance + diversity + long_tail must equal 1")
+        return self
+
+
 class ServingConfig(BaseModel):
     bundle_dir: Path = Path("artifacts/serving/current")
     retrieval: RetrievalConfig
     rank_timeout_ms: int = Field(default=100, ge=1, le=60_000)
     rerank_limit: int = Field(default=200, ge=1, le=10_000)
     rank_workers: int = Field(default=8, ge=1, le=256)
+    # Upper bound on ranker tasks in flight, *including* tasks orphaned by a timeout
+    # (Future.cancel() cannot stop a running task). Excess requests skip the ranker.
+    rank_max_inflight: int | None = Field(default=None, ge=1, le=4096)
+    # End-to-end budget for retrieval + ranking; the ranker only gets what is left.
+    request_deadline_ms: int | None = Field(default=None, ge=1, le=60_000)
     warmup: bool = True
     # Threads per FAISS/BLAS/torch call. Requests already run in parallel, so >1 oversubscribes.
     intra_op_threads: int = Field(default=1, ge=1, le=256)
+    reranking: RerankServingConfig = Field(default_factory=RerankServingConfig)
 
 
 def load_serving_config(path: str | Path | None = None) -> ServingConfig:

@@ -143,6 +143,8 @@ def build_serving_bundle(
     content_dim: int = 64,
     seed: int = 42,
     overwrite: bool = False,
+    news_paths: list[str | Path] | None = None,
+    train_interactions: str | Path | None = None,
 ) -> Path:
     root = Path(output_dir)
     manifest_path = root / "manifest.json"
@@ -222,6 +224,17 @@ def build_serving_bundle(
         branches.content.feature_dir = Path(CONTENT_FEATURE_DIR)
         branches.content._features = {}
 
+    if news_paths and train_interactions:
+        # Online P3 / UA-P3 needs item categories and train-only click counts.
+        from src.reranking.pipeline import load_item_catalog, load_train_click_counts
+        from src.serving.reranking import save_rerank_metadata
+
+        categories = load_item_catalog(items_mapping, list(news_paths))
+        click_counts = load_train_click_counts(train_interactions, len(categories))
+        rerank_output = root / "rerank_metadata.npz"
+        save_rerank_metadata(rerank_output, categories, click_counts)
+        add_artifact("rerank_metadata", rerank_output, required=False)
+
     _move_to_cpu(model, branches.collaborative, branches.sequential, branches.content)
     ranker_output = root / "models" / "ranker.pkl"
     _save_ranker(model, ranker_output)
@@ -256,6 +269,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--content-dim", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--news-paths",
+        nargs="*",
+        default=None,
+        help="News metadata dirs (train/dev/test) used for online P3/UA-P3 categories",
+    )
+    parser.add_argument(
+        "--train-interactions",
+        default=None,
+        help="Train positive interactions used for long-tail click counts",
+    )
     return parser.parse_args()
 
 
@@ -272,6 +296,8 @@ def main() -> None:
         content_dim=args.content_dim,
         seed=args.seed,
         overwrite=args.overwrite,
+        news_paths=args.news_paths,
+        train_interactions=args.train_interactions,
     )
     print(f"Wrote serving manifest: {manifest}")
 
