@@ -26,6 +26,7 @@ def infer_ranks(
     candidate_item_idxs: list[int],
     history_item_idxs: list[int] | None,
     reranker: RerankingPipeline | None = None,
+    impression_time: int | None = None,
 ) -> RankResult:
     """Không bỏ candidate âm: đưa item chưa mapping xuống cuối, vẫn đủ rank.
 
@@ -44,6 +45,7 @@ def infer_ranks(
                 np.array([int(user_idx)], dtype=np.int64),
                 item_ids[known_positions],
                 history_item_idxs=history_item_idxs or [],
+                **({} if impression_time is None else {"impression_time": impression_time}),
             ),
             dtype=np.float64,
         ).reshape(-1)

@@ -1,0 +1,595 @@
+{
+  "impressions_path": "data/processed/mind_large/dev/impressions",
+  "evaluated_impressions": 376471,
+  "eval_time_seconds": 5403.09,
+  "reference": "content_pop_exp05b",
+  "bootstrap": {
+    "unit": "user",
+    "num_resamples": 1000,
+    "confidence_level": 0.95,
+    "seed": 42
+  },
+  "slices": {
+    "overall": {
+      "count": 376471,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.391986,
+          "Recall@10": 0.634605,
+          "MRR@10": 0.337672,
+          "AUC": 0.622217,
+          "MRR": 0.305689
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.407341,
+          "Recall@10": 0.660574,
+          "MRR@10": 0.351516,
+          "AUC": 0.646923,
+          "MRR": 0.314796
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.391986,
+            "candidate_mean": 0.407341,
+            "delta": 0.015356,
+            "delta_ci": [
+              0.014601,
+              0.016144
+            ],
+            "relative_delta_pct": 3.917,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.634605,
+            "candidate_mean": 0.660574,
+            "delta": 0.025969,
+            "delta_ci": [
+              0.024774,
+              0.027146
+            ],
+            "relative_delta_pct": 4.092,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.337672,
+            "candidate_mean": 0.351516,
+            "delta": 0.013844,
+            "delta_ci": [
+              0.012881,
+              0.014752
+            ],
+            "relative_delta_pct": 4.1,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.622217,
+            "candidate_mean": 0.646923,
+            "delta": 0.024705,
+            "delta_ci": [
+              0.023777,
+              0.025605
+            ],
+            "relative_delta_pct": 3.971,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.305689,
+            "candidate_mean": 0.314796,
+            "delta": 0.009107,
+            "delta_ci": [
+              0.008318,
+              0.009875
+            ],
+            "relative_delta_pct": 2.979,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "cold_user": {
+      "count": 96685,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.384738,
+          "Recall@10": 0.636182,
+          "MRR@10": 0.31932,
+          "AUC": 0.582159,
+          "MRR": 0.305422
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.393746,
+          "Recall@10": 0.658768,
+          "MRR@10": 0.325289,
+          "AUC": 0.601322,
+          "MRR": 0.308551
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.384738,
+            "candidate_mean": 0.393746,
+            "delta": 0.009008,
+            "delta_ci": [
+              0.007454,
+              0.010486
+            ],
+            "relative_delta_pct": 2.341,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.636182,
+            "candidate_mean": 0.658768,
+            "delta": 0.022586,
+            "delta_ci": [
+              0.020166,
+              0.024923
+            ],
+            "relative_delta_pct": 3.55,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.31932,
+            "candidate_mean": 0.325289,
+            "delta": 0.005969,
+            "delta_ci": [
+              0.004253,
+              0.007683
+            ],
+            "relative_delta_pct": 1.869,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.582159,
+            "candidate_mean": 0.601322,
+            "delta": 0.019163,
+            "delta_ci": [
+              0.017097,
+              0.021093
+            ],
+            "relative_delta_pct": 3.292,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.305422,
+            "candidate_mean": 0.308551,
+            "delta": 0.003129,
+            "delta_ci": [
+              0.001593,
+              0.004606
+            ],
+            "relative_delta_pct": 1.024,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "warm_user": {
+      "count": 279786,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.39449,
+          "Recall@10": 0.63406,
+          "MRR@10": 0.344014,
+          "AUC": 0.63606,
+          "MRR": 0.305782
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.412039,
+          "Recall@10": 0.661198,
+          "MRR@10": 0.360579,
+          "AUC": 0.662681,
+          "MRR": 0.316954
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.39449,
+            "candidate_mean": 0.412039,
+            "delta": 0.017549,
+            "delta_ci": [
+              0.016675,
+              0.018352
+            ],
+            "relative_delta_pct": 4.449,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.63406,
+            "candidate_mean": 0.661198,
+            "delta": 0.027138,
+            "delta_ci": [
+              0.025837,
+              0.028375
+            ],
+            "relative_delta_pct": 4.28,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.344014,
+            "candidate_mean": 0.360579,
+            "delta": 0.016566,
+            "delta_ci": [
+              0.015536,
+              0.01756
+            ],
+            "relative_delta_pct": 4.815,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.63606,
+            "candidate_mean": 0.662681,
+            "delta": 0.026621,
+            "delta_ci": [
+              0.025696,
+              0.027531
+            ],
+            "relative_delta_pct": 4.185,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.305782,
+            "candidate_mean": 0.316954,
+            "delta": 0.011172,
+            "delta_ci": [
+              0.010328,
+              0.011978
+            ],
+            "relative_delta_pct": 3.654,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "empty_history": {
+      "count": 11270,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.308038,
+          "Recall@10": 0.558771,
+          "MRR@10": 0.243091,
+          "AUC": 0.536869,
+          "MRR": 0.232319
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.284983,
+          "Recall@10": 0.538399,
+          "MRR@10": 0.219867,
+          "AUC": 0.503203,
+          "MRR": 0.210098
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.308038,
+            "candidate_mean": 0.284983,
+            "delta": -0.023056,
+            "delta_ci": [
+              -0.029137,
+              -0.017643
+            ],
+            "relative_delta_pct": -7.485,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.558771,
+            "candidate_mean": 0.538399,
+            "delta": -0.020371,
+            "delta_ci": [
+              -0.029061,
+              -0.012343
+            ],
+            "relative_delta_pct": -3.646,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.243092,
+            "candidate_mean": 0.219867,
+            "delta": -0.023225,
+            "delta_ci": [
+              -0.029824,
+              -0.016775
+            ],
+            "relative_delta_pct": -9.554,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.536869,
+            "candidate_mean": 0.503203,
+            "delta": -0.033666,
+            "delta_ci": [
+              -0.041678,
+              -0.025761
+            ],
+            "relative_delta_pct": -6.271,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.232319,
+            "candidate_mean": 0.210098,
+            "delta": -0.022221,
+            "delta_ci": [
+              -0.0278,
+              -0.016855
+            ],
+            "relative_delta_pct": -9.565,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "impression_with_cold_item": {
+      "count": 230384,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.354357,
+          "Recall@10": 0.590357,
+          "MRR@10": 0.304237,
+          "AUC": 0.623067,
+          "MRR": 0.27039
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.369182,
+          "Recall@10": 0.61698,
+          "MRR@10": 0.317337,
+          "AUC": 0.649058,
+          "MRR": 0.27853
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.354357,
+            "candidate_mean": 0.369182,
+            "delta": 0.014825,
+            "delta_ci": [
+              0.013928,
+              0.015723
+            ],
+            "relative_delta_pct": 4.184,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.590357,
+            "candidate_mean": 0.61698,
+            "delta": 0.026622,
+            "delta_ci": [
+              0.025154,
+              0.0281
+            ],
+            "relative_delta_pct": 4.509,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.304237,
+            "candidate_mean": 0.317337,
+            "delta": 0.013101,
+            "delta_ci": [
+              0.012008,
+              0.014196
+            ],
+            "relative_delta_pct": 4.306,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.623067,
+            "candidate_mean": 0.649058,
+            "delta": 0.025992,
+            "delta_ci": [
+              0.024941,
+              0.02698
+            ],
+            "relative_delta_pct": 4.172,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.27039,
+            "candidate_mean": 0.27853,
+            "delta": 0.00814,
+            "delta_ci": [
+              0.007232,
+              0.009016
+            ],
+            "relative_delta_pct": 3.011,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "catalog_cold_item": {
+      "count": 46547,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.496553,
+          "Recall@10": 0.759786,
+          "MRR@10": 0.41674,
+          "AUC": 0.742861,
+          "MRR": 0.418287
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.551332,
+          "Recall@10": 0.791753,
+          "MRR@10": 0.480417,
+          "AUC": 0.76871,
+          "MRR": 0.477641
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.496553,
+            "candidate_mean": 0.551332,
+            "delta": 0.054779,
+            "delta_ci": [
+              0.052312,
+              0.05705
+            ],
+            "relative_delta_pct": 11.032,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.759786,
+            "candidate_mean": 0.791753,
+            "delta": 0.031967,
+            "delta_ci": [
+              0.028776,
+              0.034801
+            ],
+            "relative_delta_pct": 4.207,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.41674,
+            "candidate_mean": 0.480417,
+            "delta": 0.063677,
+            "delta_ci": [
+              0.060839,
+              0.066265
+            ],
+            "relative_delta_pct": 15.28,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.742861,
+            "candidate_mean": 0.76871,
+            "delta": 0.025848,
+            "delta_ci": [
+              0.023837,
+              0.027821
+            ],
+            "relative_delta_pct": 3.48,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.418287,
+            "candidate_mean": 0.477641,
+            "delta": 0.059354,
+            "delta_ci": [
+              0.056641,
+              0.061829
+            ],
+            "relative_delta_pct": 14.19,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "catalog_warm_item": {
+      "count": 348829,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.36961,
+          "Recall@10": 0.613301,
+          "MRR@10": 0.314177,
+          "AUC": 0.608883,
+          "MRR": 0.286898
+        },
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": 0.380989,
+          "Recall@10": 0.639283,
+          "MRR@10": 0.321175,
+          "AUC": 0.633807,
+          "MRR": 0.291476
+        }
+      },
+      "vs_reference": {
+        "cagate_cognews_exp14t3": {
+          "NDCG@10": {
+            "reference_mean": 0.36961,
+            "candidate_mean": 0.380989,
+            "delta": 0.011379,
+            "delta_ci": [
+              0.010655,
+              0.012076
+            ],
+            "relative_delta_pct": 3.079,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.613301,
+            "candidate_mean": 0.639283,
+            "delta": 0.025982,
+            "delta_ci": [
+              0.024794,
+              0.027155
+            ],
+            "relative_delta_pct": 4.236,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.314177,
+            "candidate_mean": 0.321175,
+            "delta": 0.006998,
+            "delta_ci": [
+              0.006149,
+              0.007895
+            ],
+            "relative_delta_pct": 2.227,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.608883,
+            "candidate_mean": 0.633807,
+            "delta": 0.024924,
+            "delta_ci": [
+              0.024052,
+              0.025777
+            ],
+            "relative_delta_pct": 4.093,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.286898,
+            "candidate_mean": 0.291476,
+            "delta": 0.004578,
+            "delta_ci": [
+              0.003882,
+              0.005304
+            ],
+            "relative_delta_pct": 1.596,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    }
+  }
+}

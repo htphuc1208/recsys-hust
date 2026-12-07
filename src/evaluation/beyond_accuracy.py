@@ -69,3 +69,19 @@ def gini_from_exposure_counts(exposure_counts: np.ndarray) -> float:
     n = counts.size
     index = np.arange(1, n + 1, dtype=np.float64)
     return float((2.0 * np.sum(index * counts)) / (n * np.sum(counts)) - (n + 1.0) / n)
+
+
+def category_miscalibration_kl_at_k(
+    categories: list[str],
+    history_item_idxs: list[int],
+    recommendations: list[int],
+    k: int = 10,
+    alpha: float = 0.01,
+) -> float | None:
+    """C_KL@K (Steck, RecSys 2018) between the history and top-K category mixes."""
+    from src.reranking.user_adaptive import category_miscalibration_kl
+
+    vocabulary = {name: i for i, name in enumerate(sorted({c for c in categories if c}))}
+    return category_miscalibration_kl(
+        categories, history_item_idxs, recommendations[:k], vocabulary, alpha=alpha
+    )

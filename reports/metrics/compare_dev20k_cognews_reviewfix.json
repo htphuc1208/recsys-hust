@@ -1,0 +1,1078 @@
+{
+  "impressions_path": "data/processed/mind_large/dev/impressions",
+  "evaluated_impressions": 20000,
+  "eval_time_seconds": 187.02,
+  "reference": "content_pop_exp05b",
+  "bootstrap": {
+    "unit": "user",
+    "num_resamples": 1000,
+    "confidence_level": 0.95,
+    "seed": 42
+  },
+  "slices": {
+    "overall": {
+      "count": 20000,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.393497,
+          "Recall@10": 0.637302,
+          "MRR@10": 0.338253,
+          "AUC": 0.624413,
+          "MRR": 0.306693
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.379658,
+          "Recall@10": 0.630373,
+          "MRR@10": 0.320519,
+          "AUC": 0.617881,
+          "MRR": 0.293435
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.390625,
+          "Recall@10": 0.640783,
+          "MRR@10": 0.333435,
+          "AUC": 0.618701,
+          "MRR": 0.301158
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.393497,
+            "candidate_mean": 0.379658,
+            "delta": -0.013839,
+            "delta_ci": [
+              -0.017454,
+              -0.01028
+            ],
+            "relative_delta_pct": -3.517,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.637302,
+            "candidate_mean": 0.630373,
+            "delta": -0.00693,
+            "delta_ci": [
+              -0.012067,
+              -0.001902
+            ],
+            "relative_delta_pct": -1.087,
+            "p_value": 0.012,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.338253,
+            "candidate_mean": 0.320519,
+            "delta": -0.017734,
+            "delta_ci": [
+              -0.022428,
+              -0.013483
+            ],
+            "relative_delta_pct": -5.243,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.624413,
+            "candidate_mean": 0.617881,
+            "delta": -0.006532,
+            "delta_ci": [
+              -0.010653,
+              -0.002634
+            ],
+            "relative_delta_pct": -1.046,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.306693,
+            "candidate_mean": 0.293434,
+            "delta": -0.013259,
+            "delta_ci": [
+              -0.017087,
+              -0.00943
+            ],
+            "relative_delta_pct": -4.323,
+            "p_value": 0.0,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.393497,
+            "candidate_mean": 0.390625,
+            "delta": -0.002872,
+            "delta_ci": [
+              -0.006181,
+              0.000773
+            ],
+            "relative_delta_pct": -0.73,
+            "p_value": 0.108,
+            "significant": false
+          },
+          "Recall@10": {
+            "reference_mean": 0.637302,
+            "candidate_mean": 0.640783,
+            "delta": 0.003481,
+            "delta_ci": [
+              -0.001707,
+              0.008213
+            ],
+            "relative_delta_pct": 0.546,
+            "p_value": 0.182,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.338253,
+            "candidate_mean": 0.333435,
+            "delta": -0.004818,
+            "delta_ci": [
+              -0.009031,
+              -0.00032
+            ],
+            "relative_delta_pct": -1.424,
+            "p_value": 0.036,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.624413,
+            "candidate_mean": 0.618701,
+            "delta": -0.005712,
+            "delta_ci": [
+              -0.009533,
+              -0.001772
+            ],
+            "relative_delta_pct": -0.915,
+            "p_value": 0.006,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.306693,
+            "candidate_mean": 0.301158,
+            "delta": -0.005535,
+            "delta_ci": [
+              -0.008954,
+              -0.001642
+            ],
+            "relative_delta_pct": -1.805,
+            "p_value": 0.008,
+            "significant": true
+          }
+        }
+      }
+    },
+    "cold_user": {
+      "count": 5048,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.387891,
+          "Recall@10": 0.636688,
+          "MRR@10": 0.323324,
+          "AUC": 0.58227,
+          "MRR": 0.309798
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.384284,
+          "Recall@10": 0.637911,
+          "MRR@10": 0.31782,
+          "AUC": 0.588247,
+          "MRR": 0.305357
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.389728,
+          "Recall@10": 0.642186,
+          "MRR@10": 0.324257,
+          "AUC": 0.578946,
+          "MRR": 0.309176
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.387891,
+            "candidate_mean": 0.384284,
+            "delta": -0.003607,
+            "delta_ci": [
+              -0.010115,
+              0.002974
+            ],
+            "relative_delta_pct": -0.93,
+            "p_value": 0.264,
+            "significant": false
+          },
+          "Recall@10": {
+            "reference_mean": 0.636688,
+            "candidate_mean": 0.637911,
+            "delta": 0.001223,
+            "delta_ci": [
+              -0.009421,
+              0.01159
+            ],
+            "relative_delta_pct": 0.192,
+            "p_value": 0.874,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.323324,
+            "candidate_mean": 0.31782,
+            "delta": -0.005505,
+            "delta_ci": [
+              -0.013823,
+              0.002305
+            ],
+            "relative_delta_pct": -1.703,
+            "p_value": 0.15,
+            "significant": false
+          },
+          "AUC": {
+            "reference_mean": 0.58227,
+            "candidate_mean": 0.588247,
+            "delta": 0.005977,
+            "delta_ci": [
+              -0.00211,
+              0.014015
+            ],
+            "relative_delta_pct": 1.027,
+            "p_value": 0.136,
+            "significant": false
+          },
+          "MRR": {
+            "reference_mean": 0.309798,
+            "candidate_mean": 0.305357,
+            "delta": -0.004441,
+            "delta_ci": [
+              -0.011615,
+              0.002436
+            ],
+            "relative_delta_pct": -1.433,
+            "p_value": 0.176,
+            "significant": false
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.387891,
+            "candidate_mean": 0.389728,
+            "delta": 0.001838,
+            "delta_ci": [
+              -0.005505,
+              0.008799
+            ],
+            "relative_delta_pct": 0.474,
+            "p_value": 0.664,
+            "significant": false
+          },
+          "Recall@10": {
+            "reference_mean": 0.636688,
+            "candidate_mean": 0.642186,
+            "delta": 0.005498,
+            "delta_ci": [
+              -0.004825,
+              0.015959
+            ],
+            "relative_delta_pct": 0.863,
+            "p_value": 0.34,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.323324,
+            "candidate_mean": 0.324257,
+            "delta": 0.000933,
+            "delta_ci": [
+              -0.008018,
+              0.008785
+            ],
+            "relative_delta_pct": 0.288,
+            "p_value": 0.854,
+            "significant": false
+          },
+          "AUC": {
+            "reference_mean": 0.58227,
+            "candidate_mean": 0.578946,
+            "delta": -0.003324,
+            "delta_ci": [
+              -0.011693,
+              0.00568
+            ],
+            "relative_delta_pct": -0.571,
+            "p_value": 0.436,
+            "significant": false
+          },
+          "MRR": {
+            "reference_mean": 0.309798,
+            "candidate_mean": 0.309176,
+            "delta": -0.000622,
+            "delta_ci": [
+              -0.008347,
+              0.006008
+            ],
+            "relative_delta_pct": -0.201,
+            "p_value": 0.828,
+            "significant": false
+          }
+        }
+      }
+    },
+    "warm_user": {
+      "count": 14952,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.395389,
+          "Recall@10": 0.63751,
+          "MRR@10": 0.343293,
+          "AUC": 0.638641,
+          "MRR": 0.305645
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.378096,
+          "Recall@10": 0.627828,
+          "MRR@10": 0.32143,
+          "AUC": 0.627886,
+          "MRR": 0.289409
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.390928,
+          "Recall@10": 0.64031,
+          "MRR@10": 0.336533,
+          "AUC": 0.632122,
+          "MRR": 0.298452
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.395389,
+            "candidate_mean": 0.378096,
+            "delta": -0.017293,
+            "delta_ci": [
+              -0.021494,
+              -0.013172
+            ],
+            "relative_delta_pct": -4.374,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.63751,
+            "candidate_mean": 0.627828,
+            "delta": -0.009682,
+            "delta_ci": [
+              -0.015807,
+              -0.003725
+            ],
+            "relative_delta_pct": -1.519,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.343293,
+            "candidate_mean": 0.32143,
+            "delta": -0.021863,
+            "delta_ci": [
+              -0.026963,
+              -0.016717
+            ],
+            "relative_delta_pct": -6.369,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.638641,
+            "candidate_mean": 0.627886,
+            "delta": -0.010755,
+            "delta_ci": [
+              -0.015183,
+              -0.006125
+            ],
+            "relative_delta_pct": -1.684,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.305645,
+            "candidate_mean": 0.289409,
+            "delta": -0.016236,
+            "delta_ci": [
+              -0.020632,
+              -0.012063
+            ],
+            "relative_delta_pct": -5.312,
+            "p_value": 0.0,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.395389,
+            "candidate_mean": 0.390928,
+            "delta": -0.004461,
+            "delta_ci": [
+              -0.008703,
+              -0.000434
+            ],
+            "relative_delta_pct": -1.128,
+            "p_value": 0.032,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.63751,
+            "candidate_mean": 0.64031,
+            "delta": 0.0028,
+            "delta_ci": [
+              -0.00333,
+              0.008599
+            ],
+            "relative_delta_pct": 0.439,
+            "p_value": 0.366,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.343293,
+            "candidate_mean": 0.336533,
+            "delta": -0.00676,
+            "delta_ci": [
+              -0.011869,
+              -0.001716
+            ],
+            "relative_delta_pct": -1.969,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.638641,
+            "candidate_mean": 0.632122,
+            "delta": -0.006519,
+            "delta_ci": [
+              -0.010858,
+              -0.002465
+            ],
+            "relative_delta_pct": -1.021,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.305645,
+            "candidate_mean": 0.298452,
+            "delta": -0.007193,
+            "delta_ci": [
+              -0.011484,
+              -0.00337
+            ],
+            "relative_delta_pct": -2.354,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "empty_history": {
+      "count": 547,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.317318,
+          "Recall@10": 0.5651,
+          "MRR@10": 0.25383,
+          "AUC": 0.537891,
+          "MRR": 0.241004
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.288551,
+          "Recall@10": 0.538973,
+          "MRR@10": 0.225723,
+          "AUC": 0.503804,
+          "MRR": 0.213993
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.321513,
+          "Recall@10": 0.553846,
+          "MRR@10": 0.263556,
+          "AUC": 0.530193,
+          "MRR": 0.249863
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.317318,
+            "candidate_mean": 0.288551,
+            "delta": -0.028766,
+            "delta_ci": [
+              -0.053044,
+              -0.004526
+            ],
+            "relative_delta_pct": -9.065,
+            "p_value": 0.014,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.5651,
+            "candidate_mean": 0.538973,
+            "delta": -0.026127,
+            "delta_ci": [
+              -0.063399,
+              0.007065
+            ],
+            "relative_delta_pct": -4.623,
+            "p_value": 0.124,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.25383,
+            "candidate_mean": 0.225723,
+            "delta": -0.028107,
+            "delta_ci": [
+              -0.057382,
+              0.000471
+            ],
+            "relative_delta_pct": -11.073,
+            "p_value": 0.054,
+            "significant": false
+          },
+          "AUC": {
+            "reference_mean": 0.537891,
+            "candidate_mean": 0.503804,
+            "delta": -0.034087,
+            "delta_ci": [
+              -0.058,
+              -0.010336
+            ],
+            "relative_delta_pct": -6.337,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.241004,
+            "candidate_mean": 0.213993,
+            "delta": -0.02701,
+            "delta_ci": [
+              -0.051122,
+              -0.003555
+            ],
+            "relative_delta_pct": -11.207,
+            "p_value": 0.024,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.317318,
+            "candidate_mean": 0.321513,
+            "delta": 0.004195,
+            "delta_ci": [
+              -0.023498,
+              0.031611
+            ],
+            "relative_delta_pct": 1.322,
+            "p_value": 0.768,
+            "significant": false
+          },
+          "Recall@10": {
+            "reference_mean": 0.5651,
+            "candidate_mean": 0.553846,
+            "delta": -0.011253,
+            "delta_ci": [
+              -0.051204,
+              0.029822
+            ],
+            "relative_delta_pct": -1.991,
+            "p_value": 0.61,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.25383,
+            "candidate_mean": 0.263556,
+            "delta": 0.009726,
+            "delta_ci": [
+              -0.018863,
+              0.039575
+            ],
+            "relative_delta_pct": 3.832,
+            "p_value": 0.556,
+            "significant": false
+          },
+          "AUC": {
+            "reference_mean": 0.537891,
+            "candidate_mean": 0.530193,
+            "delta": -0.007698,
+            "delta_ci": [
+              -0.041912,
+              0.026625
+            ],
+            "relative_delta_pct": -1.431,
+            "p_value": 0.686,
+            "significant": false
+          },
+          "MRR": {
+            "reference_mean": 0.241004,
+            "candidate_mean": 0.249863,
+            "delta": 0.008859,
+            "delta_ci": [
+              -0.015969,
+              0.033406
+            ],
+            "relative_delta_pct": 3.676,
+            "p_value": 0.476,
+            "significant": false
+          }
+        }
+      }
+    },
+    "impression_with_cold_item": {
+      "count": 12187,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.355827,
+          "Recall@10": 0.593179,
+          "MRR@10": 0.305035,
+          "AUC": 0.625992,
+          "MRR": 0.2713
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.349051,
+          "Recall@10": 0.587904,
+          "MRR@10": 0.295862,
+          "AUC": 0.625938,
+          "MRR": 0.266616
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.360736,
+          "Recall@10": 0.602832,
+          "MRR@10": 0.308243,
+          "AUC": 0.631804,
+          "MRR": 0.27353
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.355827,
+            "candidate_mean": 0.349051,
+            "delta": -0.006776,
+            "delta_ci": [
+              -0.011342,
+              -0.002317
+            ],
+            "relative_delta_pct": -1.904,
+            "p_value": 0.006,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.593179,
+            "candidate_mean": 0.587904,
+            "delta": -0.005275,
+            "delta_ci": [
+              -0.011796,
+              0.001693
+            ],
+            "relative_delta_pct": -0.889,
+            "p_value": 0.132,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.305035,
+            "candidate_mean": 0.295862,
+            "delta": -0.009173,
+            "delta_ci": [
+              -0.014991,
+              -0.003707
+            ],
+            "relative_delta_pct": -3.007,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.625992,
+            "candidate_mean": 0.625938,
+            "delta": -5.4e-05,
+            "delta_ci": [
+              -0.004911,
+              0.004708
+            ],
+            "relative_delta_pct": -0.009,
+            "p_value": 0.956,
+            "significant": false
+          },
+          "MRR": {
+            "reference_mean": 0.2713,
+            "candidate_mean": 0.266616,
+            "delta": -0.004684,
+            "delta_ci": [
+              -0.009365,
+              -0.000274
+            ],
+            "relative_delta_pct": -1.726,
+            "p_value": 0.036,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.355827,
+            "candidate_mean": 0.360736,
+            "delta": 0.004909,
+            "delta_ci": [
+              1.2e-05,
+              0.009566
+            ],
+            "relative_delta_pct": 1.38,
+            "p_value": 0.05,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.593179,
+            "candidate_mean": 0.602832,
+            "delta": 0.009653,
+            "delta_ci": [
+              0.002928,
+              0.01652
+            ],
+            "relative_delta_pct": 1.627,
+            "p_value": 0.002,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.305035,
+            "candidate_mean": 0.308243,
+            "delta": 0.003209,
+            "delta_ci": [
+              -0.002809,
+              0.008669
+            ],
+            "relative_delta_pct": 1.052,
+            "p_value": 0.31,
+            "significant": false
+          },
+          "AUC": {
+            "reference_mean": 0.625992,
+            "candidate_mean": 0.631803,
+            "delta": 0.005811,
+            "delta_ci": [
+              0.000735,
+              0.010733
+            ],
+            "relative_delta_pct": 0.928,
+            "p_value": 0.026,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.2713,
+            "candidate_mean": 0.27353,
+            "delta": 0.00223,
+            "delta_ci": [
+              -0.002652,
+              0.006846
+            ],
+            "relative_delta_pct": 0.822,
+            "p_value": 0.394,
+            "significant": false
+          }
+        }
+      }
+    },
+    "catalog_cold_item": {
+      "count": 2454,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.49583,
+          "Recall@10": 0.75944,
+          "MRR@10": 0.416088,
+          "AUC": 0.744458,
+          "MRR": 0.41701
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.397278,
+          "Recall@10": 0.668534,
+          "MRR@10": 0.315747,
+          "AUC": 0.618081,
+          "MRR": 0.321743
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.368817,
+          "Recall@10": 0.654578,
+          "MRR@10": 0.282213,
+          "AUC": 0.603614,
+          "MRR": 0.290127
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.49583,
+            "candidate_mean": 0.397278,
+            "delta": -0.098552,
+            "delta_ci": [
+              -0.108665,
+              -0.088147
+            ],
+            "relative_delta_pct": -19.876,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.75944,
+            "candidate_mean": 0.668534,
+            "delta": -0.090906,
+            "delta_ci": [
+              -0.10488,
+              -0.076866
+            ],
+            "relative_delta_pct": -11.97,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.416088,
+            "candidate_mean": 0.315747,
+            "delta": -0.100341,
+            "delta_ci": [
+              -0.112667,
+              -0.088734
+            ],
+            "relative_delta_pct": -24.115,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.744458,
+            "candidate_mean": 0.618081,
+            "delta": -0.126377,
+            "delta_ci": [
+              -0.13826,
+              -0.115703
+            ],
+            "relative_delta_pct": -16.976,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.41701,
+            "candidate_mean": 0.321743,
+            "delta": -0.095267,
+            "delta_ci": [
+              -0.10688,
+              -0.084388
+            ],
+            "relative_delta_pct": -22.845,
+            "p_value": 0.0,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.49583,
+            "candidate_mean": 0.368817,
+            "delta": -0.127013,
+            "delta_ci": [
+              -0.1367,
+              -0.116336
+            ],
+            "relative_delta_pct": -25.616,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.75944,
+            "candidate_mean": 0.654578,
+            "delta": -0.104863,
+            "delta_ci": [
+              -0.118898,
+              -0.091612
+            ],
+            "relative_delta_pct": -13.808,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.416088,
+            "candidate_mean": 0.282213,
+            "delta": -0.133876,
+            "delta_ci": [
+              -0.145485,
+              -0.121477
+            ],
+            "relative_delta_pct": -32.175,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.744458,
+            "candidate_mean": 0.603614,
+            "delta": -0.140844,
+            "delta_ci": [
+              -0.152207,
+              -0.130056
+            ],
+            "relative_delta_pct": -18.919,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.41701,
+            "candidate_mean": 0.290127,
+            "delta": -0.126883,
+            "delta_ci": [
+              -0.137685,
+              -0.115239
+            ],
+            "relative_delta_pct": -30.427,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    },
+    "catalog_warm_item": {
+      "count": 18542,
+      "means": {
+        "content_pop_exp05b": {
+          "NDCG@10": 0.371133,
+          "Recall@10": 0.615834,
+          "MRR@10": 0.314855,
+          "AUC": 0.610832,
+          "MRR": 0.287871
+        },
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": 0.366753,
+          "Recall@10": 0.61591,
+          "MRR@10": 0.307749,
+          "AUC": 0.616518,
+          "MRR": 0.283644
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": 0.382223,
+          "Recall@10": 0.628988,
+          "MRR@10": 0.32601,
+          "AUC": 0.619868,
+          "MRR": 0.29594
+        }
+      },
+      "vs_reference": {
+        "cognews_cpu_old_exp13s2": {
+          "NDCG@10": {
+            "reference_mean": 0.371133,
+            "candidate_mean": 0.366753,
+            "delta": -0.004379,
+            "delta_ci": [
+              -0.008381,
+              -0.000717
+            ],
+            "relative_delta_pct": -1.18,
+            "p_value": 0.024,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.615834,
+            "candidate_mean": 0.61591,
+            "delta": 7.6e-05,
+            "delta_ci": [
+              -0.004938,
+              0.005376
+            ],
+            "relative_delta_pct": 0.012,
+            "p_value": 0.986,
+            "significant": false
+          },
+          "MRR@10": {
+            "reference_mean": 0.314855,
+            "candidate_mean": 0.307749,
+            "delta": -0.007105,
+            "delta_ci": [
+              -0.011845,
+              -0.00277
+            ],
+            "relative_delta_pct": -2.257,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.610832,
+            "candidate_mean": 0.616518,
+            "delta": 0.005686,
+            "delta_ci": [
+              0.001404,
+              0.009835
+            ],
+            "relative_delta_pct": 0.931,
+            "p_value": 0.008,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.287871,
+            "candidate_mean": 0.283644,
+            "delta": -0.004228,
+            "delta_ci": [
+              -0.008284,
+              -0.000551
+            ],
+            "relative_delta_pct": -1.469,
+            "p_value": 0.03,
+            "significant": true
+          }
+        },
+        "cognews_cpu_reviewfix_exp13s3": {
+          "NDCG@10": {
+            "reference_mean": 0.371133,
+            "candidate_mean": 0.382223,
+            "delta": 0.011091,
+            "delta_ci": [
+              0.007468,
+              0.014636
+            ],
+            "relative_delta_pct": 2.988,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "Recall@10": {
+            "reference_mean": 0.615834,
+            "candidate_mean": 0.628988,
+            "delta": 0.013155,
+            "delta_ci": [
+              0.007461,
+              0.018518
+            ],
+            "relative_delta_pct": 2.136,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR@10": {
+            "reference_mean": 0.314855,
+            "candidate_mean": 0.32601,
+            "delta": 0.011155,
+            "delta_ci": [
+              0.006964,
+              0.015512
+            ],
+            "relative_delta_pct": 3.543,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "AUC": {
+            "reference_mean": 0.610832,
+            "candidate_mean": 0.619868,
+            "delta": 0.009035,
+            "delta_ci": [
+              0.005231,
+              0.013046
+            ],
+            "relative_delta_pct": 1.479,
+            "p_value": 0.0,
+            "significant": true
+          },
+          "MRR": {
+            "reference_mean": 0.287871,
+            "candidate_mean": 0.29594,
+            "delta": 0.008069,
+            "delta_ci": [
+              0.004312,
+              0.01171
+            ],
+            "relative_delta_pct": 2.803,
+            "p_value": 0.0,
+            "significant": true
+          }
+        }
+      }
+    }
+  }
+}

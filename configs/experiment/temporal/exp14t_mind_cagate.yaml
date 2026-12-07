@@ -1,0 +1,43 @@
+# CA-Gate (Cold-Aware reliability gating) — temporal protocol:
+# branches frozen & fit on Sub-Train (09-13/11), gate trained on Temporal Val (14/11),
+# Dev (15/11) is the untouched offline test. A popularity prior branch is added from
+# Sub-Train clicks. Add a "cog_news" branch here once the GPU checkpoint exists.
+experiment_name: "exp14t_mind_cagate"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/temporal/subtrain/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+model:
+  name: "ca_gate"
+  branch_checkpoints:
+    content: "artifacts/checkpoints/exp05t_mind_content_subtrain_content_based.pkl"
+    cf: "artifacts/checkpoints/exp04t_mind_bpr_subtrain_bpr.pkl"
+    seq: "artifacts/checkpoints/exp05_mind_sasrec_sasrec.pkl"
+  include_popularity_prior: true
+  gate_impressions: "data/processed/mind_large/temporal/val/impressions"
+  gate_sample_size: 50000
+  gate_epochs: 6
+  gate_learning_rate: 0.002
+  gate_batch_impressions: 256
+  hidden_dim: 64
+  dropout: 0.1
+  device: "cpu"
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  eval_batch_size: 10000
+  metrics: ["ndcg", "recall", "hit_rate", "mrr", "coverage", "gini"]
+  slices: ["overall", "cold_item", "warm_item", "cold_user", "warm_user", "head_item", "long_tail_item", "zero_click_item", "catalog_cold_item", "catalog_warm_item"]
+  item_slicing:
+    head_fraction: 0.20
+  bootstrap:
+    enabled: true
+    num_resamples: 1000
+    confidence_level: 0.95
+    unit: "user"
+    seed: 42
+    batch_size: 32

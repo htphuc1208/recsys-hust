@@ -360,3 +360,80 @@ def test_test_sample_validate_only_uses_partial_validator(tmp_path, monkeypatch,
     )
     cli.main()
     assert '"partial": true' in capsys.readouterr().out
+
+
+class CountingModel(DummyModel):
+    def __init__(self):
+        self.calls = 0
+
+    def predict(self, user_ids, item_ids, **kwargs):
+        self.calls += 1
+        return super().predict(user_ids, item_ids, **kwargs)
+
+
+def _resume_setup(tmp_path, monkeypatch, partial: bytes):
+    monkeypatch.setattr(runner, "iter_impressions", FakeDataset(ROWS))
+    monkeypatch.setattr(validate, "iter_impressions", FakeDataset(ROWS))
+    cfg = tmp_path / "conf.yaml"
+    cfg.write_text("experiment_name: xx\nmodel: {name: bpr}\n", encoding="utf-8")
+    raw = tmp_path / "test_behaviors.tsv"
+    raw.write_text("24481\tU1\tT\t\tN1 N2 N3 N4\n24482\tU2\tT\t\tN8 N9\n", encoding="utf-8")
+    target = tmp_path / "out"
+    target.mkdir()
+    (target / "prediction.txt.part").write_bytes(partial)
+    return cfg, raw, target
+
+
+def test_resume_reuses_intact_lines_and_drops_a_zero_filled_tail(tmp_path, monkeypatch):
+    # An unclean shutdown left line 1 intact and a torn, zero-filled line 2.
+    cfg, raw, target = _resume_setup(
+        tmp_path, monkeypatch, b"24481 [4,1,3,2]\n24482 [2" + b"\x00" * 64
+    )
+    model = CountingModel()
+    manifest = runner.run_submission(
+        config_path=cfg, model=model, output_dir=target, raw_behaviors=raw, resume=True
+    )
+    assert (target / "prediction.txt").read_text(encoding="utf-8") == (
+        "24481 [4,1,3,2]\n24482 [2,1]\n"
+    )
+    assert model.calls == 1  # only the impression the interrupted run did not finish
+    assert manifest["resumed_impressions"] == 1
+    assert manifest["submission_ready"] is True
+    assert manifest["validation"]["impressions"] == 2
+
+
+def test_resume_of_a_complete_part_file_runs_no_inference(tmp_path, monkeypatch):
+    cfg, raw, target = _resume_setup(tmp_path, monkeypatch, b"24481 [4,1,3,2]\n24482 [2,1]\n")
+    model = CountingModel()
+    manifest = runner.run_submission(
+        config_path=cfg, model=model, output_dir=target, raw_behaviors=raw, resume=True
+    )
+    assert model.calls == 0
+    assert manifest["resumed_impressions"] == 2
+    assert manifest["unknown_candidates"] == 1  # still counted for reused lines
+    assert manifest["validation"]["impressions"] == 2
+
+
+@pytest.mark.parametrize(
+    "partial",
+    [
+        b"99999 [4,1,3,2]\n",  # another input's impression
+        b"24481 [2,1]\n",  # right impression, wrong number of candidates
+        b"24481 [4,1,3,2]\n24482 [2,1]\n24483 [1]\n",  # more lines than the input
+    ],
+)
+def test_resume_rejects_a_part_file_that_does_not_match_the_input(tmp_path, monkeypatch, partial):
+    cfg, raw, target = _resume_setup(tmp_path, monkeypatch, partial)
+    with pytest.raises(ValueError, match="Không resume được"):
+        runner.run_submission(
+            config_path=cfg, model=DummyModel(), output_dir=target, raw_behaviors=raw, resume=True
+        )
+    assert not (target / "prediction.txt").exists()
+
+
+def test_without_resume_a_part_file_is_recomputed(tmp_path, monkeypatch):
+    cfg, raw, target = _resume_setup(tmp_path, monkeypatch, b"24481 [1,2,3,4]\n")
+    model = CountingModel()
+    runner.run_submission(config_path=cfg, model=model, output_dir=target, raw_behaviors=raw)
+    assert model.calls == 2
+    assert (target / "prediction.txt").read_text(encoding="utf-8").startswith("24481 [4,1,3,2]\n")

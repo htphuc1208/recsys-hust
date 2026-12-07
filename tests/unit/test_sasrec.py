@@ -119,3 +119,61 @@ def test_sasrec_registry():
     model = get_model("sasrec", embedding_dim=16)
     assert isinstance(model, SASRecRecommender)
     assert model.embedding_dim == 16
+
+
+def _write_impressions(path: Path) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    path.mkdir(parents=True)
+    rows = {
+        "history_item_idxs": [[0, 1, 2], [], [3, 1], [0] * 80],
+        "candidate_item_idxs": [[4, 5, 6], [4, 5], [5, 6], [6, 4]],
+        "labels": [[1, 0, 1], [1, 0], [0, 0], [1, 0]],
+    }
+    table = pa.table(
+        {
+            "history_item_idxs": pa.array(rows["history_item_idxs"], pa.list_(pa.int64())),
+            "candidate_item_idxs": pa.array(rows["candidate_item_idxs"], pa.list_(pa.int64())),
+            "labels": pa.array(rows["labels"], pa.list_(pa.int8())),
+        }
+    )
+    pq.write_table(table, path / "part-00000.parquet")
+
+
+def test_sasrec_triplets_are_vectorized_and_leakage_free(tmp_path: Path):
+    import pyarrow.dataset as ds
+
+    _write_impressions(tmp_path / "imp")
+    model = SASRecRecommender(
+        item_col="candidate_item_idxs", label_col="labels", max_seq_len=4, num_items=8
+    )
+    batch = next(ds.dataset(str(tmp_path / "imp"), format="parquet").to_batches())
+    seqs, pos, neg = model._triplets_from_batch(batch, np.random.default_rng(0))
+    # Row 1 has empty history -> skipped; row 2 has no click; row 3 history truncated to 4.
+    assert pos.tolist() == [4, 6, 6]
+    assert seqs[0].tolist() == [0, 1, 2, 8]
+    assert seqs[2].tolist() == [0, 0, 0, 0]
+    assert neg[0] == 5 and neg[1] == 5 and neg[2] == 4  # negatives from same impression
+
+
+def test_sasrec_fit_from_path_masks_unobserved_items(tmp_path: Path):
+    _write_impressions(tmp_path / "imp")
+    model = SASRecRecommender(
+        item_col="candidate_item_idxs",
+        label_col="labels",
+        embedding_dim=8,
+        max_seq_len=4,
+        num_blocks=1,
+        num_heads=1,
+        epochs=2,
+        batch_size=2,
+        num_items=10,
+        device="cpu",
+    )
+    model.fit_from_path(tmp_path / "imp")
+    assert model.is_fitted and len(model.train_losses) == 2
+    assert model.observed_item_mask[:7].all() and not model.observed_item_mask[7:].any()
+    assert model.popular_items_fallback[:2] == [4, 6]
+    scores = model.predict(None, np.array([4, 9]), history_item_idxs=[0, 1])
+    assert scores[1] == 0.0

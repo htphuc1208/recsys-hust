@@ -31,3 +31,18 @@ rank_timeout_ms: 100
 rerank_limit: 100
 rank_workers: 8
 
+# Whole-request budget and admission control (audit fix #5).
+request_deadline_ms: 150
+rank_max_inflight: 16
+
+# Online responsible re-ranking; weights selected on Temporal Val
+# (reports/reranking/uap3_pareto_val.md). Requests opt in with "diversify": true.
+reranking:
+  enabled: true
+  default_on: false
+  method: ua_p3
+  relevance: 0.80
+  diversity: 0.15
+  long_tail: 0.05
+  calibration: 0.05
+  pool_size: 50

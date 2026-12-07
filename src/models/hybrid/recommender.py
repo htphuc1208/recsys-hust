@@ -16,23 +16,15 @@ from src.common.seed import set_seed
 from src.models.base import BaseRecommender
 from src.models.baselines.popularity import PopularityRecommender
 from src.models.bpr import BPRRecommender
+from src.models.hybrid.fusion import (
+    branch_signal_mask,
+    masked_standardize,
+    renormalize_weights,
+)
 from src.models.hybrid.gating import AdaptiveGatingNetwork
 from src.models.sequential.recommender import SASRecRecommender
 
 HybridMode = Literal["adaptive", "static", "no_cf", "no_seq", "no_content"]
-
-
-def _standardize_scores(scores: np.ndarray) -> np.ndarray:
-    """Normalize score distribution to standard scale (mean 0, std 1) for fair fusion."""
-    if len(scores) <= 1:
-        return scores
-    std = float(np.std(scores))
-    if std > 1e-6:
-        return (scores - np.mean(scores)) / std
-    spread = float(np.max(scores) - np.min(scores))
-    if spread > 1e-6:
-        return (scores - np.min(scores)) / spread
-    return scores
 
 
 class AdaptiveGatingHybrid(BaseRecommender):
@@ -59,10 +51,24 @@ class AdaptiveGatingHybrid(BaseRecommender):
         content_params: dict[str, Any] | None = None,
         seed: int = 42,
         device: str | None = None,
+        gate_impressions: str | Path | None = None,
+        gate_sample_size: int | None = 50_000,
+        gate_epochs: int = 3,
+        gate_learning_rate: float = 1e-3,
+        gate_batch_impressions: int = 256,
         **kwargs: Any,
     ):
         super().__init__(**kwargs)
         self.mode: HybridMode = mode
+        # Gate is trained only when held-out (temporal-val) impressions are provided;
+        # until then adaptive mode falls back to static weights instead of random Xavier.
+        self.gate_impressions = str(gate_impressions) if gate_impressions else None
+        self.gate_sample_size = gate_sample_size
+        self.gate_epochs = gate_epochs
+        self.gate_learning_rate = gate_learning_rate
+        self.gate_batch_impressions = gate_batch_impressions
+        self.gate_trained = False
+        self.gate_training_summary: dict[str, Any] = {}
         self.embedding_dim = embedding_dim
         self.static_weights = static_weights
         self.normalize_branch_scores = normalize_branch_scores
@@ -155,6 +161,10 @@ class AdaptiveGatingHybrid(BaseRecommender):
             self.item_factors = self.cf_model.item_factors
 
         self.is_fitted = True
+
+        # 4. Actually train the gating network on held-out impressions (bug #1 of the audit).
+        if self.mode == "adaptive" and getattr(self, "gate_impressions", None):
+            self.fit_gate(self.gate_impressions)
         return self
 
     def predict(
@@ -173,83 +183,231 @@ class AdaptiveGatingHybrid(BaseRecommender):
         if n_candidates == 0:
             return np.array([], dtype=float)
 
-        # 1. Predict scores across the 3 branches
-        s_cf = self.cf_model.predict(
-            user_ids, candidates, history_item_idxs=history_item_idxs, **kwargs
-        )
-        s_seq = self.seq_model.predict(
-            user_ids, candidates, history_item_idxs=history_item_idxs, **kwargs
-        )
-        s_content = self.content_model.predict(
-            user_ids, candidates, history_item_idxs=history_item_idxs, **kwargs
-        )
+        user_idx = self._first_user(user_ids)
+        z_scores, available = self._branch_scores(user_ids, candidates, history_item_idxs, kwargs)
+        weights = self._branch_weights(user_idx, candidates, history_item_idxs, available)
+        return (weights * z_scores).sum(axis=1)
 
-        # 2. Standardize raw scores so weights operate on commensurate scales
-        if self.normalize_branch_scores:
-            s_cf = _standardize_scores(s_cf)
-            s_seq = _standardize_scores(s_seq)
-            s_content = _standardize_scores(s_content)
+    # ------------------------------------------------------------------
+    # Fusion internals
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _first_user(user_ids: np.ndarray | None) -> int | None:
+        if user_ids is None:
+            return None
+        arr = np.asarray(user_ids).reshape(-1)
+        return int(arr[0]) if arr.size else None
 
-        # 3. Compute branch weights
-        if self.mode == "static":
-            w = np.array(self.static_weights, dtype=float)
-            w = w / np.sum(w)
-            return w[0] * s_cf + w[1] * s_seq + w[2] * s_content
+    def _branches(self) -> tuple[BaseRecommender, BaseRecommender, BaseRecommender]:
+        return self.cf_model, self.seq_model, self.content_model
 
-        if self.mode in ("no_cf", "no_seq", "no_content"):
-            mask = self._get_branch_mask().cpu().numpy()
-            w = np.array(self.static_weights, dtype=float) * mask
-            total = np.sum(w)
-            w = w / total if total > 0 else np.array([0.33, 0.33, 0.33])
-            return w[0] * s_cf + w[1] * s_seq + w[2] * s_content
+    def _branch_scores(
+        self,
+        user_ids: np.ndarray | None,
+        candidates: np.ndarray,
+        history_item_idxs: Any,
+        kwargs: dict[str, Any],
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return (N, 3) fused-ready branch scores and the (N, 3) signal-availability mask."""
+        user_idx = self._first_user(user_ids)
+        branch_mask = self._get_branch_mask().cpu().numpy()
+        normalize = getattr(self, "normalize_branch_scores", True)
+        scores = np.zeros((candidates.size, 3), dtype=np.float64)
+        available = np.zeros((candidates.size, 3), dtype=bool)
+        for column, model in enumerate(self._branches()):
+            if not branch_mask[column]:
+                continue
+            raw = np.asarray(
+                model.predict(user_ids, candidates, history_item_idxs=history_item_idxs, **kwargs),
+                dtype=np.float64,
+            ).reshape(-1)
+            signal = branch_signal_mask(model, user_idx, candidates, history_item_idxs)
+            available[:, column] = signal
+            if normalize:
+                scores[:, column] = masked_standardize(raw, signal)
+            else:
+                scores[:, column] = np.where(signal, raw, 0.0)
+        return scores, available
 
-        # 4. Adaptive Mode: compute gating weights via AdaptiveGatingNetwork
+    def _static_weight_vector(self) -> np.ndarray:
+        weights = np.asarray(self.static_weights, dtype=np.float64)
+        weights = weights * self._get_branch_mask().cpu().numpy()
+        return weights / weights.sum() if weights.sum() > 0 else np.full(3, 1.0 / 3.0)
+
+    def _gate_inputs(
+        self, user_idx: int | None, candidates: np.ndarray, history_item_idxs: Any
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """User/candidate representations consumed by the gating MLP."""
         user_repr = None
         if hasattr(self.seq_model, "encode_history") and history_item_idxs:
             user_repr = self.seq_model.encode_history(history_item_idxs)
         elif (
-            hasattr(self.cf_model, "user_factors")
-            and self.cf_model.user_factors is not None
-            and user_ids is not None
-            and len(user_ids) > 0
+            getattr(self.cf_model, "user_factors", None) is not None
+            and user_idx is not None
+            and 0 <= user_idx < len(self.cf_model.user_factors)
         ):
-            u = int(user_ids[0]) if np.asarray(user_ids).ndim > 0 else int(user_ids)
-            if 0 <= u < len(self.cf_model.user_factors):
-                user_repr = self.cf_model.user_factors[u]
-
+            user_repr = self.cf_model.user_factors[user_idx]
         if user_repr is None:
             user_repr = np.zeros(self.embedding_dim, dtype=np.float32)
 
-        # Retrieve candidate representations
-        item_repr = None
-        if hasattr(self.seq_model, "item_factors") and self.seq_model.item_factors is not None:
-            factors = self.seq_model.item_factors
-            valid_mask = (candidates >= 0) & (candidates < len(factors))
-            item_repr = np.zeros((n_candidates, self.embedding_dim), dtype=np.float32)
-            item_repr[valid_mask] = factors[candidates[valid_mask]]
-        elif hasattr(self.cf_model, "item_factors") and self.cf_model.item_factors is not None:
-            factors = self.cf_model.item_factors
-            valid_mask = (candidates >= 0) & (candidates < len(factors))
-            item_repr = np.zeros((n_candidates, self.embedding_dim), dtype=np.float32)
-            item_repr[valid_mask] = factors[candidates[valid_mask]]
+        item_repr = np.zeros((candidates.size, self.embedding_dim), dtype=np.float32)
+        for source in (self.seq_model, self.cf_model):
+            factors = getattr(source, "item_factors", None)
+            if factors is None:
+                continue
+            valid = (candidates >= 0) & (candidates < len(factors))
+            observed = getattr(source, "observed_item_mask", None)
+            if observed is not None and len(observed) == len(factors):
+                valid[valid] &= np.asarray(observed, dtype=bool)[candidates[valid]]
+            item_repr[valid] = factors[candidates[valid]]
+            break
+        return np.asarray(user_repr, dtype=np.float32), item_repr
 
-        if item_repr is None:
-            item_repr = np.zeros((n_candidates, self.embedding_dim), dtype=np.float32)
+    def _branch_weights(
+        self,
+        user_idx: int | None,
+        candidates: np.ndarray,
+        history_item_idxs: Any,
+        available: np.ndarray,
+    ) -> np.ndarray:
+        if self.mode != "adaptive" or not getattr(self, "gate_trained", False):
+            base = np.tile(self._static_weight_vector(), (candidates.size, 1))
+            return renormalize_weights(base, available)
 
-        # Inference through Gating Network
-        self.gating_network.eval()
+        user_repr, item_repr = self._gate_inputs(user_idx, candidates, history_item_idxs)
+        if self.gating_network.training:  # avoid a module walk on every request
+            self.gating_network.eval()
         with torch.no_grad():
-            u_t = torch.from_numpy(user_repr).to(self.device).float()
-            i_t = torch.from_numpy(item_repr).to(self.device).float()
-            mask = self._get_branch_mask().to(self.device)
-            weights = self.gating_network(u_t, i_t, branch_mask=mask).cpu().numpy()
+            weights = self.gating_network(
+                torch.from_numpy(user_repr).to(self.device).float(),
+                torch.from_numpy(item_repr).to(self.device).float(),
+                branch_mask=torch.from_numpy(available).to(self.device),
+            )
+        return renormalize_weights(weights.cpu().numpy(), available)
 
-        w_cf = weights[:, 0]
-        w_seq = weights[:, 1]
-        w_content = weights[:, 2]
+    # ------------------------------------------------------------------
+    # Gate training (listwise softmax over each held-out impression)
+    # ------------------------------------------------------------------
+    def fit_gate(
+        self,
+        impressions_path: str | Path,
+        sample_size: int | None = None,
+        epochs: int | None = None,
+    ) -> dict[str, Any]:
+        """Train the gating MLP with frozen branches on held-out impressions.
 
-        final_scores = w_cf * s_cf + w_seq * s_seq + w_content * s_content
-        return final_scores
+        Loss: multi-positive listwise cross-entropy
+        ``-mean_{pos} log softmax_j(sum_k w_k(u, j) z_k(u, j))`` per impression, where the
+        softmax runs over the impression's candidates and ``w`` is masked by branch signal.
+        """
+        import pyarrow.dataset as ds
+
+        set_seed(self.seed)
+        sample_size = sample_size if sample_size is not None else self.gate_sample_size
+        epochs = epochs if epochs is not None else self.gate_epochs
+        dataset = ds.dataset(str(impressions_path), format="parquet")
+        columns = ["user_idx", "history_item_idxs", "candidate_item_idxs", "labels"]
+
+        user_reprs: list[np.ndarray] = []
+        cand_lists: list[np.ndarray] = []
+        z_lists: list[np.ndarray] = []
+        mask_lists: list[np.ndarray] = []
+        label_lists: list[np.ndarray] = []
+        for batch in dataset.to_batches(columns=columns, batch_size=2048):
+            rows = batch.to_pydict()
+            for i in range(len(rows["user_idx"])):
+                labels = np.asarray(rows["labels"][i] or [], dtype=np.float32)
+                if labels.size < 2 or labels.sum() == 0 or labels.sum() == labels.size:
+                    continue
+                candidates = np.asarray(rows["candidate_item_idxs"][i], dtype=np.int64)
+                history = rows["history_item_idxs"][i] or []
+                user_idx = int(rows["user_idx"][i])
+                users = np.array([user_idx], dtype=np.int64)
+                z, available = self._branch_scores(users, candidates, history, {})
+                user_repr, _ = self._gate_inputs(user_idx, candidates, history)
+                user_reprs.append(user_repr)
+                cand_lists.append(candidates)
+                z_lists.append(z.astype(np.float32))
+                mask_lists.append(available)
+                label_lists.append(labels)
+                if sample_size is not None and len(label_lists) >= sample_size:
+                    break
+            if sample_size is not None and len(label_lists) >= sample_size:
+                break
+        if not label_lists:
+            raise ValueError("Không có impression hợp lệ để huấn luyện gate.")
+
+        network = self.gating_network
+        optimizer = torch.optim.AdamW(network.parameters(), lr=self.gate_learning_rate)
+        rng = np.random.default_rng(self.seed)
+        num = len(label_lists)
+        history_loss: list[float] = []
+        for _epoch in range(int(epochs)):
+            network.train()
+            order = rng.permutation(num)
+            total, steps = 0.0, 0
+            for start in range(0, num, self.gate_batch_impressions):
+                index = order[start : start + self.gate_batch_impressions]
+                loss = self._gate_batch_loss(
+                    [user_reprs[i] for i in index],
+                    [cand_lists[i] for i in index],
+                    [z_lists[i] for i in index],
+                    [mask_lists[i] for i in index],
+                    [label_lists[i] for i in index],
+                )
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                total += float(loss.item())
+                steps += 1
+            history_loss.append(total / max(1, steps))
+        network.eval()
+        self.gate_trained = True
+        mean_mask = np.concatenate(mask_lists).mean(axis=0)
+        self.gate_training_summary = {
+            "impressions_path": str(impressions_path),
+            "train_impressions": num,
+            "epochs": int(epochs),
+            "loss_per_epoch": [round(value, 6) for value in history_loss],
+            "branch_signal_rate": {
+                name: round(float(rate), 4)
+                for name, rate in zip(("cf", "seq", "content"), mean_mask, strict=True)
+            },
+        }
+        return self.gate_training_summary
+
+    def _gate_batch_loss(
+        self,
+        user_reprs: list[np.ndarray],
+        cand_lists: list[np.ndarray],
+        z_lists: list[np.ndarray],
+        mask_lists: list[np.ndarray],
+        label_lists: list[np.ndarray],
+    ) -> torch.Tensor:
+        sizes = [len(c) for c in cand_lists]
+        segment = np.repeat(np.arange(len(sizes)), sizes)
+        flat_candidates = np.concatenate(cand_lists)
+        _, item_repr = self._gate_inputs(None, flat_candidates, None)
+        user = torch.from_numpy(np.stack(user_reprs)).to(self.device).float()[segment]
+        items = torch.from_numpy(item_repr).to(self.device).float()
+        mask = torch.from_numpy(np.concatenate(mask_lists)).to(self.device)
+        z = torch.from_numpy(np.concatenate(z_lists)).to(self.device).float()
+        weights = self.gating_network(user, items, branch_mask=mask)
+        weights = weights * mask.float()
+        weights = weights / weights.sum(dim=1, keepdim=True).clamp_min(1e-12)
+        fused = (weights * z).sum(dim=1)
+
+        max_size = max(sizes)
+        padded = torch.full((len(sizes), max_size), float("-inf"), device=self.device)
+        positions = torch.from_numpy(np.concatenate([np.arange(size) for size in sizes])).to(
+            self.device
+        )
+        seg_t = torch.from_numpy(segment).to(self.device)
+        padded[seg_t, positions] = fused
+        labels = torch.zeros((len(sizes), max_size), device=self.device)
+        labels[seg_t, positions] = torch.from_numpy(np.concatenate(label_lists)).to(self.device)
+        log_probs = torch.log_softmax(padded, dim=1).masked_fill(labels == 0, 0.0)
+        return -(log_probs.sum(dim=1) / labels.sum(dim=1)).mean()
 
     def recommend(
         self,

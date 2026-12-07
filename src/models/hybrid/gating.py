@@ -72,8 +72,9 @@ class AdaptiveGatingNetwork(nn.Module):
         Args:
             user_repr: Tensor of shape (1, D) or (B, D) representing user sequential/CF state.
             item_repr: Tensor of shape (N, D) representing candidate item embeddings.
-            branch_mask: Optional boolean Tensor of shape (3,) indicating active branches
-                         [CF, SEQ, CONTENT]. False means branch is disabled (ablation).
+            branch_mask: Optional boolean Tensor of shape (3,) (ablation, shared) or (N, 3)
+                         (per-candidate signal availability) over [CF, SEQ, CONTENT].
+                         False means the branch is disabled / has no signal.
 
         Returns:
             weights: Tensor of shape (N, 3) where each row sums to 1.0.
@@ -100,8 +101,11 @@ class AdaptiveGatingNetwork(nn.Module):
 
         # Mask disabled branches (Ablation study)
         if branch_mask is not None:
-            mask = branch_mask.to(logits.device)
-            logits = logits.masked_fill(~mask.unsqueeze(0), -1e9)
+            # (3,) = ablation mask shared by all candidates; (N, 3) = per-candidate signal mask.
+            mask = branch_mask.to(logits.device).bool()
+            if mask.ndim == 1:
+                mask = mask.unsqueeze(0)
+            logits = logits.masked_fill(~mask, -1e9)
 
         # Softmax normalization across branches
         weights = F.softmax(logits, dim=-1)  # (N, 3)

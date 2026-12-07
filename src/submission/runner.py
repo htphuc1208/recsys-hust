@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,8 +22,11 @@ from src.submission.io import (
     original_behavior_path,
     verify_original_row,
 )
-from src.submission.ranking import format_prediction_line
+from src.submission.ranking import format_prediction_line, parse_prediction_line
 from src.submission.validate import validate_submission
+
+# Durable checkpoint cadence of prediction.txt.part (also the progress-print cadence).
+PROGRESS_EVERY = 50_000
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
@@ -96,11 +100,15 @@ def run_submission(
     batch_size: int = 2048,
     limit: int | None = None,
     overwrite: bool = False,
+    resume: bool = False,
     model: BaseRecommender | None = None,
     reranker: RerankingPipeline | None = None,
 ) -> dict[str, Any]:
     """Sinh TXT/ZIP, tự kiểm tra lại từng hàng, và ghi manifest truy vết.
 
+    `resume` dùng lại các dòng còn nguyên của `prediction.txt.part` do một lần chạy bị ngắt
+    để lại (máy sập, reboot) và chỉ suy luận phần còn lại; bước validate cuối vẫn duyệt lại
+    toàn bộ file như một lần chạy mới.
     `model` / `reranker` injection chỉ phục vụ kiểm thử; CLI luôn load checkpoint.
     """
     if split not in {"test", "dev"}:
@@ -146,8 +154,15 @@ def run_submission(
     unknown_candidates = 0
     p3_fallbacks: Counter[str] = Counter()
     seen_ids: set[int] = set()
+    reused: list[tuple[int, int]] = []
+    if resume and temporary_txt.is_file():
+        reused, intact_bytes = _reusable_prefix(temporary_txt, max_lines=limit)
+        with temporary_txt.open("r+b") as partial:
+            partial.truncate(intact_bytes)  # drop the torn / zero-filled tail
+        print(f"Resume: dùng lại {len(reused):,} dòng hợp lệ của {temporary_txt.name}")
+    started = time.perf_counter()
     try:
-        with temporary_txt.open("w", encoding="utf-8", newline="\n") as handle:
+        with temporary_txt.open("a" if reused else "w", encoding="utf-8", newline="\n") as handle:
             for row in iter_impressions(impression_source, batch_size=batch_size):
                 impression_id = int(row["impression_id"])
                 if impression_id <= 0 or impression_id in seen_ids:
@@ -172,22 +187,46 @@ def run_submission(
                         raise ValueError("Parquet có nhiều impression hơn raw behaviors.tsv.")
                     verify_original_row(impression_id, candidate_ids, reference, total + 1)
 
+                if total < len(reused):
+                    # Dòng của lần chạy trước: phải đúng impression và đúng số candidate.
+                    done_id, done_ranks = reused[total]
+                    if done_id != impression_id or done_ranks != len(candidate_items):
+                        raise ValueError(
+                            f"Không resume được: dòng {total + 1} của {temporary_txt.name} là "
+                            f"impression {done_id}, còn input là {impression_id}."
+                        )
+                    total += 1
+                    unknown_candidates += sum(1 for item in candidate_items if item < 0)
+                    if limit is not None and total >= limit:
+                        break
+                    continue
+
                 result = infer_ranks(
                     model,
                     user_idx=int(row["user_idx"]),
                     candidate_item_idxs=candidate_items,
                     history_item_idxs=row["history_item_idxs"] or [],
                     reranker=reranker,
+                    impression_time=_unix_seconds(row.get("timestamp")),
                 )
                 handle.write(format_prediction_line(impression_id, result.ranks))
                 total += 1
                 unknown_candidates += result.unknown_candidates
                 if result.p3_fallback_reason:
                     p3_fallbacks[result.p3_fallback_reason] += 1
-                if total % 50000 == 0:
-                    print(f"Đã dự đoán {total:,} impressions")
+                if total % PROGRESS_EVERY == 0:
+                    # fsync: máy sập thì chỉ mất phần sau mốc này, và --resume chạy tiếp được.
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                    rate = (total - len(reused)) / max(1e-9, time.perf_counter() - started)
+                    print(f"Đã dự đoán {total:,} impressions ({rate:.1f}/s)")
                 if limit is not None and total >= limit:
                     break
+            if total < len(reused):
+                raise ValueError(
+                    f"Không resume được: {temporary_txt.name} có {len(reused):,} dòng "
+                    f"nhưng input chỉ có {total:,} impressions."
+                )
             if (
                 original_iterator is not None
                 and limit is None
@@ -240,6 +279,7 @@ def run_submission(
             "p3_fallback_impressions": dict(p3_fallbacks),
             "complete_dataset": limit is None,
             "sample_limit": limit,
+            "resumed_impressions": len(reused),
             "submission_ready": split == "test" and limit is None and bool(original_path),
             "validation": validation,
         }
@@ -251,3 +291,39 @@ def run_submission(
             path.unlink(missing_ok=True)
         # File có trước vẫn được bảo vệ khi thiếu --overwrite.
         raise
+
+
+def _unix_seconds(value: Any) -> int | None:
+    """Parquet timestamp (naive = UTC) -> unix seconds, for time-aware models."""
+    if value is None:
+        return None
+    if hasattr(value, "utctimetuple"):
+        import calendar
+
+        return int(calendar.timegm(value.utctimetuple()))
+    return int(value)
+
+
+def _reusable_prefix(path: Path, max_lines: int | None = None) -> tuple[list[tuple[int, int]], int]:
+    """Intact leading lines of an interrupted ``prediction.txt.part``.
+
+    Returns ``[(impression_id, number_of_ranks), ...]`` and their total byte length. Stops at
+    the first line that is torn (no newline), holds NUL bytes (an unclean shutdown can
+    zero-fill the tail of a file) or is not a valid MIND line, so only verified lines are kept;
+    the caller still checks each kept line against the input order.
+    """
+    entries: list[tuple[int, int]] = []
+    size = 0
+    with path.open("rb") as file:
+        for raw in file:
+            if max_lines is not None and len(entries) >= max_lines:
+                break
+            if not raw.endswith(b"\n") or b"\x00" in raw:
+                break
+            try:
+                impression_id, ranks = parse_prediction_line(raw.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                break
+            entries.append((impression_id, len(ranks)))
+            size += len(raw)
+    return entries, size

@@ -2,6 +2,7 @@
 
 import gc
 import logging
+import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -32,8 +33,11 @@ def _limit_intra_op_threads(num_threads: int) -> None:
 
     from src.indexing.faiss_index import _import_faiss
 
+    # Import FAISS (and its bundled OpenBLAS/OpenMP) *before* threadpoolctl scans the
+    # loaded libraries; otherwise FAISS's BLAS keeps its default thread count.
+    faiss = _import_faiss()
     threadpool_limits(limits=num_threads)
-    _import_faiss().omp_set_num_threads(num_threads)
+    faiss.omp_set_num_threads(num_threads)
     try:
         import torch
     except ImportError:
@@ -117,6 +121,8 @@ class ServingResources:
     ranker: BaseRecommender | None = None
     config: ServingConfig | None = None
     ranker_executor: ThreadPoolExecutor | None = None
+    reranker: Any | None = None
+    rank_slots: threading.BoundedSemaphore | None = None
 
     def __post_init__(self) -> None:
         if self.ranker_executor is None:
@@ -124,6 +130,9 @@ class ServingResources:
             self.ranker_executor = ThreadPoolExecutor(
                 max_workers=workers, thread_name_prefix="ranker"
             )
+        if self.rank_slots is None and self.config is not None:
+            if self.config.rank_max_inflight is not None:
+                self.rank_slots = threading.BoundedSemaphore(self.config.rank_max_inflight)
 
     @staticmethod
     def _artifact_path(
@@ -241,12 +250,21 @@ class ServingResources:
         retrievers: list[Retriever] = [PopularRetriever(popular_items, popular_scores)]
         retrievers.extend(cls._vector_retrievers(root, manifest, ranker, branches))
 
+        reranker = None
+        rerank_path = cls._artifact_path(root, manifest, "rerank_metadata", required=False)
+        if config.reranking.enabled and rerank_path is not None:
+            from src.serving.reranking import build_serving_reranker, load_rerank_metadata
+
+            categories, click_counts = load_rerank_metadata(rerank_path)
+            reranker = build_serving_reranker(config.reranking, categories, click_counts)
+
         resources = cls(
             manifest=manifest,
             mappings=mappings,
             retriever=MultiSourceRetriever(retrievers, config.retrieval),
             ranker=ranker,
             config=config,
+            reranker=reranker,
         )
         if config.warmup:
             resources.warm_up()

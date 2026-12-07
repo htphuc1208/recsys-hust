@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const result = state.response;
         $('feed-notice').hidden = true;
         if (!result) return;
-        if (result.fallback_reason === 'COLD_USER') {
+        if (result.fallback_reason === 'COLD_USER' || (result.cold_user && !result.degraded)) {
             showNotice('info', '👋', 'Hệ thống chưa biết nhiều về hồ sơ này, nên đang gợi ý dựa trên các bài phổ biến và lịch sử bạn cung cấp.');
         } else if (result.degraded) {
             showNotice('warning', '⚠️', 'Một phần hệ thống đang phản hồi chậm, bảng tin dùng kết quả dự phòng. Bạn có thể thử làm mới lại.', true);
@@ -240,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
                 body: JSON.stringify({ user_id: isGuest(state.selected) ? null : state.selected.id,
                     history_news_ids: [...state.history], top_k: state.topK,
-                    filter_seen: $('filter-seen').checked, context: {} }),
+                    filter_seen: $('filter-seen').checked, diversify: $('diversify').checked, explain: true, context: {} }),
             });
             if (!response.ok) throw new Error(response.status === 503 ? 'not-ready' : `http-${response.status}`);
             const result = await response.json();
@@ -325,6 +325,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Thời gian trong pipeline', Number.isFinite(result.latency_ms) ? `${result.latency_ms.toFixed(1)} ms` : '—'],
             ['Thời gian HTTP', `${state.httpMs} ms`],
             ['Số bài trả về', result.recommendations.length],
+            ['Tái xếp hạng đa dạng', result.diversified ? 'Đã áp dụng' : 'Không'],
+            ['Trọng số CA-Gate', result.branch_weights ? Object.entries(result.branch_weights).map(([name, w]) => `${name} ${(w * 100).toFixed(0)}%`).join(' · ') : '—'],
             ['Trạng thái', result.degraded ? `Dùng dự phòng (${result.fallback_reason || 'không rõ'})` : 'Hoàn tất'],
         ] : [['Trạng thái', 'Chưa có kết quả của hồ sơ hiện tại']];
         $('request-details').innerHTML = rows.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join('');
@@ -401,6 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
     });
     $('filter-seen').addEventListener('change', scheduleOptionRefresh);
+    $('diversify').addEventListener('change', scheduleOptionRefresh);
     $('category-nav').addEventListener('click', (event) => {
         const button = event.target.closest('[data-category]');
         if (!button) return;

@@ -15,6 +15,7 @@ REQUIRED_COLUMNS = (
     "candidate_news_ids",
     "labels",
 )
+OPTIONAL_COLUMNS = ("timestamp",)  # impression time for time-aware models (CoG-News PP-Rec)
 
 
 def iter_impressions(path: str | Path, batch_size: int = 2048) -> Iterator[dict[str, Any]]:
@@ -32,10 +33,13 @@ def iter_impressions(path: str | Path, batch_size: int = 2048) -> Iterator[dict[
         missing = set(REQUIRED_COLUMNS) - set(parquet.schema_arrow.names)
         if missing:
             raise ValueError(f"{file}: thiếu cột {sorted(missing)}")
-        for batch in parquet.iter_batches(columns=list(REQUIRED_COLUMNS), batch_size=batch_size):
+        names = list(REQUIRED_COLUMNS) + [
+            name for name in OPTIONAL_COLUMNS if name in parquet.schema_arrow.names
+        ]
+        for batch in parquet.iter_batches(columns=names, batch_size=batch_size):
             pydict = batch.to_pydict()
             for index in range(batch.num_rows):
-                yield {name: pydict[name][index] for name in REQUIRED_COLUMNS}
+                yield {name: pydict[name][index] for name in names}
 
 
 def iter_original_behaviors(path: str | Path, *, split: str) -> Iterator[tuple[int, list[str]]]:
