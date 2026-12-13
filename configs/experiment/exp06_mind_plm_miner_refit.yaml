@@ -47,7 +47,7 @@ news_encoder:
   plm_name: "BAAI/bge-base-en-v1.5"
   text_format: "cat_title_abstract"
   max_tokens: 96
-  trainable_layers: 4
+  trainable_layers: 2
   gradient_checkpointing: false
   cache_frozen_layers: true
   frozen_cache_device: "auto"
@@ -76,7 +76,7 @@ train:
   device: "auto"
   batch_size: 128
   grad_accum: 1
-  epochs: 3
+  epochs: 2
   lr_head: 0.0001
   lr_plm: 0.00002
   weight_decay: 0.01

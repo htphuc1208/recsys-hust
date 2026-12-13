@@ -13,7 +13,7 @@ Hệ thống gợi ý tin tức **end-to-end**, nhận thức bài lạnh (*cold
 Kiến trúc trên nhánh `main` được tinh gọn thành một pipeline duy nhất, rõ ràng từ dữ liệu tới phục vụ trực tuyến:
 
 1. **Mô hình chính — `PLM-MINER` v2** ([src/models/plm_miner/](src/models/plm_miner/)):
-   - **News Encoder (`BAAI/bge-base-en-v1.5`):** đọc đa trường `[CAT] category / subcategory [TITLE] title [ABS] abstract` (tối đa `96` token), mở khóa fine-tune 4 lớp Transformer trên cùng (cache chính xác 8 lớp dưới đóng băng), gộp bằng *Additive Attention Pooling* và chiếu về vector `256` chiều; lưu thêm trọng số delta `news_encoder_trainable.pt` (~58 MB) để mã hóa bài mới sau triển khai.
+   - **News Encoder (`BAAI/bge-base-en-v1.5`):** đọc đa trường `[CAT] category / subcategory [TITLE] title [ABS] abstract` (tối đa `96` token), mở khóa fine-tune 2 lớp Transformer trên cùng (cache chính xác 10 lớp dưới đóng băng), gộp bằng *Additive Attention Pooling* và chiếu về vector `256` chiều; lưu thêm trọng số delta `news_encoder_trainable.pt` (~30 MB) để mã hóa bài mới sau triển khai.
    - **User Encoder (`MINER` Multi-Interest + Recency + CAUM):** trích xuất `K = 16` sở thích bằng *Poly-Attention* có *Category-Aware Weighting* và *Recency Embedding* (độ mới lịch sử đọc), kết hợp *Candidate Cross-Attention (CAUM)* đối sánh trực tiếp bài ứng viên với lịch sử đọc, *Disagreement Regularization* (`0.4`), *Content Prior Bias* và huấn luyện bằng **strict impression negatives (`npratio = 4`, tắt in-batch negatives)**.
    - **Huấn luyện GPU và suy luận CPU:** sau khi huấn luyện, bộ mã hóa bài tạo bảng vector `130,379 × 256`. Đánh giá Dev/Test và API dùng bảng vector đã tính sẵn cùng bộ mã hóa sở thích trên CPU (~3.4 ms / 200 ứng viên).
 2. **Tái xếp hạng có trách nhiệm — `UA-P3`** ([src/reranking/user_adaptive.py](src/reranking/user_adaptive.py)):
@@ -199,7 +199,7 @@ BENCH_ONLY=1 bash scripts/gpu/run_cloud_gpu.sh
 BATCH_SIZE=32 GRAD_ACCUM=4 GRADIENT_CHECKPOINTING=1 bash scripts/gpu/run_cloud_gpu.sh
 ```
 
-> **Lưu ý bộ nhớ:** Cache 8 lớp đóng băng (`prepare_frozen_cache`) chiếm khoảng `17.9 GiB` ở 16-bit. Với `frozen_cache_device: "auto"`, cache nằm trên GPU VRAM khi máy còn trống ≥ `22 GiB` sau cấp phát (như A100/H100 80GB) và tự chuyển sang pinned CPU RAM trên GPU 24 GB (nên chọn instance có ≥ `48 GB` RAM hệ thống).
+> **Lưu ý bộ nhớ:** Cache 10 lớp đóng băng (`prepare_frozen_cache`) chiếm khoảng `17.9 GiB` ở 16-bit. Với `frozen_cache_device: "auto"`, cache nằm trên GPU VRAM khi máy còn trống ≥ `22 GiB` sau cấp phát (như L40S/A100/H100) và tự chuyển sang pinned CPU RAM trên GPU 24 GB (nên chọn instance có ≥ `48 GB` RAM hệ thống).
 
 Hoặc chạy trực tiếp từng giai đoạn trên máy có GPU cục bộ:
 ```bash

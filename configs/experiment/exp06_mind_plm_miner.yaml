@@ -6,7 +6,7 @@
 #   - Lock step budget and refit on Full Train via exp06_mind_plm_miner_refit.yaml
 #
 # Lean, Easy-to-Defend Architecture:
-#   1. BGE-base-en-v1.5 News Encoder (top 4 layers fine-tuned, max_tokens=96, Additive Attention -> 256d)
+#   1. BGE-base-en-v1.5 News Encoder (top 2 layers fine-tuned, max_tokens=96, Additive Attention -> 256d)
 #   2. MINER Multi-Interest User Encoder (K=16 Poly-Attention + Category-Aware + Recency Embedding
 #      + CAUM Candidate Cross-Attention + Disagreement Regularization + Content Prior Bias)
 #   3. Strict impression-matched negative sampling (npratio=4, in_batch_negatives=false)
@@ -49,9 +49,9 @@ news_encoder:
   plm_name: "BAAI/bge-base-en-v1.5"
   text_format: "cat_title_abstract"
   max_tokens: 96
-  trainable_layers: 4
-  gradient_checkpointing: false   # upper 4 layers only; auto-tuned by GPU VRAM
-  cache_frozen_layers: true       # exact precomputation of frozen layers 0..7 (~2.5-3x faster)
+  trainable_layers: 2
+  gradient_checkpointing: false   # upper 2 layers only; fits cleanly without ckpt on L40S/A100/H100
+  cache_frozen_layers: true       # exact precomputation of frozen layers 0..9 (~4-5x faster)
   frozen_cache_device: "auto"     # uses GPU VRAM when headroom >= 22 GB, else pinned CPU RAM
   meta_fusion: false
   dropout: 0.1
@@ -78,7 +78,7 @@ train:
   device: "auto"
   batch_size: 128
   grad_accum: 1
-  epochs: 3
+  epochs: 2
   lr_head: 0.0001
   lr_plm: 0.00002
   weight_decay: 0.01
