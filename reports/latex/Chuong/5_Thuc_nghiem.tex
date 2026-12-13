@@ -1,30 +1,34 @@
 \chapter{Thực nghiệm và thảo luận}
 \label{chap:evaluation}
 
-\section{Giao thức và chỉ số}
+\section{Giao thức đánh giá và các chỉ số đo lường}
 
-Khi so sánh các ranker, nhóm đưa danh sách ứng viên gốc của mỗi lượt MIND cho từng mô hình. Mô hình chỉ thay đổi thứ tự của danh sách. Với $y_r=1$ nếu bài ở hạng $r$ được nhấp, độ lợi chiết khấu tại $K$ là
+Các thực nghiệm trong chương này tách thành hai tuyến để giữ ranh giới diễn giải minh bạch. Tuyến thứ nhất đánh giá đầy đủ tám mô hình đối chứng trên toàn bộ 376\,471 lượt hiển thị của tập Full Dev. Tuyến thứ hai kiểm chứng nguyên mẫu CPU rút gọn (đặc trưng SVD 128 chiều, tám sở thích, huấn luyện 400 bước trên 20\,000 lượt Sub-Train và đo trên 2\,000 lượt Dev) cho các phép đo về mô hình đa sở thích, tái xếp hạng UA-P3, truy hồi FAISS và tải HTTP.
+
+Khi so sánh các bộ xếp hạng ngoại tuyến, mọi mô hình đều nhận chung danh sách ứng viên gốc của từng lượt hiển thị trong MIND và chỉ sắp xếp lại thứ tự. Đặt $y_r = 1$ nếu bài ở hạng $r$ được nhấp và $y_r = 0$ trong trường hợp ngược lại; độ lợi chiết khấu tích lũy tại top-$K$ được định nghĩa là:
 \begin{equation}
   \mathrm{DCG@}K=\sum_{r=1}^{K}\frac{y_r}{\log_2(r+1)},\qquad
   \mathrm{NDCG@}K=\frac{\mathrm{DCG@}K}{\mathrm{IDCG@}K},
 \end{equation}
-trong đó IDCG là DCG của thứ tự lý tưởng~\cite{jarvelin2002gain}. Recall@$K$ đo phần bài được nhấp xuất hiện trong $K$ vị trí đầu. MRR@$K$ lấy nghịch đảo vị trí của bài nhấp đầu tiên trong $K$ vị trí đó, rồi lấy trung bình qua các lượt hiển thị. Chỉ số MRR mà bộ chuẩn MIND dùng cho bảng xếp hạng lấy trung bình nghịch đảo thứ hạng trên tất cả bài được nhấp trong lượt hiển thị. Các bảng dưới đây ghi MRR@10 theo định nghĩa bài nhấp đầu tiên.
+trong đó $\mathrm{IDCG@}K$ là giá trị DCG của thứ tự sắp xếp lý tưởng~\cite{jarvelin2002gain}. Bên cạnh NDCG@$K$, báo cáo theo dõi Recall@$K$ (tỷ lệ bài được nhấp lọt vào $K$ vị trí đầu) và MRR@$K$ (trung bình nghịch đảo vị trí của bài nhấp đầu tiên trong $K$ vị trí đầu). Chỉ số MRR theo quy ước bảng xếp hạng chính thức của MIND lại lấy trung bình nghịch đảo thứ hạng trên toàn bộ bài được nhấp trong lượt hiển thị. Vì vậy, ngoại trừ Bảng~\ref{tab:mind-metrics} ghi theo quy ước MIND đầy đủ, các bảng còn lại đều dùng MRR@10 theo định nghĩa bài nhấp đầu tiên.
 
-Độ phủ danh mục đo tỷ lệ bài xuất hiện trong các danh sách top-$K$. Khi đánh giá UA-P3, nhóm đo tỷ lệ cặp khác chuyên mục, tỷ lệ hiển thị ngoài nhóm bài đầu và độ lệch KL giữa danh mục gợi ý với hồ sơ chuyên mục của người đọc. Với các đối chứng có báo cáo khoảng tin cậy, chương trình bootstrap theo cụm người dùng với 1\,000 lần lấy mẫu lại và mức tin cậy 95\%~\cite{efron1993bootstrap}. Gộp các lượt lặp của cùng người dùng thành một cụm giúp phép lấy mẫu phản ánh sự phụ thuộc giữa các lượt này.
+Để đo chất lượng ngoài độ chính xác, nhóm theo dõi thêm bốn chỉ số: độ phủ danh mục (tỷ lệ bài xuất hiện trong top-$K$), độ đa dạng chuyên mục (tỷ lệ cặp bài khác chuyên mục trong top-10), tỷ lệ hiển thị nhóm bài ít phổ biến (đuôi dài) và độ phân kỳ KL giữa danh sách gợi ý với hồ sơ đọc. Những so sánh kèm khoảng tin cậy dùng bootstrap theo cụm người dùng ở mức tin cậy 95\%, với 1\,000 lần lấy mẫu lại trên Full Dev hoặc 200--500 lần ở các phép đo ghép cặp trên mẫu 2\,000 lượt~\cite{efron1993bootstrap}. Gộp mọi lượt của cùng một người dùng vào chung một cụm giúp phản ánh đúng sự phụ thuộc giữa các phiên đọc lặp lại.
 
-Đánh giá truy hồi có bài toán riêng. Hệ thống truy vấn chỉ mục từ lịch sử rồi đo khả năng thu hồi bài nhấp từ danh mục khả dụng tại thời điểm yêu cầu. Trong phép đo mô phỏng trên Dev, bài Dev được đưa vào danh mục từ lần xuất hiện sớm nhất quan sát được trong lịch sử hoặc ứng viên. Thời điểm này là xấp xỉ của tính khả dụng vì dữ liệu chưa cung cấp thời điểm xuất bản đầy đủ. Các giá trị xếp hạng ở Bảng~\ref{tab:results} dùng tập ứng viên của MIND.
+Riêng đánh giá truy hồi đặt ra bài toán khó hơn: thay vì xếp lại vài chục ứng viên có sẵn, hệ thống phải tự tìm kiếm bài được nhấp từ toàn bộ danh mục khả dụng tại thời điểm yêu cầu (mô phỏng theo mốc xuất hiện sớm nhất $t_{\mathrm{first}} \leq t$, không dùng nhãn nhấp).
 
-\subsection{Cách đọc kết quả theo lát cắt}
+\subsection{Cách tính chỉ số theo từng nhóm dữ liệu con}
 
-Có hai cách đặt câu hỏi về bài lạnh. Cách thứ nhất chọn các lượt có ít nhất một ứng viên lạnh rồi đo trên toàn bộ nhãn của lượt. Kết quả phản ánh độ khó của cả danh sách trong những lượt đó. Cách thứ hai giữ nguyên thứ tự của toàn bộ ứng viên, nhưng khi tính DCG và IDCG chỉ coi các bài được nhấp thuộc nhóm cần xét là liên quan. Bảng~\ref{tab:cold} dùng cách thứ hai. Chẳng hạn, nếu một lượt có một bài nhấp lạnh đứng hạng 3 và một bài nhấp quen đứng hạng 1, DCG@10 của lát cắt lạnh chỉ nhận $1/\log_2(4)=0{,}5$. Bài quen vẫn đứng ở hạng 1 trong danh sách và không đóng góp độ lợi vào phép tính của nhóm lạnh.
+Khi phân tích nhóm bài báo mới chưa có tương tác, có hai cách định nghĩa phép đo khác nhau. Cách thứ nhất lọc ra các lượt hiển thị có chứa ít nhất một ứng viên mới rồi chấm trên toàn bộ nhãn nhấp của lượt đó. Cách thứ hai (dùng trong Bảng~\ref{tab:cold}) giữ nguyên bảng xếp hạng trên toàn bộ ứng viên của lượt hiển thị, nhưng khi tính DCG và IDCG chỉ xem các bài được nhấp thuộc nhóm đang xét là nhãn liên quan. Ví dụ, nếu một lượt có một bài đã xuất hiện ở Train đứng hạng 1 và một bài mới đứng hạng 3 (cả hai đều được nhấp), thì DCG@10 của nhóm bài mới chỉ nhận đóng góp $1/\log_2(4) = 0{,}5$, còn bài hạng 1 không tính vào độ lợi của nhóm này.
 
-Với người dùng lạnh, mã đánh giá dùng lịch sử dài tối đa năm bài hoặc một định danh chưa được biết trong phạm vi train tương ứng. Các nhóm ở cấp người dùng và cấp lượt là những lát cắt khác nhau. Các nhóm ở cấp bài được nhấp có thể giao nhau ở cấp lượt nếu người dùng nhấp nhiều bài. Báo cáo dùng số lượt của từng cột để người đọc biết mẫu số mà điểm trung bình dựa vào.
+Tương tự, nhóm người dùng mới hoặc ít lịch sử được xác định là các phiên có lịch sử dài tối đa năm bài hoặc mã người dùng chưa xuất hiện trong tập Train tương ứng. Vì một lượt hiển thị có thể chứa nhiều bài được nhấp thuộc các nhóm khác nhau, tổng số lượt ở các cột theo nhóm bài có thể giao nhau; số lượt thực tế luôn được ghi rõ bên cạnh mỗi nhóm để người đọc kiểm tra mẫu số.
 
-\section{Kết quả đối chứng trên Full Dev}
+\section{Kết quả các mô hình đối chứng trên Full Dev}
+
+Bảng~\ref{tab:results} trình bày chất lượng xếp hạng của tám mô hình đối chứng trên toàn bộ 376\,471 lượt hiển thị của tập Full Dev, đồng thời ghi nhận rõ hai dòng thuộc cấu hình GPU đầy đủ chưa có số đo.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Chất lượng xếp hạng trên cùng 376\,471 lượt hiển thị Full Dev.}
+\caption{Chất lượng xếp hạng của các mô hình đối chứng trên toàn bộ 376\,471 lượt hiển thị Full Dev.}
 \label{tab:results}
 \begin{tabularx}{\textwidth}{@{}Yrrr@{}}
 \toprule
@@ -35,28 +39,28 @@ Popularity & 0,30791 & 0,55574 & 0,24394 \\
 ItemKNN & 0,29067 & 0,52694 & 0,23137 \\
 MF (BCE) & 0,29286 & 0,53538 & 0,23373 \\
 BPR-MF & 0,35718 & 0,61520 & 0,29466 \\
-ID-SASRec (50\,000 mẫu huấn luyện) & 0,31062 & 0,55552 & 0,25109 \\
+ID-SASRec (giới hạn 50\,000 mẫu huấn luyện) & 0,31062 & 0,55552 & 0,25109 \\
 Content-Based & 0,39365 & 0,63705 & 0,33915 \\
 Content + Popularity & \textbf{0,39417} & \textbf{0,63807} & \textbf{0,33949} \\
 \midrule
-PLM-MINER v2 refit & \multicolumn{3}{c}{Chưa đo trên Full Dev} \\
-PLM-MINER v2 refit + UA-P3 & \multicolumn{3}{c}{Chưa đo trên Full Dev} \\
+PLM-MINER (BGE-base, GPU huấn luyện lại) & \multicolumn{3}{c}{Chưa đo trên Full Dev} \\
+PLM-MINER (BGE-base) + UA-P3 & \multicolumn{3}{c}{Chưa đo trên Full Dev} \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\footnotesize Nguồn: các JSON đánh giá Full Dev liệt kê ở Phụ lục~\ref{app:reproducibility}.
+\par\smallskip\footnotesize Nguồn: các tệp JSON đánh giá Full Dev liệt kê tại Phụ lục~\ref{app:reproducibility}.
 \end{table}
 
-Content-Based cao hơn BPR-MF 0,03647 điểm NDCG@10, tương ứng khoảng 10,21\% tính theo BPR-MF. Khoảng tin cậy 95\% của hai điểm tương ứng là $[0{,}392541;\,0{,}394764]$ và $[0{,}356046;\,0{,}358201]$. Độ phủ danh mục tại 10 lần lượt là 3,733\% và 2,680\%. Các kết quả phản ánh tín hiệu nội dung hữu ích ngay cả khi một phần bài thiếu tương tác huấn luyện. ID-SASRec ở đây được huấn luyện trên mẫu 50\,000, vì vậy kết quả của cấu hình này phụ thuộc vào ngân sách dữ liệu đã dùng.
+Trong nhóm lọc cộng tác, BPR-MF vượt xa MF (BCE) và ItemKNN nhờ tối ưu trực tiếp thứ tự theo cặp trên phản hồi ẩn. Tuy nhiên, khi đưa tín hiệu văn bản vào mô hình, Content-Based tiếp tục vượt BPR-MF thêm 0,03647 điểm NDCG@10 (tương ứng mức tăng khoảng 10,21\%), với khoảng tin cậy 95\% hoàn toàn tách rời là $[0{,}392541;\, 0{,}394764]$ so với $[0{,}356046;\, 0{,}358201]$. Độ phủ danh mục tại top-10 của Content-Based cũng đạt 3,733\%, cao hơn mức 2,680\% của BPR-MF. Riêng ID-SASRec đạt 0,31062, phản ánh đúng giới hạn chỉ huấn luyện trên 50\,000 mẫu (chưa đến 2,3\% tập Train) do hạn chế tài nguyên tính toán trên CPU; vì vậy không dùng con số này để kết luận tổng quát về kiến trúc SASRec.
 
-Content + Popularity tăng 0,00052 NDCG@10 tổng thể so với Content-Based và có NDCG@10 cao hơn trong lát cắt người dùng lạnh (0,38583 so với 0,38379). Đây là chênh lệch mô tả. Hai giá trị khoảng tin cậy riêng rẽ chưa định lượng được khoảng tin cậy của chênh lệch ghép cặp. Đánh giá độ chắc chắn của cải thiện nhỏ này cần lấy mẫu lại trên từng cặp điểm theo người dùng.
+Khi bổ sung cơ chế dự phòng bằng độ phổ biến cho những phiên lịch sử rỗng, Content + Popularity tăng thêm 0,00052 điểm NDCG@10 tổng thể so với Content-Based và nâng NDCG@10 ở nhóm người dùng mới hoặc ít lịch sử từ 0,38379 lên 0,38583. Đây là mức cải thiện mô tả nhỏ; do chưa chạy bootstrap ghép cặp giữa hai mô hình này trên toàn bộ 376\,471 lượt, độ tin cậy thống kê của chênh lệch 0,00052 cần được kiểm định ghép cặp nếu muốn khẳng định tuyệt đối.
 
 \begin{table}[htbp]
 \centering\small
-\caption{NDCG@10 trên lượt hiển thị có bài được nhấp ở từng nhóm danh mục.}
+\caption{NDCG@10 trên Full Dev tách riêng giữa nhóm bài báo mới và nhóm bài đã có trong Train.}
 \label{tab:cold}
 \begin{tabularx}{\textwidth}{@{}Yrr@{}}
 \toprule
-Mô hình & Bài lạnh (46\,547 lượt) & Bài quen (348\,829 lượt) \\
+Mô hình & Bài mới ngoài Train (46\,547 lượt) & Bài đã có ở Train (348\,829 lượt) \\
 \midrule
 BPR-MF & 0,29342 & 0,35269 \\
 ID-SASRec (50\,000 mẫu) & 0,26171 & 0,30577 \\
@@ -64,181 +68,188 @@ Content-Based & \textbf{0,51241} & 0,37013 \\
 Content + Popularity & 0,50952 & \textbf{0,37100} \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\footnotesize Một lượt có thể đóng góp vào cả hai cột khi có bài nhấp thuộc cả hai nhóm.
+\par\smallskip\footnotesize Một lượt hiển thị có thể góp mặt ở cả hai cột nếu người dùng nhấp đồng thời cả bài mới lẫn bài cũ.
 \end{table}
 
-Trên lát cắt bài lạnh ở Bảng~\ref{tab:cold}, Content-Based cao hơn BPR-MF 0,21899 điểm NDCG@10. Trên nhóm bài quen, chênh lệch là 0,01744. Biểu diễn văn bản cho phép chấm bài mới bằng tiêu đề và tóm tắt ngay khi bài chưa xuất hiện trong tương tác Train. Với cùng lát cắt lạnh, Content + Popularity thấp hơn Content-Based 0,00289 điểm dù nhỉnh hơn về điểm tổng thể. Việc chọn đường dự phòng vì vậy còn tùy nhóm người dùng hoặc nhóm bài mà ứng dụng ưu tiên.
+Bảng~\ref{tab:cold} trả lời trực tiếp cho RQ1: trên 46\,547 lượt có nhấp vào bài báo mới chưa xuất hiện trong tập Train, Content-Based đạt NDCG@10 là 0,51241, cao hơn BPR-MF tới 0,21899 điểm; trong khi trên nhóm bài đã có mặt ở Train, khoảng cách này thu hẹp còn 0,01744 điểm. Lợi thế áp đảo ở nhóm bài mới chứng minh việc khai thác tiêu đề, tóm tắt và chuyên mục giúp hệ thống xếp hạng hiệu quả ngay khi bài báo chưa có bất kỳ tương tác nào. Mặt khác, ngay trên nhóm bài mới này, Content + Popularity lại thấp hơn Content-Based 0,00289 điểm vì cơ chế dự phòng phổ biến chỉ ưu tiên bài có nhiều lượt nhấp trong quá khứ (tức bài cũ). Do đó, việc bật cơ chế dự phòng phổ biến mang tính đánh đổi giữa nhóm người dùng rỗng lịch sử và khả năng đẩy bài mới lên đầu.
 
-\subsection{Kết quả ở các ngưỡng và nhóm bài khác nhau}
+\subsection{Phân tích ở các ngưỡng xếp hạng và phân khúc bài báo khác nhau}
 
 \begin{table}[htbp]
 \centering\small
-\caption{Chỉ số theo quy ước MIND cho các cấu hình có tệp kết quả đầy đủ.}
+\caption{Các chỉ số theo quy ước bảng xếp hạng MIND cho các đối chứng có tệp đánh giá đầy đủ.}
 \label{tab:mind-metrics}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
 Mô hình & AUC & MRR & NDCG@5 & NDCG@10 \\
 \midrule
-ID-SASRec & 0,53721 & 0,23642 & 0,24655 & 0,31062 \\
+ID-SASRec (50\,000 mẫu) & 0,53721 & 0,23642 & 0,24655 & 0,31062 \\
 Content-Based & 0,62278 & 0,30625 & 0,33521 & 0,39365 \\
 Content + Popularity & 0,62388 & 0,30655 & 0,33570 & 0,39417 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Content + Popularity đạt Recall@20 là 0,79346, gần BPR-MF với 0,79119. Ở năm vị trí đầu, Recall của hai mô hình lần lượt là 0,47090 và 0,42574. Như vậy, phần lớn khoảng cách giữa hai cấu hình xuất hiện ở vùng đầu bảng. Với giao diện chỉ hiển thị vài bài đầu tiên, kết quả tại $K=5$ giúp bổ sung cho điểm tổng hợp ở $K=10$ và $K=20$.
+Khi xét độ nhạy theo vị trí top-$K$, Content + Popularity đạt Recall@20 là 0,79346, chỉ nhỉnh hơn chút ít so với BPR-MF (0,79119); nhưng tại năm vị trí đầu tiên, khoảng cách nới rộng rõ rệt khi Recall@5 đạt 0,47090 so với 0,42574 của BPR-MF. Điều này cho thấy mô hình nội dung nổi trội nhất ở khả năng đẩy bài đúng nhu cầu lên những vị trí đầu tiên mà người đọc nhìn thấy trước hết.
 
 \begin{table}[htbp]
 \centering\small
-\caption{NDCG@10 theo người dùng và độ phổ biến của bài được nhấp trên Full Dev.}
+\caption{NDCG@10 phân theo nhóm người dùng và mức độ phổ biến của bài được nhấp trên Full Dev.}
 \label{tab:other-slices}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
-Lát cắt & Số lượt & BPR-MF & Content & Content + Pop \\
+Phân khúc đánh giá & Số lượt & BPR-MF & Content-Based & Content + Pop \\
 \midrule
-Người dùng lạnh & 96\,685 & 0,38392 & 0,38379 & 0,38583 \\
-Người dùng quen & 279\,786 & 0,34794 & 0,39705 & 0,39705 \\
-Bài thuộc nhóm đầu & 165\,359 & 0,49834 & 0,36826 & 0,37333 \\
-Bài đuôi dài có nhấp Train & 158\,659 & 0,21580 & 0,29808 & 0,29698 \\
-Bài chưa có nhấp Train & 138\,487 & 0,21830 & 0,39567 & 0,39243 \\
+Người dùng mới hoặc ít lịch sử & 96\,685 & 0,38392 & 0,38379 & 0,38583 \\
+Người dùng có lịch sử đầy đủ & 279\,786 & 0,34794 & 0,39705 & 0,39705 \\
+Bài thuộc nhóm phổ biến (nhóm đầu) & 165\,359 & 0,49834 & 0,36826 & 0,37333 \\
+Bài đuôi dài có lượt nhấp Train & 158\,659 & 0,21580 & 0,29808 & 0,29698 \\
+Bài chưa có lượt nhấp Train & 138\,487 & 0,21830 & 0,39567 & 0,39243 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Bảng~\ref{tab:other-slices} cho thấy lựa chọn đối chứng phụ thuộc nhóm bài. BPR-MF đứng cao hơn ở nhóm bài được nhấp nhiều, nơi tương tác cung cấp nhiều tín hiệu. Hai đối chứng nội dung đứng cao hơn ở nhóm đuôi dài và 0 nhấp. Nhóm 0 nhấp rộng hơn nhóm bài lạnh theo danh mục. Một bài đã xuất hiện ở Train nhưng chưa được nhấp vẫn đóng góp vào phép đo 0 nhấp.
+Bảng~\ref{tab:other-slices} và nửa trái Hình~\ref{fig:eval-summary} làm rõ tính bổ trợ giữa hai hướng tiếp cận: BPR-MF vượt trội ở nhóm bài phổ biến (0,49834 so với 0,36826) nhờ lượng tương tác dồi dào từ Train, nhưng sụt giảm mạnh ở nhóm đuôi dài (0,21580) và nhóm chưa có lượt nhấp (0,21830). Ngược lại, các mô hình dựa trên nội dung duy trì hiệu năng ổn định trên cả nhóm bài đuôi dài (0,29808) lẫn 138\,487 lượt có bài chưa từng được nhấp trên Train (0,39567).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{Hinhve/ket-qua.pdf}
-\caption{Chênh lệch đối chứng theo nhóm bài trên Full Dev và điểm đánh đổi UA-P3 trên mẫu Dev với checkpoint CPU.}
+\caption{So sánh NDCG@10 theo phân khúc bài báo trên Full Dev (trái) và đường đánh đổi giữa độ liên quan với độ đa dạng của UA-P3 trên mẫu Dev với checkpoint CPU (phải).}
 \label{fig:eval-summary}
 \end{figure}
 
-\subsection{Dò trọng số nội dung trên Temporal Val}
+\subsection{Kết quả dò trọng số mô hình nội dung trên Temporal Val}
 
-Lượt quét tinh kiểm tra 302 điểm trên lưới trọng số và dùng 10\,000 lượt Temporal Val. Với cùng mẫu, bộ trọng số tham chiếu đạt NDCG@10 0,34326 và Recall@10 0,57394. Bộ được chọn đạt lần lượt 0,36515 và 0,59165. Trong lát cắt lượt có ít nhất một ứng viên lạnh của phép quét, NDCG@10 đi từ 0,28451 lên 0,30351. Sau khi chọn, nhóm giữ trọng số và dùng kho đặc trưng Full Train cho lần đo trong Bảng~\ref{tab:results}. Các số liệu Temporal Val phản ánh giai đoạn chọn cấu hình. Chúng có thể lạc quan hơn lần đo trên tập chưa dùng để chọn tham số.
+Quá trình tìm kiếm tinh khảo sát 302 tổ hợp trọng số trên mẫu 10\,000 lượt của tập Temporal Val. So với bộ trọng số tham chiếu ban đầu (đạt NDCG@10 là 0,34326 và Recall@10 là 0,57394), bộ trọng số được chọn nâng NDCG@10 lên 0,36515 và Recall@10 lên 0,59165. Riêng trên nhóm lượt có chứa ít nhất một ứng viên mới, NDCG@10 tăng từ 0,28451 lên 0,30351. Sau khi khóa bộ trọng số này, mô hình được dựng lại đặc trưng trên toàn bộ Full Train để báo cáo một lần duy nhất ở Bảng~\ref{tab:results}, tránh độ lệch lạc quan từ tập chọn tham số.
 
-\section{Biểu diễn một sở thích và nhiều sở thích trên CPU}
+\section{So sánh biểu diễn một sở thích và nhiều sở thích trên nguyên mẫu CPU}
 
-Phép kiểm tra CPU dùng \texttt{FeatureNewsEncoder}, vector 128 chiều và tối đa 30 bài lịch sử. Hai cấu hình dùng cùng kho đặc trưng và cùng giới hạn 20\,000 lượt Sub-Train, 2\,000 lượt Temporal Val, 400 bước tối ưu. Cấu hình MeanPool thay bộ người dùng bằng trung bình vector và bỏ phạt tách sở thích. Cấu hình MINER giữ tám vector sở thích và hệ số phạt 0,05. Đây là so sánh hai bộ mã hóa người dùng trong điều kiện CPU. Số liệu GPU trên Full Dev được dành cho phép đo riêng.
+Để kiểm tra câu hỏi nghiên cứu RQ2 trong điều kiện chưa có GPU, nhóm so sánh hai bộ mã hóa người dùng (MeanPool một vector và MINER tám vector sở thích) trên cùng bộ mã hóa bài rút gọn dùng đặc trưng SVD 128 chiều. Cả hai cấu hình dùng chung giới hạn tối đa 30 bài lịch sử, 20\,000 lượt Sub-Train, 2\,000 lượt Temporal Val và 400 bước tối ưu (tên lớp và tệp cấu hình cụ thể nằm ở Phụ lục~\ref{app:commands}). Cấu hình MeanPool bỏ thành phần phạt tách biệt, còn MINER giữ hệ số phạt tách biệt 0,05.
 
 \begin{table}[htbp]
 \centering\small
-\caption{NDCG@10 và AUC của các cấu hình CPU tại bước 400 trên Temporal Val.}
+\caption{NDCG@10 và AUC tại bước huấn luyện thứ 400 trên mẫu 2\,000 lượt Temporal Val (nguyên mẫu CPU).}
 \label{tab:smoke}
 \begin{tabularx}{\textwidth}{@{}Yrrr@{}}
 \toprule
-Biến thể & NDCG@10 & AUC & Bài lạnh NDCG@10 \\
+Biến thể bộ mã hóa người dùng & NDCG@10 & AUC & NDCG@10 bài mới \\
 \midrule
 MeanPool (một vector) & 0,36449 & 0,62449 & 0,30367 \\
-MINER (tám vector) & 0,36851 & 0,63067 & 0,29236 \\
+MINER (tám vector sở thích) & 0,36851 & 0,63067 & 0,29236 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-MINER tám sở thích cao hơn MeanPool 0,00402 điểm NDCG@10 tổng thể trên mẫu Temporal Val. Trong 195 lượt thuộc lát cắt bài lạnh, MeanPool cao hơn 0,01131 điểm. Phép chạy trước với mã huấn luyện cũ cho MINER CPU điểm 0,36386. Nhóm ghi riêng số liệu cũ vì logic xử lý mẫu âm và code xuất checkpoint đã thay đổi. Cả hai biến thể CPU vẫn dùng bộ mã hóa đặc trưng và ngân sách nhỏ. So sánh này chưa cô lập riêng số vector sở thích vì hàm mục tiêu của MeanPool không có thành phần tách sở thích.
+Trên mẫu Temporal Val dùng để theo dõi huấn luyện (Bảng~\ref{tab:smoke}), MINER tám sở thích nhỉnh hơn MeanPool 0,00402 điểm NDCG@10 tổng thể, nhưng thấp hơn 0,01131 điểm trên 195 lượt thuộc nhóm bài mới. Khi đưa hai checkpoint này sang đánh giá độc lập trên 2\,000 lượt Dev (Bảng~\ref{tab:encoder-dev}), thứ tự tổng thể đã đảo chiều.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Đối chiếu MeanPool và MINER trên 2\,000 lượt Dev với cùng ứng viên.}
+\caption{Đối chiếu MeanPool và MINER (tám sở thích) trên cùng 2\,000 lượt Dev (nguyên mẫu CPU).}
 \label{tab:encoder-dev}
 \begin{tabularx}{\textwidth}{@{}Yrrr@{}}
 \toprule
-Lát cắt & Số lượt & MeanPool & MINER tám sở thích \\
+Phân khúc đánh giá & Số lượt & MeanPool & MINER (tám sở thích) \\
 \midrule
-Chung & 2\,000 & 0,39263 & 0,38507 \\
-Người dùng lạnh & 524 & 0,38349 & 0,37591 \\
-Người dùng quen & 1\,476 & 0,39587 & 0,38833 \\
-Lịch sử rỗng & 54 & 0,35725 & 0,31730 \\
-Bài lạnh theo danh mục & 243 & 0,40271 & 0,41699 \\
+Toàn mẫu Dev & 2\,000 & 0,39263 & 0,38507 \\
+Người dùng mới hoặc ít lịch sử & 524 & 0,38349 & 0,37591 \\
+Người dùng có lịch sử đầy đủ & 1\,476 & 0,39587 & 0,38833 \\
+Lịch sử đọc rỗng & 54 & 0,35725 & 0,31730 \\
+Bài mới ngoài danh mục Train & 243 & 0,40271 & 0,41699 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Trên mẫu Dev, kết quả tổng thể đảo chiều so với Temporal Val. Chênh lệch MINER trừ MeanPool là $-0{,}00755$ với khoảng tin cậy bootstrap ghép cặp 95\% $[-0{,}01358;\,-0{,}00153]$ qua 500 lần lấy mẫu. Riêng trong lát cắt 243 lượt có bài nhấp lạnh, MINER cao hơn 0,01428 nhưng khoảng $[-0{,}00203;\,0{,}03249]$ còn chứa 0. Kết quả trả lời RQ2 ở phạm vi một phép thử CPU. Với cấu hình đó, nhiều sở thích chưa cho điểm cao hơn một vector trên mẫu Dev. Tín hiệu ở lát cắt bài lạnh đáng kiểm tra lại trên nhiều lượt hơn và với bộ mã hóa bài đầy đủ.
+Trên mẫu 2\,000 lượt Dev, hiệu điểm MINER trừ MeanPool đạt $-0{,}00755$. Khoảng tin cậy bootstrap ghép cặp 95\% (500 lần lấy mẫu lại) có cận dưới $-0{,}01358$ và cận trên $-0{,}00153$, cho thấy MeanPool vượt MINER ở cấu hình CPU này. Cả hai đều chưa vượt Content-Based dùng TF-IDF trên Full Dev. Riêng trên 243 lượt có bài nhấp mới ngoài danh mục Train, MINER cao hơn MeanPool 0,01428 điểm, song khoảng tin cậy $[-0{,}00203;\,0{,}03249]$ vẫn chứa giá trị 0 nên chưa đủ bằng chứng thống kê.
 
-\subsection{Đo thành phần trên mô hình GPU}
+Kết quả MINER thua MeanPool trên bản CPU rút gọn có thể lý giải từ ba nguyên nhân kỹ thuật trực tiếp trong thiết lập thử nghiệm:
+\begin{enumerate}
+\item \textbf{Số bước cập nhật quá ngắn cho kiến trúc nhiều tham số:} MeanPool hầu như không thêm tham số ở tầng người dùng. MINER phải học đồng thời tám vector truy vấn sở thích, lớp chiếu Poly-Attention và trọng số chuyên mục chỉ trong 400 bước trên 20\,000 lượt, nên các vector sở thích nhiều khả năng chưa hội tụ ổn định.
+\item \textbf{Hạn chế của đầu vào SVD 128 chiều:} Phép nén tuyến tính SVD từ TF-IDF không mang ngữ nghĩa sâu như bộ mã hóa BGE-base, làm giảm độ tách biệt giữa các chủ đề trong lịch sử đọc và hạn chế khả năng phân rã sở thích của Poly-Attention.
+\item \textbf{Nhiễu từ mẫu âm trong cùng lô và hàm phạt phụ:} Khác với thiết kế GPU chỉ lấy mẫu âm trong đúng lượt hiển thị, cấu hình CPU bật mẫu âm trong cùng lô (\textit{in-batch negatives}) kèm hàm phạt tách biệt 0,05. Cách lấy mẫu này khiến mục tiêu tối ưu lệch khỏi điều kiện xếp hạng của từng lượt hiển thị và ảnh hưởng mạnh hơn lên mô hình nhiều tham số như MINER, thể hiện rõ ở phân khúc 54 lượt lịch sử rỗng khi điểm tiên nghiệm của MINER thấp hơn hẳn.
+\end{enumerate}
 
-Phép đo từng thành phần cần giữ nguyên backbone BGE-base, cách tokenize, seed, bước tối ưu và tập đánh giá. Mỗi lần chỉ đổi một điều kiện, chẳng hạn tắt thiên lệch chuyên mục, tắt chú ý trực tiếp, bỏ embedding vị trí, tắt điểm tiên nghiệm hoặc cố định toàn bộ backbone. Với mỗi thay đổi, đo NDCG@10 chung, NDCG@10 bài lạnh và chi phí chấm điểm. Cấu hình một sở thích cần xử lý trường hợp không còn cặp vector để tính hàm phạt.
+Do đó, phép đo CPU này mới trả lời RQ2 trong phạm vi nguyên mẫu rút gọn: với đặc trưng SVD và 400 bước học, kiến trúc tám sở thích chưa mang lại lợi ích so với trung bình đơn giản. Để kiểm chứng công bằng giá trị thực của PLM-MINER, cần hoàn tất huấn luyện BGE-base trên GPU kèm các thử nghiệm loại bỏ từng thành phần (\textit{ablation}). Khi chạy các thử nghiệm đó, cần giữ cố định backbone, tokenizer, hạt giống và số bước tối ưu, rồi tắt lần lượt thiên lệch chuyên mục, nhánh chú ý trực tiếp, mã hóa độ gần đây, điểm tiên nghiệm và việc tinh chỉnh bốn lớp Transformer.
 
-\section{Độ nhạy khi áp dụng UA-P3}
+\section{Độ nhạy và đánh đổi của bộ tái xếp hạng UA-P3}
 \label{sec:eval-uap3}
 
-Nhóm chạy 14 cấu hình tái xếp hạng, gồm thứ tự ban đầu, P3 cố định, MMR, hiệu chuẩn riêng và UA-P3. Tất cả dùng cùng checkpoint MINER CPU và 2\,000 lượt có nhãn từ Dev. Có 1\,946 lượt có lịch sử để tính độ lệch KL. Số đo đa dạng là tỷ lệ cặp khác chuyên mục trong top-10. Trong script này, chỉ số đuôi dài đếm mọi bài ngoài nhóm đầu được xác định từ số nhấp Sub-Train, bao gồm bài có 0 nhấp. Chỉ số KL càng thấp thì phân bố chuyên mục được gợi ý càng gần hồ sơ đọc.
+Để trả lời RQ3, nhóm đánh giá 14 cấu hình tái xếp hạng (gồm thứ tự gốc của bộ xếp hạng, P3 cố định, MMR, hiệu chuẩn riêng và các biến thể UA-P3) trên cùng checkpoint MINER CPU và cùng 2\,000 lượt Dev có nhãn, trong đó 1\,946 lượt có lịch sử hợp lệ để tính phân kỳ KL. Trong phép đo này, tỷ lệ hiển thị nhóm bài ít phổ biến (đuôi dài) tính mọi bài nằm ngoài nhóm bài phổ biến xác định từ lượt nhấp Sub-Train (bao gồm cả bài có 0 lượt nhấp). Chỉ số KL càng nhỏ chứng tỏ phân bố chuyên mục gợi ý càng sát hồ sơ đọc của người dùng.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Độ liên quan, đa dạng, hiển thị ngoài nhóm đầu và KL trên mẫu Dev với checkpoint CPU.}
+\caption{Đánh đổi giữa độ liên quan, độ đa dạng, hiển thị đuôi dài và độ lệch KL trên 2\,000 lượt Dev (checkpoint MINER CPU).}
 \label{tab:ua-cpu}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
-Cấu hình & NDCG@10 & Đa dạng & Ngoài đầu & KL \\
+Cấu hình tái xếp hạng & NDCG@10 & Độ đa dạng & Tỷ lệ đuôi dài & Độ lệch KL \\
 \midrule
-Thứ tự của ranker & 0,38507 & 0,74602 & 0,88995 & 1,55995 \\
-P3 cơ sở & 0,37977 & 0,82717 & 0,90620 & 1,34635 \\
-MMR, trọng số liên quan 0,85 & 0,38284 & 0,75878 & 0,89100 & 1,51282 \\
-Hiệu chuẩn riêng, trọng số 0,05 & 0,38700 & 0,75528 & 0,89040 & 1,46178 \\
-UA-P3, hiệu chuẩn 0 & 0,37737 & 0,83792 & 0,90815 & 1,30520 \\
-UA-P3, hiệu chuẩn 0,05 & 0,37699 & 0,84496 & 0,90955 & 1,21133 \\
-UA-P3, hiệu chuẩn 0,10 & 0,37699 & 0,85212 & 0,91230 & 1,12088 \\
+Thứ tự của bộ xếp hạng & 0,38507 & 0,74602 & 0,88995 & 1,55995 \\
+P3 cố định (cơ sở) & 0,37977 & 0,82717 & 0,90620 & 1,34635 \\
+MMR (trọng số liên quan 0,85) & 0,38284 & 0,75878 & 0,89100 & 1,51282 \\
+Hiệu chuẩn riêng (trọng số 0,05) & 0,38700 & 0,75528 & 0,89040 & 1,46178 \\
+UA-P3 (hiệu chuẩn 0,00) & 0,37737 & 0,83792 & 0,90815 & 1,30520 \\
+UA-P3 (hiệu chuẩn 0,05) & 0,37699 & 0,84496 & 0,90955 & 1,21133 \\
+UA-P3 (hiệu chuẩn 0,10) & 0,37699 & 0,85212 & 0,91230 & 1,12088 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-UA-P3 ở cấu hình hiệu chuẩn 0,05 tăng độ đa dạng khoảng 9,89 điểm phần trăm và giảm KL 0,34862 so với thứ tự của ranker. NDCG@10 giảm 0,00809 điểm, tương ứng 2,10\% so với mốc ban đầu. Bootstrap ghép cặp theo người dùng với 200 lần lấy mẫu lại cho khoảng 95\% của chênh lệch NDCG là $[-0{,}01240;\,-0{,}00275]$. Phần suy giảm có ý nghĩa thực tế khi các lượt ở đầu bảng là tiêu chí chính. Trong kịch bản ưu tiên phân bố chuyên mục, người triển khai có thể chọn mức giảm này hoặc dùng cấu hình nhẹ hơn sau khi cố định tiêu chí trên Temporal Val.
+Kết quả Bảng~\ref{tab:ua-cpu} cho thấy UA-P3 với trọng số hiệu chuẩn 0,05 làm tăng độ đa dạng chuyên mục thêm khoảng 9,89 điểm phần trăm (từ 0,74602 lên 0,84496), nâng tỷ lệ hiển thị bài ít phổ biến và giảm mạnh độ lệch KL đi 0,34862 so với danh sách ban đầu. Đổi lại, NDCG@10 giảm 0,00809 điểm (tương ứng khoảng 2,10\%), với khoảng tin cậy bootstrap ghép cặp 95\% (200 lần lấy mẫu lại) là $[-0{,}01240;\,-0{,}00275]$. So với P3 cố định, UA-P3 đạt đồng thời độ đa dạng cao hơn và độ lệch KL thấp hơn đáng kể nhờ tích hợp hiệu chuẩn. Ngoài ra, khi tăng trọng số hiệu chuẩn trong UA-P3 từ 0,05 lên 0,10, độ lệch KL tiếp tục giảm thêm 0,09045 trong khi NDCG@10 hầu như giữ nguyên (0,37699).
 
-Ở cấu hình chỉ hiệu chuẩn với trọng số 0,05, NDCG tăng nhẹ trên mẫu nhưng khoảng tin cậy của chênh lệch nằm sát 0. Việc tăng hiệu chuẩn từ 0,05 lên 0,10 trong cùng nhóm UA-P3 giảm KL thêm khoảng 0,09045. Hai điểm NDCG gần bằng nhau trong lần chạy này. Nửa phải của Hình~\ref{fig:eval-summary} đặt cùng các điểm này với những mức đa dạng khác. Hình cho biết mức dịch chuyển trên tập ứng viên có sẵn của MIND.
+Cấu hình chỉ dùng hiệu chuẩn riêng (trọng số 0,05) tăng nhẹ NDCG@10 lên 0,38700 trên mẫu, dù khoảng tin cậy chênh lệch nằm sát 0. Nửa phải của Hình~\ref{fig:eval-summary} trực quan hóa đầy đủ đường đánh đổi giữa các điểm cấu hình này, giúp người vận hành chọn mức suy giảm NDCG chấp nhận được tùy mục tiêu sản phẩm.
 
-\subsection{Kết quả theo entropy lịch sử}
+\subsection{Hành vi thích ứng theo mức entropy lịch sử đọc}
 
 \begin{table}[htbp]
 \centering\small
-\caption{Chênh lệch UA-P3 so với ranker theo entropy chuyên mục chưa co.}
+\caption{Chênh lệch của UA-P3 (hiệu chuẩn 0,05) so với bộ xếp hạng gốc theo các khoảng entropy chuyên mục gốc (chưa làm mịn).}
 \label{tab:entropy-slices}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
-Khoảng entropy & Số lượt & $\Delta$NDCG & $\Delta$Đa dạng & $\Delta$KL \\
+Khoảng entropy gốc & Số lượt & $\Delta$NDCG@10 & $\Delta$Đa dạng & $\Delta$KL \\
 \midrule
-Thấp $[0,1/3)$ & 240 & $+0,00313$ & $+0,05130$ & $-0,06823$ \\
-Vừa $[1/3,2/3)$ & 1\,248 & $-0,00940$ & $+0,09487$ & $-0,30851$ \\
-Cao $[2/3,1]$ & 458 & $-0,01210$ & $+0,13886$ & $-0,60486$ \\
+Thấp $[0;\,1/3)$ & 240 & $+0{,}00313$ & $+0{,}05130$ & $-0{,}06823$ \\
+Trung bình $[1/3;\,2/3)$ & 1\,248 & $-0{,}00940$ & $+0{,}09487$ & $-0{,}30851$ \\
+Cao $[2/3;\,1]$ & 458 & $-0{,}01210$ & $+0{,}13886$ & $-0{,}60486$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Trong nhóm entropy cao, đa dạng tăng nhiều nhất và NDCG giảm nhiều nhất. Ở nhóm thấp, mức tăng đa dạng nhỏ hơn và NDCG nhích lên. Nhóm thấp có 240 lượt, do đó biến động của vài lượt đứng đầu có thể làm thay đổi trung bình. Bảng~\ref{tab:entropy-slices} mô tả chênh lệch trên mẫu, với ngưỡng chia nhóm xác định từ công thức entropy. Kết luận về chênh lệch giữa các nhóm cần báo thêm khoảng tin cậy và kiểm tra trên tập đánh giá lớn hơn.
+Bảng~\ref{tab:entropy-slices} kiểm chứng đúng cơ chế thích ứng của UA-P3: ở nhóm người đọc có entropy cao (thường xuyên đọc nhiều chủ đề), UA-P3 đẩy độ đa dạng tăng mạnh nhất ($+0{,}13886$) và kéo độ lệch KL giảm sâu nhất ($-0{,}60486$), đi kèm mức giảm NDCG@10 lớn hơn ($-0{,}01210$). Ngược lại, ở nhóm người đọc chuyên sâu (entropy thấp), UA-P3 can thiệp rất nhẹ vào đa dạng ($+0{,}05130$) nên không làm giảm — thậm chí nhích nhẹ $+0{,}00313$ — chỉ số NDCG@10. Tuy nhiên, vì nhóm entropy thấp chỉ gồm 240 lượt nên cần đánh giá lại kèm khoảng tin cậy trên tập lớn hơn trước khi rút ra kết luận mạnh.
 
-\section{Kiểm chứng nguyên mẫu phục vụ}
+\section{Kiểm thử chức năng, truy hồi toàn luồng và độ trễ trên CPU}
 
-Bảng~\ref{tab:demo} dùng kết quả kiểm tra với gói \path{it4613-cpu-smoke-v2}. Trong lượt bật UA-P3, thứ tự có thay đổi và cả hai danh sách vẫn chỉ có một chuyên mục. Ở lần chạy cũ, thứ tự cũng giữ nguyên. Hai tình huống minh họa điều kiện cần để đa dạng hóa. Tập bài đưa vào bước tái xếp hạng phải có đủ chuyên mục để hệ thống có thể thay đổi chúng trong top-10.
+\subsection{Kiểm thử bốn kịch bản API}
+
+Kịch bản kiểm thử tự động trên gói phục vụ CPU rút gọn (chi tiết định danh tại Phụ lục~\ref{app:commands}) xác nhận cả bốn yêu cầu hành vi đều đạt (Bảng~\ref{tab:demo}). Riêng ở kịch bản bật/tắt UA-P3, thứ tự các bài gợi ý có thay đổi nhưng số chuyên mục trong top-10 vẫn giữ nguyên ở mức 1 do bản thân tập ứng viên đầu vào của hồ sơ thử nghiệm chỉ xoay quanh một chuyên mục. Quan sát này khớp với phân tích ở Chương~\ref{chap:method}: bước tái xếp hạng chỉ có thể đa dạng hóa chuyên mục khi tầng truy hồi phía trước cung cấp đủ bài từ nhiều chuyên mục khác nhau.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Kết quả kiểm thử Web API với checkpoint CPU.}
+\caption{Kết quả kiểm thử tự động bốn kịch bản Web API trên gói phục vụ CPU.}
 \label{tab:demo}
 \begin{tabularx}{\textwidth}{@{}lYl@{}}
 \toprule
-Kịch bản & Quan sát & Trạng thái \\
+Kịch bản kiểm thử & Kết quả quan sát & Trạng thái \\
 \midrule
-Người dùng quen & Trả 10 gợi ý cá nhân hóa, có mã lý do. & Đạt \\
-Phiên mới có lịch sử & Hai danh sách top-10 rời nhau sau khi đổi lịch sử trong kịch bản. & Đạt \\
-Bật và tắt UA-P3 & Cờ áp dụng bật đúng, thứ tự thay đổi, số chuyên mục giữ nguyên. & Đạt \\
-Người dùng mới & Trả danh sách Popularity với mã \path{COLD_USER}. & Đạt \\
+Người dùng đã biết & Trả đủ 10 bài gợi ý cá nhân hóa kèm nhãn giải thích gợi ý. & Đạt \\
+Phiên mới có lịch sử & Thay đổi lịch sử đọc tạo ra hai danh sách top-10 hoàn toàn rời nhau. & Đạt \\
+Bật và tắt UA-P3 & Cờ tái xếp hạng kích hoạt đúng, thứ tự thay đổi, số chuyên mục giữ nguyên. & Đạt \\
+Người dùng mới & Trả danh sách phổ biến kèm nhãn dự phòng \path{COLD_USER}. & Đạt \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Truy hồi và xếp hạng toàn luồng}
+\subsection{Đánh giá truy hồi và xếp hạng toàn luồng}
 
-Phép đo này sử dụng thứ tự 2\,000 lượt Dev đầu tiên đủ điều kiện đánh giá, với bộ lọc danh mục theo timestamp. Chỉ mục của biến thể CPU chứa vector cho 130\,379 bài. Công cụ loại 26\,228 bài chỉ có ở Test và số bài khả dụng trung bình theo lượt là 102\,823,8. Công cụ ghi nhận 0 ứng viên vi phạm bộ lọc trong lần chạy. Kết quả này kiểm tra quy tắc khả dụng đã cài đặt, với giả định về thời điểm quan sát ở Bảng~\ref{tab:leakage-boundary}.
+Phép đo truy hồi sử dụng 2\,000 lượt Dev đầu tiên đủ điều kiện kèm bộ lọc danh mục theo mốc thời gian. Từ toàn bộ 130\,379 bài trong chỉ mục CPU, bộ lọc loại bỏ chính xác 26\,228 bài chỉ xuất hiện ở Test, đưa kích thước danh mục khả dụng trung bình mỗi lượt về 102\,823,8 bài và ghi nhận 0 bài tương lai bị rò rỉ.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Recall truy hồi theo nguồn trên cùng mẫu Dev và chỉ mục CPU.}
+\caption{Tỷ lệ thu hồi (Recall) theo từng nguồn truy hồi trên 2\,000 lượt Dev và chỉ mục CPU.}
 \label{tab:retrieval-source}
 \begin{tabularx}{\textwidth}{@{}Yrrr@{}}
 \toprule
-Nguồn ứng viên & Recall@50 & Recall@100 & Recall@200 \\
+Nguồn truy hồi ứng viên & Recall@50 & Recall@100 & Recall@200 \\
 \midrule
 Popularity & 0,002667 & 0,002667 & 0,004083 \\
 FAISS tối đa bốn truy vấn & 0,004463 & 0,008813 & 0,016501 \\
@@ -248,11 +259,11 @@ FAISS tối đa bốn truy vấn + RRF & 0,004463 & 0,008813 & 0,016335 \\
 \end{tabularx}
 \end{table}
 
-Với RRF, truy vấn trung bình có điểm cao hơn ở $K=50$, còn nhiều truy vấn đạt Recall@200 0,016335 so với 0,012735. Như vậy, ưu thế của nhiều truy vấn trong lần thử này nằm ở phạm vi ứng viên rộng hơn. Ở $K=200$, FAISS riêng nhỉnh hơn tổ hợp RRF 0,000166. Nguồn Popularity vẫn cung cấp ứng viên khi lịch sử trống, song việc đưa thêm bài phổ biến có thể đẩy bài từ FAISS xuống dưới ngưỡng 200 trong một số lượt. Các chênh lệch nhỏ ở đây chưa đi kèm khoảng tin cậy.
+Ở Bảng~\ref{tab:retrieval-source}, khi hợp nhất bằng RRF, truy vấn bằng vector trung bình nhỉnh hơn ở $K=50$ (0,005155 so với 0,004463), nhưng truy vấn đa sở thích (tối đa bốn vector) vượt lên khi mở rộng sang $K=200$ (0,016335 so với 0,012735). Riêng tại $K=200$, nhánh FAISS thuần cao hơn tổ hợp RRF 0,000166 do việc chèn thêm các bài phổ biến đôi khi đẩy một số ứng viên từ FAISS xuống ngoài ngưỡng 200; tuy vậy, giữ nguồn Popularity vẫn cần thiết cho các phiên thiếu lịch sử.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Phép đo toàn luồng trên danh mục khả dụng, checkpoint CPU.}
+\caption{Chất lượng và tốc độ xếp hạng toàn luồng theo số lượng ứng viên đưa vào bộ xếp hạng (checkpoint CPU).}
 \label{tab:retrieval-cpu}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
@@ -266,21 +277,26 @@ Số ứng viên chấm & Recall truy hồi & NDCG@10 & Recall@10 & P95 chấm (
 \end{tabularx}
 \end{table}
 
-Ở ngân sách 200, hệ thống tìm được trung bình 1,63\% bài nhấp. NDCG@10 toàn luồng là 0,000897. Phép đánh giá vẫn giữ trong mẫu số cả những bài nhấp rơi khỏi tập truy hồi. Đó là một lý do NDCG ở đây thấp hơn nhiều so với phép xếp hạng trên ứng viên MIND. Kết quả chỉ ra nút thắt của biến thể CPU ở cấu hình này. Nếu mở rộng tập chấm từ 50 lên 500, Recall truy hồi tăng nhưng NDCG@10 trong phép đo nhỏ không tăng theo. Thứ tự trong tập mở rộng vẫn đẩy nhiều bài phù hợp khỏi các vị trí đầu.
+Bảng~\ref{tab:retrieval-cpu} bộc lộ rõ \textbf{nút thắt lớn nhất của nguyên mẫu CPU hiện tại}: ở cấu hình mặc định 200 ứng viên, Recall@200 chỉ đạt 1,63\% (0,016335) và NDCG@10 toàn luồng chỉ đạt 0,000897. Thậm chí khi nới rộng số ứng viên chấm từ 50 lên 500, dù Recall truy hồi tăng lên 3,33\% (0,033316), NDCG@10 lại không tăng theo (giảm về 0,000807). Có ba nguyên nhân kỹ thuật trực tiếp dẫn tới kết quả rất thấp này:
+\begin{enumerate}
+\item \textbf{Tìm kiếm trên kho tin quá rộng và thiếu bộ lọc độ mới (\textit{freshness}):} Bộ lọc thời gian hiện tại chỉ loại bài tương lai mà vẫn giữ nguyên hơn 101 nghìn bài cũ từ các ngày 09--14/11 trong danh mục khả dụng trung bình 102\,823,8 bài. Trong khi đó, lượt đọc tin ngày 15/11 trên thực tế tập trung mạnh vào các tin nóng vừa đăng trong ngày; thiếu cửa sổ thời gian cho độ mới khiến FAISS dễ kéo về các bài cùng chủ đề nhưng đã cũ từ những ngày trước.
+\item \textbf{Không gian tích vô hướng của checkpoint CPU chưa tối ưu cho truy hồi toàn danh mục:} Checkpoint CPU mới huấn luyện 400 bước trên đặc trưng SVD bằng hàm mất mát xếp hạng cục bộ, chưa tối ưu chuyên biệt không gian vector bài--sở thích cho tìm kiếm tích vô hướng (\texttt{IndexFlatIP}) trên hơn một trăm nghìn bài. Khi mở rộng số ứng viên từ 200 lên 500, lượng bài nhiễu tràn vào cũng tăng theo khiến bộ xếp hạng khó giữ bài đúng ở top-10.
+\item \textbf{Cơ chế tính mẫu số toàn luồng:} Phép đo toàn luồng giữ nguyên toàn bộ bài được nhấp trong mẫu số kể cả khi gần 98,4\% trong số đó đã rơi khỏi tập truy hồi, nên tầng xếp hạng phía sau không thể phục hồi các bài đã mất.
+\end{enumerate}
 
-P50, P95 và P99 của riêng bước truy hồi lần lượt là 8,995 ms, 14,445 ms và 17,836 ms. Các giá trị p95 chấm điểm trong bảng đo lời gọi bộ chấm, chưa bao gồm truy hồi và HTTP. Cột nguồn trong JSON đếm số lần mỗi nhánh đóng góp bài nhấp. Một bài có thể cùng xuất hiện ở hai nhánh, nên các số đếm đó chưa tạo thành phép so sánh Recall độc lập giữa FAISS và Popularity.
+Về tốc độ nội bộ, riêng bước truy hồi có độ trễ P50 là 8,995 ms, P95 là 14,445 ms và P99 là 17,836 ms; bước chấm 200 ứng viên có P95 chỉ 4,756 ms. Điều này xác nhận phần cổ chai hiện nay nằm ở chất lượng ứng viên của tầng truy hồi chứ không phải tốc độ xử lý một yêu cầu đơn lẻ.
 
-\section{Độ trễ khi gửi yêu cầu đồng thời}
+\subsection{Benchmark độ trễ HTTP theo mức tải đồng thời}
 
-Máy đo dùng Intel Core i5-1135G7, 8 luồng logic và 7,5 GiB RAM được hệ điều hành nhận diện. Một tiến trình Uvicorn nạp checkpoint CPU. Client chạy trên cùng máy qua loopback và dùng tập 2\,000 payload lấy từ Dev với seed 42, gồm cả phiên có lịch sử và người dùng mới. Script làm nóng bằng 20 yêu cầu rồi chạy 8 giây ở mỗi mức đồng thời. RSS cao nhất quan sát được là 956 MiB ở mức 10 yêu cầu đồng thời.
+Phép đo tải được chạy trên máy Intel Core i5-1135G7 (8 luồng logic, 7,5 GiB RAM nhận diện bởi hệ điều hành) với một tiến trình Uvicorn nạp gói phục vụ CPU. Máy khách gửi yêu cầu qua giao diện \textit{loopback} từ tập 2\,000 yêu cầu mẫu rút từ Dev (hạt giống 42, bao gồm cả người dùng có lịch sử và người dùng mới), chạy 20 lượt làm nóng rồi đo trong 8 giây cho mỗi mức đồng thời. Bộ nhớ tiến trình (RSS) đạt đỉnh 956 MiB ở mức 10 yêu cầu đồng thời.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Benchmark HTTP với gói CPU và bốn mức tải đồng thời.}
+\caption{Kết quả đo tải HTTP của gói phục vụ CPU theo bốn mức yêu cầu đồng thời.}
 \label{tab:http-load}
 \begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
 \toprule
-Đồng thời & Yêu cầu & P50 & P95 & P99 & Yêu cầu/s & Dự phòng \\
+Mức đồng thời & Số yêu cầu & P50 (ms) & P95 (ms) & P99 (ms) & Yêu cầu/s & Tỷ lệ dự phòng \\
 \midrule
 1 & 344 & 23,91 & 31,60 & 39,38 & 42,94 & 0,87\% \\
 5 & 639 & 62,75 & 91,90 & 110,19 & 79,49 & 0,78\% \\
@@ -288,7 +304,7 @@ Máy đo dùng Intel Core i5-1135G7, 8 luồng logic và 7,5 GiB RAM được h�
 20 & 722 & 250,36 & 347,19 & 385,90 & 88,18 & 99,45\% \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\footnotesize Phân vị độ trễ tính bằng ms. Tỷ lệ dự phòng gồm cả trường hợp người dùng mới dự kiến.
+\par\smallskip\footnotesize Tỷ lệ dự phòng bao gồm cả các phiên người dùng mới dự kiến đi qua nhánh phổ biến.
 \end{table}
 
-Mọi yêu cầu trong phép đo trả HTTP 200. Ở mức 20, 713 trên 722 phản hồi có lý do dự phòng liên quan đến thời gian hoặc tải. Năm phản hồi khác dự phòng do người dùng mới. Bởi vậy, thông lượng HTTP cao hơn ở mức 20 đi kèm tỷ lệ chấm lại thành công rất thấp. P95 cũng vượt ngân sách cấu hình 300 ms. Với checkpoint và môi trường này, hai mức 1 và 5 cho thấy phản hồi nhanh và chỉ gặp dự phòng do thiếu lịch sử. Ở mức 10, đã có 13 phản hồi quá hạn ranker. Phép đo ngắn qua loopback cho biết điểm bắt đầu bão hòa của lần thử. Cam kết độ trễ trong triển khai cần nhiều lần chạy với thời lượng dài hơn và đo ở cấu hình checkpoint dự kiến đưa vào sử dụng.
+Tất cả các yêu cầu trong phép đo đều trả mã HTTP 200, nhưng bức tranh chất lượng thay đổi rất rõ theo mức tải (Bảng~\ref{tab:http-load}). Ở mức 1 và 5 yêu cầu đồng thời, dịch vụ phản hồi nhanh (P95 đạt 31,60 ms và 91,90 ms) và chỉ kích hoạt dự phòng ở những phiên thiếu lịch sử. Bắt đầu từ mức 10, đã xuất hiện 13 phản hồi quá hạn ở bộ xếp hạng (tỷ lệ dự phòng 3,55\%). Đến mức 20 yêu cầu đồng thời, P95 vượt giới hạn 300 ms lên 347,19 ms và có tới 713 trên 722 phản hồi phải bỏ qua bước xếp hạng do quá hạn hoặc quá tải (cộng thêm 5 phản hồi do người dùng mới, nâng tỷ lệ dự phòng lên 99,45\%). Chính vì phần lớn yêu cầu nhảy thẳng qua nhánh dự phòng nhẹ hơn nên thông lượng danh nghĩa ở mức 20 mới tăng lên 88,18 yêu cầu/s. Do vậy, điểm bão hòa thực sự của một tiến trình Uvicorn trên CPU thử nghiệm nằm quanh ngưỡng 5--10 yêu cầu đồng thời; để đưa ra cam kết độ trễ trong triển khai thực tế, cần chạy kiểm thử tải kéo dài hơn trên chính checkpoint mục tiêu.

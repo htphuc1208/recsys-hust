@@ -1,9 +1,32 @@
 \chapter{Hệ thống thử nghiệm và cách sử dụng}
 \label{chap:system}
 
-\section{Kiến trúc và luồng xử lý}
+\section{Yêu cầu đối với nguyên mẫu và giao diện dịch vụ}
 
-Hình~\ref{fig:architecture} nối luồng huấn luyện với luồng phục vụ qua gói tài nguyên. Gói gồm checkpoint suy luận, ánh xạ ID, chỉ mục FAISS, danh sách phổ biến và dữ liệu chuyên mục cho UA-P3. Manifest ghi phiên bản và mã băm của các tệp cần nạp.
+Trong thực tế vận hành một cổng tin tức, một yêu cầu gợi ý có thể gửi kèm lịch sử đọc vừa phát sinh trong phiên hiện tại ngay cả khi mã người dùng chưa từng tồn tại trong tập huấn luyện. Vì vậy, nguyên mẫu tách biệt hai tín hiệu là \textit{trạng thái định danh người dùng} và \textit{lịch sử đọc đầu vào}. Hễ yêu cầu cung cấp lịch sử hợp lệ, hệ thống tính trực tiếp biểu diễn đa sở thích để cá nhân hóa; chỉ khi thiếu cả định danh lẫn lịch sử hợp lệ, dịch vụ mới chuyển sang cơ chế dự phòng dựa trên độ phổ biến của tập Train. Cách thiết kế này tránh quy đồng mọi phiên người dùng mới về cùng một danh sách tĩnh.
+
+Về mặt hợp đồng dữ liệu, API nhận các tham số gồm mã người dùng tùy chọn, danh sách mã bài đã đọc, số lượng kết quả cần trả ($K$) và cờ bật/tắt tái xếp hạng UA-P3. Với mỗi bài gợi ý trả về, hệ thống cung cấp mã bài, thứ hạng, điểm số và nhãn giải thích gợi ý; phần siêu dữ liệu phản hồi ghi thêm phiên bản mô hình đang phục vụ cùng trạng thái đã áp dụng tái xếp hạng hay cơ chế dự phòng. Bảng~\ref{tab:req} tổng hợp năm yêu cầu cốt lõi và cách kiểm chứng trong đồ án.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Yêu cầu chức năng và tiêu chí kiểm chứng của nguyên mẫu phục vụ.}
+\label{tab:req}
+\begin{tabularx}{\textwidth}{@{}p{38mm}YY@{}}
+\toprule
+Yêu cầu & Hành vi mong đợi & Bằng chứng kiểm chứng \\
+\midrule
+Phục vụ cả phiên mới & Phiên chưa có mã người dùng trong Train nhưng có lịch sử hợp lệ vẫn nhận gợi ý cá nhân hóa. & Đổi lịch sử đọc trong cùng một phiên mới và kiểm tra danh sách gợi ý thay đổi tương ứng. \\
+Xử lý khi thiếu tín hiệu & Trả danh sách phổ biến kèm nhãn giải thích cơ chế dự phòng. & Gửi yêu cầu với lịch sử rỗng và đối chiếu nhãn phản hồi. \\
+Hỗ trợ bài báo mới & Chỉ mục vector truy hồi được các bài mới có biểu diễn nội dung hợp lệ. & Kiểm tra truy hồi có lọc thời gian và đánh giá nhóm bài mới chưa có tương tác. \\
+Điều chỉnh độ đa dạng & Cho phép bật hoặc tắt UA-P3 theo từng yêu cầu API. & Gửi cùng lịch sử đọc với hai trạng thái bật và tắt cờ đa dạng hóa. \\
+Tái lập thực nghiệm & Mọi bảng số liệu đều gắn cấu hình, tập đo và tệp kết quả cụ thể. & Đối chiếu bộ lệnh thực thi và tệp JSON tại Phụ lục~\ref{app:reproducibility}--\ref{app:commands}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiến trúc tổng thể và đóng gói tài nguyên phục vụ}
+
+Hình~\ref{fig:architecture} mô tả cách tách biệt luồng huấn luyện ngoại tuyến và luồng phục vụ trực tuyến thông qua một \textbf{gói tài nguyên phục vụ} (\textit{serving bundle}). Gói này đóng gói đồng bộ checkpoint bộ mã hóa người dùng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến, dữ liệu chuyên mục cho UA-P3 cùng tệp \path{manifest.json} chứa phiên bản và mã băm kiểm tra toàn vẹn.
 
 \begin{figure}[htbp]
 \centering
@@ -15,11 +38,11 @@ Hình~\ref{fig:architecture} nối luồng huấn luyện với luồng phục v
 ]
   \node[stage] (data) {Dữ liệu MIND Large};
   \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện};
-  \node[stage,below=of train] (bundle) {Vector bài, chỉ mục FAISS\\ và gói phục vụ};
+  \node[stage,below=of train] (bundle) {Bảng vector bài, chỉ mục FAISS\\ và gói phục vụ};
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
   \node[stage,below=of input] (retrieve) {Truy hồi FAISS và Popularity\\ hợp nhất bằng RRF};
   \node[stage,below=of retrieve] (rank) {Xếp hạng\\ PLM-MINER trên CPU};
-  \node[stage,below=of rank] (output) {UA-P3 nếu bật, trả danh sách\\ và mã lý do};
+  \node[stage,below=of rank] (output) {Áp dụng UA-P3 (nếu bật),\\ trả danh sách và nhãn giải thích};
   \draw[flow] (data) -- (train);
   \draw[flow] (train) -- (bundle);
   \draw[flow] (bundle.east) -- ++(4mm,0) |- (retrieve.west);
@@ -27,111 +50,109 @@ Hình~\ref{fig:architecture} nối luồng huấn luyện với luồng phục v
   \draw[flow] (retrieve) -- (rank);
   \draw[flow] (rank) -- (output);
 \end{tikzpicture}
-\caption{Luồng huấn luyện và phục vụ gợi ý trực tuyến của nguyên mẫu.}
+\caption{Kiến trúc luồng huấn luyện ngoại tuyến và phục vụ gợi ý trực tuyến của nguyên mẫu.}
 \label{fig:architecture}
 \end{figure}
 
-\section{Từ checkpoint đến gói phục vụ}
-
-Tại thời điểm huấn luyện, bảng bài báo, lượt hiển thị và ánh xạ ID được thống nhất để cùng một chỉ số trỏ đến cùng văn bản. Giai đoạn chọn mô hình tạo checkpoint trên Sub-Train và ghi ngân sách bước, NDCG@10 theo từng lượt kiểm tra Temporal Val, số hạng mục bài lạnh và thông tin cấu hình. Sau khi huấn luyện lại trên Full Train, checkpoint phục vụ giữ bộ mã hóa người dùng và bảng vector đã được tính. Tiến trình API nạp những thành phần cần dùng để truy hồi và chấm điểm.
+Khi đóng gói từ checkpoint sau huấn luyện, hệ thống cố định bảng ánh xạ bài báo để cùng một chỉ số nội bộ luôn trỏ về đúng văn bản, vector biểu diễn và siêu dữ liệu. Bảng~\ref{tab:bundle-files} liệt kê các nhóm tệp trong gói phục vụ và vai trò của chúng khi dịch vụ khởi chạy.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Các nhóm tệp trong gói phục vụ và mục đích sử dụng.}
+\caption{Các nhóm tệp trong gói phục vụ và vai trò khi vận hành.}
 \label{tab:bundle-files}
-\begin{tabularx}{\textwidth}{@{}Y Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{44mm}Y@{}}
 \toprule
-Tài nguyên & Khi được sử dụng \\
+Thành phần tài nguyên & Vai trò trong luồng phục vụ \\
 \midrule
-\path{manifest.json} & Nạp phiên bản mô hình, metadata và kiểm tra mã băm các tệp trong gói. \\
-Ánh xạ người dùng và bài & Chuyển ID API sang số nguyên để truy vấn. Dịch mã bài về ID ngoài trước khi trả kết quả. \\
-Checkpoint ranker & Tra vector theo chỉ số bài và tính điểm theo lịch sử trên CPU. \\
-Chỉ mục FAISS & Tìm ứng viên lân cận cho các vector truy vấn của người dùng. \\
-Tần suất nhấp và chuyên mục & Tạo nguồn dự phòng và cung cấp thông tin để tái xếp hạng. \\
-Metadata bài & Bổ sung tiêu đề và các trường Web UI cần hiển thị. \\
+\path{manifest.json} & Lưu phiên bản mô hình, siêu dữ liệu cấu hình và kiểm tra mã băm toàn vẹn trước khi nạp. \\
+Bảng ánh xạ người dùng và bài & Đổi mã bài/người dùng ngoài sang chỉ số nội bộ khi truy vấn và ánh xạ ngược khi trả kết quả. \\
+Checkpoint bộ xếp hạng & Tra bảng vector bài và thực thi bộ mã hóa người dùng để chấm điểm ứng viên trên CPU. \\
+Chỉ mục FAISS & Tìm kiếm các bài lân cận gần nhất với những vector sở thích truy vấn của người dùng. \\
+Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, cơ chế dự phòng và bước tái xếp hạng UA-P3. \\
+Siêu dữ liệu bài báo & Cung cấp tiêu đề, chuyên mục, tóm tắt và liên kết cho giao diện Web UI. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Với 130\,379 vector, mỗi vector 256 phần tử \texttt{float32}, bảng đầy đủ cần $130\,379\times256\times4=133\,508\,096$ byte, khoảng 127,3 MiB. Chỉ mục phẳng dùng kho vector riêng, kèm biểu diễn ID. Các cấu trúc ánh xạ, metadata, vùng nhớ cho batch và runtime Python cũng chiếm bộ nhớ. Vì vậy, 127,3 MiB là kích thước lý thuyết của một bảng vector, còn RSS của tiến trình được đo riêng. Tải trọng chính của Transformer nằm ở lúc tạo bảng, nhờ đó yêu cầu HTTP chỉ cần tra vector và chạy bộ mã hóa sở thích.
+Về chi phí bộ nhớ, với toàn bộ 130\,379 bài báo ở cấu hình GPU ($d=256$, kiểu \texttt{float32}), riêng bảng vector bài cần $130\,379 \times 256 \times 4 = 133\,508\,096$ byte (xấp xỉ 127,3 MiB). Trên thực tế, tổng bộ nhớ tiến trình (RSS) còn cộng thêm kho vector riêng của chỉ mục FAISS, các bảng ánh xạ ID, siêu dữ liệu văn bản, bộ đệm xử lý lô và runtime Python. Việc tính sẵn bảng vector ở bước ngoại tuyến giúp chuyển toàn bộ tải nặng của Transformer ra khỏi luồng HTTP: khi phục vụ trực tuyến, CPU chỉ cần tra vector và chạy tầng mã hóa sở thích gọn nhẹ.
 
-Mã nguồn hiện có đường lưu trọng số các lớp được cập nhật và hàm mã hóa bài chưa có trong bảng. Muốn đưa một bài mới sau triển khai vào phục vụ, cần đồng bộ vector của bài, ánh xạ ID, chỉ mục và metadata trong cùng một phiên bản tài nguyên. Khi đánh giá ngoại tuyến, nhóm đã có sẵn văn bản bài MIND để dựng bảng vector. Khả năng biểu diễn bài lạnh trong thí nghiệm cần được phân biệt với vận hành cập nhật danh mục trực tiếp.
+Mã nguồn cũng hỗ trợ lưu trọng số các lớp tinh chỉnh và cung cấp hàm mã hóa cho bài viết mới chưa có trong bảng. Tuy nhiên, trong vận hành thực tế, việc bổ sung tin mới trực tiếp đòi hỏi cập nhật đồng bộ bảng vector, bảng ánh xạ ID, chỉ mục FAISS và siêu dữ liệu trong cùng một phiên bản tài nguyên. Ở các phép đo ngoại tuyến của đồ án, văn bản toàn bộ danh mục MIND đã có sẵn để dựng bảng vector trước; do đó cần phân biệt năng lực biểu diễn bài mới trong thực nghiệm ngoại tuyến với quy trình cập nhật chỉ mục thời gian thực trong hệ thống sản phẩm.
 
-\section{Truy hồi và xếp hạng trực tuyến}
+\section{Truy hồi ứng viên và xếp hạng trực tuyến}
 
-Với lịch sử hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nền để truy vấn. Điểm nổi bật của một sở thích là mức khớp lớn nhất với một bài trong lịch sử trước chuẩn hóa chú ý. Khi hai vector có cosine lớn hơn 0,92, bộ chọn tránh dùng cả hai để giảm truy vấn lặp. FAISS tìm theo tích vô hướng bằng \path{IndexIDMap2(IndexFlatIP)}~\cite{douze2024faiss}. Trong nguồn vector, nếu cùng một bài xuất hiện từ nhiều truy vấn, hệ thống giữ điểm tích vô hướng lớn nhất của bài đó.
+Khi nhận một lịch sử đọc hợp lệ, bộ mã hóa trích xuất tối đa bốn vector sở thích nền đại diện để truy vấn chỉ mục. Mức độ nổi bật của từng sở thích được đo bằng giá trị khớp lớn nhất với một bài trong lịch sử trước bước chuẩn hóa chú ý; nếu hai vector sở thích có độ tương đồng cosine lớn hơn 0,92, bộ chọn sẽ loại bớt một vector để giảm truy vấn trùng lặp. Các truy vấn này được tìm chính xác theo tích vô hướng qua chỉ mục \path{IndexIDMap2(IndexFlatIP)} của FAISS~\cite{douze2024faiss}; nếu cùng một bài xuất hiện từ nhiều truy vấn sở thích khác nhau, hệ thống giữ điểm tích vô hướng lớn nhất.
 
-Chỉ mục phẳng cho phép tìm chính xác theo metric đã chọn và thuận tiện khi so sánh các cấu hình truy vấn trên cùng danh mục. Chi phí quét tỷ lệ với số vector truy vấn $Q$, số bài khả dụng $A$ và số chiều $d$. Dạng gần đúng như HNSW hoặc IVF có thể giảm số điểm cần so sánh, nhưng thêm các tham số ảnh hưởng đến độ thu hồi và chi phí dựng chỉ mục. Phép đo trong Chương~\ref{chap:evaluation} dùng chỉ mục phẳng của biến thể CPU.
+Lựa chọn chỉ mục phẳng (\textit{flat index}) cho phép truy tìm chính xác theo độ đo đã chọn mà không chịu thêm sai số xấp xỉ khi so sánh các cấu hình truy vấn, dù chi phí quét tăng tuyến tính theo số vector truy vấn $Q$, số bài khả dụng $A$ và số chiều $d$. Khi danh mục mở rộng hơn nữa, có thể chuyển sang chỉ mục gần đúng như HNSW hoặc IVF để đổi một phần độ thu hồi lấy tốc độ.
 
-Nguồn Popularity đưa các bài nhiều lượt nhấp trên Train vào tập ứng viên. Với hạng $\mathrm{rank}_b(i)$ của ứng viên trong nguồn $b$, hợp nhất thứ hạng nghịch đảo~\cite{cormack2009rrf} dùng điểm
+Song song với nhánh FAISS, nguồn Popularity cung cấp các bài có lượng nhấp cao trên tập Train. Hai danh sách ứng viên sau đó được hợp nhất bằng phương pháp \textbf{hợp nhất thứ hạng nghịch đảo (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
-  \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+\mathrm{rank}_b(i)}.
+  \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+\mathrm{rank}_b(i)},
 \end{equation}
-Hai nguồn có trọng số lần lượt là 1 và 0,25. RRF quy đổi tích vô hướng của FAISS và điểm theo lượt nhấp về đóng góp dựa trên thứ hạng. Khi cả hai nguồn tìm được một bài, hai đóng góp được cộng lại. Chẳng hạn, một bài đứng hạng 3 ở FAISS và hạng 4 ở Popularity nhận $1/63+0{,}25/64$. Mỗi gợi ý lưu lại nguồn và vị trí tương ứng để có thể giải thích quá trình truy hồi. Bộ truy hồi loại bài đã đọc khi \path{filter_seen} được bật.
+với $\mathrm{rank}_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, trọng số nhánh FAISS bằng 1 và nhánh Popularity bằng 0,25. RRF giúp kết hợp hai nguồn có thang điểm khác nhau (tích vô hướng và số lượt nhấp) chỉ dựa trên thứ hạng; chẳng hạn, một bài đứng hạng 3 ở FAISS và hạng 4 ở Popularity nhận điểm hợp nhất $1/63 + 0{,}25/64$. Hệ thống đồng thời lưu lại nguồn đóng góp để sinh nhãn giải thích và loại bỏ các bài người dùng đã đọc khi bật cờ \path{filter_seen}.
 
-Sau khi hợp nhất, ranker chấm tối đa 200 ứng viên theo cấu hình hiện hành, với cơ chế bảo đảm lấy đủ phạm vi cần thiết cho \path{top_k}. Khi chấm thành công, thứ tự top-$K$ được chọn từ những bài đã có điểm ranker. Nếu bật UA-P3, bước tái xếp hạng ưu tiên nhóm đầu trong pool cấu hình 50 bài, được mở rộng khi mức top-$K$ yêu cầu nhiều hơn. Tăng ngân sách để chấm ứng viên thường giúp giữ lại nhiều bài nhấp hơn sau truy hồi. Mô hình vẫn phải đưa những bài đó lên đầu để NDCG tăng.
+Từ danh sách đã hợp nhất, tầng xếp hạng chấm tối đa 200 bài ứng viên theo cấu hình hiện hành (và tự động đảm bảo lấy đủ phạm vi cần thiết nếu \path{top_k} lớn hơn). Nếu cờ tái xếp hạng UA-P3 được bật, bước hậu xử lý chạy trên nhóm 50 bài dẫn đầu sau xếp hạng (hoặc mở rộng theo \path{top_k}). Tăng số lượng ứng viên đưa vào tầng xếp hạng có thể giúp giữ lại nhiều bài phù hợp hơn từ bước truy hồi, nhưng hiệu quả cuối cùng vẫn phụ thuộc vào việc bộ xếp hạng có đưa được các bài đó lên top-$K$ hay không.
 
-\section{Ngân sách xử lý và các chế độ dự phòng}
+\section{Giới hạn thời gian xử lý và cơ chế dự phòng}
 
-API kiểm tra xem tài nguyên đã nạp thành công qua \path{/ready}. Một khi phục vụ, dịch vụ giới hạn thời gian truy hồi theo từng nguồn và thời gian chờ ranker theo phần còn lại của ngân sách yêu cầu. Trần chờ ranker là 150 ms, ngân sách điều phối chung 300 ms. Khi không còn suất xử lý, bộ điều phối có thể bỏ qua bước chấm và trả theo thứ tự RRF. Cơ chế giới hạn hàng đợi quan trọng vì tác vụ đã chạy nền có thể tiếp tục tiêu thụ CPU sau khi yêu cầu ngừng chờ.
+Trước khi tiếp nhận yêu cầu gợi ý, dịch vụ cho phép kiểm tra trạng thái nạp tài nguyên qua điểm cuối \texttt{GET /ready}. Trong quá trình phục vụ, bộ điều phối áp đặt giới hạn thời gian xử lý (\textit{timeout}) ở từng chặng: giới hạn tổng cho điều phối nội bộ là 300 ms, trong đó trần chờ riêng cho bộ xếp hạng là 150 ms. Bên cạnh giới hạn thời gian, dịch vụ còn khống chế số luồng xử lý đồng thời (\textit{concurrency limit}) đưa vào bộ xếp hạng: khi hàng đợi quá tải hoặc bộ xếp hạng vượt quá thời gian cho phép, bộ điều phối bỏ qua bước chấm lại và trả về thứ tự đã hợp nhất từ RRF. Cơ chế bảo vệ quá tải này giúp ngăn các tác vụ chạy nền tiếp tục chiếm dụng CPU sau khi yêu cầu phía gọi đã hết hạn chờ.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Các trạng thái thường gặp trong thời gian phục vụ.}
+\caption{Các trạng thái vận hành và cơ chế dự phòng của dịch vụ gợi ý.}
 \label{tab:serving-fallback}
 \begin{tabularx}{\textwidth}{@{}p{41mm}YY@{}}
 \toprule
-Điều kiện & Phản hồi & Cách diễn giải \\
+Điều kiện phát sinh & Hành vi phản hồi & Ý nghĩa khi theo dõi hệ thống \\
 \midrule
-Lịch sử và ID chưa biết & Danh sách phổ biến, mã \path{COLD_USER}. & Đường phục vụ đã định cho phiên chưa có tín hiệu. \\
-Ranker quá giờ hoặc đầy suất & Giữ thứ tự truy hồi, gắn mã timeout hoặc quá tải. & Yêu cầu có thể trả HTTP thành công dù không được chấm lại. \\
-Một nguồn truy hồi quá giờ & Dùng kết quả các nguồn còn trả về, kèm trạng thái dự phòng. & Chất lượng còn phụ thuộc nguồn nào kịp trả dữ liệu. \\
-Gói chưa sẵn sàng & \path{/ready} trả HTTP 503. & Kiểm tra lỗi nạp tài nguyên trước khi chạy demo. \\
+Thiếu lịch sử và định danh mới & Trả danh sách phổ biến kèm nhãn \path{COLD_USER}. & Cơ chế dự phòng mặc định cho phiên chưa có tín hiệu hành vi. \\
+Bộ xếp hạng quá hạn hoặc quá tải & Giữ nguyên thứ tự RRF và gắn cờ quá hạn/quá tải. & Dịch vụ vẫn trả HTTP 200 hợp lệ dù chưa qua bước chấm lại. \\
+Một nhánh truy hồi quá hạn & Dùng kết quả từ nhánh còn kịp phản hồi kèm trạng thái dự phòng. & Duy trì tính sẵn sàng, song chất lượng phụ thuộc nhánh còn lại. \\
+Tài nguyên chưa sẵn sàng & Điểm cuối \texttt{/ready} trả mã HTTP 503. & Cảnh báo lỗi nạp gói phục vụ trước khi đưa vào sử dụng. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ngân sách 300 ms điều phối phần xử lý bên trong pipeline. Phép đo của client còn bao gồm việc chờ máy chủ tiếp nhận, truyền dữ liệu và trả HTTP. Khi đọc bảng tải, cần theo dõi cùng lúc phân vị độ trễ, số yêu cầu thành công và số phản hồi phải đi đường dự phòng. Nếu lượng phản hồi dự phòng tăng đột ngột, thông lượng HTTP có thể tăng trong khi khả năng phục vụ kết quả đã được ranker chấm lại giảm.
+Cần lưu ý rằng giới hạn 300 ms chỉ tính cho phần xử lý bên trong pipeline; độ trễ quan sát từ phía máy khách còn bao gồm thời gian chờ máy chủ tiếp nhận, tuần tự hóa và truyền tải HTTP. Vì vậy, khi đọc kết quả đo tải ở Chương~\ref{chap:evaluation}, cần theo dõi đồng thời phân vị độ trễ và tỷ lệ chuyển sang cơ chế dự phòng: nếu phần lớn yêu cầu bỏ qua tầng xếp hạng do quá tải, thông lượng HTTP có thể tăng giả tạo trong khi chất lượng cá nhân hóa giảm mạnh.
 
-\section{Chức năng chính}
+\section{Giao diện API, Web UI và kịch bản trình diễn}
+
+Bảng~\ref{tab:api} liệt kê các điểm truy cập chính mà dịch vụ FastAPI cung cấp cho ứng dụng khách và giao diện Web.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Các đầu vào và đầu ra chính của nguyên mẫu.}
+\caption{Các điểm truy cập HTTP chính của nguyên mẫu.}
 \label{tab:api}
-\begin{tabularx}{\textwidth}{@{}lY@{}}
+\begin{tabularx}{\textwidth}{@{}p{44mm}Y@{}}
 \toprule
 Điểm truy cập & Chức năng \\
 \midrule
-\path{GET /} & Giao diện đọc tin, chọn hồ sơ mẫu, cập nhật lịch sử và bật hoặc tắt UA-P3. \\
-\path{GET /ready} & Kiểm tra tài nguyên sẵn sàng và đọc phiên bản mô hình phục vụ. \\
-\path{GET /docs} & Tài liệu API tương tác để kiểm tra cấu trúc yêu cầu. \\
-\path{POST /recommend} & Nhận \path{user_id}, \path{history_news_ids}, \path{top_k} và \path{diversify}. Trả danh sách có mã bài, hạng, điểm và mã lý do. \\
-\path{POST /api/recommend-rich} & Trả thêm siêu dữ liệu bài báo cho giao diện, gồm tiêu đề, chuyên mục, tóm tắt và URL khi có. \\
+\texttt{GET /} & Mở giao diện Web đọc tin, cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc và bật/tắt UA-P3. \\
+\texttt{GET /ready} & Kiểm tra trạng thái sẵn sàng của gói tài nguyên và phiên bản mô hình đang nạp. \\
+\texttt{GET /docs} & Tài liệu API tương tác (Swagger) để thử nghiệm cấu trúc yêu cầu. \\
+\texttt{POST /recommend} & Nhận \path{user_id}, \path{history_news_ids}, \path{top_k}, \path{diversify}; trả mã bài, hạng, điểm và nhãn giải thích gợi ý. \\
+\texttt{POST /api/recommend-rich} & Bổ sung siêu dữ liệu bài báo (tiêu đề, chuyên mục, tóm tắt, đường dẫn) để hiển thị trực tiếp trên Web UI. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Mã lý do phản ánh nguồn đã đưa bài vào tập truy hồi. \path{CONTINUES_RECENT_INTEREST} được dùng khi nguồn theo lịch sử đóng góp ứng viên, còn \path{POPULAR_NOW} phản ánh nguồn Popularity. Khi bộ mã hóa cung cấp thông tin đối sánh, API có thể trả mã một bài lịch sử có trọng số cao dưới trường \path{matched_history_news_id}. Mã này là bằng chứng về đường tính của mô hình, không xác định nguyên nhân người dùng sẽ nhấp.
+Mỗi kết quả đi kèm một nhãn giải thích gợi ý phản ánh nhánh đã đưa bài vào tập ứng viên: \path{CONTINUES_RECENT_INTEREST} cho bài truy hồi theo lịch sử đọc và \path{POPULAR_NOW} cho bài đến từ nhánh phổ biến. Khi bộ mã hóa cung cấp trọng số chú ý, phản hồi trả thêm trường \path{matched_history_news_id} chỉ ra một bài trong lịch sử có đóng góp cao nhất. Cần hiểu đúng rằng trường này phản ánh cơ chế suy luận nội bộ của mô hình chứ không phải bằng chứng nhân quả khẳng định người dùng chắc chắn sẽ nhấp.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Hinhve/web-ui.jpg}
-\caption{Web UI của nguyên mẫu trong buổi thử, trích ảnh giao diện từ slide nhóm.}
+\caption{Bảng tin của cùng một hồ sơ trên nguyên mẫu CPU khi tắt UA-P3 (trái) và bật UA-P3 (phải).}
 \label{fig:app-screen}
 \end{figure}
 
-Giao diện ở Hình~\ref{fig:app-screen} đặt hồ sơ mẫu và lịch sử bên trái. Người dùng chọn số bài, ẩn bài đã đọc hoặc bật đa dạng hóa từ thanh điều khiển. Sau khi đánh dấu một bài là đã đọc và làm mới, lịch sử gửi lên API thay đổi. Để quan sát riêng tác động của UA-P3, có thể giữ nguyên hồ sơ và lịch sử, chỉ đổi cờ đa dạng hóa giữa hai yêu cầu.
+Giao diện cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, chọn số bài gợi ý và ẩn bài đã đọc. Hình~\ref{fig:app-screen} minh họa hai lượt gợi ý cho cùng một hồ sơ và lịch sử đọc gồm hai bài. Khi tắt UA-P3, cả năm bài gợi ý đều thuộc chuyên mục \textit{Tài chính}. Khi bật UA-P3, một bài \textit{Giải trí} xuất hiện ở hạng~5, nâng số chuyên mục từ một lên hai. Để tái lập ví dụ, nhập hồ sơ tùy chọn với mã người đọc \texttt{U655197} và lịch sử \texttt{N32909}, \texttt{N84306}, rồi chọn 5 bài và bật tùy chọn ẩn bài đã đọc.
 
-\section{Chạy và trình diễn}
-
-\path{README.md} hướng dẫn cài Python, chuẩn bị MIND, tạo checkpoint CPU bằng cấu hình \path{exp06s_mind_plm_miner_cpu.yaml} và dựng gói phục vụ. Sau khi chạy Uvicorn với \path{MODEL_BUNDLE_DIR} và kiểm tra \path{/ready}, mở \url{http://127.0.0.1:8000/} để chọn hồ sơ mẫu và thử thay đổi lịch sử đọc hoặc bật UA-P3.
-
-Ví dụ sau kiểm tra đường dự phòng của người dùng mới với yêu cầu ba bài.
+\noindent\begin{minipage}{\linewidth}
+Quy trình cài đặt thư viện, chuẩn bị dữ liệu MIND, huấn luyện checkpoint CPU và đóng gói tài nguyên được hướng dẫn đầy đủ trong \path{README.md} và tổng hợp thành bộ lệnh tái lập tại Phụ lục~\ref{app:commands}. Sau khi khởi chạy máy chủ Uvicorn với biến môi trường \path{MODEL_BUNDLE_DIR}, có thể mở giao diện tại \url{http://127.0.0.1:8000/} để chọn hồ sơ mẫu và bật/tắt UA-P3, hoặc kiểm tra nhanh cơ chế dự phòng cho người dùng mới bằng hai lệnh sau:
 \begin{lstlisting}
 curl -fsS http://127.0.0.1:8000/ready
 curl -fsS http://127.0.0.1:8000/recommend \
   -H 'Content-Type: application/json' \
   -d '{"history_news_ids":[],"top_k":3,"diversify":false}'
 \end{lstlisting}
-Chạy \path{scripts/verify_demo.py} để kiểm chứng tự động các kịch bản ở Bảng~\ref{tab:demo}.
+Kịch bản tự động \path{scripts/verify_demo.py} kiểm chứng trọn vẹn bốn kịch bản phục vụ đã trình bày ở Bảng~\ref{tab:demo}.
+\end{minipage}
