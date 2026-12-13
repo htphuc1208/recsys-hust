@@ -87,6 +87,21 @@ def test_plm_news_encoder_freeze_dedup_and_eval_export():
     assert table_a.shape == (12, 16)
     assert torch.allclose(table_a, table_b, atol=1e-6)
 
+    # Exact frozen-layer cache must match the full backbone output and preserve upper-layer grads
+    enc.eval()
+    ref_out = enc(ids).detach()
+    info = enc.prepare_frozen_cache(batch_size=4, storage="cpu")
+    assert info is not None and info["frozen_layers"] == 2
+    cached_out = enc(ids)
+    assert torch.allclose(cached_out, ref_out, atol=1e-5)
+
+    enc.train()
+    enc.zero_grad()
+    loss = enc(ids).sum()
+    loss.backward()
+    assert all(p.grad is None for p in enc.backbone.encoder.layer[0].parameters())
+    assert sum(p.grad.abs().sum().item() for p in enc.backbone.encoder.layer[2].parameters() if p.grad is not None) > 0.0
+
 
 def test_miner_factored_poly_score_matches_materialized_interests():
     torch.manual_seed(7)

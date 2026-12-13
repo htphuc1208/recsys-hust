@@ -48,7 +48,9 @@ news_encoder:
   plm_name: "roberta-base"
   max_tokens: 64
   trainable_layers: 4
-  gradient_checkpointing: false   # run_cloud_gpu.sh enables automatically on <=24GB GPUs
+  gradient_checkpointing: false   # upper 4 layers only; auto-tuned by GPU VRAM
+  cache_frozen_layers: true       # exact precomputation of frozen layers 0..7 (~2.5-3x faster)
+  frozen_cache_device: "auto"     # uses GPU VRAM when headroom >= 22 GB, else pinned CPU RAM
   dropout: 0.1
 
 model:

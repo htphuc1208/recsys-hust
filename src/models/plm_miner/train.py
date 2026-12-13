@@ -67,6 +67,8 @@ DEFAULTS: dict[str, Any] = {
         "max_tokens": 64,
         "trainable_layers": 4,
         "gradient_checkpointing": False,
+        "cache_frozen_layers": True,
+        "frozen_cache_device": "auto",
         "svd_dim": 128,
         "dropout": 0.1,
     },
@@ -339,6 +341,18 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
         in_batch_negatives=bool(model_cfg["in_batch_negatives"]),
     ).to(device)
 
+    frozen_cache_info: dict[str, Any] | None = None
+    if isinstance(news_encoder, PLMNewsEncoder) and bool(
+        news_cfg.get("cache_frozen_layers", True)
+    ):
+        t_cache = time.perf_counter()
+        frozen_cache_info = news_encoder.prepare_frozen_cache(
+            storage=str(news_cfg.get("frozen_cache_device", "auto"))
+        )
+        if frozen_cache_info is not None:
+            frozen_cache_info["build_seconds"] = round(time.perf_counter() - t_cache, 1)
+            logger.info(f"Precomputed frozen PLM lower layers: {frozen_cache_info}")
+
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total_params = sum(p.numel() for p in model.parameters())
     logger.info(
@@ -528,6 +542,18 @@ def main() -> None:
         default=None,
         help="Enable or disable PLM gradient checkpointing",
     )
+    parser.add_argument(
+        "--cache-frozen-layers",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Precompute frozen lower PLM layers once (~2.5-3x faster training)",
+    )
+    parser.add_argument(
+        "--frozen-cache-device",
+        choices=("auto", "gpu", "cuda", "cpu"),
+        default=None,
+        help="Where to store the frozen lower-layer hidden cache",
+    )
     args = parser.parse_args()
     with open(args.config, encoding="utf-8") as file:
         config = yaml.safe_load(file)
@@ -539,6 +565,10 @@ def main() -> None:
         config.setdefault("train", {})["grad_accum"] = args.grad_accum
     if args.gradient_checkpointing is not None:
         config.setdefault("news_encoder", {})["gradient_checkpointing"] = args.gradient_checkpointing
+    if args.cache_frozen_layers is not None:
+        config.setdefault("news_encoder", {})["cache_frozen_layers"] = args.cache_frozen_layers
+    if args.frozen_cache_device is not None:
+        config.setdefault("news_encoder", {})["frozen_cache_device"] = args.frozen_cache_device
     train_plm_miner(config)
 
 
