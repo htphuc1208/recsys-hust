@@ -140,3 +140,27 @@ def test_unconfigured_app_is_not_ready(monkeypatch):
         assert client.get("/health").status_code == 200
         assert client.get("/ready").status_code == 503
         assert client.post("/recommend", json={"top_k": 2}).status_code == 503
+
+
+def test_pipeline_attaches_model_grounded_matched_history_evidence():
+    class ExplainingRanker:
+        def predict(self, user_ids, item_ids, **kwargs):
+            return np.linspace(2.0, 1.0, len(item_ids), dtype=float)
+
+        def explain_top_history(self, history_item_idxs, candidate_item_idxs):
+            return [history_item_idxs[0] for _ in candidate_item_idxs]
+
+    pipeline = _pipeline()
+    pipeline.resources.ranker = ExplainingRanker()
+    try:
+        response = pipeline.recommend(
+            RecommendationRequest(user_id="U1", history_news_ids=["N1"], top_k=2)
+        )
+    finally:
+        pipeline.resources.close()
+
+    assert len(response.recommendations) == 2
+    assert all(
+        item.reason_evidence.get("matched_history_news_id") == "N1"
+        for item in response.recommendations
+    )

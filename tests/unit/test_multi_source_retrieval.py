@@ -118,3 +118,31 @@ def test_multi_source_isolates_timeout_and_uses_popularity():
     assert result.failed_sources[RetrievalSource.COLLABORATIVE] == "timeout"
     assert [candidate.item_idx for candidate in result.candidates] == [10, 11, 12, 13]
     assert result.used_popularity_fill is True
+
+
+def test_vector_retriever_multi_interest_2d_merges_by_max_score():
+    import numpy as np
+
+    from src.indexing.faiss_index import FaissVectorIndex
+    from src.indexing.retrievers import VectorRetriever
+
+    # 4 orthogonal items in R^4: item 0 along e0, item 1 along e1, item 2 along e2, item 3 along e3
+    vectors = np.eye(4, dtype=np.float32)
+    index = FaissVectorIndex.build(
+        vectors,
+        np.array([0, 1, 2, 3], dtype=np.int64),
+        metric="inner_product",
+        source_model="plm_miner",
+        model_version="v2",
+    )
+    # Multi-interest query with 2 orthogonal interest vectors targeting item 0 (0.9) and item 2 (0.8)
+    multi_query = np.array([[0.9, 0.1, 0.0, 0.0], [0.0, 0.2, 0.8, 0.0]], dtype=np.float32)
+    retriever = VectorRetriever(
+        RetrievalSource.SEQUENTIAL,
+        index,
+        lambda _q: multi_query,
+    )
+    hits = retriever.retrieve(RetrievalQuery(user_idx=1, history_item_idxs=(3,)), limit=3)
+    assert hits.item_ids[:2].tolist() == [0, 2]
+    assert hits.scores[0] == pytest.approx(0.9)
+    assert hits.scores[1] == pytest.approx(0.8)

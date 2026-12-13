@@ -36,13 +36,18 @@ from src.models.plm_miner.inputs import (
     build_dense_features,
     build_plm_tokens,
     category_ids,
+    load_entity_embeddings,
     load_news_metadata,
     num_items_from_mapping,
 )
 from src.models.plm_miner.model import PLMMINERModel
 from src.models.plm_miner.news_encoder import FeatureNewsEncoder, PLMNewsEncoder, amp_dtype
 from src.models.plm_miner.recommender import PLMMINERRecommender
-from src.models.plm_miner.user_encoder import MINERUserEncoder
+from src.models.plm_miner.user_encoder import (
+    MeanPoolUserEncoder,
+    MINERUserEncoder,
+    NRMSUserEncoder,
+)
 
 DEFAULTS: dict[str, Any] = {
     "experiment_name": "plm_miner",
@@ -57,6 +62,8 @@ DEFAULTS: dict[str, Any] = {
             "data/processed/mind_large/test/news",
         ],
         "feature_dir": "data/processed/mind_large/features/b4",
+        "entity_embeddings_path": None,
+        "fit_item_mask": None,
         "cache_dir": "data/processed/mind_large/features/plm_miner",
         "max_train_impressions": None,
         "max_val_impressions": 20000,
@@ -64,40 +71,49 @@ DEFAULTS: dict[str, Any] = {
     "news_encoder": {
         "backbone": "plm",
         "plm_name": "roberta-base",
+        "text_format": "cat_title_abstract",
         "max_tokens": 64,
         "trainable_layers": 4,
         "gradient_checkpointing": False,
         "cache_frozen_layers": True,
         "frozen_cache_device": "auto",
+        "meta_fusion": False,
         "svd_dim": 128,
         "dropout": 0.1,
     },
     "model": {
         "name": "plm_miner",
+        "user_encoder_type": "miner",
         "dim": 256,
         "max_history": 50,
         "num_interests": 16,
         "category_aware": True,
         "category_dim": 64,
         "content_prior": True,
+        "recency_embedding": False,
+        "history_self_attn": False,
+        "self_attn_heads": 4,
+        "candidate_cross_attn": False,
         "dropout": 0.1,
         "disagreement_weight": 0.05,
-        "in_batch_negatives": True,
+        "aux_subcat_weight": 0.0,
+        "in_batch_negatives": False,
         "num_negatives": 4,
     },
     "train": {
         "device": "auto",
-        "batch_size": 64,
+        "batch_size": 128,
         "grad_accum": 1,
         "epochs": 2,
-        "lr_head": 3e-4,
+        "lr_head": 1e-4,
         "lr_plm": 2e-5,
         "weight_decay": 0.01,
         "warmup_ratio": 0.05,
         "amp": True,
         "num_workers": 4,
         "max_steps_per_epoch": None,
-        "eval_every_steps": 10000,
+        "max_total_steps": None,
+        "eval_every_steps": 5000,
         "time_budget_hours": None,
         "log_every": 250,
         "popular_top_k": 5000,
@@ -105,6 +121,7 @@ DEFAULTS: dict[str, Any] = {
     "output": {
         "checkpoint": "artifacts/checkpoints/plm_miner_plm_miner.pkl",
         "news_table": "artifacts/plm_miner/news_table.npy",
+        "news_encoder_trainable": None,
         "summary": "reports/metrics/plm_miner_training.json",
     },
 }
@@ -156,7 +173,7 @@ def evaluate_val(
     table: torch.Tensor | None = None,
     batch_impressions: int = 128,
 ) -> tuple[dict[str, float], torch.Tensor]:
-    """Compute NDCG@10 and official MIND AUC on Temporal Val."""
+    """Compute NDCG@10, official MIND AUC, and Catalog-Cold NDCG@10 on Temporal Val."""
     was_training = model.training
     model.eval()
     try:
@@ -164,6 +181,8 @@ def evaluate_val(
             table = export_table(model, device)
         ndcgs: list[float] = []
         aucs: list[float] = []
+        cold_ndcgs: list[float] = []
+        warm_ndcgs: list[float] = []
         rows = [r for r in range(arrays.num_impressions) if arrays.candidates(r)[1].sum() > 0]
         for start in range(0, len(rows), batch_impressions):
             chunk = rows[start : start + batch_impressions]
@@ -184,17 +203,36 @@ def evaluate_val(
                 table=table,
             )
             scores_np = scores.float().cpu().numpy()
-            for i, (c, labels) in enumerate(cands):
+            for i, (r, (c, labels)) in enumerate(zip(chunk, cands, strict=True)):
                 s = scores_np[i, : len(c)]
                 order = np.argsort(-s, kind="stable")
                 ranked = [int(c[j]) for j in order]
                 truth = {int(c[j]) for j in np.flatnonzero(labels == 1)}
                 ndcgs.append(ndcg_at_k(ranked, truth, 10))
                 aucs.append(auc_score(s, labels == 1))
-        metrics = {
+                seen_mask = arrays.candidate_seen(r)
+                if seen_mask is not None:
+                    # Strictly clicked cold items (catalog_cold_item), NOT all impressions
+                    # merely containing a cold negative candidate.
+                    cold_truth = {int(c[j]) for j in np.flatnonzero((labels == 1) & (~seen_mask))}
+                    warm_truth = {int(c[j]) for j in np.flatnonzero((labels == 1) & seen_mask)}
+                    if cold_truth:
+                        cold_ndcgs.append(ndcg_at_k(ranked, cold_truth, 10))
+                    if warm_truth:
+                        warm_ndcgs.append(ndcg_at_k(ranked, warm_truth, 10))
+        metrics: dict[str, Any] = {
             "val_ndcg@10": round(float(np.mean(ndcgs)) if ndcgs else 0.0, 5),
             "val_auc": round(float(np.mean(aucs)) if aucs else 0.0, 5),
         }
+        if arrays.cand_seen_flat is not None:
+            metrics["val_catalog_cold_ndcg@10"] = round(
+                float(np.mean(cold_ndcgs)) if cold_ndcgs else 0.0, 5
+            )
+            metrics["val_catalog_cold_count"] = len(cold_ndcgs)
+            metrics["val_catalog_warm_ndcg@10"] = round(
+                float(np.mean(warm_ndcgs)) if warm_ndcgs else 0.0, 5
+            )
+            metrics["val_catalog_warm_count"] = len(warm_ndcgs)
         return metrics, table
     finally:
         model.train(was_training)
@@ -231,13 +269,17 @@ def _popularity_fallback(click_counts: np.ndarray, top_k: int) -> tuple[list[int
 def _save_outputs(
     cfg: dict[str, Any],
     table_tensor: torch.Tensor,
-    user_encoder: MINERUserEncoder,
+    user_encoder: torch.nn.Module,
     max_history: int,
     item_category: np.ndarray | None,
     popular_items: list[int],
     item_scores: dict[int, float],
     summary: dict[str, Any],
     logger,
+    observed_item_mask: np.ndarray | None = None,
+    news_encoder: torch.nn.Module | None = None,
+    category_vocab: dict[str, int] | None = None,
+    subcategory_vocab: dict[str, int] | None = None,
 ) -> PLMMINERRecommender:
     table = table_tensor.float().cpu().numpy()
     recommender = PLMMINERRecommender(
@@ -248,6 +290,7 @@ def _save_outputs(
         item_category=item_category,
         popular_items_fallback=popular_items,
         item_scores=item_scores,
+        observed_item_mask=observed_item_mask,
     )
     recommender.training_summary = summary
     out = cfg["output"]
@@ -255,6 +298,20 @@ def _save_outputs(
         Path(out[key]).parent.mkdir(parents=True, exist_ok=True)
     np.save(out["news_table"], table)
     recommender.save(out["checkpoint"])
+    if isinstance(news_encoder, PLMNewsEncoder):
+        enc_path = out.get("news_encoder_trainable")
+        if not enc_path:
+            nt_path = Path(out["news_table"])
+            enc_path = str(nt_path.with_name(f"{nt_path.stem}_encoder_trainable.pt"))
+        news_encoder.save_trainable_checkpoint(
+            enc_path,
+            metadata={
+                "experiment_name": cfg.get("experiment_name"),
+                "category_vocab": category_vocab or {},
+                "subcategory_vocab": subcategory_vocab or {},
+            },
+        )
+        summary["news_encoder_trainable"] = str(enc_path)
     Path(out["summary"]).write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     logger.info(
         f"Saved PLM-MINER checkpoint (best_val_ndcg@10={summary.get('best_val_ndcg@10')}) "
@@ -288,18 +345,33 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
 
     num_items, _ = num_items_from_mapping(data_cfg["items_mapping"])
     meta = load_news_metadata(data_cfg["news_paths"], num_items)
-    category, _ = category_ids(meta["category"])
-    subcategory, _ = category_ids(meta["subcategory"])
+    category, cat_vocab = category_ids(meta["category"])
+    subcategory, subcat_vocab = category_ids(meta["subcategory"])
+    num_categories = int(category.max()) + 1 if category.size and category.max() >= 0 else 0
+    num_subcategories = (
+        int(subcategory.max()) + 1 if subcategory.size and subcategory.max() >= 0 else 0
+    )
+    item_category_1idx = (category + 1).astype(np.int64)
+    item_subcat_1idx = (subcategory + 1).astype(np.int64)
 
     dim = int(model_cfg["dim"])
     if news_cfg["backbone"] == "plm":
         safe_name = news_cfg["plm_name"].replace("/", "_")
         max_tokens = int(news_cfg["max_tokens"])
+        text_format = str(news_cfg.get("text_format", "cat_title_abstract"))
+        fmt_tag = "" if text_format == "cat_title_abstract" else f"_{text_format}"
         ids, mask = build_plm_tokens(
             meta,
             news_cfg["plm_name"],
             max_tokens,
-            cache / f"tokens_{safe_name}_len{max_tokens}.npz",
+            cache / f"tokens_{safe_name}_len{max_tokens}{fmt_tag}.npz",
+            text_format=text_format,
+        )
+        meta_fusion = bool(news_cfg.get("meta_fusion", False))
+        entity_emb = (
+            load_entity_embeddings(data_cfg.get("entity_embeddings_path"), num_items)
+            if meta_fusion
+            else None
         )
         news_encoder: torch.nn.Module = PLMNewsEncoder(
             ids,
@@ -309,35 +381,71 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
             trainable_layers=int(news_cfg["trainable_layers"]),
             gradient_checkpointing=bool(news_cfg["gradient_checkpointing"]),
             dropout=float(news_cfg.get("dropout", model_cfg["dropout"])),
+            meta_fusion=meta_fusion,
+            category_ids=item_category_1idx if meta_fusion else None,
+            subcategory_ids=item_subcat_1idx if meta_fusion else None,
+            entity_embeddings=entity_emb,
+            text_format=text_format,
         )
     else:
+        fit_mask_path = data_cfg.get("fit_item_mask")
+        fit_mask = np.load(fit_mask_path) if fit_mask_path and Path(fit_mask_path).is_file() else None
+        cache_suffix = "_subtrain" if fit_mask is not None else ""
         dense = build_dense_features(
             data_cfg["feature_dir"],
             data_cfg["items_mapping"],
-            cache / f"dense_svd{news_cfg['svd_dim']}.npy",
+            cache / f"dense_svd{news_cfg['svd_dim']}{cache_suffix}.npy",
             svd_dim=int(news_cfg["svd_dim"]),
+            fit_item_mask=fit_mask,
         )
         news_encoder = FeatureNewsEncoder(
             dense, category, subcategory, dim=dim, dropout=float(model_cfg["dropout"])
         )
 
-    num_categories = int(category.max()) + 1 if category.size and category.max() >= 0 else 0
     category_aware = bool(model_cfg["category_aware"]) and num_categories > 0
-    item_category_np = (category + 1).astype(np.int64) if category_aware else None
+    item_category_np = item_category_1idx if category_aware else None
+    max_history = int(model_cfg["max_history"])
 
-    user_encoder = MINERUserEncoder(
-        dim=dim,
-        num_interests=int(model_cfg["num_interests"]),
-        num_categories=num_categories if category_aware else 0,
-        category_dim=int(model_cfg["category_dim"]),
-        content_prior=bool(model_cfg.get("content_prior", True)),
-        dropout=float(model_cfg["dropout"]),
-    )
+    ue_type = str(model_cfg.get("user_encoder_type", "miner")).lower()
+    if ue_type == "miner":
+        user_encoder: torch.nn.Module = MINERUserEncoder(
+            dim=dim,
+            num_interests=int(model_cfg["num_interests"]),
+            num_categories=num_categories if category_aware else 0,
+            category_dim=int(model_cfg["category_dim"]),
+            content_prior=bool(model_cfg.get("content_prior", True)),
+            dropout=float(model_cfg["dropout"]),
+            recency_embedding=bool(model_cfg.get("recency_embedding", False)),
+            max_history=max_history,
+            history_self_attn=bool(model_cfg.get("history_self_attn", False)),
+            self_attn_heads=int(model_cfg.get("self_attn_heads", 4)),
+            candidate_cross_attn=bool(model_cfg.get("candidate_cross_attn", False)),
+        )
+    elif ue_type == "nrms":
+        user_encoder = NRMSUserEncoder(
+            dim=dim,
+            num_heads=int(model_cfg.get("self_attn_heads", 4)),
+            content_prior=bool(model_cfg.get("content_prior", True)),
+            dropout=float(model_cfg["dropout"]),
+        )
+    elif ue_type == "mean":
+        user_encoder = MeanPoolUserEncoder(
+            dim=dim,
+            content_prior=bool(model_cfg.get("content_prior", True)),
+            dropout=float(model_cfg["dropout"]),
+        )
+    else:
+        raise ValueError(f"Unsupported user_encoder_type: {ue_type!r}")
+
+    aux_subcat_weight = float(model_cfg.get("aux_subcat_weight", 0.0))
     model = PLMMINERModel(
         news_encoder=news_encoder,
         user_encoder=user_encoder,
         item_category=torch.as_tensor(item_category_np) if item_category_np is not None else None,
+        item_subcategory=torch.as_tensor(item_subcat_1idx) if aux_subcat_weight > 0.0 else None,
+        num_subcategories=num_subcategories if aux_subcat_weight > 0.0 else 0,
         disagreement_weight=float(model_cfg["disagreement_weight"]),
+        aux_subcat_weight=aux_subcat_weight,
         in_batch_negatives=bool(model_cfg["in_batch_negatives"]),
     ).to(device)
 
@@ -353,6 +461,15 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
             frozen_cache_info["build_seconds"] = round(time.perf_counter() - t_cache, 1)
             logger.info(f"Precomputed frozen PLM lower layers: {frozen_cache_info}")
 
+    cuda_setup_allocated_gb: float | None = None
+    if device.type == "cuda":
+        cuda_setup_allocated_gb = round(torch.cuda.memory_allocated(device) / (1024**3), 3)
+        torch.cuda.reset_peak_memory_stats(device)
+        logger.info(
+            f"CUDA memory after model/cache setup: allocated={cuda_setup_allocated_gb:.2f} GB, "
+            f"reserved={torch.cuda.memory_reserved(device) / (1024**3):.2f} GB"
+        )
+
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total_params = sum(p.numel() for p in model.parameters())
     logger.info(
@@ -364,7 +481,17 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
     train_arrays = load_impressions(
         data_cfg["train_impressions"], data_cfg["max_train_impressions"]
     )
-    val_arrays = load_impressions(data_cfg["val_impressions"], data_cfg["max_val_impressions"])
+    observed_item_mask = train_arrays.observed_item_mask(num_items)
+    val_path = data_cfg.get("val_impressions")
+    refit_mode = not bool(val_path)
+    if refit_mode:
+        val_arrays: ImpressionArrays | None = None
+        logger.info(
+            "Refit mode enabled (val_impressions=None): training on full training split "
+            "with locked budget and zero Val/Dev peeking."
+        )
+    else:
+        val_arrays = load_impressions(val_path, data_cfg["max_val_impressions"])
     max_history = int(model_cfg["max_history"])
     dataset = ClickSampleDataset(
         train_arrays,
@@ -389,11 +516,17 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
     )
     logger.info(f"{len(dataset):,} click samples across {train_arrays.num_impressions:,} impressions")
 
+    batch_size = int(train_cfg["batch_size"])
     epochs = int(train_cfg["epochs"])
     max_steps = train_cfg.get("max_steps_per_epoch")
+    max_total_steps = train_cfg.get("max_total_steps")
+    max_total_opt = int(max_total_steps) if max_total_steps is not None else None
     steps_per_epoch = len(loader) if max_steps is None else min(len(loader), int(max_steps))
     accum = max(1, int(train_cfg["grad_accum"]))
-    total_opt_steps = max(1, (steps_per_epoch * epochs) // accum)
+    planned_opt_steps = max(1, (steps_per_epoch * epochs) // accum)
+    total_opt_steps = (
+        min(planned_opt_steps, max_total_opt) if max_total_opt is not None else planned_opt_steps
+    )
     optimizer, scheduler = _build_optimizer(model, train_cfg, total_opt_steps)
 
     use_amp = bool(train_cfg["amp"]) and device.type == "cuda"
@@ -408,46 +541,94 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
     best: dict[str, Any] = {
         "val_ndcg@10": -1.0,
         "val_auc": 0.0,
+        "val_catalog_cold_ndcg@10": None,
         "epoch": 0,
         "global_step": 0,
+        "opt_step": 0,
         "table": None,
         "user_state": None,
     }
     summary: dict[str, Any] = {
         "config": cfg,
+        "refit_mode": refit_mode,
         "num_items": num_items,
+        "observed_train_items": int(observed_item_mask.sum()),
         "device": str(device),
         "trainable_params": trainable_params,
         "total_params": total_params,
+        "batch_size": batch_size,
+        "grad_accum": accum,
+        "effective_batch_size": batch_size * accum,
+        "planned_opt_steps": total_opt_steps,
         "history": history,
     }
+    if frozen_cache_info is not None:
+        summary["frozen_cache"] = frozen_cache_info
+    if cuda_setup_allocated_gb is not None:
+        summary["cuda_setup_allocated_gb"] = cuda_setup_allocated_gb
 
-    def checkpoint_if_best(epoch_idx: int, step_idx: int, global_step: int, avg_ce: float) -> None:
+    last_eval_opt_step = -1
+
+    def checkpoint_if_best(
+        epoch_idx: int, step_idx: int, global_step: int, opt_step: int, avg_ce: float
+    ) -> None:
+        nonlocal last_eval_opt_step
+        if val_arrays is None:
+            return
+        last_eval_opt_step = opt_step
         metrics, table = evaluate_val(model, val_arrays, num_items, max_history, device)
         record = {
             "epoch": epoch_idx,
             "step": step_idx,
             "global_step": global_step,
+            "opt_step": opt_step,
             "train_ce": round(avg_ce, 5),
             **metrics,
             "elapsed_seconds": round(time.perf_counter() - run_started, 1),
         }
+        if device.type == "cuda":
+            record["cuda_peak_allocated_gb"] = round(
+                torch.cuda.max_memory_allocated(device) / (1024**3), 3
+            )
+            record["cuda_peak_reserved_gb"] = round(
+                torch.cuda.max_memory_reserved(device) / (1024**3), 3
+            )
         history.append(record)
         logger.info(f"[eval] {record}")
         if metrics["val_ndcg@10"] > best["val_ndcg@10"]:
             best["val_ndcg@10"] = metrics["val_ndcg@10"]
             best["val_auc"] = metrics["val_auc"]
+            best["val_catalog_cold_ndcg@10"] = metrics.get("val_catalog_cold_ndcg@10")
             best["epoch"] = epoch_idx
             best["global_step"] = global_step
+            best["opt_step"] = opt_step
             best["table"] = table.detach().cpu()
             best["user_state"] = {
                 k: v.detach().cpu().clone() for k, v in model.user_encoder.state_dict().items()
             }
             summary["best_epoch"] = best["epoch"]
             summary["best_global_step"] = best["global_step"]
+            summary["best_opt_step"] = best["opt_step"]
             summary["best_val_ndcg@10"] = best["val_ndcg@10"]
             summary["best_val_auc"] = best["val_auc"]
+            if best["val_catalog_cold_ndcg@10"] is not None:
+                summary["best_val_catalog_cold_ndcg@10"] = best["val_catalog_cold_ndcg@10"]
             summary["total_seconds"] = round(time.perf_counter() - run_started, 1)
+            if device.type == "cuda":
+                summary["cuda_peak_allocated_gb"] = round(
+                    torch.cuda.max_memory_allocated(device) / (1024**3), 3
+                )
+                summary["cuda_peak_reserved_gb"] = round(
+                    torch.cuda.max_memory_reserved(device) / (1024**3), 3
+                )
+            if getattr(model.user_encoder, "category_lambda", None) is not None:
+                summary["best_category_lambda"] = round(
+                    float(model.user_encoder.category_lambda.detach().cpu().item()), 5
+                )
+            if getattr(model.user_encoder, "caum_gate", None) is not None:
+                summary["best_caum_gate"] = round(
+                    float(model.user_encoder.caum_gate.detach().cpu().item()), 5
+                )
             _save_outputs(
                 cfg,
                 best["table"],
@@ -458,17 +639,28 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
                 item_scores,
                 summary,
                 logger,
+                observed_item_mask=observed_item_mask,
+                news_encoder=model.news_encoder,
+                category_vocab=cat_vocab,
+                subcategory_vocab=subcat_vocab,
             )
 
     global_step = 0
+    opt_step = 0
+    total_clicks = 0
+    total_train_seconds = 0.0
     budget_stop = False
+    step_limit_reached = False
     model.train()
     for epoch in range(1, epochs + 1):
         if deadline is not None and time.perf_counter() >= deadline:
             budget_stop = True
             break
-        epoch_start = time.perf_counter()
+        if step_limit_reached:
+            break
         running_ce, running_dis, count = 0.0, 0.0, 0
+        epoch_clicks = 0
+        epoch_train_seconds = 0.0
         optimizer.zero_grad(set_to_none=True)
         for step, batch in enumerate(loader):
             if step >= steps_per_epoch:
@@ -477,10 +669,13 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
                 logger.info(f"Time budget reached at epoch {epoch} step {step}")
                 budget_stop = True
                 break
+            step_started = time.perf_counter()
+            step_clicks = int(batch["candidates"].shape[0])
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
             with torch.autocast(device.type, dtype=dtype, enabled=use_amp):
                 loss, stats = model(batch)
             scaler.scale(loss / accum).backward()
+            did_opt_step = False
             if (step + 1) % accum == 0 or (step + 1) == steps_per_epoch:
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -488,6 +683,13 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
                 scheduler.step()
+                opt_step += 1
+                did_opt_step = True
+            step_elapsed = time.perf_counter() - step_started
+            epoch_train_seconds += step_elapsed
+            total_train_seconds += step_elapsed
+            epoch_clicks += step_clicks
+            total_clicks += step_clicks
             running_ce += stats["ce"]
             running_dis += stats["disagreement"]
             count += 1
@@ -495,28 +697,93 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
 
             log_every = int(train_cfg["log_every"] or 0)
             if log_every and count % log_every == 0:
-                sec_per_step = (time.perf_counter() - epoch_start) / count
+                sec_per_step = epoch_train_seconds / count
+                clicks_per_sec = epoch_clicks / max(1e-9, epoch_train_seconds)
+                vram_msg = ""
+                if device.type == "cuda":
+                    peak_alloc = torch.cuda.max_memory_allocated(device) / (1024**3)
+                    peak_res = torch.cuda.max_memory_reserved(device) / (1024**3)
+                    vram_msg = f" vram_peak={peak_alloc:.2f}GB(res={peak_res:.2f}GB)"
                 logger.info(
-                    f"[epoch {epoch}/{epochs}] step {count}/{steps_per_epoch} "
+                    f"[epoch {epoch}/{epochs}] step {count}/{steps_per_epoch} (opt={opt_step}/{total_opt_steps}) "
                     f"ce={running_ce / count:.4f} dis={running_dis / count:.4f} "
-                    f"lr_head={scheduler.get_last_lr()[0]:.2e} ({sec_per_step:.3f} s/step)"
+                    f"lr_head={scheduler.get_last_lr()[0]:.2e} ({sec_per_step:.3f} s/step, "
+                    f"{clicks_per_sec:.1f} clicks/s{vram_msg})"
                 )
-            if eval_every and count % int(eval_every) == 0 and count < steps_per_epoch:
-                checkpoint_if_best(epoch, count, global_step, running_ce / count)
+            if (
+                not refit_mode
+                and eval_every
+                and did_opt_step
+                and opt_step % int(eval_every) == 0
+                and count < steps_per_epoch
+            ):
+                checkpoint_if_best(epoch, count, global_step, opt_step, running_ce / count)
+            if max_total_opt is not None and opt_step >= max_total_opt:
+                logger.info(f"Reached locked optimizer step budget: opt_step={opt_step}")
+                step_limit_reached = True
+                break
 
-        if count > 0:
-            checkpoint_if_best(epoch, count, global_step, running_ce / count)
-        if budget_stop:
+        if count > 0 and not refit_mode and last_eval_opt_step != opt_step:
+            checkpoint_if_best(epoch, count, global_step, opt_step, running_ce / count)
+        elif count > 0 and refit_mode:
+            history.append(
+                {
+                    "epoch": epoch,
+                    "step": count,
+                    "global_step": global_step,
+                    "opt_step": opt_step,
+                    "train_ce": round(running_ce / count, 5),
+                    "elapsed_seconds": round(time.perf_counter() - run_started, 1),
+                }
+            )
+        if budget_stop or step_limit_reached:
             break
 
     if best["user_state"] is not None:
         model.user_encoder.load_state_dict(best["user_state"])
         final_table = best["table"]
+        # Best news_encoder delta weights were already saved at best Val step; avoid overwriting
+        # them with later (worse) epoch weights when returning from Val-selected training.
+        save_enc = None
     else:
         final_table = export_table(model, device)
+        save_enc = model.news_encoder
 
+    if getattr(model.user_encoder, "category_lambda", None) is not None:
+        summary["final_category_lambda"] = round(
+            float(model.user_encoder.category_lambda.detach().cpu().item()), 5
+        )
+    if getattr(model.user_encoder, "caum_gate", None) is not None:
+        summary["final_caum_gate"] = round(
+            float(model.user_encoder.caum_gate.detach().cpu().item()), 5
+        )
+    summary["final_global_step"] = global_step
+    summary["final_opt_step"] = opt_step
+    summary["total_clicks"] = total_clicks
+    summary["train_loop_seconds"] = round(total_train_seconds, 2)
+    summary["throughput_clicks_per_sec"] = (
+        round(total_clicks / total_train_seconds, 1) if total_train_seconds > 0 else 0.0
+    )
+    if device.type == "cuda":
+        summary["cuda_peak_allocated_gb"] = round(
+            torch.cuda.max_memory_allocated(device) / (1024**3), 3
+        )
+        summary["cuda_peak_reserved_gb"] = round(
+            torch.cuda.max_memory_reserved(device) / (1024**3), 3
+        )
     summary["stopped_by_time_budget"] = budget_stop
+    summary["stopped_by_step_budget"] = step_limit_reached
     summary["total_seconds"] = round(time.perf_counter() - run_started, 1)
+    logger.info(
+        f"Training finished: opt_steps={opt_step}, clicks={total_clicks:,}, "
+        f"throughput={summary['throughput_clicks_per_sec']:.1f} clicks/s"
+        + (
+            f", peak_vram={summary['cuda_peak_allocated_gb']:.2f}GB "
+            f"(reserved={summary['cuda_peak_reserved_gb']:.2f}GB)"
+            if device.type == "cuda"
+            else ""
+        )
+    )
     return _save_outputs(
         cfg,
         final_table,
@@ -527,15 +794,55 @@ def train_plm_miner(config: dict[str, Any] | None = None) -> PLMMINERRecommender
         item_scores,
         summary,
         logger,
+        observed_item_mask=observed_item_mask,
+        news_encoder=save_enc,
+        category_vocab=cat_vocab,
+        subcategory_vocab=subcat_vocab,
     )
 
 
-def main() -> None:
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Train PLM-MINER end-to-end news recommender")
     parser.add_argument("--config", required=True, help="Path to experiment YAML config")
+    parser.add_argument("--epochs", type=int, default=None, help="Optional epochs override")
     parser.add_argument("--max-steps", type=int, default=None, help="Optional override per epoch")
+    parser.add_argument(
+        "--max-total-steps",
+        type=int,
+        default=None,
+        help="Optional locked total optimizer-step budget (used by Option B Full Train refit)",
+    )
+    parser.add_argument(
+        "--no-val",
+        action="store_true",
+        help="Disable validation evaluation (refit mode with zero Val/Dev peeking)",
+    )
+    parser.add_argument(
+        "--max-val-impressions",
+        type=int,
+        default=None,
+        help="Optional cap on validation impressions (useful for fast GPU smoke runs)",
+    )
     parser.add_argument("--batch-size", type=int, default=None, help="Optional batch size override")
     parser.add_argument("--grad-accum", type=int, default=None, help="Optional grad accum override")
+    parser.add_argument(
+        "--eval-every-steps",
+        type=int,
+        default=None,
+        help="Optional override for periodic Val cadence (in optimizer steps)",
+    )
+    parser.add_argument(
+        "--log-every",
+        type=int,
+        default=None,
+        help="Optional override for training log cadence (in microbatches)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Redirect checkpoint, news_table, trainable weights, and summary into an isolated directory",
+    )
     parser.add_argument(
         "--gradient-checkpointing",
         action=argparse.BooleanOptionalAction,
@@ -549,26 +856,73 @@ def main() -> None:
         help="Precompute frozen lower PLM layers once (~2.5-3x faster training)",
     )
     parser.add_argument(
+        "--in-batch-negatives",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Enable or disable in-batch negatives (default false: impression-matched npratio=4)",
+    )
+    parser.add_argument(
         "--frozen-cache-device",
         choices=("auto", "gpu", "cuda", "cpu"),
         default=None,
         help="Where to store the frozen lower-layer hidden cache",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def apply_cli_overrides(config: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    """Apply CLI overrides onto a loaded experiment config without mutating the caller's dict."""
+    updated = copy.deepcopy(config)
+    if args.epochs is not None:
+        updated.setdefault("train", {})["epochs"] = args.epochs
+    if args.max_steps is not None:
+        updated.setdefault("train", {})["max_steps_per_epoch"] = args.max_steps
+    if args.max_total_steps is not None:
+        updated.setdefault("train", {})["max_total_steps"] = args.max_total_steps
+    if args.no_val:
+        updated.setdefault("data", {})["val_impressions"] = None
+    if args.max_val_impressions is not None:
+        updated.setdefault("data", {})["max_val_impressions"] = args.max_val_impressions
+    if args.batch_size is not None:
+        updated.setdefault("train", {})["batch_size"] = args.batch_size
+    if args.grad_accum is not None:
+        updated.setdefault("train", {})["grad_accum"] = args.grad_accum
+    if args.eval_every_steps is not None:
+        updated.setdefault("train", {})["eval_every_steps"] = args.eval_every_steps
+    if args.log_every is not None:
+        updated.setdefault("train", {})["log_every"] = args.log_every
+    if args.gradient_checkpointing is not None:
+        updated.setdefault("news_encoder", {})["gradient_checkpointing"] = (
+            args.gradient_checkpointing
+        )
+    if args.cache_frozen_layers is not None:
+        updated.setdefault("news_encoder", {})["cache_frozen_layers"] = args.cache_frozen_layers
+    if args.in_batch_negatives is not None:
+        updated.setdefault("model", {})["in_batch_negatives"] = args.in_batch_negatives
+    if args.frozen_cache_device is not None:
+        updated.setdefault("news_encoder", {})["frozen_cache_device"] = args.frozen_cache_device
+    if args.output_dir is not None:
+        out_dir = Path(args.output_dir)
+        exp_name = str(updated.get("experiment_name") or "plm_miner")
+        out_cfg = updated.setdefault("output", {})
+        out_cfg["checkpoint"] = str(out_dir / f"{exp_name}_plm_miner.pkl")
+        out_cfg["news_table"] = str(out_dir / f"{exp_name}_news_table.npy")
+        out_cfg["summary"] = str(out_dir / f"{exp_name}_training.json")
+        if out_cfg.get("news_encoder_trainable") or (
+            updated.get("news_encoder", {}).get("backbone", "plm") == "plm"
+        ):
+            out_cfg["news_encoder_trainable"] = str(
+                out_dir / f"{exp_name}_news_encoder_trainable.pt"
+            )
+    return updated
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = _build_arg_parser()
+    args = parser.parse_args(argv)
     with open(args.config, encoding="utf-8") as file:
         config = yaml.safe_load(file)
-    if args.max_steps is not None:
-        config.setdefault("train", {})["max_steps_per_epoch"] = args.max_steps
-    if args.batch_size is not None:
-        config.setdefault("train", {})["batch_size"] = args.batch_size
-    if args.grad_accum is not None:
-        config.setdefault("train", {})["grad_accum"] = args.grad_accum
-    if args.gradient_checkpointing is not None:
-        config.setdefault("news_encoder", {})["gradient_checkpointing"] = args.gradient_checkpointing
-    if args.cache_frozen_layers is not None:
-        config.setdefault("news_encoder", {})["cache_frozen_layers"] = args.cache_frozen_layers
-    if args.frozen_cache_device is not None:
-        config.setdefault("news_encoder", {})["frozen_cache_device"] = args.frozen_cache_device
+    config = apply_cli_overrides(config, args)
     train_plm_miner(config)
 
 

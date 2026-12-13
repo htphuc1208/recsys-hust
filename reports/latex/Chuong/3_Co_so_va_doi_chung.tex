@@ -1,0 +1,61 @@
+\chapter{Cơ sở và các mô hình đối chứng}
+\label{chap:baselines}
+
+\section{Tín hiệu dùng trong các mô hình đối chứng}
+
+\subsection{Độ phổ biến, tương tác và thứ tự đọc}
+
+Popularity xếp các bài theo số lượt nhấp trong Train. Cùng một bài nhận cùng điểm cho mọi người dùng. Vì chỉ cần số đếm, mô hình vừa làm đối chứng cơ bản vừa cung cấp danh sách khởi đầu ở tầng phục vụ. Random cung cấp một mốc kiểm tra khác. Khi cả hai chạy trên ứng viên gốc của từng lượt MIND, chênh lệch giữa chúng cho biết thứ tự có được lợi từ mức độ phổ biến đã quan sát hay không.
+
+ItemKNN dùng quan hệ giữa các bài thông qua nhóm người đã tương tác. Với một bài ứng viên, các bài tương tự trong lịch sử có thể đóng góp điểm. MF ánh xạ người dùng và bài vào vector tiềm ẩn. Trong đối chứng MF, hàm mất mát phân loại học phân biệt nhãn nhấp và bỏ qua. BPR-MF học một điều kiện theo cặp, ưu tiên ứng viên được nhấp $i^+$ hơn ứng viên âm $i^-$. Với $\theta$ là tham số mô hình, mục tiêu cho một cặp có thành phần
+\begin{equation}
+  \mathcal{L}_{\mathrm{BPR}}(u,i^+,i^-)
+    =-\log\sigma\!\left(s_\theta(u,i^+)-s_\theta(u,i^-)\right).
+\end{equation}
+Hàm $\sigma$ là sigmoid. Chênh lệch điểm càng lớn theo hướng đúng thì mất mát càng nhỏ. BPR phù hợp với mục tiêu thứ hạng trong dữ liệu phản hồi ẩn~\cite{rendle2009bpr}. Khi ID bài chưa mang thông tin tương tác từ Train, vector học từ tương tác thường có ít cơ sở để phân biệt bài đó.
+
+ID-SASRec tiếp cận từ thứ tự của chuỗi bài đã đọc. Các vị trí trước đó cung cấp ngữ cảnh cho dự đoán tiếp theo thông qua tự chú ý với mặt nạ nhân quả~\cite{kang2018sasrec}. So với MF, tín hiệu huấn luyện thay đổi khi chuỗi có cùng tập ID nhưng thứ tự khác nhau. Cấu hình ID-SASRec đã đo sử dụng 50\,000 mẫu huấn luyện. So sánh với phương pháp học nhiều mẫu hơn cần ghi rõ ngân sách này.
+
+Với $A_{uj}$ là số tương tác quan sát được của người dùng $u$ với bài $j$, ItemKNN tính $D=A^\top A$. Mức tương đồng dùng trong mã nguồn là
+\begin{equation}
+  \mathrm{sim}(i,j)=\frac{D_{ij}}{\sqrt{D_{ii}D_{jj}}+\lambda}.
+\end{equation}
+Hằng số $\lambda$ làm dịu điểm cho các cặp có rất ít đồng xuất hiện. Mô hình giữ những láng giềng đầu bảng và lấy tổng độ tương đồng với các bài đã đọc để chấm ứng viên. Đây là một đối chứng có thể diễn giải từ các cặp bài. Khi thiếu tương tác đồng xuất hiện, nhiều bài nhận điểm bằng nhau.
+
+MF với sai số nhị phân dùng điểm logit $p_u^\top q_i+b_u+b_i$. Hàm sigmoid đưa logit về $[0,1]$ để tính entropy chéo nhị phân. Hai ứng viên có thể có logit gần nhau mặc dù một bài thường đứng trước bài còn lại trong cùng lượt, vì hàm mất mát xử lý từng nhãn như một ví dụ riêng. BPR thay bài toán điểm riêng lẻ bằng mục tiêu thứ tự theo cặp. Đặt các cấu hình bên cạnh nhau giúp quan sát chênh lệch giữa mục tiêu phân loại và mục tiêu xếp hạng trong phạm vi dữ liệu đã dùng.
+
+\subsection{Đối chứng dựa trên nội dung}
+
+Với nhóm đặc trưng $f$, ký hiệu $x_i^{(f)}$ là vector của bài $i$ và $p_u^{(f)}$ là vector trung bình đặc trưng của các bài trong lịch sử hợp lệ của người dùng. Điểm nội dung được tính bằng tổng có trọng số của các độ tương đồng cosine,
+\begin{equation}
+  s_{\mathrm{CB}}(u,i)=\sum_f w_f\,\cos\!\left(p_u^{(f)},x_i^{(f)}\right),
+  \qquad w_f\geq 0,\quad \sum_f w_f=1.
+  \label{eq:content}
+\end{equation}
+Tiêu đề và tóm tắt được biểu diễn bằng TF-IDF. Hai trường có bộ từ vựng riêng để tóm tắt dài không lấn át tiêu đề trong một vector chung. Chuyên mục và chuyên mục con dùng mã hóa chỉ báo. Vector thực thể của tiêu đề là trung bình các vector đã khớp từ dữ liệu MIND. Sau khi dựng hồ sơ lịch sử cho từng trường, nhóm thực nghiệm dò trọng số trên Temporal Val. Bộ giá trị khóa theo thứ tự tiêu đề, tóm tắt, chuyên mục, chuyên mục con và thực thể tiêu đề là $(0{,}55;\,0{,}30;\,0;\,0{,}10;\,0{,}05)$.
+
+Hai đối chứng nội dung dùng cùng bộ trọng số. Với hồ sơ hợp lệ, cả hai chấm theo \eqref{eq:content}. Khi không dựng được hồ sơ, Content-Based trả điểm 0 còn Content + Popularity dùng số nhấp Train. Vì hai biến thể chỉ khác ở đường dự phòng, mức thay đổi tổng thể dự kiến phụ thuộc vào tỷ lệ lượt hiển thị đi qua đường đó. Lát cắt người dùng lạnh còn chứa lịch sử ngắn và người dùng chưa biết có lịch sử, nên rộng hơn tập yêu cầu thực sự rơi vào dự phòng.
+
+\section{Đối chứng cho bộ mã hóa người dùng}
+
+Khi giá trị của tín hiệu văn bản đã được xác định, so sánh tiếp theo cần giữ bộ mã hóa bài và thay cách tổng hợp lịch sử. MeanPool dùng trung bình các vector bài hợp lệ. Cách này rẻ khi truy hồi và cho một chuẩn so sánh rõ ràng. NRMS dùng tự chú ý giữa các bài đã đọc trước khi gộp thành một vector~\cite{wu2019nrms}. Một vector NRMS có thể giữ quan hệ giữa các vị trí, nhưng vẫn phải đại diện cho mọi ứng viên sau khi gộp. MINER giữ nhiều vector và thay trọng số theo bài cần xếp hạng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Kịch bản so sánh các bộ mã hóa sâu trong cấu hình repo.}
+\label{tab:gpu-comparators}
+\begin{tabularx}{\textwidth}{@{}l p{31mm} Y@{}}
+\toprule
+Cấu hình & Bộ mã hóa bài & Biến thể người dùng và mục đích \\
+\midrule
+\texttt{exp06a} & RoBERTa-base & Trung bình vector các bài trong lịch sử. \\
+\texttt{exp06b} & RoBERTa-base & Tự chú ý kiểu NRMS rồi gộp một vector. \\
+\texttt{exp06c} & RoBERTa-base & MINER với văn bản chỉ gồm tiêu đề, theo hướng đối chiếu kiến trúc gốc. \\
+\texttt{exp06d} & RoBERTa-base & MINER v2 có vị trí gần đây và chú ý trực tiếp theo ứng viên. \\
+\texttt{exp06} & BGE-base & MINER v2 dùng backbone của cấu hình chính. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+RoBERTa-base trong các cấu hình đối chiếu dùng trọng số tiền huấn luyện của Liu và cộng sự~\cite{liu2019roberta}. So sánh \texttt{exp06d} với \texttt{exp06} giúp kiểm tra lựa chọn backbone khi các trường văn bản và cách biểu diễn lịch sử tương ứng. Cặp \texttt{exp06c} và \texttt{exp06d} còn khác nhau về trường văn bản lẫn cơ chế người dùng. Chênh lệch giữa hai cấu hình đó là kết quả của một nhóm thay đổi. Nếu muốn đo riêng tác động của chú ý theo ứng viên, nhóm cần thêm một lần huấn luyện giữ mọi cấu hình khác và tắt đúng nhánh này.
+

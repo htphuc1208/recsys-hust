@@ -1,14 +1,17 @@
 """Temporal validation split: Sub-Train (Day 1-5) / Temporal Val (Day 6) from MIND train.
 
-Dev (15/11) stays an untouched offline test set. Every hyperparameter and every learned
-fusion weight (CA-Gate, UA-P3) is selected on Temporal Val (14/11), which removes the
-validation bias documented in ``reports/model_card.md``.
+Dev (15/11) stays an untouched offline test set. Every hyperparameter and training budget
+is selected on Temporal Val (14/11) before the final Full Train refit (Option B protocol).
 
 Leakage rules enforced here:
 * Sub-Train rows are strictly ``timestamp < cutoff``; Val rows are ``timestamp >= cutoff``.
 * ``*_seen_in_train_mask`` of Val impressions is recomputed against the Sub-Train item set,
   so ``catalog_cold_item`` slices on Val mean "never shown during Sub-Train"; the original
   full-train masks are kept under ``*_seen_in_full_train_mask`` for reference.
+* ``is_known_user`` of Val impressions is recomputed against the Sub-Train user set so
+  ``cold_user`` slices on Val accurately identify users first appearing on Day 6 (while
+  keeping ``user_idx`` intact for user-clustered bootstrap and saving the full-train flag
+  under ``is_known_in_full_train_user``).
 """
 
 from __future__ import annotations
@@ -38,6 +41,17 @@ def _num_items(processed_root: Path) -> int:
     return int(pc.max(mapping.to_table(columns=["item_idx"])["item_idx"]).as_py()) + 1
 
 
+def _num_users(processed_root: Path, impressions_path: Path) -> int:
+    users_mapping = processed_root / "mappings" / "users"
+    if users_mapping.exists():
+        mapping = ds.dataset(str(users_mapping), format="parquet")
+        max_uid = pc.max(mapping.to_table(columns=["user_idx"])["user_idx"]).as_py()
+        return int(max_uid) + 1 if max_uid is not None and max_uid >= 0 else 0
+    dataset = ds.dataset(str(impressions_path), format="parquet")
+    max_uid = pc.max(dataset.to_table(columns=["user_idx"])["user_idx"]).as_py()
+    return int(max_uid) + 1 if max_uid is not None and max_uid >= 0 else 0
+
+
 def collect_subtrain_items(
     impressions_path: Path, cutoff: str, num_items: int, batch_size: int = 20_000
 ) -> np.ndarray:
@@ -55,6 +69,22 @@ def collect_subtrain_items(
     return seen
 
 
+def collect_subtrain_users(
+    impressions_path: Path, cutoff: str, num_users: int, batch_size: int = 20_000
+) -> np.ndarray:
+    """Boolean mask of users present in Sub-Train impressions."""
+    dataset = ds.dataset(str(impressions_path), format="parquet")
+    seen = np.zeros(num_users, dtype=bool)
+    if num_users == 0:
+        return seen
+    flt = ds.field("timestamp") < _timestamp_scalar(cutoff)
+    for batch in dataset.to_batches(columns=["user_idx"], filter=flt, batch_size=batch_size):
+        users = batch.column("user_idx").to_numpy(zero_copy_only=False)
+        users = users[(users >= 0) & (users < num_users)]
+        seen[users] = True
+    return seen
+
+
 def _remask(list_array: pa.ListArray, seen: np.ndarray) -> pa.ListArray:
     """Map a list<int64> of item ids to list<bool> of Sub-Train membership."""
     flat = pc.list_flatten(list_array).to_numpy(zero_copy_only=False)
@@ -63,6 +93,15 @@ def _remask(list_array: pa.ListArray, seen: np.ndarray) -> pa.ListArray:
     mask[valid] = seen[flat[valid]]
     offsets = list_array.offsets
     return pa.ListArray.from_arrays(offsets, pa.array(mask, type=pa.bool_()))
+
+
+def _remask_users(user_array: pa.Array, seen_users: np.ndarray) -> pa.Array:
+    """Map int64 user_idx to bool of Sub-Train membership."""
+    users = user_array.to_numpy(zero_copy_only=False)
+    valid = (users >= 0) & (users < seen_users.size)
+    mask = np.zeros(users.size, dtype=bool)
+    mask[valid] = seen_users[users[valid]]
+    return pa.array(mask, type=pa.bool_())
 
 
 class _ChunkedWriter:
@@ -123,7 +162,12 @@ def _split_flat(
 
 
 def _split_impressions(
-    source: Path, output_root: Path, cutoff: str, seen: np.ndarray, batch_size: int = 10_000
+    source: Path,
+    output_root: Path,
+    cutoff: str,
+    seen: np.ndarray,
+    seen_users: np.ndarray,
+    batch_size: int = 10_000,
 ) -> dict[str, Any]:
     dataset = ds.dataset(str(source), format="parquet")
     threshold = _timestamp_scalar(cutoff)
@@ -138,10 +182,17 @@ def _split_impressions(
     val_schema = dataset.schema
     for column in ("history_seen_in_full_train_mask", "candidate_seen_in_full_train_mask"):
         val_schema = val_schema.append(pa.field(column, pa.list_(pa.bool_())))
+    has_is_known_user = "is_known_user" in val_schema.names
+    if has_is_known_user:
+        val_schema = val_schema.append(pa.field("is_known_in_full_train_user", pa.bool_()))
+    else:
+        val_schema = val_schema.append(pa.field("is_known_user", pa.bool_()))
+
     val_writer = _ChunkedWriter(output_root / "val" / "impressions", val_schema)
     candidate_total = 0
     candidate_cold = 0
     impressions_with_cold = 0
+    val_unknown_users = 0
     for batch in dataset.to_batches(
         filter=ds.field("timestamp") >= threshold, batch_size=batch_size
     ):
@@ -151,6 +202,13 @@ def _split_impressions(
         columns["history_seen_in_train_mask"] = _remask(columns["history_item_idxs"], seen)
         candidate_mask = _remask(columns["candidate_item_idxs"], seen)
         columns["candidate_seen_in_train_mask"] = candidate_mask
+
+        if has_is_known_user:
+            columns["is_known_in_full_train_user"] = columns["is_known_user"]
+        user_known_mask = _remask_users(columns["user_idx"], seen_users)
+        columns["is_known_user"] = user_known_mask
+        val_unknown_users += int((~user_known_mask.to_numpy(zero_copy_only=False)).sum())
+
         flat_mask = pc.list_flatten(candidate_mask).to_numpy(zero_copy_only=False)
         candidate_total += int(flat_mask.size)
         candidate_cold += int((~flat_mask).sum())
@@ -175,6 +233,10 @@ def _split_impressions(
         "val_impressions_with_cold_candidate_pct": round(
             100.0 * impressions_with_cold / max(1, val_rows), 4
         ),
+        "val_impressions_unknown_in_subtrain_user": val_unknown_users,
+        "val_impressions_unknown_in_subtrain_user_pct": round(
+            100.0 * val_unknown_users / max(1, val_rows), 4
+        ),
     }
 
 
@@ -196,16 +258,20 @@ def build_temporal_split(
     out = Path(output_root) if output_root is not None else root / "temporal"
     train_dir = root / "train"
     num_items = _num_items(root)
+    num_users = _num_users(root, train_dir / "impressions")
 
     seen = collect_subtrain_items(train_dir / "impressions", cutoff, num_items)
+    seen_users = collect_subtrain_users(train_dir / "impressions", cutoff, num_users)
     summary: dict[str, Any] = {
         "cutoff": cutoff,
         "subtrain_range": f"[start, {cutoff})",
         "val_range": f"[{cutoff}, end of train]",
         "num_items": num_items,
         "subtrain_catalog_items": int(seen.sum()),
+        "num_train_users": num_users,
+        "subtrain_users": int(seen_users.sum()),
     }
-    summary.update(_split_impressions(train_dir / "impressions", out, cutoff, seen))
+    summary.update(_split_impressions(train_dir / "impressions", out, cutoff, seen, seen_users))
     flat_sources = ["positive_interactions"] + (["pointwise"] if include_pointwise else [])
     for name in flat_sources:
         if (train_dir / name).exists():
@@ -213,6 +279,7 @@ def build_temporal_split(
 
     out.mkdir(parents=True, exist_ok=True)
     np.save(out / "subtrain_item_mask.npy", seen)
+    np.save(out / "subtrain_user_mask.npy", seen_users)
     (out / "manifest.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 

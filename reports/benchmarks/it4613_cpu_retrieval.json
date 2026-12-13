@@ -1,0 +1,65 @@
+{
+  "evaluated_impressions": 2000,
+  "catalog_filter": {
+    "mode": "timestamp",
+    "allowed_splits": [
+      "train",
+      "dev"
+    ],
+    "excluded_future_split_items": 26228,
+    "mean_allowed_catalog_size": 102823.8,
+    "future_items_retrieved": 0
+  },
+  "metrics": {
+    "recall@50": 0.004463,
+    "recall@100": 0.008813,
+    "recall@200": 0.016335,
+    "recall@500": 0.033316,
+    "recall@800": 0.043552,
+    "hit_rate@50": 0.0095,
+    "hit_rate@100": 0.0155,
+    "hit_rate@200": 0.027,
+    "hit_rate@500": 0.0505,
+    "hit_rate@800": 0.0655
+  },
+  "retrieval_latency_ms": {
+    "p50": 8.995,
+    "p95": 14.445,
+    "p99": 17.836
+  },
+  "source_positive_hits": {
+    "sequential": 129,
+    "popular": 25
+  },
+  "popularity_fill_rate": 0.027,
+  "end_to_end_by_rerank_limit": {
+    "50": {
+      "candidate_recall": 0.004463,
+      "end_to_end_ndcg@10": 0.000865,
+      "end_to_end_recall@10": 0.001083,
+      "rank_latency_ms_p50": 2.724,
+      "rank_latency_ms_p95": 4.202
+    },
+    "100": {
+      "candidate_recall": 0.008813,
+      "end_to_end_ndcg@10": 0.000994,
+      "end_to_end_recall@10": 0.001417,
+      "rank_latency_ms_p50": 2.461,
+      "rank_latency_ms_p95": 4.04
+    },
+    "200": {
+      "candidate_recall": 0.016335,
+      "end_to_end_ndcg@10": 0.000897,
+      "end_to_end_recall@10": 0.001417,
+      "rank_latency_ms_p50": 2.901,
+      "rank_latency_ms_p95": 4.756
+    },
+    "500": {
+      "candidate_recall": 0.033316,
+      "end_to_end_ndcg@10": 0.000807,
+      "end_to_end_recall@10": 0.001708,
+      "rank_latency_ms_p50": 4.306,
+      "rank_latency_ms_p95": 7.063
+    }
+  }
+}

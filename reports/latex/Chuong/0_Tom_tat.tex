@@ -1,0 +1,14 @@
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Đồ án xây dựng hệ thống gợi ý tin tức trên Microsoft MIND Large, tập trung vào bài mới chưa có tương tác và người đọc có nhiều mối quan tâm. PLM-MINER v2 dùng BGE-base để biểu diễn bài và lịch sử đọc để tính nhiều vector sở thích. FAISS truy hồi ứng viên từ những vector này, bộ xếp hạng chấm điểm trên CPU và UA-P3 có thể điều chỉnh thứ tự trước khi trả danh sách.
+
+Trên 376\,471 lượt Full Dev, Content + Popularity đạt NDCG@10 0,39417, cao nhất trong các đối chứng đã đo. Ở lát cắt bài lạnh, Content-Based đạt 0,51241, còn BPR-MF đạt 0,29342. Kết quả cho thấy lợi thế rõ nhất của tín hiệu nội dung nằm ở nhóm bài mới đối với Train. Trên mẫu 2\,000 lượt Dev với checkpoint CPU, MeanPool đạt NDCG@10 0,39263 và MINER tám sở thích đạt 0,38507. UA-P3 trên cùng checkpoint MINER tăng độ đa dạng khoảng 9,89 điểm phần trăm và giảm NDCG@10 khoảng 0,00809. Kết quả Full Dev của PLM-MINER v2 dùng BGE-base đang chờ thực nghiệm GPU.
+
+\noindent\textbf{Từ khóa.} Gợi ý tin tức, MIND Large, đa sở thích, bài báo mới, FAISS, tái xếp hạng.
+
+\section*{Abstract}
+
+This project studies personalized news recommendation on Microsoft MIND Large, with an emphasis on articles absent from the training catalog. The proposed model uses BGE-base article embeddings and candidate-aware multi-interest scoring. A prototype retrieves candidates with FAISS and popularity scores, ranks them on the CPU, and can apply UA-P3 to the resulting list. Content with a popularity fallback achieved an NDCG@10 of 0.39417 on 376,471 Full Dev impressions. On a separate sample of 2,000 Dev impressions, CPU MeanPool outscored CPU MINER overall. UA-P3 improved category diversity with a measurable decrease in NDCG@10 on that sample. Full Dev results for the BGE-base model remain pending.
+
+\noindent\textbf{Keywords.} News recommendation, MIND Large, multi-interest modeling, cold-start, FAISS, re-ranking.

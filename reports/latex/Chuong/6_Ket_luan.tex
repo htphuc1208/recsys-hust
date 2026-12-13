@@ -1,0 +1,26 @@
+\chapter{Kết luận và hướng phát triển}
+\label{chap:conclusion}
+
+\section{Trả lời các câu hỏi nghiên cứu}
+
+\paragraph{RQ1. Tín hiệu nội dung và bài lạnh.}
+Content-Based đạt NDCG@10 0,51241 ở lát cắt bài lạnh theo danh mục trên Full Dev, cao hơn BPR-MF 0,21899 điểm. Khoảng cách ở nhóm bài quen nhỏ hơn nhiều, với 0,01744 điểm. Đây là bằng chứng rõ nhất cho lựa chọn biểu diễn bài bằng văn bản trong phạm vi dữ liệu và đối chứng đã đo.
+
+\paragraph{RQ2. Một vector hay nhiều vector sở thích.}
+Trên mẫu 2\,000 lượt Dev, MeanPool CPU đạt 0,39263 và MINER tám sở thích đạt 0,38507. MINER có điểm cao hơn ở lát cắt bài lạnh của mẫu, nhưng khoảng tin cậy chênh lệch còn chứa 0. Mẫu thử này chưa đủ để khẳng định lợi ích của kiến trúc BGE-base nhiều sở thích. Cần hoàn tất đối chiếu GPU và giữ đúng các điều kiện kiểm soát.
+
+\paragraph{RQ3. Độ liên quan và độ đa dạng sau UA-P3.}
+Trên cùng bộ ứng viên Dev và checkpoint CPU, cấu hình UA-P3 với hiệu chuẩn 0,05 nâng độ đa dạng từ 0,74602 lên 0,84496 và giảm KL từ 1,55995 xuống 1,21133. NDCG@10 giảm từ 0,38507 xuống 0,37699. Tác động này là một đánh đổi định lượng. Mức giảm có phù hợp hay không phụ thuộc tiêu chí của ứng dụng và cần được chốt trước lần đánh giá đầy đủ.
+
+\paragraph{RQ4. Chất lượng và độ trễ phục vụ trên CPU.}
+Nguyên mẫu tải được chỉ mục và vượt qua bốn kịch bản API. Trong phép đo truy hồi, Recall ở ngân sách 200 là 0,016335. Như vậy, cải thiện ứng viên vào tầng chấm là ưu tiên trong lần chạy này. Ở mức 5 yêu cầu đồng thời, P95 HTTP là 91,90 ms. Tại mức 20, P95 tăng lên 347,19 ms và hầu hết yêu cầu chuyển sang dự phòng. Cơ chế dự phòng giúp dịch vụ vẫn phản hồi được trong lần thử, cùng lúc báo hiệu rằng tải đó vượt khả năng chấm lại của cấu hình CPU đã đo.
+
+\section{Giới hạn của nghiên cứu}
+
+Những bài được đặt ở vị trí dễ thấy trong hệ thống gốc có nhiều cơ hội được nhấp hơn. Vì vậy, chỉ số ngoại tuyến phản ánh thứ hạng trên các lượt đã quan sát. Đồ án chưa đo sự hài lòng qua người dùng thực hoặc kiểm thử A/B. Nhật ký cũng thiếu thời điểm xuất bản xác thực cho toàn danh mục. Mốc đầu tiên quan sát được giúp tái hiện điều kiện thời gian một cách nhất quán, với giới hạn đã nêu ở Bảng~\ref{tab:leakage-boundary}.
+
+Các phép đo thêm về truy hồi, tái xếp hạng và HTTP dùng checkpoint CPU nhỏ và một mẫu Dev. Môi trường tải ngắn qua loopback có ít nhiễu mạng nhưng không đại diện mọi môi trường triển khai. Khác biệt giữa cấu hình CPU và GPU gồm bộ mã hóa bài, số sở thích và cách lấy mẫu âm. Do đó, mỗi kết quả cần gắn với đúng checkpoint và phạm vi đo.
+
+\section{Hướng phát triển}
+
+Nhóm ưu tiên hoàn thành huấn luyện BGE-base hai giai đoạn, so sánh ghép cặp với đối chứng nội dung và kiểm tra từng thành phần. Sau khi có checkpoint đầy đủ, nên chạy lại phép đo ngân sách ứng viên với cùng danh mục và payload. Có thể ưu tiên cấu hình thu hồi được nhiều bài nhấp hơn trước khi tăng số bài để ranker chấm. Với UA-P3, chọn điểm đánh đổi trên Temporal Val theo mức giảm NDCG chấp nhận được, rồi báo cáo một lần trên Full Dev. Để chuẩn bị vận hành, nhóm cần đo nhiều lần dưới tải dài hơn và theo dõi tỷ lệ dự phòng, đặc biệt khi yêu cầu đồng thời tăng.

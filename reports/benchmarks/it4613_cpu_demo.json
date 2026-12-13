@@ -1,0 +1,41 @@
+{
+  "base_url": "http://127.0.0.1:18631",
+  "scenarios": {
+    "1_warm_user": {
+      "user_id": "U134050",
+      "latency_ms": 22.691,
+      "strategy": "hybrid",
+      "distinct_categories": 1,
+      "top_reasons": [
+        "CONTINUES_RECENT_INTEREST",
+        "CONTINUES_RECENT_INTEREST",
+        "CONTINUES_RECENT_INTEREST"
+      ],
+      "passed": true
+    },
+    "2_session_cold_user": {
+      "latency_ms_a": 28.594,
+      "latency_ms_b": 22.355,
+      "overlap_after_history_switch": 0,
+      "adapted": true,
+      "passed": true
+    },
+    "3_uap3_diversify": {
+      "latency_ms": 18.541,
+      "diversified": true,
+      "distinct_categories_before": 1,
+      "distinct_categories_after": 1,
+      "ranking_changed": false,
+      "passed": true
+    },
+    "4_pure_cold_fallback": {
+      "latency_ms": 1.657,
+      "strategy": "popular",
+      "fallback_reason": "COLD_USER",
+      "passed": true
+    }
+  },
+  "ok": true,
+  "model_version": "it4613-cpu-smoke",
+  "personas_count": 11
+}

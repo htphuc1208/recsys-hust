@@ -1,34 +1,63 @@
 #!/usr/bin/env bash
-# One-command cloud GPU training & Full Dev evaluation script for RunPod / Vast.ai.
+# One-command Option B Cloud GPU training & Full Dev evaluation script for RunPod / Vast.ai.
+#
+# Strict Option B Protocol (zero Dev peeking, 100% aligned Full Train comparison):
+#   Stage 1: Train PLM-MINER on Sub-Train (09–13/11), select best_opt_step on Temporal Val (14/11)
+#            tracking BOTH val_ndcg@10 and val_catalog_cold_ndcg@10.
+#   Stage 2: Lock hyperparameters & epoch-equivalent optimizer-step budget, refit PLM-MINER on
+#            Full Train (09–14/11) with val_impressions=null (never touches Dev).
+#   Stage 3: Evaluate the Full-Train refitted PLM-MINER on Full Dev (15/11, 376,471 impressions)
+#            using the 100% aligned Full Train cold/warm mask.
+#   Optional: Train & evaluate full-data ID-SASRec (exp05c, 3.38M clicks) for a fair baseline.
 #
 # Recommended usage (inside tmux so SSH disconnects never kill training):
 #   tmux new -s train
 #   bash scripts/gpu/run_cloud_gpu.sh
 #
 # Optional env overrides:
-#   SKIP_INSTALL=1     Skip pip install step
-#   SKIP_SMOKE=1       Skip 20-step GPU smoke check
-#   SKIP_FULL_DEV=1    Skip Full Dev 376K evaluation on the cloud machine
-#   CONFIG=...         Override experiment YAML (default: configs/experiment/exp06_mind_plm_miner.yaml)
+#   SKIP_INSTALL=1             Skip pip install step
+#   RUN_BENCH=1                Run real-batch VRAM/throughput probe before smoke/training
+#   BENCH_ONLY=1               Run only the real-batch GPU probe and exit
+#   SMOKE_ONLY=1               Stop after the isolated 1-epoch smoke check (do not start Stage 1)
+#   SKIP_SMOKE=1               Skip isolated 1-epoch GPU smoke check
+#   SMOKE_STEPS=20             Microbatches for smoke check (default: 20, 1 epoch)
+#   SMOKE_VAL_IMPRESSIONS=2000 Val impressions cap for smoke check (default: 2000)
+#   SMOKE_DIR=...              Isolated output dir for smoke (default: artifacts/smoke/gpu_check)
+#   BATCH_SIZE=32              Override microbatch size (default: safe 32)
+#   GRAD_ACCUM=4               Override gradient accumulation (default: 4, effective=128)
+#   GRADIENT_CHECKPOINTING=1   1=--gradient-checkpointing (default), 0=--no-gradient-checkpointing
+#   FROZEN_CACHE_DEVICE=auto   Override frozen lower-layer cache placement (auto|gpu|cpu)
+#   SKIP_REFIT=1               Skip Stage 2 Full Train refit (evaluate Stage 1 Sub-Train model only)
+#   SKIP_FULL_DEV=1            Skip Full Dev 376K evaluation on the cloud machine
+#   SKIP_SASREC_FULL=1         Skip full-data ID-SASRec baseline (exp05c)
+#   RUN_ABLATIONS=1            Also run SOTA baselines/ablations (exp06a..exp06d) on Sub-Train -> Val/Dev
+#   CONFIG=...                 Override Stage 1 YAML (default: configs/experiment/exp06_mind_plm_miner.yaml)
+#   REFIT_CONFIG=...           Override Stage 2 YAML (default: configs/experiment/exp06_mind_plm_miner_refit.yaml)
 
 set -euo pipefail
 
 CONFIG="${CONFIG:-configs/experiment/exp06_mind_plm_miner.yaml}"
+REFIT_CONFIG="${REFIT_CONFIG:-configs/experiment/exp06_mind_plm_miner_refit.yaml}"
+SASREC_CONFIG="${SASREC_CONFIG:-configs/experiment/exp05c_mind_sasrec_full.yaml}"
+SMOKE_DIR="${SMOKE_DIR:-artifacts/smoke/gpu_check}"
+SMOKE_STEPS="${SMOKE_STEPS:-20}"
+SMOKE_VAL_IMPRESSIONS="${SMOKE_VAL_IMPRESSIONS:-2000}"
 LOG_DIR="logs/gpu_run"
 mkdir -p "$LOG_DIR" dist
 
 echo "============================================================"
-echo " RecSys HUST — PLM-MINER Cloud GPU Pipeline"
-echo " Config: $CONFIG"
+echo " RecSys HUST — PLM-MINER Cloud GPU Pipeline (Option B)"
+echo " Stage 1 Config: $CONFIG"
+echo " Stage 2 Refit:  $REFIT_CONFIG"
 echo "============================================================"
 
 if [[ "${SKIP_INSTALL:-0}" != "1" ]]; then
-  echo "[1/5] Installing Python dependencies..."
+  echo "[1/7] Installing Python dependencies..."
   pip install -q -e ".[serving]" transformers sentencepiece accelerate
 fi
 
-echo "[2/5] Inspecting GPU & selecting optimal batch/memory settings..."
-read -r GPU_NAME VRAM_GB BATCH_SIZE GRAD_ACCUM CKPT_FLAG < <(
+echo "[2/7] Inspecting GPU & configuring safe batch/memory settings..."
+read -r GPU_NAME VRAM_GB < <(
 python - <<'PY'
 import torch
 
@@ -37,49 +66,183 @@ if not torch.cuda.is_available():
 
 name = torch.cuda.get_device_name(0).replace(" ", "_")
 vram = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
-if vram >= 70:
-    bs, accum, ckpt = 64, 1, "--no-gradient-checkpointing"
-elif vram >= 35:
-    bs, accum, ckpt = 64, 1, "--gradient-checkpointing"
-else:
-    bs, accum, ckpt = 32, 2, "--gradient-checkpointing"
-print(f"{name} {vram:.1f} {bs} {accum} {ckpt}")
+print(f"{name} {vram:.1f}")
 PY
 )
+# Safe starting point across all GPUs (effective batch = 128) given ~2,554 unique articles/batch
+# at bs=128 and 17.9 GiB 16-bit frozen catalog cache. Scale up after measuring with RUN_BENCH=1.
+BATCH_SIZE="${BATCH_SIZE:-32}"
+GRAD_ACCUM="${GRAD_ACCUM:-4}"
+if [[ "${GRADIENT_CHECKPOINTING:-1}" == "0" ]]; then
+  CKPT_FLAG="--no-gradient-checkpointing"
+else
+  CKPT_FLAG="--gradient-checkpointing"
+fi
+EXTRA_TRAIN_ARGS=()
+if [[ -n "${FROZEN_CACHE_DEVICE:-}" ]]; then
+  EXTRA_TRAIN_ARGS+=(--frozen-cache-device "$FROZEN_CACHE_DEVICE")
+fi
+EFF_BATCH=$((BATCH_SIZE * GRAD_ACCUM))
 echo "  GPU: $GPU_NAME (${VRAM_GB} GB VRAM)"
-echo "  Selected: batch_size=$BATCH_SIZE, grad_accum=$GRAD_ACCUM (effective=64), $CKPT_FLAG"
+echo "  Selected: batch_size=$BATCH_SIZE, grad_accum=$GRAD_ACCUM (effective=$EFF_BATCH), $CKPT_FLAG"
+
+if [[ "${RUN_BENCH:-0}" == "1" || "${BENCH_ONLY:-0}" == "1" ]]; then
+  echo "[2b/7] Probing peak VRAM & clicks/s across microbatch/checkpointing configs on real batches..."
+  BENCH_ARGS=(
+    --config "$CONFIG"
+    --effective-batch "$EFF_BATCH"
+    --json-out "$LOG_DIR/gpu_batch_probe.json"
+  )
+  if [[ -n "${FROZEN_CACHE_DEVICE:-}" ]]; then
+    BENCH_ARGS+=(--frozen-cache-device "$FROZEN_CACHE_DEVICE")
+  fi
+  python scripts/gpu/benchmark_gpu_batch.py "${BENCH_ARGS[@]}" \
+    2>&1 | tee "$LOG_DIR/gpu_batch_probe.log"
+  if [[ "${BENCH_ONLY:-0}" == "1" ]]; then
+    echo "BENCH_ONLY=1 set; exiting after GPU batch probe."
+    exit 0
+  fi
+fi
 
 if [[ "${SKIP_SMOKE:-0}" != "1" ]]; then
-  echo "[3/5] Running 20-step GPU smoke check (verifies tokens, VRAM, loss, Val eval)..."
+  echo "[3/7] Running isolated 1-epoch GPU smoke check (${SMOKE_STEPS} steps -> ${SMOKE_DIR})..."
+  rm -rf "$SMOKE_DIR"
   python -m src.models.plm_miner.train \
     --config "$CONFIG" \
-    --max-steps 20 \
+    --epochs 1 \
+    --max-steps "$SMOKE_STEPS" \
+    --max-val-impressions "$SMOKE_VAL_IMPRESSIONS" \
+    --log-every 5 \
+    --output-dir "$SMOKE_DIR" \
     --batch-size "$BATCH_SIZE" \
     --grad-accum "$GRAD_ACCUM" \
     "$CKPT_FLAG" \
+    ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"} \
     2>&1 | tee "$LOG_DIR/smoke.log"
+  if [[ "${SMOKE_ONLY:-0}" == "1" ]]; then
+    echo "SMOKE_ONLY=1 set; exiting after isolated smoke check."
+    exit 0
+  fi
 fi
 
-echo "[4/5] Starting FULL end-to-end PLM-MINER training..."
+echo "[4/7] Stage 1: Training PLM-MINER on Sub-Train (09–13/11) with Temporal Val (14/11) selection..."
 python -m src.models.plm_miner.train \
   --config "$CONFIG" \
   --batch-size "$BATCH_SIZE" \
   --grad-accum "$GRAD_ACCUM" \
   "$CKPT_FLAG" \
-  2>&1 | tee "$LOG_DIR/train.log"
+  ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"} \
+  2>&1 | tee "$LOG_DIR/train_stage1_subtrain.log"
+
+FINAL_CONFIG="$CONFIG"
+if [[ "${SKIP_REFIT:-0}" != "1" ]]; then
+  # Lock epoch-equivalent optimizer steps from Stage 1's best Temporal Val checkpoint:
+  # Full Train has 3,383,656 clicks vs Sub-Train 2,712,612 clicks (ratio 1.24738).
+  REFIT_OPT_STEPS=$(
+  STAGE1_CFG="$CONFIG" python - <<'PY'
+import json
+import os
+from pathlib import Path
+import yaml
+
+cfg = yaml.safe_load(Path(os.environ["STAGE1_CFG"]).read_text(encoding="utf-8"))
+summary_path = Path(cfg["output"]["summary"])
+summary = json.loads(summary_path.read_text(encoding="utf-8"))
+best_opt = int(summary.get("best_opt_step") or summary.get("best_global_step") or summary.get("final_opt_step") or 0)
+scale = 3383656.0 / 2712612.0
+print(max(1, int(round(best_opt * scale))) if best_opt > 0 else "")
+PY
+  )
+  echo "[5/7] Stage 2 (Option B Refit): Training PLM-MINER on Full Train (09–14/11), zero Dev peeking..."
+  echo "  Locked refit optimizer-step budget (epoch-equivalent to Stage 1 best): ${REFIT_OPT_STEPS:-full epochs}"
+  REFIT_ARGS=(
+    --config "$REFIT_CONFIG"
+    --no-val
+    --batch-size "$BATCH_SIZE"
+    --grad-accum "$GRAD_ACCUM"
+    "$CKPT_FLAG"
+    ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"}
+  )
+  if [[ -n "$REFIT_OPT_STEPS" ]]; then
+    REFIT_ARGS+=(--max-total-steps "$REFIT_OPT_STEPS")
+  fi
+  python -m src.models.plm_miner.train "${REFIT_ARGS[@]}" \
+    2>&1 | tee "$LOG_DIR/train_stage2_refit.log"
+  FINAL_CONFIG="$REFIT_CONFIG"
+fi
 
 if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
-  echo "[5/5] Evaluating trained PLM-MINER on Full Dev (376,471 impressions)..."
-  python -m src.evaluate --config "$CONFIG" 2>&1 | tee "$LOG_DIR/eval_dev.log"
+  echo "[6/7] Stage 3: Evaluating trained PLM-MINER on Full Dev (376,471 impressions)..."
+  python -m src.evaluate --config "$FINAL_CONFIG" 2>&1 | tee "$LOG_DIR/eval_dev_refit.log"
+  if [[ "$FINAL_CONFIG" != "$CONFIG" ]]; then
+    python -m src.evaluate --config "$CONFIG" 2>&1 | tee "$LOG_DIR/eval_dev_stage1.log"
+  fi
+fi
+
+if [[ "${SKIP_SASREC_FULL:-0}" != "1" && -f "$SASREC_CONFIG" ]]; then
+  echo "[7/7] Training & evaluating full-data ID-SASRec baseline (exp05c, Full Train 3.38M clicks)..."
+  python -m src.train --config "$SASREC_CONFIG" 2>&1 | tee "$LOG_DIR/train_sasrec_full.log"
+  if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
+    python -m src.evaluate --config "$SASREC_CONFIG" 2>&1 | tee "$LOG_DIR/eval_sasrec_full_dev.log"
+  fi
+fi
+
+if [[ "${RUN_ABLATIONS:-0}" == "1" ]]; then
+  echo "[Ablations] Running SOTA baselines & ablations (exp06a..exp06d)..."
+  for abl_cfg in \
+    configs/experiment/exp06a_roberta_mean.yaml \
+    configs/experiment/exp06b_plm_nrms.yaml \
+    configs/experiment/exp06c_miner_vanilla.yaml \
+    configs/experiment/exp06d_roberta_miner_v2.yaml; do
+    if [[ -f "$abl_cfg" ]]; then
+      abl_name=$(basename "$abl_cfg" .yaml)
+      echo "  -> Training $abl_name..."
+      python -m src.models.plm_miner.train \
+        --config "$abl_cfg" \
+        --batch-size "$BATCH_SIZE" \
+        --grad-accum "$GRAD_ACCUM" \
+        "$CKPT_FLAG" \
+        ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"} \
+        2>&1 | tee "$LOG_DIR/train_${abl_name}.log"
+      if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
+        python -m src.evaluate --config "$abl_cfg" 2>&1 | tee "$LOG_DIR/eval_${abl_name}_dev.log"
+      fi
+    fi
+  done
 fi
 
 RESULT_ARCHIVE="dist/plm_miner_results.tar.gz"
-tar -czf "$RESULT_ARCHIVE" \
+ARCHIVE_FILES=("$LOG_DIR")
+for optional in \
   artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl \
   artifacts/plm_miner/exp06_news_table.npy \
   reports/metrics/exp06_mind_plm_miner_training.json \
-  $( [[ -f reports/metrics/exp06_mind_plm_miner_dev.json ]] && echo reports/metrics/exp06_mind_plm_miner_dev.json ) \
-  "$LOG_DIR"
+  artifacts/plm_miner/exp06_news_encoder_trainable.pt \
+  artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl \
+  artifacts/plm_miner/exp06_refit_news_table.npy \
+  artifacts/plm_miner/exp06_refit_news_encoder_trainable.pt \
+  reports/metrics/exp06_mind_plm_miner_refit_training.json \
+  reports/metrics/exp06_mind_plm_miner_refit_dev.json \
+  reports/metrics/exp06_mind_plm_miner_dev.json \
+  artifacts/checkpoints/exp05c_mind_sasrec_full_sasrec.pkl \
+  reports/metrics/exp05c_mind_sasrec_full_dev.json \
+  reports/metrics/exp06a_roberta_mean_training.json \
+  reports/metrics/exp06a_roberta_mean_dev.json \
+  reports/metrics/exp06b_plm_nrms_training.json \
+  reports/metrics/exp06b_plm_nrms_dev.json \
+  reports/metrics/exp06c_miner_vanilla_training.json \
+  reports/metrics/exp06c_miner_vanilla_dev.json \
+  artifacts/checkpoints/exp06d_roberta_miner_v2_plm_miner.pkl \
+  artifacts/plm_miner/exp06d_news_table.npy \
+  artifacts/plm_miner/exp06d_news_encoder_trainable.pt \
+  reports/metrics/exp06d_roberta_miner_v2_training.json \
+  reports/metrics/exp06d_roberta_miner_v2_dev.json; do
+  if [[ -f "$optional" ]]; then
+    ARCHIVE_FILES+=("$optional")
+  fi
+done
+
+tar -czf "$RESULT_ARCHIVE" "${ARCHIVE_FILES[@]}"
 
 echo "============================================================"
 echo " DONE! Download results to your local machine:"

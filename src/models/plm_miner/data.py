@@ -20,6 +20,7 @@ class ImpressionArrays:
     cand_flat: np.ndarray  # int32
     label_flat: np.ndarray  # int8
     cand_offsets: np.ndarray  # [I + 1]
+    cand_seen_flat: np.ndarray | None = None  # bool, optional (for catalog_cold_item val metric)
 
     @property
     def num_impressions(self) -> int:
@@ -32,14 +33,31 @@ class ImpressionArrays:
         start, end = self.cand_offsets[row], self.cand_offsets[row + 1]
         return self.cand_flat[start:end], self.label_flat[start:end]
 
+    def candidate_seen(self, row: int) -> np.ndarray | None:
+        if self.cand_seen_flat is None:
+            return None
+        start, end = self.cand_offsets[row], self.cand_offsets[row + 1]
+        return self.cand_seen_flat[start:end]
+
+    def observed_item_mask(self, num_items: int) -> np.ndarray:
+        """Boolean mask of items observed in history or candidates of these impressions."""
+        mask = np.zeros(num_items, dtype=bool)
+        for flat in (self.hist_flat, self.cand_flat):
+            valid = flat[(flat >= 0) & (flat < num_items)]
+            mask[valid] = True
+        return mask
+
 
 def load_impressions(
     path: str | Path, max_impressions: int | None = None, batch_size: int = 20_000
 ) -> ImpressionArrays:
     """Read impressions Parquet into compact flat numpy arrays."""
     dataset = ds.dataset(str(path), format="parquet")
+    has_seen_mask = "candidate_seen_in_train_mask" in dataset.schema.names
     columns = ["user_idx", "history_item_idxs", "candidate_item_idxs", "labels"]
-    users, hists, hist_lens, cands, labels, cand_lens = [], [], [], [], [], []
+    if has_seen_mask:
+        columns.append("candidate_seen_in_train_mask")
+    users, hists, hist_lens, cands, labels, cand_lens, cand_seen = [], [], [], [], [], [], []
     total = 0
     for batch in dataset.to_batches(columns=columns, batch_size=batch_size):
         if max_impressions is not None and total >= max_impressions:
@@ -58,6 +76,12 @@ def load_impressions(
         labels.append(
             pc.list_flatten(batch.column("labels")).to_numpy(zero_copy_only=False).astype(np.int8)
         )
+        if has_seen_mask:
+            cand_seen.append(
+                pc.list_flatten(batch.column("candidate_seen_in_train_mask"))
+                .to_numpy(zero_copy_only=False)
+                .astype(bool)
+            )
 
     def offsets(lengths: list[np.ndarray]) -> np.ndarray:
         merged = np.concatenate(lengths) if lengths else np.zeros(0, dtype=np.int64)
@@ -70,6 +94,9 @@ def load_impressions(
         cand_flat=np.concatenate(cands) if cands else np.zeros(0, np.int32),
         label_flat=np.concatenate(labels) if labels else np.zeros(0, np.int8),
         cand_offsets=offsets(cand_lens),
+        cand_seen_flat=(
+            np.concatenate(cand_seen) if (has_seen_mask and cand_seen) else None
+        ),
     )
 
 

@@ -1,0 +1,137 @@
+\chapter{Phương pháp gợi ý và tái xếp hạng}
+\label{chap:method}
+
+\section{PLM-MINER}
+
+Hình~\ref{fig:miner-tensors} minh họa các kích thước chính với một lượt chấm gồm $N$ ứng viên và $L$ vị trí lịch sử hợp lệ. Triển khai theo batch thêm một trục lượt hiển thị vào các tensor trong hình. Số ứng viên $N$ phụ thuộc bước đang chạy. Số chiều vector $d=256$ và số sở thích $M=16$ theo cấu hình GPU.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm and 13mm,
+  block/.style={draw,rounded corners=1pt,align=center,text width=54mm,
+    minimum height=10mm,font=\small,inner sep=4pt},
+  line/.style={-{Stealth[length=2mm]},semithick}]
+  \node[block] (txt) {Bản ghi bài báo\\ tối đa 96 token/bài};
+  \node[block,below=of txt] (enc) {BGE-base, gộp token\\ vector bài \(d=256\)};
+  \node[block,right=of txt] (ids) {ID lịch sử và ứng viên\\ \(L\leq50\), \(N\) ứng viên};
+  \node[block,below=of ids] (look) {Tra vector\\ \(L\times d\) và \(N\times d\)};
+  \node[block,below=of enc] (poly) {Poly-Attention theo ứng viên\\ \(N\times M\times L\)};
+  \node[block,below=of look] (caum) {Chú ý trực tiếp theo ứng viên\\ \(N\times L\)};
+  \node[block,below=of caum] (out) {Điểm đa sở thích, điểm trực tiếp\\ và tiên nghiệm \(\longrightarrow N\) điểm};
+  \draw[line] (txt) -- (enc);
+  \draw[line] (enc) -- (look);
+  \draw[line] (ids) -- (look);
+  \draw[line] (look) -- (poly);
+  \draw[line] (look) -- (caum);
+  \draw[line] (poly) |- (out);
+  \draw[line] (caum) -- (out);
+\end{tikzpicture}
+\caption{Luồng tính điểm PLM-MINER v2 và kích thước các tensor chính.}
+\label{fig:miner-tensors}
+\end{figure}
+
+\subsection{Mã hóa nội dung bài báo}
+
+Cấu hình chính của PLM-MINER v2 dùng \path{BAAI/bge-base-en-v1.5} để khởi tạo bộ mã hóa văn bản tiếng Anh~\cite{baai2023bge}. Chuỗi đầu vào gồm chuyên mục, chuyên mục con, tiêu đề và tóm tắt, với dấu phân cách cho từng trường. Tokenizer cắt chuỗi ở 96 token và điền các vị trí còn thiếu. Mặt nạ giữ vị trí token hợp lệ khi bộ mã hóa gộp chuỗi. Nhóm cập nhật bốn lớp Transformer phía trên, cùng lớp gộp và lớp chiếu của bài.
+
+Với $v_{i,\ell}$ là vector token tại vị trí $\ell$, điểm chú ý cộng và vector bài được tính theo
+\begin{align}
+  a_{i,\ell}&=q_a^\top\tanh\!\left(W_a v_{i,\ell}+b_a\right),\\
+  \rho_{i,\ell}&=\softmax_\ell(a_{i,\ell}),\\
+  e_i&=\mathrm{LayerNorm}\!\left(W_o\sum_{\ell}\rho_{i,\ell}v_{i,\ell}+b_o\right).
+\end{align}
+Tổng chạy qua token hợp lệ. Đầu ra $e_i$ có 256 chiều. Bộ gộp học được có thể dành trọng số khác nhau cho tiêu đề, từ trong chuyên mục và phần tóm tắt còn lại sau khi cắt. Biến thể kiểm tra CPU thay Transformer bằng SVD của ma trận đặc trưng và một mạng chiếu nhẹ. Biến thể CPU cho phép kiểm tra đường xuất vector, xếp hạng và phục vụ ngay cả trên máy chưa có GPU.
+
+Trong một batch, cùng mã bài có thể lặp ở nhiều lịch sử hoặc danh sách ứng viên. Mã nguồn gom các ID trước khi gọi bộ mã hóa và dùng ánh xạ ngược để trả vector về đúng vị trí. Ở chế độ cache lớp cố định, các lớp bên dưới được giữ ở chế độ suy luận để các biểu diễn trung gian có thể dùng lại. Cache giúp giảm thời gian truyền xuôi trong phạm vi cấu hình lưu được biểu diễn. Dung lượng cache vẫn phụ thuộc kích thước danh mục, độ dài token và kiểu số. Sau huấn luyện, nhóm xuất bảng vector với chỉ số dòng khớp mã bài nội bộ để CPU sử dụng trực tiếp.
+
+\subsection{Biểu diễn đa sở thích theo ứng viên}
+
+Gọi $h_j$ là vector bài tại vị trí hợp lệ $j$ trong lịch sử và $L$ là số bài hợp lệ được giữ lại. Lịch sử được xếp từ cũ đến mới. Mô hình cộng embedding theo vị trí $\ell=L-j+1$ vào $h_j$, với $\ell=1$ cho bài mới nhất. Vì lịch sử MIND trong các yêu cầu này là chuỗi ID, phép cộng dùng thứ tự trong chuỗi. Nó không cần một mốc giờ riêng trên mỗi bài từng đọc.
+
+Gọi $\bar h_j$ là vector đã cộng vị trí, $b(c)$ là embedding chuyên mục $c$ và $z_m$ là mã học được của sở thích $m$. Với ứng viên $i$, Poly-Attention của MINER~\cite{li2022miner} được áp dụng như sau.
+\begin{align}
+  a_{imj} &= z_m^\top\tanh(W_p \bar h_j)
+       + \lambda_{\mathrm{cat}}\cos\!\big(b(c_i),b(c_j)\big),\\
+  \alpha_{imj} &= \softmax_j(a_{imj}),
+   & u_{im} &= \sum_j \alpha_{imj}\,\bar h_j .
+\end{align}
+Mô hình dùng $M=16$ vector sở thích và tối đa 50 bài gần nhất trong cấu hình đầy đủ. Các vị trí đệm được che trước khi tính chú ý. Với $d=256$, ứng viên chọn phối hợp các sở thích qua phân phối $\beta_{im}$.
+\begin{align}
+  \beta_{im} &= \softmax_m\left(
+    \frac{u_{im}^{\top}\gelu(W_e e_i)}{\sqrt d}\right),\\
+  s_{\mathrm{poly}}(i\mid H_u) &=
+    \sum_{m=1}^{M}\beta_{im}\frac{u_{im}^{\top}e_i}{\sqrt d}.
+    \label{eq:miner}
+\end{align}
+Một lịch sử gồm các bài thể thao và tài chính minh họa tác dụng của \eqref{eq:miner}. Với một ứng viên về lãi suất, trọng số $\beta_{im}$ có thể tập trung vào vector sở thích chứa nhiều bài tài chính. Khi chấm một ứng viên về trận đấu, cùng lịch sử đó có thể cho trọng số khác. Cơ chế này học từ dữ liệu. Các vector chưa được gán sẵn tên chuyên mục và có thể chứa thông tin chung giữa nhiều nhóm tin.
+
+\subsection{Chú ý trực tiếp theo bài ứng viên}
+
+Nhánh thứ hai đối sánh ứng viên với từng bài lịch sử. Cách làm lấy ý tưởng từ chú ý theo ứng viên của CAUM~\cite{qi2022caum}. Với $c_i,c_j$ là chuyên mục của hai bài, đặt $b_{ij}=\lambda_{\mathrm{cat}}\cos(b(c_i),b(c_j))$. Nhánh này tính
+\begin{align}
+  \gamma_{ij}&=\softmax_j\left(
+    \frac{(W_q e_i)^\top(W_k\bar h_j)}{\sqrt d}+b_{ij}\right),\\
+  s_{\mathrm{direct}}(i\mid H_u)
+    &=\sum_j \gamma_{ij}\frac{e_i^\top\bar h_j}{\sqrt d},\\
+  s(i\mid H_u)&=\mathbf{1}_{\{|H_u|>0\}}
+     \big(s_{\mathrm{poly}}+g\,s_{\mathrm{direct}}\big)+w_b^\top e_i .
+\end{align}
+Ký hiệu trong hai phép chiếu tuyến tính bỏ qua bias để gọn. Hệ số $g$ là vô hướng học được, khởi tạo 0,5. $w_b^\top e_i$ là điểm tiên nghiệm theo nội dung. Ở yêu cầu có ID hợp lệ nhưng lịch sử rỗng, điểm tiên nghiệm vẫn có thể phân biệt các ứng viên. Yêu cầu thiếu cả ID đã biết và lịch sử đi theo đường Popularity của dịch vụ.
+
+\subsection{Tổ chức phép tính khi xếp hạng}
+
+Với $B$ lượt, $N$ ứng viên, $M$ sở thích và vector $d$ chiều, việc dựng riêng từng vector $u_{im}$ cho mọi ứng viên có thể tạo tensor kích thước $B\times N\times M\times d$. Mã nguồn dùng tính tuyến tính của tích vô hướng để gộp điểm trong không gian lịch sử. Ví dụ, $e_i^\top(\sum_j\alpha_{imj}\bar h_j)=\sum_j\alpha_{imj}(e_i^\top\bar h_j)$. Nhóm tính trước các tích ứng viên--lịch sử, rồi dùng cùng chúng khi cộng điểm theo sở thích. Các trọng số chú ý theo từng ứng viên vẫn cần được tính. Việc biến đổi thứ tự phép tính giúp giảm số vector trung gian phải giữ ở CPU.
+
+\subsection{Hàm mục tiêu và giao thức huấn luyện}
+
+Mỗi bài nhấp tạo một mẫu gồm lịch sử, một bài dương và bốn ứng viên âm. Nếu lượt hiển thị có ít hơn bốn bài âm hợp lệ, bộ lấy mẫu chọn có hoàn lại. Nếu danh sách âm rỗng, bộ lấy mẫu dùng chỉ số ngẫu nhiên từ danh mục để giữ cấu trúc mẫu. Các cấu hình GPU trong nhóm so sánh tắt âm trong batch. Nhờ đó, với những lượt có ứng viên âm hợp lệ, các bài âm đã thực sự xuất hiện trong cùng ngữ cảnh hiển thị. Biến thể CPU vẫn bật âm trong batch, với mặt nạ cho bài dương trùng, mẫu cùng lượt hiển thị và các trường hợp loại trừ khác trong mã nguồn hiện tại.
+
+Đặt $\widehat u_m$ là vector sở thích nền đã chuẩn hóa. Hàm phạt lấy phần dương của tích vô hướng các cặp sở thích khác nhau. Với một lịch sử hợp lệ, có thể viết
+\begin{equation}
+  \mathcal L_{\mathrm{dis}}
+  =\frac{1}{M(M-1)}
+   \sum_{m\ne n}\max(0,\widehat u_m^\top\widehat u_n).
+\end{equation}
+Độ phạt cao khi nhiều vector cùng chỉ về một hướng. Tín hiệu xếp hạng giữ vai trò quyết định vector nào hữu ích cho dự đoán. Cấu hình GPU kết hợp entropy chéo của vị trí bài dương với độ phạt trên.
+\begin{equation}
+  \mathcal{L}=\mathcal{L}_{\mathrm{CE}} + 0{,}4\,\mathcal{L}_{\mathrm{dis}}.
+\end{equation}
+PLM-MINER dùng AdamW với tốc độ học $10^{-4}$ cho các lớp mới và $2\times10^{-5}$ cho phần Transformer được cập nhật. Cấu hình GPU giữ batch hiệu dụng 128 bằng tích lũy gradient khi thiếu bộ nhớ. Giai đoạn 1 chạy trên Sub-Train và theo dõi NDCG@10 trên mẫu Temporal Val tối đa 20\,000 lượt hiển thị. Mỗi lần có NDCG@10 tốt hơn, chương trình lưu checkpoint cùng số bước tối ưu.
+
+Giai đoạn 2 huấn luyện một mô hình từ khởi tạo tiền huấn luyện trên Full Train. Kịch bản dùng ngân sách bước xấp xỉ số bước tốt nhất ở giai đoạn 1 nhân với $3\,383\,656/2\,712\,612$. Tỷ lệ theo số lượt nhấp phù hợp với cách bộ dữ liệu tạo một mẫu cho mỗi lượt nhấp. Khi batch hiệu dụng giữ nguyên, phép quy đổi đưa hai ngân sách về mức bao phủ dữ liệu tương đương theo epoch. Sau đó, đánh giá dùng tập Full Dev.
+
+\section{Tái xếp hạng UA-P3}
+
+UA-P3 chọn lần lượt các bài trong một tập đầu bảng. Với danh sách đã chọn $S$ và ứng viên $i$, điểm bước tiếp theo được tính bởi
+\begin{equation}
+  g(i\mid S,u)=w_r(u)r_i+w_d(u)d(i,S)+w_t(u)t_i+w_c(u)c(i,S,u).
+  \label{eq:uap3}
+\end{equation}
+Trong đó, $r_i$ là độ liên quan chuẩn hóa trong nhóm ứng viên, $d(i,S)$ bằng 1 khi chuyên mục của $i$ hợp lệ và chưa có trong $S$, còn $t_i$ giảm theo log số nhấp Train của bài. Thành phần $c(i,S,u)$ chuẩn hóa giá trị $-D_{\mathrm{KL}}(p_u\|\tilde q)$ giữa phân bố chuyên mục lịch sử $p_u$ và phân bố danh sách sau khi thêm $i$. Phân bố làm mịn $\tilde q=0{,}99q+0{,}01p_u$ hạn chế trường hợp mẫu số bằng 0~\cite{steck2018calibrated}.
+
+Gọi $E_u$ là entropy của tần suất chuyên mục, chuẩn hóa bằng log kích thước từ vựng. Một lượt đọc đơn lẻ cho entropy quan sát bằng 0. Để giảm mức ảnh hưởng của một mẫu quá ngắn, cấu hình lấy trung bình có trọng số giữa giá trị đo và mốc giữa 0,5. Với $n$ bài lịch sử có chuyên mục hợp lệ và hệ số co 5, entropy dùng để tính trọng số là
+\begin{equation}
+  \widetilde E_u=\frac{n E_u+5\cdot 0{,}5}{n+5}.
+\end{equation}
+Khi $n$ lớn, ảnh hưởng của mốc giữa giảm dần. Cấu hình đặt $w_d=0{,}15(2\widetilde E_u)$, $w_t=0{,}05(0{,}5+\widetilde E_u)$ và $w_c=0{,}05$ khi hồ sơ có chuyên mục. $w_r$ lấy phần còn lại để tổng trọng số bằng 1. Nếu thiếu hồ sơ, hệ thống dùng $\widetilde E_u=0{,}5$ và $w_c=0$.
+
+Mỗi bước chọn có thể làm thay đổi các hạng tử của những ứng viên còn lại. Chẳng hạn, khi bài thể thao đầu tiên được chọn, những bài thể thao khác trong tập ứng viên mất phần thưởng đến từ chuyên mục mới. Điểm nội dung và độ gần phân bố chuyên mục vẫn có thể giúp một bài thể thao tiếp tục đứng cao. Trường hợp cả tập đầu bảng chỉ có một chuyên mục, mọi bài có cùng đóng góp đa dạng tại một bước. Khi đó, thay đổi thực tế còn tùy điểm liên quan và phần thưởng đuôi dài.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Trọng số UA-P3 minh họa tại ba mức entropy đã co.}
+\label{tab:uaweights}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule
+Entropy & Liên quan & Đa dạng & Đuôi dài & Hiệu chuẩn \\
+\midrule
+0 & 0,925 & 0,000 & 0,025 & 0,050 \\
+0,5 & 0,750 & 0,150 & 0,050 & 0,050 \\
+1 & 0,575 & 0,300 & 0,075 & 0,050 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cấu hình chọn các trọng số cơ sở sao cho ở mức entropy 0,5, độ đa dạng nhận 0,15 và đuôi dài nhận 0,05. Hệ số 2 cho phép độ đa dạng chạy từ 0 đến 0,30, còn phần thưởng đuôi dài vẫn dương khi entropy thấp. Phần hiệu chuẩn dùng 0,05 khi có hồ sơ hợp lệ. Các mốc này xác định một cấu hình có thể kiểm thử. Chương~\ref{chap:evaluation} đo độ nhạy với một số cấu hình lân cận trên cùng checkpoint CPU.
+
+MMR cân bằng độ liên quan với mức trùng lặp, đo bằng độ tương đồng lớn nhất giữa ứng viên và một bài đã chọn. Phiên bản trong thí nghiệm dùng cosine của vector bài khi checkpoint cung cấp vector. P3 cố định dùng cùng trọng số cho mọi lịch sử. UA-P3 thêm độ thích ứng theo entropy và khoảng cách đến phân bố chuyên mục của từng người đọc. Cùng một nhóm ứng viên, ba cách làm có thể chọn thứ tự khác nhau vì chúng thưởng cho các thuộc tính khác nhau của danh sách.

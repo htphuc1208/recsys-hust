@@ -8,8 +8,8 @@ p-value and whether the CI excludes 0.
 Example::
 
     python -m src.evaluation.compare_models \\
-        --model content=artifacts/checkpoints/exp05_mind_content_content_based.pkl \\
-        --model hybrid=artifacts/checkpoints/exp10_mind_hybrid_hybrid.pkl \\
+        --model content=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl \\
+        --model plm_miner=artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl \\
         --reference content --sample-size 50000
 """
 

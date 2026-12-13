@@ -16,7 +16,9 @@ from pathlib import Path
 
 REQUIRED_PATHS = (
     "data/processed/mind_large/temporal/subtrain/impressions",
+    "data/processed/mind_large/temporal/subtrain/positive_interactions",
     "data/processed/mind_large/temporal/val/impressions",
+    "data/processed/mind_large/train/impressions",
     "data/processed/mind_large/dev/impressions",
     "data/processed/mind_large/train/positive_interactions",
     "data/processed/mind_large/mappings/items",

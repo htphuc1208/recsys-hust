@@ -1,4 +1,10 @@
-# Responsible Re-ranking (UA-P3) on top of the trained PLM-MINER checkpoint.
+# Responsible Re-ranking (UA-P3) on top of the Option B Full-Train refitted PLM-MINER checkpoint.
+#
+# Option B protocol:
+#   - Select/verify UA-P3 weights on Temporal Val (14/11) using Stage 1 Sub-Train PLM-MINER
+#     + temporal/subtrain/positive_interactions (zero Dev peeking).
+#   - Evaluate locked weights on Full Dev (15/11) on top of Stage 2 Full-Train refitted PLM-MINER
+#     + train/positive_interactions (100% aligned Full Train boundary).
 experiment_name: "exp07_mind_plm_miner_uap3"
 seed: 42
 
@@ -18,13 +24,14 @@ model:
 reranking:
   enabled: true
   method: "ua_p3"
-  base_checkpoint: "artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl"
+  base_checkpoint: "artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl"
   top_k: 20
   weights:
     relevance: 0.80
     diversity: 0.15
     long_tail: 0.05
   calibration_weight: 0.05
+  entropy_shrinkage: 5.0
 
 evaluation:
   top_k_list: [5, 10, 20]

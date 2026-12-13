@@ -437,3 +437,45 @@ def test_without_resume_a_part_file_is_recomputed(tmp_path, monkeypatch):
     runner.run_submission(config_path=cfg, model=model, output_dir=target, raw_behaviors=raw)
     assert model.calls == 2
     assert (target / "prediction.txt").read_text(encoding="utf-8").startswith("24481 [4,1,3,2]\n")
+
+
+def test_infer_ranks_passes_history_to_user_adaptive_reranker():
+    from src.reranking.pipeline import RerankingPipeline
+    from src.reranking.popularity_diversity import RerankingWeights
+    from src.reranking.user_adaptive import UserAdaptiveReranker
+
+    # Items 0-5 sports, 6-8 finance, 9-11 tech; items 12-15 history-only
+    categories = ["sports"] * 6 + ["finance"] * 3 + ["tech"] * 3 + ["sports", "finance", "tech", "x"]
+    clicks = np.array([50, 40, 30, 20, 10, 5, 8, 4, 2, 6, 3, 1, 0, 0, 0, 0])
+    pipeline = RerankingPipeline(
+        UserAdaptiveReranker(
+            categories=categories,
+            train_click_counts=clicks,
+            base_weights=RerankingWeights(0.80, 0.15, 0.05),
+            calibration_weight=0.0,
+            top_k=4,
+        )
+    )
+
+    class DescendingModel:
+        def predict(self, user_ids, item_ids, **kwargs):
+            return np.linspace(1.0, 0.0, len(item_ids), dtype=np.float64)
+
+    focused = infer_ranks(
+        DescendingModel(),
+        user_idx=1,
+        candidate_item_idxs=list(range(12)),
+        history_item_idxs=[12, 0, 1],
+        reranker=pipeline,
+    )
+    explorer = infer_ranks(
+        DescendingModel(),
+        user_idx=2,
+        candidate_item_idxs=list(range(12)),
+        history_item_idxs=[12, 13, 14],
+        reranker=pipeline,
+    )
+    # Focused reader keeps pure sports in top-4; explorer promotes finance into top-4
+    assert focused.ranks != explorer.ranks
+    assert sorted(focused.ranks) == list(range(1, 13))
+    assert sorted(explorer.ranks) == list(range(1, 13))

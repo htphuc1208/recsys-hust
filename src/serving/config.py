@@ -15,6 +15,7 @@ class SourceConfig(BaseModel):
     limit: int = Field(ge=1, le=10_000)
     weight: float = Field(default=1.0, gt=0)
     timeout_ms: int = Field(default=50, ge=1, le=60_000)
+    multi_interest_k: int = Field(default=1, ge=1, le=32)
 
 
 class RetrievalConfig(BaseModel):
@@ -48,6 +49,7 @@ class RerankServingConfig(BaseModel):
     diversity: float = Field(default=0.15, ge=0.0, le=1.0)
     long_tail: float = Field(default=0.05, ge=0.0, le=1.0)
     calibration: float = Field(default=0.0, ge=0.0, le=1.0)
+    entropy_shrinkage: float = Field(default=0.0, ge=0.0)
     pool_size: int = Field(default=50, ge=1, le=10_000)
 
     @model_validator(mode="after")

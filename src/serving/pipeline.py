@@ -97,12 +97,29 @@ class RecommendationPipeline:
                 }
             else:
                 branch_weights = self._explain(user_idx, retrieval.item_ids[top_positions], history)
+        matched_history: list[int] | None = None
+        explain_history = getattr(self.resources.ranker, "explain_top_history", None)
+        if ranker_succeeded and history and ranked and callable(explain_history):
+            try:
+                matched_history = explain_history(history, [c.item_idx for c in ranked])
+            except Exception:  # noqa: BLE001 - best-effort grounding
+                matched_history = None
         recommendations: list[RecommendedItem] = []
-        for position, candidate in zip(top_positions, ranked, strict=True):
+        for idx_in_top, (position, candidate) in enumerate(
+            zip(top_positions, ranked, strict=True)
+        ):
             news_id = mappings.idx_to_news.get(candidate.item_idx)
             if news_id is None:
                 continue
             reason_code, evidence = reason_for(candidate)
+            if matched_history is not None and idx_in_top < len(matched_history):
+                matched_raw = matched_history[idx_in_top]
+                if matched_raw is not None:
+                    matched_item = int(matched_raw)
+                    matched_news_id = mappings.idx_to_news.get(matched_item)
+                    if matched_item >= 0 and matched_news_id is not None:
+                        evidence = dict(evidence)
+                        evidence["matched_history_news_id"] = matched_news_id
             recommendations.append(
                 RecommendedItem(
                     news_id=news_id,

@@ -1,0 +1,27 @@
+# Stage 1 (Option B): Content-Based feature-weight selection on Temporal Val (14/11).
+# Uses strictly Sub-Train TF-IDF/OneHot (b4_subtrain, 97,165 items) and Sub-Train clicks
+# so zero information from Day 14/11 or Dev (15/11) leaks into hyperparameter selection.
+experiment_name: "exp05_mind_content_val_tuning"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/temporal/subtrain/positive_interactions"
+  val_impressions: "data/processed/mind_large/temporal/val/impressions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+model:
+  name: "content_based"
+  feature_dir: "data/processed/mind_large/features/b4_subtrain"
+  user_col: "user_idx"
+  item_col: "item_idx"
+  label_col: "label"
+  cold_user_strategy: "zero"
+  recommendation_batch_size: 8192
+  feature_weights:
+    title: 0.35
+    abstract: 0.20
+    category: 0.15
+    subcategory: 0.10
+    title_entity: 0.20

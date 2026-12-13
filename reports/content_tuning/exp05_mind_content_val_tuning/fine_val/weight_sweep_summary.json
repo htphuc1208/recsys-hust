@@ -1,0 +1,93 @@
+{
+  "experiment_name": "exp05_mind_content_val_tuning",
+  "checkpoint": "artifacts/checkpoints/exp05_mind_content_val_tuning_content_based.pkl",
+  "impressions_path": "data/processed/mind_large/temporal/val/impressions",
+  "dev_impressions": "data/processed/mind_large/temporal/val/impressions",
+  "eligible_impressions": 431517,
+  "eligible_dev_impressions": 431517,
+  "sample_size": 10000,
+  "seed": 42,
+  "step": 0.05,
+  "weight_bounds": {
+    "title": [
+      0.35,
+      0.75
+    ],
+    "abstract": [
+      0.05,
+      0.45
+    ],
+    "category": [
+      0.0,
+      0.15
+    ],
+    "subcategory": [
+      0.1,
+      0.35
+    ],
+    "title_entity": [
+      0.0,
+      0.05
+    ]
+  },
+  "output_tag": "fine_val",
+  "num_weight_configs": 302,
+  "candidate_config": "reports/content_tuning/exp05_mind_content_val_tuning/fine_val/best_config_candidate.yaml",
+  "feature_order": [
+    "title",
+    "abstract",
+    "category",
+    "subcategory",
+    "title_entity"
+  ],
+  "include_abstract_entity": false,
+  "current_weights": {
+    "title": 0.35,
+    "abstract": 0.2,
+    "category": 0.15,
+    "subcategory": 0.1,
+    "title_entity": 0.2
+  },
+  "current_metrics": {
+    "NDCG@10": 0.34326163971143514,
+    "Recall@10": 0.573942947052947,
+    "MRR@10": 0.29182623015873016,
+    "cold_item_NDCG@10": 0.2845054762646546,
+    "cold_item_Recall@10": 0.484763850727091,
+    "cold_item_MRR@10": 0.24592387291502335,
+    "warm_item_NDCG@10": 0.3895585130012548,
+    "warm_item_Recall@10": 0.6442115466431575,
+    "warm_item_MRR@10": 0.3279949568479874,
+    "cold_user_NDCG@10": 0.349483111554005,
+    "cold_user_Recall@10": 0.5907505571382461,
+    "cold_user_MRR@10": 0.28841064143439954,
+    "warm_user_NDCG@10": 0.34086850086088694,
+    "warm_user_Recall@10": 0.5674777655496293,
+    "warm_user_MRR@10": 0.29314006365031015
+  },
+  "best_config": {
+    "rank": 1.0,
+    "title_weight": 0.55,
+    "abstract_weight": 0.3,
+    "category_weight": 0.0,
+    "subcategory_weight": 0.1,
+    "title_entity_weight": 0.05,
+    "NDCG@10": 0.36515161633946136,
+    "Recall@10": 0.5916467225682814,
+    "MRR@10": 0.3184640476190476,
+    "cold_item_NDCG@10": 0.3035112621399487,
+    "cold_item_Recall@10": 0.5077550022570645,
+    "cold_item_MRR@10": 0.2663760935884829,
+    "warm_item_NDCG@10": 0.4137210854896942,
+    "warm_item_Recall@10": 0.6577491383400556,
+    "warm_item_MRR@10": 0.35950671048561267,
+    "cold_user_NDCG@10": 0.35820643505866845,
+    "cold_user_Recall@10": 0.6011530675947523,
+    "cold_user_MRR@10": 0.2972403636280526,
+    "warm_user_NDCG@10": 0.36782313580748177,
+    "warm_user_Recall@10": 0.5879900310031282,
+    "warm_user_MRR@10": 0.32662790723231044,
+    "DeltaNDCG@10": 0.02188997662802622,
+    "DeltaColdItemNDCG@10": 0.019005785875294112
+  }
+}

@@ -19,7 +19,7 @@ import pyarrow.parquet as pq
 from scipy import sparse
 from sklearn.decomposition import TruncatedSVD
 
-from src.indexing.branches import model_branches, observed_item_ids
+from src.indexing.branches import indexable_item_ids, model_branches, observed_item_ids
 from src.indexing.faiss_index import FaissVectorIndex
 from src.models.base import BaseRecommender
 from src.serving.artifacts import ArtifactSpec, ServingManifest, restore_path, sha256_file
@@ -215,7 +215,7 @@ def build_serving_bundle(
 
     if branches.sequential is not None:
         item_factors = np.asarray(branches.sequential.item_factors, dtype=np.float32)
-        item_ids = observed_item_ids(branches.sequential, len(item_factors))
+        item_ids = indexable_item_ids(branches.sequential, len(item_factors))
         seq_dim = add_index("sequential", item_factors[item_ids], item_ids, "inner_product")
         if embedding_dimension is None:
             embedding_dimension = seq_dim

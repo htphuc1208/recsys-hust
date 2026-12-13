@@ -42,8 +42,10 @@ from src.reranking.user_adaptive import (
 )
 
 METRICS = ("NDCG@10", "MRR@10", "diversity@10", "long_tail@10", "C_KL@10")
-DEFAULT_GRID = {
+DEFAULT_GRID: dict[str, list[Any]] = {
     "p3": [(0.90, 0.08, 0.02), (0.80, 0.15, 0.05), (0.70, 0.20, 0.10)],
+    "mmr": [0.85, 0.70],
+    "calibrated": [0.05, 0.10, 0.15],
     "ua_p3": [
         (0.90, 0.08, 0.02, 0.00),
         (0.80, 0.15, 0.05, 0.00),
@@ -52,6 +54,83 @@ DEFAULT_GRID = {
         (0.70, 0.20, 0.10, 0.10),
     ],
 }
+
+
+class MMRReranker:
+    """Maximal Marginal Relevance (Carbonell & Goldstein, SIGIR 1998).
+
+    Uses non-negative cosine similarity on ``item_embeddings`` when available,
+    falling back to exact category match so it works with any base recommender.
+    """
+
+    method = "mmr"
+
+    def __init__(
+        self,
+        categories: list[str],
+        lambda_rel: float = 0.80,
+        top_k: int = 10,
+        item_embeddings: np.ndarray | None = None,
+    ) -> None:
+        if not 0.0 <= lambda_rel <= 1.0:
+            raise ValueError("lambda_rel phải thuộc [0, 1].")
+        self.categories = [str(c or "") for c in categories]
+        vocab = {name: i for i, name in enumerate(sorted({c for c in self.categories if c}))}
+        self.item_category_index = np.asarray(
+            [vocab.get(c, -1) for c in self.categories], dtype=np.int64
+        )
+        self.lambda_rel = float(lambda_rel)
+        self.top_k = int(top_k)
+        self._unit_embeddings: np.ndarray | None = None
+        if item_embeddings is not None:
+            vecs = np.asarray(item_embeddings, dtype=np.float32)
+            if vecs.ndim == 2 and vecs.shape[0] >= len(self.categories):
+                norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+                self._unit_embeddings = np.divide(
+                    vecs, np.maximum(norms, 1e-12), out=np.zeros_like(vecs), where=norms > 0
+                )
+
+    def rerank(
+        self,
+        candidate_item_idxs: list[int] | np.ndarray,
+        relevance_scores: list[float] | np.ndarray,
+        top_k: int | None = None,
+    ) -> list[int]:
+        items = np.asarray(candidate_item_idxs, dtype=np.int64).reshape(-1)
+        scores = np.asarray(relevance_scores, dtype=np.float64).reshape(-1)
+        if items.size == 0:
+            return []
+        limit = min(int(top_k if top_k is not None else self.top_k), items.size)
+        baseline = np.argsort(-scores, kind="stable")
+        spread = scores.max() - scores.min()
+        relevance = (scores - scores.min()) / spread if spread > 0 else np.ones(items.size)
+
+        if self._unit_embeddings is not None:
+            cand_vecs = self._unit_embeddings[items]
+            sim = np.clip(cand_vecs @ cand_vecs.T, 0.0, 1.0).astype(np.float64)
+        else:
+            cats = self.item_category_index[items]
+            sim = ((cats[:, None] == cats[None, :]) & (cats[:, None] >= 0)).astype(np.float64)
+
+        remaining = list(baseline)
+        selected: list[int] = []
+        max_sim = np.zeros(items.size, dtype=np.float64)
+        lam = self.lambda_rel
+        for step in range(limit):
+            rem = np.asarray(remaining, dtype=np.int64)
+            if step == 0:
+                mmr_scores = relevance[rem]
+            else:
+                mmr_scores = lam * relevance[rem] - (1.0 - lam) * max_sim[rem]
+            best = int(np.argmax(mmr_scores))
+            chosen = remaining.pop(best)
+            selected.append(chosen)
+            np.maximum(max_sim, sim[:, chosen], out=max_sim)
+
+        chosen_items = [int(items[idx]) for idx in selected]
+        chosen_set = set(chosen_items)
+        trailing = [int(items[idx]) for idx in baseline if int(items[idx]) not in chosen_set]
+        return chosen_items + trailing
 
 
 def _diversity(categories: list[str]) -> float:
@@ -66,7 +145,12 @@ def _diversity(categories: list[str]) -> float:
 
 
 def build_variants(
-    categories: list[str], click_counts: np.ndarray, grid: dict[str, list[tuple]] | None = None
+    categories: list[str],
+    click_counts: np.ndarray,
+    grid: dict[str, list[Any]] | None = None,
+    *,
+    item_embeddings: np.ndarray | None = None,
+    entropy_shrinkage: float = 0.0,
 ) -> dict[str, Any]:
     grid = grid or DEFAULT_GRID
     variants: dict[str, Any] = {"baseline": None}
@@ -74,12 +158,26 @@ def build_variants(
         variants[f"p3_{rel:.2f}_{div:.2f}_{tail:.2f}"] = PopularityDiversityReranker(
             categories, click_counts, RerankingWeights(rel, div, tail), top_k=10
         )
+    for lam in grid.get("mmr", []):
+        variants[f"mmr_{float(lam):.2f}"] = MMRReranker(
+            categories, lambda_rel=float(lam), top_k=10, item_embeddings=item_embeddings
+        )
+    for cal in grid.get("calibrated", []):
+        variants[f"calibrated_only_cal{float(cal):.2f}"] = UserAdaptiveReranker(
+            categories,
+            click_counts,
+            base_weights=RerankingWeights(1.0, 0.0, 0.0),
+            calibration_weight=float(cal),
+            top_k=10,
+            adaptive=False,
+        )
     for rel, div, tail, cal in grid.get("ua_p3", []):
         variants[f"ua_p3_{rel:.2f}_{div:.2f}_{tail:.2f}_cal{cal:.2f}"] = UserAdaptiveReranker(
             categories,
             click_counts,
             base_weights=RerankingWeights(rel, div, tail),
             calibration_weight=cal,
+            entropy_shrinkage=entropy_shrinkage,
             top_k=10,
         )
     return variants
@@ -225,21 +323,37 @@ def plot_pareto(report: dict[str, Any], output: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=150)
-    groups = {"baseline": "#6b7280", "p3": "#2563eb", "ua_p3": "#dc2626"}
+    fig, ax = plt.subplots(figsize=(6.8, 4.4), dpi=150)
+    groups = {
+        "baseline": ("#6b7280", "Baseline"),
+        "p3": ("#2563eb", "Static P3"),
+        "mmr": ("#059669", "MMR"),
+        "calibrated": ("#d97706", "Calibrated-only"),
+        "ua_p3": ("#dc2626", "UA-P3"),
+    }
     for name, entry in report["variants"].items():
-        family = "baseline" if name == "baseline" else ("ua_p3" if name.startswith("ua") else "p3")
+        if name == "baseline":
+            family = "baseline"
+        elif name.startswith("ua"):
+            family = "ua_p3"
+        elif name.startswith("mmr"):
+            family = "mmr"
+        elif name.startswith("calibrated"):
+            family = "calibrated"
+        else:
+            family = "p3"
+        color, display_label = groups[family]
         ax.scatter(
             entry["means"]["diversity@10"],
             entry["means"]["NDCG@10"],
-            color=groups[family],
-            s=36,
-            label=family,
+            color=color,
+            s=38,
+            label=display_label,
             zorder=3,
         )
     handles, labels = ax.get_legend_handles_labels()
     unique = dict(zip(labels, handles, strict=False))
-    ax.legend(unique.values(), ["Baseline", "Static P3", "UA-P3"][: len(unique)], frameon=False)
+    ax.legend(unique.values(), unique.keys(), frameon=False)
     ax.set_xlabel("Category diversity@10")
     ax.set_ylabel("NDCG@10")
     ax.grid(alpha=0.25)
@@ -267,13 +381,20 @@ def main() -> None:
     )
     parser.add_argument("--sample-size", type=int, default=20000)
     parser.add_argument("--num-resamples", type=int, default=500)
+    parser.add_argument("--entropy-shrinkage", type=float, default=5.0)
     parser.add_argument("--output", default="reports/reranking/uap3_pareto_val.json")
     args = parser.parse_args()
 
     categories = load_item_catalog(args.items_mapping, args.news_paths)
     click_counts = load_train_click_counts(args.train_interactions, len(categories))
     model = BaseRecommender.load(args.checkpoint)
-    variants = build_variants(categories, click_counts)
+    item_embeddings = getattr(model, "item_factors", None)
+    variants = build_variants(
+        categories,
+        click_counts,
+        item_embeddings=item_embeddings,
+        entropy_shrinkage=args.entropy_shrinkage,
+    )
     report = evaluate_rerankers(
         model,
         args.impressions,

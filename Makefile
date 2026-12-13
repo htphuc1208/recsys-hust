@@ -3,11 +3,11 @@
 	train-mf evaluate-mf train-bpr evaluate-bpr train-baselines train-proposed \
 	build-serving-bundle evaluate evaluate-retrieval benchmark-payloads benchmark-serving
 
-PROPOSED_CONFIG ?= configs/experiment/exp06_mind_plm_miner.yaml
+PROPOSED_CONFIG ?= configs/experiment/exp06_mind_plm_miner_refit.yaml
 SERVING_CONFIG ?= configs/serving/mind_production.yaml
-SERVING_CHECKPOINT ?= artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl
+SERVING_CHECKPOINT ?= artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl
 SERVING_BUNDLE ?= artifacts/serving/current
-MODEL_VERSION ?= v2.0.0-plm-miner
+MODEL_VERSION ?= v2.1.0-plm-miner-refit
 CONTENT_DIM ?= 64
 GIT_COMMIT ?= unknown
 
@@ -99,10 +99,10 @@ build-serving-bundle:
 
 evaluate:
 	python -m src.evaluate --config $(PROPOSED_CONFIG)
-	python -m src.indexing.evaluate_retrieval --config $(SERVING_CONFIG)
+	python -m src.indexing.evaluate_retrieval --config $(SERVING_CONFIG) --catalog-filter timestamp
 
 evaluate-retrieval:
-	python -m src.indexing.evaluate_retrieval --config $(SERVING_CONFIG)
+	python -m src.indexing.evaluate_retrieval --config $(SERVING_CONFIG) --catalog-filter timestamp
 
 BENCHMARK_PAYLOADS ?= data/processed/mind_large/benchmark/serving_payloads.jsonl
 

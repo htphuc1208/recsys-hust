@@ -1,0 +1,132 @@
+{
+  "config": {
+    "experiment_name": "it4613_smoke_mean_pool",
+    "seed": 42,
+    "data": {
+      "train_impressions": "data/processed/mind_large/temporal/subtrain/impressions",
+      "val_impressions": "data/processed/mind_large/temporal/val/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items",
+      "news_paths": [
+        "data/processed/mind_large/train/news",
+        "data/processed/mind_large/dev/news",
+        "data/processed/mind_large/test/news"
+      ],
+      "feature_dir": "data/processed/mind_large/features/b4_subtrain",
+      "entity_embeddings_path": null,
+      "fit_item_mask": "data/processed/mind_large/temporal/subtrain_item_mask.npy",
+      "cache_dir": "data/processed/mind_large/features/plm_miner",
+      "max_train_impressions": 20000,
+      "max_val_impressions": 2000
+    },
+    "news_encoder": {
+      "backbone": "features",
+      "plm_name": "roberta-base",
+      "text_format": "cat_title_abstract",
+      "max_tokens": 64,
+      "trainable_layers": 4,
+      "gradient_checkpointing": false,
+      "cache_frozen_layers": true,
+      "frozen_cache_device": "auto",
+      "meta_fusion": false,
+      "svd_dim": 128,
+      "dropout": 0.1
+    },
+    "model": {
+      "name": "plm_miner",
+      "user_encoder_type": "mean",
+      "dim": 128,
+      "max_history": 30,
+      "num_interests": 8,
+      "category_aware": true,
+      "category_dim": 32,
+      "content_prior": true,
+      "recency_embedding": false,
+      "history_self_attn": false,
+      "self_attn_heads": 4,
+      "candidate_cross_attn": false,
+      "dropout": 0.1,
+      "disagreement_weight": 0.0,
+      "aux_subcat_weight": 0.0,
+      "in_batch_negatives": true,
+      "num_negatives": 4
+    },
+    "train": {
+      "device": "cpu",
+      "batch_size": 128,
+      "grad_accum": 1,
+      "epochs": 2,
+      "lr_head": 0.001,
+      "lr_plm": 2e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "amp": false,
+      "num_workers": 0,
+      "max_steps_per_epoch": 200,
+      "max_total_steps": null,
+      "eval_every_steps": null,
+      "time_budget_hours": null,
+      "log_every": 50,
+      "popular_top_k": 5000
+    },
+    "output": {
+      "checkpoint": "/tmp/recsys-report-cpu-mean.uEeErj/exp06s_mind_plm_miner_cpu_plm_miner.pkl",
+      "news_table": "/tmp/recsys-report-cpu-mean.uEeErj/exp06s_news_table.npy",
+      "news_encoder_trainable": null,
+      "summary": "/tmp/recsys-report-cpu-mean.uEeErj/exp06s_mind_plm_miner_cpu_training.json"
+    },
+    "dataset": {
+      "dev_impressions": "data/processed/mind_large/dev/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items",
+      "name": "mind_large",
+      "train_interactions": "data/processed/mind_large/train/positive_interactions"
+    }
+  },
+  "refit_mode": false,
+  "num_items": 130379,
+  "observed_train_items": 39067,
+  "device": "cpu",
+  "trainable_params": 92704,
+  "total_params": 92704,
+  "planned_opt_steps": 400,
+  "history": [
+    {
+      "epoch": 1,
+      "step": 200,
+      "global_step": 200,
+      "opt_step": 200,
+      "train_ce": 4.55295,
+      "val_ndcg@10": 0.36334,
+      "val_auc": 0.61817,
+      "val_catalog_cold_ndcg@10": 0.33051,
+      "val_catalog_cold_count": 195,
+      "val_catalog_warm_ndcg@10": 0.35938,
+      "val_catalog_warm_count": 1881,
+      "elapsed_seconds": 47.0
+    },
+    {
+      "epoch": 2,
+      "step": 200,
+      "global_step": 400,
+      "opt_step": 400,
+      "train_ce": 4.46777,
+      "val_ndcg@10": 0.36449,
+      "val_auc": 0.62449,
+      "val_catalog_cold_ndcg@10": 0.30367,
+      "val_catalog_cold_count": 195,
+      "val_catalog_warm_ndcg@10": 0.3632,
+      "val_catalog_warm_count": 1881,
+      "elapsed_seconds": 97.5
+    }
+  ],
+  "best_epoch": 2,
+  "best_global_step": 400,
+  "best_opt_step": 400,
+  "best_val_ndcg@10": 0.36449,
+  "best_val_auc": 0.62449,
+  "best_val_catalog_cold_ndcg@10": 0.30367,
+  "total_seconds": 97.9,
+  "final_global_step": 400,
+  "final_opt_step": 400,
+  "stopped_by_time_budget": false,
+  "stopped_by_step_budget": false
+}

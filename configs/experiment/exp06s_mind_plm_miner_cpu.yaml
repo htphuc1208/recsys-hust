@@ -16,7 +16,8 @@ data:
     - "data/processed/mind_large/train/news"
     - "data/processed/mind_large/dev/news"
     - "data/processed/mind_large/test/news"
-  feature_dir: "data/processed/mind_large/features/b4"
+  feature_dir: "data/processed/mind_large/features/b4_subtrain"
+  fit_item_mask: "data/processed/mind_large/temporal/subtrain_item_mask.npy"
   cache_dir: "data/processed/mind_large/features/plm_miner"
   max_train_impressions: 20000
   max_val_impressions: 2000

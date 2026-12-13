@@ -1,0 +1,127 @@
+{
+  "environment": {
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 8,
+    "server_pid": 314187,
+    "resource_measurements_enabled": true
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 344,
+      "successful_requests": 344,
+      "error_rate": 0.0,
+      "fallback_rate": 0.008721,
+      "fallback_reasons": {
+        "COLD_USER": 3
+      },
+      "rps": 42.941,
+      "latency_ms": {
+        "p50": 23.908,
+        "p95": 31.598,
+        "p99": 39.384
+      },
+      "resources": {
+        "rss_mb_peak": 929.73,
+        "cpu_percent_mean": 191.587,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 344
+      }
+    },
+    {
+      "concurrency": 5,
+      "requests": 639,
+      "successful_requests": 639,
+      "error_rate": 0.0,
+      "fallback_rate": 0.007825,
+      "fallback_reasons": {
+        "COLD_USER": 5
+      },
+      "rps": 79.488,
+      "latency_ms": {
+        "p50": 62.751,
+        "p95": 91.899,
+        "p99": 110.194
+      },
+      "resources": {
+        "rss_mb_peak": 952.695,
+        "cpu_percent_mean": 333.481,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 639
+      }
+    },
+    {
+      "concurrency": 10,
+      "requests": 479,
+      "successful_requests": 479,
+      "error_rate": 0.0,
+      "fallback_rate": 0.035491,
+      "fallback_reasons": {
+        "COLD_USER": 4,
+        "RANKER_TIMEOUT": 13
+      },
+      "rps": 59.575,
+      "latency_ms": {
+        "p50": 168.142,
+        "p95": 225.833,
+        "p99": 280.539
+      },
+      "resources": {
+        "rss_mb_peak": 956.0,
+        "cpu_percent_mean": 300.375,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 479
+      }
+    },
+    {
+      "concurrency": 20,
+      "requests": 722,
+      "successful_requests": 722,
+      "error_rate": 0.0,
+      "fallback_rate": 0.99446,
+      "fallback_reasons": {
+        "COLD_USER": 5,
+        "RANKER_OVERLOADED": 309,
+        "RANKER_TIMEOUT": 390,
+        "RETRIEVER_TIMEOUT": 14
+      },
+      "rps": 88.182,
+      "latency_ms": {
+        "p50": 250.355,
+        "p95": 347.187,
+        "p99": 385.895
+      },
+      "resources": {
+        "rss_mb_peak": 879.219,
+        "cpu_percent_mean": 353.888,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 722
+      }
+    }
+  ],
+  "config": {
+    "bundle": "it4613-cpu-smoke-v2",
+    "concurrency": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "duration_seconds_per_level": 8,
+    "warmup_requests": 20,
+    "dev_payloads": 2000,
+    "payload_seed": 42,
+    "workers": 1,
+    "processor": "Intel Core i5-1135G7",
+    "ram_gib_visible": 7.5
+  }
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from collections import Counter
 from dataclasses import dataclass
 
@@ -63,7 +64,15 @@ def infer_ranks(
         if len(set(known_ids)) != len(known_ids):
             reason = "DUPLICATE_CANDIDATE_ITEM_IDS"
         else:
-            reordered_ids = reranker.rerank(known_ids, scores)
+            params = inspect.signature(reranker.rerank).parameters
+            if "history_item_idxs" in params or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+            ):
+                reordered_ids = reranker.rerank(
+                    known_ids, scores, history_item_idxs=history_item_idxs
+                )
+            else:
+                reordered_ids = reranker.rerank(known_ids, scores)
             if Counter(reordered_ids) != Counter(known_ids):
                 raise ValueError("P3 thay đổi tập ứng viên; không thể xuất submission hợp lệ.")
             index_by_id = {

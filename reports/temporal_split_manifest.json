@@ -4,12 +4,16 @@
   "val_range": "[2019-11-14, end of train]",
   "num_items": 130379,
   "subtrain_catalog_items": 97165,
+  "num_train_users": 711222,
+  "subtrain_users": 654870,
   "subtrain_impressions": 1801231,
   "val_impressions": 431517,
   "val_candidates": 17400106,
   "val_candidates_unseen_in_subtrain": 988789,
   "val_candidates_unseen_in_subtrain_pct": 5.6827,
   "val_impressions_with_cold_candidate_pct": 44.331,
+  "val_impressions_unknown_in_subtrain_user": 70635,
+  "val_impressions_unknown_in_subtrain_user_pct": 16.369,
   "positive_interactions": {
     "subtrain": 2712612,
     "val": 671044

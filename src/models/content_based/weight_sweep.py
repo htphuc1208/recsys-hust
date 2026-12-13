@@ -181,12 +181,14 @@ def sample_dev_rows(
     missing = set(columns) - set(dataset.schema.names)
     if missing:
         raise ValueError(f"Impressions thiếu cột: {sorted(missing)}")
+    has_is_known_user = "is_known_user" in dataset.schema.names
+    read_columns = columns + (["is_known_user"] if has_is_known_user else [])
 
     rng = np.random.default_rng(seed)
     reservoir: list[dict[str, Any]] = []
     eligible_count = 0
 
-    for batch in dataset.to_batches(columns=columns, batch_size=4096):
+    for batch in dataset.to_batches(columns=read_columns, batch_size=4096):
         rows = batch.to_pydict()
         row_count = len(rows["impression_id"])
         for index in range(row_count):
@@ -195,9 +197,13 @@ def sample_dev_rows(
                 continue
 
             eligible_count += 1
+            user_idx = int(rows["user_idx"][index])
             row = {
                 "impression_id": int(rows["impression_id"][index]),
-                "user_idx": int(rows["user_idx"][index]),
+                "user_idx": user_idx,
+                "is_known_user": (
+                    bool(rows["is_known_user"][index]) if has_is_known_user else (user_idx >= 0)
+                ),
                 "history_item_idxs": rows["history_item_idxs"][index] or [],
                 "candidate_item_idxs": rows["candidate_item_idxs"][index],
                 "labels": labels,
@@ -261,7 +267,8 @@ def cache_feature_scores(
         candidate_train_mask = row["candidate_seen_in_train_mask"]
         has_cold_candidate = any(not bool(value) for value in candidate_train_mask)
         user_idx = int(row["user_idx"])
-        is_cold_user = len(history) <= 5 or user_idx == -1
+        is_known_user = bool(row.get("is_known_user", user_idx >= 0))
+        is_cold_user = len(history) <= 5 or user_idx == -1 or (not is_known_user)
 
         cached.append(
             CachedContentImpression(
@@ -358,8 +365,9 @@ def run_weight_sweep(
     config_path: str | Path,
     settings: SweepSettings,
     checkpoint_path: str | Path | None = None,
+    impressions_override: str | Path | None = None,
 ) -> pd.DataFrame:
-    """Chạy coarse/fine sweep cho Content-based trên một sample dev cố định."""
+    """Chạy coarse/fine sweep cho Content-based (khuyến nghị chạy trên Temporal Val)."""
     config_path = Path(config_path)
     with config_path.open("r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
@@ -370,7 +378,12 @@ def run_weight_sweep(
         raise ValueError("Config phải dùng model.name = 'content_based'.")
 
     dataset_config = config.get("dataset", {})
-    impressions_path = Path(dataset_config["dev_impressions"])
+    if impressions_override is not None:
+        impressions_path = Path(impressions_override)
+    elif dataset_config.get("val_impressions"):
+        impressions_path = Path(dataset_config["val_impressions"])
+    else:
+        impressions_path = Path(dataset_config["dev_impressions"])
 
     if checkpoint_path is None:
         artifacts_dir = Path(config.get("paths", {}).get("artifacts_dir", "artifacts"))
@@ -489,7 +502,9 @@ def run_weight_sweep(
     summary = {
         "experiment_name": experiment_name,
         "checkpoint": str(checkpoint_path),
+        "impressions_path": str(impressions_path),
         "dev_impressions": str(impressions_path),
+        "eligible_impressions": eligible_count,
         "eligible_dev_impressions": eligible_count,
         "sample_size": len(rows),
         "seed": settings.seed,
@@ -541,6 +556,11 @@ def parse_args() -> argparse.Namespace:
         "--checkpoint",
         default=None,
         help="Checkpoint tùy chọn; mặc định suy ra từ experiment_name.",
+    )
+    parser.add_argument(
+        "--impressions",
+        default=None,
+        help="Thư mục impressions dùng để sweep (khuyến nghị: data/processed/mind_large/temporal/val/impressions).",
     )
     parser.add_argument(
         "--step",
@@ -616,6 +636,7 @@ def main() -> None:
         config_path=args.config,
         settings=settings,
         checkpoint_path=args.checkpoint,
+        impressions_override=args.impressions,
     )
 
 

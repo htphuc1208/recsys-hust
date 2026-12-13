@@ -122,6 +122,7 @@ class RerankingPipeline:
                 train_click_counts=click_counts,
                 base_weights=weights,
                 calibration_weight=float(rerank_cfg.get("calibration_weight", 0.05)),
+                entropy_shrinkage=float(rerank_cfg.get("entropy_shrinkage", 0.0)),
                 top_k=int(rerank_cfg.get("top_k", 20)),
             )
         else:

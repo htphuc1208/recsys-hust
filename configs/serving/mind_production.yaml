@@ -1,8 +1,8 @@
 bundle_dir: artifacts/serving/current
 
-# Simplified two-stage serving:
-#   Stage 1 (Retrieval): 1 exact FAISS index (PLM-MINER 130,379 x 256d) + Popular fallback.
-#   Stage 2 (Ranking):   PLM-MINER user encoder on CPU (~2 ms for 50 candidates).
+# Two-stage online serving (+ optional Stage 3 UA-P3):
+#   Stage 1 (Retrieval): Top-4 Multi-Interest FAISS exact index (PLM-MINER 130,379 x 256d) + Popular fallback.
+#   Stage 2 (Ranking):   PLM-MINER user encoder on CPU (~3.4 ms for 200 candidates).
 #   Stage 3 (Optional):  UA-P3 diversity & calibration re-ranking ("diversify": true).
 retrieval:
   target_candidates: 800
@@ -15,6 +15,7 @@ retrieval:
       limit: 600
       weight: 1.0
       timeout_ms: 100
+      multi_interest_k: 4
     popular:
       enabled: true
       limit: 500
@@ -22,7 +23,7 @@ retrieval:
       timeout_ms: 50
 
 rank_timeout_ms: 150
-rerank_limit: 50
+rerank_limit: 200
 rank_workers: 8
 request_deadline_ms: 300
 rank_max_inflight: 16
@@ -35,4 +36,5 @@ reranking:
   diversity: 0.15
   long_tail: 0.05
   calibration: 0.05
+  entropy_shrinkage: 5.0
   pool_size: 50

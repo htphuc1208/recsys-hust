@@ -78,6 +78,7 @@ def build_serving_reranker(
             train_click_counts=click_counts,
             base_weights=weights,
             calibration_weight=config.calibration,
+            entropy_shrinkage=config.entropy_shrinkage,
         )
     base = PopularityDiversityReranker(
         categories=categories, train_click_counts=click_counts, weights=weights, top_k=20

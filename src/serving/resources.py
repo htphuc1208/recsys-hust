@@ -66,7 +66,13 @@ class IdMappings:
 
 def _nonzero(vector: np.ndarray) -> np.ndarray | None:
     vector = np.asarray(vector, dtype=np.float32)
-    return vector if np.isfinite(vector).all() and np.any(vector) else None
+    if vector.size == 0 or not np.isfinite(vector).all():
+        return None
+    if vector.ndim == 2:
+        norms = np.linalg.norm(vector, axis=1)
+        valid = norms > 0
+        return vector[valid] if np.any(valid) else None
+    return vector if np.any(vector) else None
 
 
 def _collaborative_encoder(user_vectors: np.ndarray) -> QueryEncoder:
@@ -79,11 +85,10 @@ def _collaborative_encoder(user_vectors: np.ndarray) -> QueryEncoder:
 
 
 def _cache_history_encoding(model: Any, maxsize: int = 4096) -> None:
-    """Memoize ``encode_history`` on the instance.
+    """Memoize ``encode_history`` (and multi-interest retrieval) on the instance.
 
     Retrieval, the gating network and the sequential branch each encode the same history
-    within one request; the SASRec forward pass is the dominant per-request cost.
-    Callers must treat the returned vector as read-only since it is shared.
+    within one request. Callers must treat the returned array as read-only since it is shared.
     """
     encode = model.encode_history
 
@@ -93,11 +98,34 @@ def _cache_history_encoding(model: Any, maxsize: int = 4096) -> None:
 
     model.encode_history = lambda history_item_idxs: cached(tuple(history_item_idxs))
 
+    multi_encode = getattr(model, "encode_history_multi_interest", None)
+    if callable(multi_encode):
 
-def _sequential_encoder(model: Any) -> QueryEncoder:
+        @lru_cache(maxsize=maxsize)
+        def cached_multi(history: tuple[int, ...], num_vectors: int) -> np.ndarray:
+            return multi_encode(history, num_vectors=num_vectors)
+
+        model.encode_history_multi_interest = (
+            lambda history_item_idxs, num_vectors=4: cached_multi(
+                tuple(history_item_idxs), int(num_vectors)
+            )
+        )
+
+
+def _sequential_encoder(model: Any, multi_interest_k: int = 1) -> QueryEncoder:
+    use_multi = multi_interest_k > 1 and callable(
+        getattr(model, "encode_history_multi_interest", None)
+    )
+
     def encode(query: RetrievalQuery) -> np.ndarray | None:
         if not query.history_item_idxs:
             return None
+        if use_multi:
+            return _nonzero(
+                model.encode_history_multi_interest(
+                    query.history_item_idxs, num_vectors=multi_interest_k
+                )
+            )
         return _nonzero(model.encode_history(query.history_item_idxs))
 
     return encode
@@ -169,6 +197,7 @@ class ServingResources:
         manifest: ServingManifest,
         ranker: BaseRecommender | None,
         branches: ModelBranches,
+        config: ServingConfig | None = None,
     ) -> list[Retriever]:
         retrievers: list[Retriever] = []
 
@@ -198,11 +227,17 @@ class ServingResources:
         if sequential_index is not None:
             if branches.sequential is None:
                 raise ValueError("sequential index requires a ranker with a sequential branch")
+            seq_cfg = (
+                config.retrieval.sources.get(RetrievalSource.SEQUENTIAL)
+                if config is not None
+                else None
+            )
+            multi_k = seq_cfg.multi_interest_k if seq_cfg is not None else 1
             retrievers.append(
                 VectorRetriever(
                     RetrievalSource.SEQUENTIAL,
                     sequential_index,
-                    _sequential_encoder(branches.sequential),
+                    _sequential_encoder(branches.sequential, multi_interest_k=multi_k),
                 )
             )
 
@@ -258,7 +293,7 @@ class ServingResources:
             branches.content.feature_dir = features_manifest.parent
 
         retrievers: list[Retriever] = [PopularRetriever(popular_items, popular_scores)]
-        retrievers.extend(cls._vector_retrievers(root, manifest, ranker, branches))
+        retrievers.extend(cls._vector_retrievers(root, manifest, ranker, branches, config=config))
 
         reranker = None
         rerank_path = cls._artifact_path(root, manifest, "rerank_metadata", required=False)

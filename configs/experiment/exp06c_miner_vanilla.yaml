@@ -1,0 +1,88 @@
+# SOTA Baseline C — Vanilla MINER (ACL 2022 faithful reproduction)
+# Title-only RoBERTa-base + Poly-Attention K=16 + Category-Aware + Disagreement (no Recency/CAUM/ContentPrior).
+experiment_name: "exp06c_miner_vanilla"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/train/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  slices: ["overall", "cold_item", "warm_item", "cold_user", "warm_user", "catalog_cold_item", "catalog_warm_item"]
+  item_slicing:
+    head_fraction: 0.20
+  bootstrap:
+    enabled: true
+    num_resamples: 1000
+    confidence_level: 0.95
+    unit: "user"
+    seed: 42
+    batch_size: 32
+
+data:
+  train_impressions: "data/processed/mind_large/temporal/subtrain/impressions"
+  val_impressions: "data/processed/mind_large/temporal/val/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+  news_paths:
+    - "data/processed/mind_large/train/news"
+    - "data/processed/mind_large/dev/news"
+    - "data/processed/mind_large/test/news"
+  cache_dir: "data/processed/mind_large/features/plm_miner"
+  max_train_impressions: null
+  max_val_impressions: 20000
+
+news_encoder:
+  backbone: "plm"
+  plm_name: "roberta-base"
+  text_format: "title_only"
+  max_tokens: 48
+  trainable_layers: 4
+  gradient_checkpointing: false
+  cache_frozen_layers: true
+  frozen_cache_device: "auto"
+  meta_fusion: false
+  dropout: 0.1
+
+model:
+  name: "plm_miner"
+  user_encoder_type: "miner"
+  dim: 256
+  max_history: 50
+  num_interests: 16
+  category_aware: true
+  category_dim: 64
+  content_prior: false
+  recency_embedding: false
+  history_self_attn: false
+  candidate_cross_attn: false
+  dropout: 0.1
+  disagreement_weight: 0.4
+  aux_subcat_weight: 0.0
+  in_batch_negatives: false
+  num_negatives: 4
+
+train:
+  device: "auto"
+  batch_size: 128
+  grad_accum: 1
+  epochs: 3
+  lr_head: 0.0001
+  lr_plm: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  amp: true
+  num_workers: 4
+  max_steps_per_epoch: null
+  eval_every_steps: 5000
+  time_budget_hours: null
+  log_every: 250
+  popular_top_k: 5000
+
+output:
+  checkpoint: "artifacts/checkpoints/exp06c_miner_vanilla_plm_miner.pkl"
+  news_table: "artifacts/plm_miner/exp06c_news_table.npy"
+  news_encoder_trainable: "artifacts/plm_miner/exp06c_news_encoder_trainable.pt"
+  summary: "reports/metrics/exp06c_miner_vanilla_training.json"

@@ -1,0 +1,93 @@
+{
+  "popularity_only": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.002667,
+      "recall@100": 0.002667,
+      "recall@200": 0.004083,
+      "hit_rate@50": 0.004,
+      "hit_rate@100": 0.004,
+      "hit_rate@200": 0.0075
+    },
+    "retrieval_latency_ms": {
+      "p50": 0.643,
+      "p95": 0.957,
+      "p99": 1.71
+    },
+    "source_positive_hits": {
+      "popular": 60
+    },
+    "popularity_fill_rate": 1.0
+  },
+  "faiss_only": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.004463,
+      "recall@100": 0.008813,
+      "recall@200": 0.016501,
+      "hit_rate@50": 0.0095,
+      "hit_rate@100": 0.0155,
+      "hit_rate@200": 0.0275
+    },
+    "retrieval_latency_ms": {
+      "p50": 10.913,
+      "p95": 24.59,
+      "p99": 33.728
+    },
+    "source_positive_hits": {
+      "sequential": 129
+    },
+    "popularity_fill_rate": 0.0
+  },
+  "single_interest_rrf": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.005155,
+      "recall@100": 0.007818,
+      "recall@200": 0.012735,
+      "hit_rate@50": 0.008,
+      "hit_rate@100": 0.013,
+      "hit_rate@200": 0.0205
+    },
+    "retrieval_latency_ms": {
+      "p50": 7.055,
+      "p95": 11.22,
+      "p99": 15.353
+    },
+    "source_positive_hits": {
+      "sequential": 88,
+      "popular": 22
+    },
+    "popularity_fill_rate": 0.027
+  }
+}

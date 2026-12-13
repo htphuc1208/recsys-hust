@@ -95,5 +95,43 @@ def test_split_is_strictly_temporal_and_remasks_val(tmp_path):
     assert summary["positive_interactions"] == {"subtrain": 2, "val": 1}
     assert summary["val_candidates_unseen_in_subtrain"] == 1
     assert summary["val_impressions_with_cold_candidate_pct"] == 100.0
+    assert summary["subtrain_users"] == 2
+    assert summary["val_impressions_unknown_in_subtrain_user"] == 1
+    assert summary["val_impressions_unknown_in_subtrain_user_pct"] == 100.0
+    # User 2 never appeared in Sub-Train -> is_known_user must be remasked False on Val,
+    # while preserving user_idx=2 (for clustering) and is_known_in_full_train_user=True.
+    assert val["user_idx"].to_pylist() == [2]
+    assert val["is_known_user"].to_pylist() == [False]
+    assert val["is_known_in_full_train_user"].to_pylist() == [True]
+
     mask = np.load(out / "subtrain_item_mask.npy")
     assert mask.tolist() == [True, True, True, True, False, False]
+    user_mask = np.load(out / "subtrain_user_mask.npy")
+    assert user_mask.tolist() == [True, True, False]
+
+
+def test_evaluate_impressions_treats_remasked_unknown_val_user_as_cold(tmp_path):
+    from src.evaluate import evaluate_impressions
+    from src.models.baselines.random import RandomRecommender
+
+    imp_dir = tmp_path / "val_imp"
+    imp_dir.mkdir()
+    # User has user_idx=42 (>=0) and history length 7 (>5), but is_known_user=False on Val!
+    pq.write_table(
+        pa.table(
+            {
+                "impression_id": pa.array([1], pa.int64()),
+                "user_idx": pa.array([42], pa.int64()),
+                "is_known_user": pa.array([False], pa.bool_()),
+                "history_item_idxs": pa.array([[0, 1, 2, 3, 4, 5, 6]], pa.list_(pa.int64())),
+                "candidate_item_idxs": pa.array([[7, 8]], pa.list_(pa.int64())),
+                "labels": pa.array([[1, 0]], pa.list_(pa.int8())),
+                "candidate_seen_in_train_mask": pa.array([[True, False]], pa.list_(pa.bool_())),
+            }
+        ),
+        imp_dir / "part.parquet",
+    )
+    model = RandomRecommender(seed=0)
+    results = evaluate_impressions(model, imp_dir, k_list=[5])
+    assert results["slices"]["cold_user"]["count"] == 1
+    assert results["slices"]["warm_user"]["count"] == 0

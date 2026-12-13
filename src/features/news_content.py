@@ -130,8 +130,26 @@ def load_news_catalog(processed_root: Path, mapping: dict[str, int]) -> list[New
     return records
 
 
-def get_train_records(records: list[NewsRecord | None], first_seen: list[str]) -> list[NewsRecord]:
-    """Chỉ chọn catalog train để fit bộ từ vựng và bộ mã hóa."""
+def get_train_records(
+    records: list[NewsRecord | None],
+    first_seen: list[str],
+    fit_item_mask: np.ndarray | None = None,
+) -> list[NewsRecord]:
+    """Chỉ chọn catalog train (hoặc Sub-Train theo fit_item_mask) để fit từ vựng và bộ mã hóa."""
+    if fit_item_mask is not None:
+        mask = np.asarray(fit_item_mask, dtype=bool).ravel()
+        if mask.size != len(records):
+            raise ValueError(
+                f"fit_item_mask dài {mask.size}, không khớp số item trong mapping ({len(records)})."
+            )
+        train_records = [
+            record
+            for item_idx, record in enumerate(records)
+            if mask[item_idx] and record is not None
+        ]
+        if not train_records:
+            raise ValueError("fit_item_mask không chọn được bài viết hợp lệ nào để fit.")
+        return train_records
 
     train_records = [
         record
@@ -329,8 +347,9 @@ def build_features(
     overwrite: bool,
     include_abstract_entity: bool = False,
     compress_sparse: bool = True,
+    fit_item_mask_path: Path | None = None,
 ) -> None:
-    """Tạo đặc trưng, tùy chọn thêm abstract entity vào một Feature Store mới."""
+    """Tạo đặc trưng, tùy chọn giới hạn tập fit theo ``fit_item_mask_path`` (VD: Sub-Train)."""
 
     if title_features <= 0 or abstract_features <= 0 or batch_size <= 0:
         raise ValueError("Các tham số kích thước và batch_size phải lớn hơn 0.")
@@ -340,7 +359,8 @@ def build_features(
 
     mapping, news_ids, first_seen = load_item_mapping(processed_root)
     records = load_news_catalog(processed_root, mapping)
-    train_records = get_train_records(records, first_seen)
+    fit_mask = np.load(fit_item_mask_path) if fit_item_mask_path is not None else None
+    train_records = get_train_records(records, first_seen, fit_item_mask=fit_mask)
     print(f"Số item trong mapping: {len(mapping):,}")
     print(f"Số item dùng để fit: {len(train_records):,}")
 
@@ -409,7 +429,11 @@ def build_features(
         json.dump(news_ids, file, ensure_ascii=False)
 
     metadata = {
-        "fit_scope": "train/news only",
+        "fit_scope": (
+            f"fit_item_mask ({fit_item_mask_path.as_posix()})"
+            if fit_item_mask_path is not None
+            else "train/news only"
+        ),
         "transform_scope": "train, dev and available test news metadata",
         "entity_source": str(entity_path),
         "entity_dimension": ENTITY_DIMENSION,
@@ -482,6 +506,12 @@ def main() -> None:
         action="store_true",
         help="Tạo thêm abstract_entity_embeddings.npy (nên dùng --output-dir mới).",
     )
+    parser.add_argument(
+        "--fit-item-mask",
+        type=Path,
+        default=None,
+        help="Đường dẫn tới mask .npy (VD: subtrain_item_mask.npy) để chỉ fit TF-IDF/OneHot trên Sub-Train.",
+    )
     args = parser.parse_args()
 
     build_features(
@@ -495,6 +525,7 @@ def main() -> None:
         overwrite=args.overwrite,
         include_abstract_entity=args.include_abstract_entity,
         compress_sparse=args.compress_sparse,
+        fit_item_mask_path=args.fit_item_mask,
     )
 
 

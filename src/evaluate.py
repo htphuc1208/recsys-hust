@@ -115,7 +115,9 @@ def evaluate_impressions(
     total_evaluated = 0
     start_time = time.perf_counter()
 
-    read_cols = required_cols + (["timestamp"] if "timestamp" in dataset.schema.names else [])
+    read_cols = required_cols + [
+        col for col in ("timestamp", "is_known_user") if col in dataset.schema.names
+    ]
     for batch in dataset.to_batches(columns=read_cols):
         pydict = batch.to_pydict()
         num_rows = len(pydict["impression_id"])
@@ -127,6 +129,8 @@ def evaluate_impressions(
 
             candidates = [int(item) for item in pydict["candidate_item_idxs"][i]]
             user_idx = int(pydict["user_idx"][i])
+            known_user_col = pydict.get("is_known_user")
+            is_known_user = bool(known_user_col[i]) if known_user_col is not None else (user_idx >= 0)
             history = pydict["history_item_idxs"][i] or []
             candidate_train_mask = pydict["candidate_seen_in_train_mask"][i]
 
@@ -152,6 +156,7 @@ def evaluate_impressions(
                     candidates,
                     scores,
                     top_k=max(k_list),
+                    history_item_idxs=history,
                 )
 
             true_items = {candidates[idx] for idx, label in enumerate(labels) if int(label) == 1}
@@ -175,8 +180,10 @@ def evaluate_impressions(
             )
 
             # Giữ nguyên convention chung của project cho cold/warm impression.
+            # Kiểm tra thêm is_known_user để lát cắt cold_user trên Temporal Val phản ánh
+            # đúng user chưa từng xuất hiện trong Sub-Train (dù vẫn giữ user_idx để bootstrap).
             has_cold_candidate = False in candidate_train_mask
-            is_cold_user = len(history) <= 5 or user_idx == -1
+            is_cold_user = len(history) <= 5 or user_idx == -1 or (not is_known_user)
             active_base_slices = ["overall"]
             active_base_slices.append("cold_item" if has_cold_candidate else "warm_item")
             active_base_slices.append("cold_user" if is_cold_user else "warm_user")

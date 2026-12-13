@@ -1,0 +1,70 @@
+\chapter{Giới thiệu bài toán}
+\label{chap:introduction}
+
+\section{Bối cảnh và kịch bản sử dụng}
+
+Danh mục tin thay đổi hằng ngày và người đọc có thể chuyển giữa nhiều chủ đề trong cùng một phiên. Lịch sử nhấp giúp cá nhân hóa, còn tiêu đề, tóm tắt và chuyên mục cung cấp tín hiệu xếp hạng cho bài mới. MIND ghi lại đồng thời nội dung bài báo và hành vi đọc trên một dịch vụ tin tức~\cite{wu2020mind}.
+
+Nguyên mẫu phục vụ trang gợi ý của một cổng tin. Người dùng mới bắt đầu bằng các tin phổ biến. Sau những lượt đọc đầu tiên, hệ thống có thể cá nhân hóa danh sách theo lịch sử gần đây. Giao diện hiển thị lý do gợi ý và cho phép bật tái xếp hạng để điều chỉnh độ đa dạng chuyên mục.
+
+\section{Phát biểu bài toán}
+
+Một lượt hiển thị là bộ $(u,t,H_u,C,R)$, với $u$ là người dùng, $t$ là thời điểm, $H_u$ là chuỗi bài đã nhấp trước đó, $C$ là tập ứng viên và $R\subseteq C$ là tập bài được nhấp. Mô hình dùng điểm $s(i\mid H_u)$ để xếp hạng $C$. Ngoại tuyến, hệ thống dùng $R$ để đánh giá thứ tự. Trực tuyến, hệ thống hình thành $C$ qua truy hồi và trả về tối đa $K$ bài đầu.
+
+API nhận định danh tùy chọn, lịch sử đọc, số lượng bài và cờ đa dạng hóa. Hệ thống dùng nội dung bài, vector bài và tần suất nhấp trên dữ liệu huấn luyện. Mỗi kết quả gồm mã bài, hạng, điểm và mã lý do. API cũng trả phiên bản mô hình và trạng thái tái xếp hạng hoặc dự phòng.
+
+\section{Mục tiêu đánh giá}
+
+\begin{enumerate}
+\item Đo chất lượng xếp hạng của các mô hình đối chứng trên cùng lượt hiển thị Full Dev, đồng thời phân tích nhóm bài mới đối với danh mục Train.
+\item Xây dựng luồng hai giai đoạn cho PLM-MINER và giao thức đánh giá tác động của UA-P3 lên độ liên quan, độ đa dạng và phân bố chuyên mục.
+\item Kiểm tra nguyên mẫu từ truy hồi đến API trong bốn kịch bản đọc. Cung cấp hướng dẫn tái lập từ dữ liệu gốc đến trình diễn hệ thống.
+\end{enumerate}
+
+\section{Yêu cầu đối với nguyên mẫu}
+
+Một lần gọi API có thể chứa lịch sử do phiên hiện tại cung cấp, dù mã người dùng chưa từng xuất hiện trong dữ liệu. Vì vậy, lịch sử đọc và mức độ đã biết của người dùng được xử lý như hai tín hiệu riêng. Với lịch sử hợp lệ, hệ thống có thể tính biểu diễn sở thích ngay trên yêu cầu. Khi cả lịch sử lẫn định danh hợp lệ đều vắng mặt, ứng dụng vẫn có thể trả một danh sách khởi đầu dựa trên thống kê Train. Việc phân biệt hai trường hợp này giúp tránh quy tất cả người dùng mới về cùng một phương án dự phòng.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Yêu cầu và cách kiểm chứng trong phạm vi đồ án.}
+\label{tab:req}
+\begin{tabularx}{\textwidth}{@{}p{38mm}YY@{}}
+\toprule
+Yêu cầu & Hành vi mong đợi & Bằng chứng đối chiếu \\
+\midrule
+Phục vụ cả phiên mới & Lịch sử hợp lệ vẫn tạo được truy vấn cá nhân hóa. & Đổi lịch sử trong cùng một phiên chưa có mã người dùng trong Train. \\
+Xử lý thiếu tín hiệu & Trả danh sách phổ biến và mã lý do dự phòng. & Gửi một yêu cầu với lịch sử rỗng. \\
+Gợi ý bài mới & Chỉ mục có thể chứa bài có vector nội dung hợp lệ. & Kiểm tra truy hồi theo thời điểm và lát cắt bài lạnh trong xếp hạng. \\
+Điều chỉnh danh sách & Cho phép ứng dụng yêu cầu áp dụng UA-P3. & Gửi cùng lịch sử với hai giá trị của cờ đa dạng hóa. \\
+Tái lập thực nghiệm & Mỗi bảng có cấu hình, tập đánh giá và tệp kết quả tương ứng. & Đối chiếu các lệnh và nguồn số liệu tại Phụ lục~\ref{app:reproducibility}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Câu hỏi nghiên cứu}
+\label{sec:rq}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Thiết kế đánh giá cho bốn câu hỏi nghiên cứu.}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+ & Câu hỏi & Phép đo hoặc đối chứng \\
+\midrule
+RQ1 & Tín hiệu nội dung giúp xếp hạng bài lạnh đến mức nào? & So sánh Content-Based và BPR-MF trên Full Dev, chú ý lát cắt bài lạnh và bài chỉ thiếu lượt nhấp. \\
+RQ2 & Nhiều vector sở thích có cải thiện thứ hạng so với một vector? & So sánh với MeanPool và NRMS. Dùng cùng backbone, văn bản, split và ngân sách khi muốn quy kết chênh lệch cho một thành phần. \\
+RQ3 & UA-P3 thay đổi độ liên quan và phân bố danh sách ra sao? & Đánh giá ghép cặp trên cùng điểm cơ sở, đo NDCG, đa dạng, mức hiển thị đuôi dài và KL. \\
+RQ4 & Chi phí và chất lượng của hệ thống hai tầng trên CPU là bao nhiêu? & Đo truy hồi, NDCG toàn luồng và độ trễ HTTP theo tải, với cùng checkpoint. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+RQ1 tập trung vào tín hiệu văn bản đã đo, còn RQ2 kiểm tra xem mô hình phức tạp hơn có thêm giá trị sau khi đã có một đối chứng nội dung mạnh hay không. Nếu bài nhấp rơi khỏi nhóm ứng viên đưa vào ranker, thay đổi hàm điểm ở tầng sau sẽ không đưa bài đó trở lại. Vì vậy, câu hỏi về chất lượng xếp hạng trên ứng viên gốc của MIND và câu hỏi về ứng viên mà hệ thống tự truy hồi cần số liệu riêng.
+
+\section{Đóng góp của nhóm}
+
+Nhóm chuẩn hóa nhật ký MIND, triển khai tách dữ liệu theo thời gian và thống nhất quy tắc so sánh trên Full Dev. Các đối chứng được chạy qua chung giao diện xếp hạng để có thể thay mô hình mà vẫn kiểm tra trên cùng lượt hiển thị. Riêng mô hình nội dung có hai kho đặc trưng phục vụ hai giai đoạn, giúp nhóm dò trọng số trên Temporal Val rồi tái sử dụng cấu hình đã chọn khi học lại trên Full Train.
+
+Nhóm kế thừa trọng số BGE-base, nguyên lý Poly-Attention của MINER, ý tưởng chú ý theo ứng viên của CAUM và thư viện FAISS. Phần hiện thực của nhóm ghép các thành phần vào một pipeline có bảng vector bài tính trước, truy hồi đa sở thích và tái xếp hạng thích ứng. Nhóm xây dựng Web UI, API và bộ kiểm tra để theo dõi từng kịch bản thay đổi lịch sử, thiếu dữ liệu đầu vào và chuyển sang nguồn dự phòng.
+

@@ -118,3 +118,38 @@ def test_evaluate_rerankers_is_paired_and_finds_pareto_front(tmp_path):
     best_div = max(v["means"]["diversity@10"] for v in report["variants"].values())
     assert best_div > baseline["diversity@10"]
     assert "baseline" in report["pareto_front"] or len(report["pareto_front"]) >= 1
+    assert any(name.startswith("mmr_") for name in report["variants"])
+    assert any(name.startswith("calibrated_only_") for name in report["variants"])
+
+
+def test_short_history_entropy_shrinkage_dampens_noisy_single_click():
+    reranker = _reranker(entropy_shrinkage=5.0)
+    one_click_profile = reranker.user_profile([0])
+    w_one = reranker.user_weights(one_click_profile, history_length=1)
+    # (1 * 0.0 + 5 * 0.5) / 6 = 0.4167 -> single-click user is NOT treated as pure H=0 specialist
+    assert w_one.entropy == pytest.approx(2.5 / 6.0)
+    assert w_one.diversity > 0.0
+
+    # Long focused history (50 sports reads) still stays close to H=0
+    w_fifty = reranker.user_weights(one_click_profile, history_length=50)
+    assert w_fifty.entropy == pytest.approx(2.5 / 55.0)
+    assert w_fifty.diversity < w_one.diversity
+
+
+def test_mmr_reranker_supports_embeddings_and_category_fallback():
+    from src.reranking.evaluate_uap3 import MMRReranker
+
+    # Near-duplicate sports embeddings vs orthogonal finance embedding
+    embeddings = np.zeros((len(CATEGORIES), 4), dtype=np.float32)
+    embeddings[:6, 0] = 1.0  # identical sports items
+    embeddings[6:9, 1] = 1.0  # finance items
+    embeddings[9:12, 2] = 1.0  # tech items
+    mmr_vec = MMRReranker(CATEGORIES, lambda_rel=0.5, top_k=4, item_embeddings=embeddings)
+    ranked_vec = mmr_vec.rerank(CANDIDATES, SCORES, top_k=4)
+    assert sorted(ranked_vec) == CANDIDATES
+    assert len(set(_categories(ranked_vec[:3]))) == 3  # picks 1 sports, 1 finance, 1 tech
+
+    mmr_cat = MMRReranker(CATEGORIES, lambda_rel=0.5, top_k=4, item_embeddings=None)
+    ranked_cat = mmr_cat.rerank(CANDIDATES, SCORES, top_k=4)
+    assert sorted(ranked_cat) == CANDIDATES
+    assert len(set(_categories(ranked_cat[:3]))) == 3

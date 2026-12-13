@@ -87,11 +87,8 @@ artifacts/indexes/*
 artifacts/serving/*
 !artifacts/serving/.gitkeep
 # Precomputed news tables and downloaded cloud GPU outputs (checkpoints, ~GBs)
-artifacts/cog_news/
 artifacts/plm_miner/
-artifacts/kaggle/
-# CA-Gate branch-score caches (src.experiments.gate_cache), ~GBs
-artifacts/gate_cache/
+artifacts/smoke/
 artifacts/logs/
 logs/
 .~lock.*#
@@ -100,6 +97,11 @@ logs/
 *.onnx
 *.bin
 *.index
+
+# Archived v1 heavy artifacts & local submissions (keep archive docs/reports tracked)
+archive/**/artifacts/
+archive/**/reports/submissions/
+archive/**/reports/latex/main.pdf
 
 # Local smoke-test configs, scripts and serving bundles (not shared)
 configs/experiment/smoke/

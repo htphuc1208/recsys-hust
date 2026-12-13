@@ -253,17 +253,23 @@ def test_train_plm_miner_end_to_end_synthetic_and_registry(tmp_path):
     sparse.save_npz(feat_dir / "abstract_tfidf.npz", tfidf)
 
     # Impressions (train + val)
-    def write_impressions(path, n_rows: int) -> None:
+    def write_impressions(path, n_rows: int, *, include_cold_clicks: bool = False) -> None:
         path.mkdir(parents=True)
-        histories, candidates, labels = [], [], []
+        histories, candidates, labels, seen_masks = [], [], [], []
         for r in range(n_rows):
             topic = r % 4
             hist = [topic + 4 * k for k in range(3) if topic + 4 * k < 24]
-            pos = (topic + 12) % 24
+            # On Val, make half of clicked positives catalog-cold (>= 24) to verify val_catalog_cold_ndcg@10.
+            if include_cold_clicks and r % 2 == 0:
+                pos = 24 + (r % 6)
+            else:
+                pos = (topic + 12) % 24
             negs = [i for i in range(24) if i != pos][:5]
+            cands = [pos, *negs]
             histories.append(hist if r % 7 != 0 else [])
-            candidates.append([pos, *negs])
+            candidates.append(cands)
             labels.append([1] + [0] * len(negs))
+            seen_masks.append([item < 24 for item in cands])
         pq.write_table(
             pa.table(
                 {
@@ -271,6 +277,7 @@ def test_train_plm_miner_end_to_end_synthetic_and_registry(tmp_path):
                     "history_item_idxs": histories,
                     "candidate_item_idxs": candidates,
                     "labels": labels,
+                    "candidate_seen_in_train_mask": seen_masks,
                 }
             ),
             path / "part.parquet",
@@ -279,7 +286,7 @@ def test_train_plm_miner_end_to_end_synthetic_and_registry(tmp_path):
     train_imp = tmp_path / "train_imp"
     val_imp = tmp_path / "val_imp"
     write_impressions(train_imp, 40)
-    write_impressions(val_imp, 12)
+    write_impressions(val_imp, 12, include_cold_clicks=True)
 
     ckpt_path = tmp_path / "out" / "plm_miner.pkl"
     cfg = {
@@ -327,6 +334,36 @@ def test_train_plm_miner_end_to_end_synthetic_and_registry(tmp_path):
     assert ckpt_path.is_file()
     assert len(trained.popular_items_fallback) > 0
     assert trained.item_factors is not None and trained.item_factors.shape == (num_items, 16)
+    # Observed vs indexable masks must remain cleanly separated: cold items 24..29 are indexable!
+    assert trained.observed_item_mask is not None
+    assert not trained.observed_item_mask[24:].any()
+    assert trained.indexable_item_mask is not None and trained.indexable_item_mask.all()
+    # Val evaluation must log strictly clicked catalog-cold metrics separately from overall NDCG@10.
+    eval_hist = trained.training_summary["history"]
+    assert eval_hist and "val_catalog_cold_ndcg@10" in eval_hist[0]
+    assert eval_hist[0]["val_catalog_cold_count"] == 6
+    assert eval_hist[0]["val_catalog_warm_count"] == 6
+    assert "best_val_catalog_cold_ndcg@10" in trained.training_summary
+
+    # Option B Stage 2 refit mode (val_impressions=None + locked max_total_steps)
+    refit_ckpt = tmp_path / "out" / "plm_miner_refit.pkl"
+    refit_cfg = {
+        **cfg,
+        "experiment_name": "test_plm_miner_refit",
+        "data": {**cfg["data"], "val_impressions": None},
+        "train": {**cfg["train"], "max_total_steps": 4, "eval_every_steps": None},
+        "output": {
+            "checkpoint": str(refit_ckpt),
+            "news_table": str(tmp_path / "out" / "news_table_refit.npy"),
+            "summary": str(tmp_path / "out" / "summary_refit.json"),
+        },
+    }
+    refit = train_plm_miner(refit_cfg)
+    assert refit.is_fitted and refit_ckpt.is_file()
+    assert refit.training_summary["refit_mode"] is True
+    assert refit.training_summary["final_opt_step"] == 4
+    assert refit.training_summary["stopped_by_step_budget"] is True
+    assert refit.indexable_item_mask is not None and refit.indexable_item_mask.all()
 
     loaded = BaseRecommender.load(ckpt_path)
     assert isinstance(loaded, PLMMINERRecommender)
@@ -345,3 +382,316 @@ def test_train_plm_miner_end_to_end_synthetic_and_registry(tmp_path):
 
     recs = loaded.recommend(np.array([0]), top_k=5, user_histories={0: [0, 4, 8]})
     assert len(recs[0]) == 5 and set(recs[0]).isdisjoint({0, 4, 8})
+
+
+def test_plm_news_encoder_trainable_checkpoint_roundtrip_and_text_formats(tmp_path):
+    from src.models.plm_miner.news_encoder import build_news_text
+
+    assert build_news_text("sports", "nba", "Big win", "Details here", text_format="title_only") == "Big win"
+    assert "[TITLE] Big win" in build_news_text("sports", "nba", "Big win", "Details", text_format="title_abstract")
+    assert "[CAT] sports / nba" in build_news_text("sports", "nba", "Big win", "Details", text_format="cat_title_abstract")
+
+    torch.manual_seed(5)
+    base_backbone = _TinyTransformerBackbone(vocab_size=64, hidden_size=32, num_layers=4)
+    base_state = {k: v.clone() for k, v in base_backbone.state_dict().items()}
+    rng = np.random.default_rng(5)
+    tokens = rng.integers(1, 63, size=(10, 8), dtype=np.int64)
+    mask = np.ones((10, 8), dtype=np.int64)
+
+    enc = PLMNewsEncoder(
+        token_ids=tokens,
+        attention_mask=mask,
+        dim=16,
+        trainable_layers=2,
+        dropout=0.0,
+        backbone=base_backbone,
+    )
+    # Perturb upper layers to simulate fine-tuning
+    with torch.no_grad():
+        for param in enc.backbone.encoder.layer[2].parameters():
+            param.add_(0.25)
+    ref_table = enc.encode_all(batch_size=5)
+
+    delta_path = tmp_path / "news_encoder_trainable.pt"
+    enc.save_trainable_checkpoint(delta_path, metadata={"plm_name": "stub-bert", "dim": 16})
+    assert delta_path.is_file()
+
+    # Load delta weights into a fresh encoder initialized with the untouched base backbone
+    fresh_backbone = _TinyTransformerBackbone(vocab_size=64, hidden_size=32, num_layers=4)
+    fresh_backbone.load_state_dict(base_state)
+    reloaded = PLMNewsEncoder(
+        token_ids=tokens[:2],
+        attention_mask=mask[:2],
+        dim=16,
+        trainable_layers=2,
+        dropout=0.0,
+        backbone=fresh_backbone,
+    )
+    meta = reloaded.load_trainable_weights(delta_path)
+    assert meta["plm_name"] == "stub-bert" and meta["dim"] == 16
+    new_vecs = reloaded.encode_new_articles(
+        input_ids=tokens[6:], attention_mask=mask[6:], batch_size=2
+    )
+    assert new_vecs.shape == (4, 16)
+    assert np.allclose(new_vecs, ref_table[6:].numpy(), atol=1e-2)
+
+
+def test_miner_v2_recency_caum_and_sota_user_encoders():
+    from src.models.plm_miner.user_encoder import MeanPoolUserEncoder, NRMSUserEncoder
+
+    torch.manual_seed(9)
+    enc = MINERUserEncoder(
+        dim=16,
+        num_interests=4,
+        num_categories=4,
+        category_dim=8,
+        max_history=8,
+        recency_embedding=True,
+        candidate_cross_attn=True,
+        content_prior=True,
+        dropout=0.0,
+    ).eval()
+    enc.caum_gate.data.fill_(0.5)
+
+    hist = torch.randn(2, 5, 16)
+    mask = torch.tensor([[1, 1, 1, 0, 0], [0, 0, 0, 0, 0]], dtype=torch.bool)
+    cands = torch.randn(2, 4, 16)
+    h_cat = torch.tensor([[1, 2, 3, 0, 0], [0, 0, 0, 0, 0]], dtype=torch.long)
+    c_cat = torch.tensor([[1, 2, 3, 4], [1, 2, 3, 4]], dtype=torch.long)
+
+    scores_fwd, dis = enc(hist, mask, cands, h_cat, c_cat)
+    assert scores_fwd.shape == (2, 4) and torch.isfinite(scores_fwd).all() and torch.isfinite(dis)
+
+    # Reversing valid history items changes scores because recency embedding depends on order
+    hist_rev = hist.clone()
+    hist_rev[0, :3] = hist[0, [2, 1, 0]]
+    h_cat_rev = h_cat.clone()
+    h_cat_rev[0, :3] = h_cat[0, [2, 1, 0]]
+    scores_rev, _ = enc(hist_rev, mask, cands, h_cat_rev, c_cat)
+    assert not torch.allclose(scores_fwd[0], scores_rev[0])
+
+    # Candidate-to-history attention weights sum to 1 for non-empty history and 0 for empty
+    weights = enc.candidate_history_weights(hist, mask, cands)
+    assert weights.shape == (2, 4, 5)
+    assert torch.allclose(weights[0].sum(dim=-1), torch.ones(4), atol=1e-5)
+    assert torch.allclose(weights[1], torch.zeros(4, 5))
+
+    # Multi-interest retrieval and model-grounded explanation on PLMMINERRecommender
+    # Sharpen interest codes (as happens after training) so distinct interests emerge.
+    with torch.no_grad():
+        enc.codes.mul_(50.0)
+    table = torch.randn(10, 16).numpy().astype(np.float32)
+    rec = PLMMINERRecommender(
+        news_table=table,
+        user_encoder=enc,
+        max_history=8,
+        item_category=np.arange(10, dtype=np.int64) % 4 + 1,
+    )
+    multi = rec.encode_history_multi_interest([0, 1, 2, 3], num_vectors=3)
+    assert 2 <= multi.shape[0] <= 3 and multi.shape[1] == 16 and np.isfinite(multi).all()
+    matched = rec.explain_top_history([0, 1, 2, 3], [4, 5, 6])
+    assert len(matched) == 3 and all(item in {0, 1, 2, 3} for item in matched)
+    assert rec.explain_top_history([], [4, 5]) == [None, None]
+
+    # SOTA baseline user encoders (MeanPool + NRMS) forward and backward
+    for baseline_enc in (
+        MeanPoolUserEncoder(dim=16, content_prior=True),
+        NRMSUserEncoder(dim=16, num_heads=4, content_prior=True, dropout=0.0),
+    ):
+        baseline_enc.train()
+        out, b_dis = baseline_enc(hist, mask, cands)
+        assert out.shape == (2, 4) and torch.isfinite(out).all()
+        assert float(b_dis.detach()) == 0.0
+        out.sum().backward()
+
+
+def test_cli_overrides_isolate_smoke_outputs_and_opt_step_eval_cadence(tmp_path):
+    from src.models.plm_miner.train import _build_arg_parser, apply_cli_overrides
+
+    base_cfg = {
+        "experiment_name": "exp06_mind_plm_miner",
+        "data": {"max_val_impressions": 20000},
+        "news_encoder": {"backbone": "plm", "gradient_checkpointing": False},
+        "train": {"epochs": 3, "batch_size": 128, "grad_accum": 1, "eval_every_steps": 5000},
+        "output": {
+            "checkpoint": "artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl",
+            "news_table": "artifacts/plm_miner/exp06_news_table.npy",
+            "news_encoder_trainable": "artifacts/plm_miner/exp06_news_encoder_trainable.pt",
+            "summary": "reports/metrics/exp06_mind_plm_miner_training.json",
+        },
+    }
+    smoke_dir = tmp_path / "smoke_out"
+    parser = _build_arg_parser()
+    args = parser.parse_args(
+        [
+            "--config",
+            "dummy.yaml",
+            "--epochs",
+            "1",
+            "--max-steps",
+            "20",
+            "--max-val-impressions",
+            "2000",
+            "--log-every",
+            "5",
+            "--batch-size",
+            "32",
+            "--grad-accum",
+            "4",
+            "--gradient-checkpointing",
+            "--output-dir",
+            str(smoke_dir),
+        ]
+    )
+    overridden = apply_cli_overrides(base_cfg, args)
+
+    # Original config is never mutated and Stage 1 output paths are untouched
+    assert base_cfg["train"]["epochs"] == 3
+    assert base_cfg["output"]["checkpoint"].startswith("artifacts/checkpoints/")
+    assert overridden["train"]["epochs"] == 1
+    assert overridden["train"]["max_steps_per_epoch"] == 20
+    assert overridden["train"]["batch_size"] == 32
+    assert overridden["train"]["grad_accum"] == 4
+    assert overridden["train"]["log_every"] == 5
+    assert overridden["data"]["max_val_impressions"] == 2000
+    assert overridden["news_encoder"]["gradient_checkpointing"] is True
+    for key in ("checkpoint", "news_table", "news_encoder_trainable", "summary"):
+        assert str(overridden["output"][key]).startswith(str(smoke_dir))
+
+
+def test_eval_every_steps_counts_optimizer_steps_with_grad_accum(tmp_path):
+    num_items = 20
+    rng = np.random.default_rng(7)
+    items_dir = tmp_path / "mappings" / "items"
+    items_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table(
+            {
+                "news_id": [f"N{i}" for i in range(num_items)],
+                "item_idx": list(range(num_items)),
+                "seen_in_train": [True] * num_items,
+            }
+        ),
+        items_dir / "part.parquet",
+    )
+    news_dir = tmp_path / "news"
+    news_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table(
+            {
+                "item_idx": list(range(num_items)),
+                "category": ["news"] * num_items,
+                "subcategory": ["sub"] * num_items,
+                "title": [f"Title {i}" for i in range(num_items)],
+                "abstract": [f"Abstract {i}" for i in range(num_items)],
+            }
+        ),
+        news_dir / "part.parquet",
+    )
+    feat_dir = tmp_path / "features"
+    feat_dir.mkdir(parents=True)
+    tfidf = sparse.csr_matrix(rng.random((num_items, 16)).astype(np.float32))
+    sparse.save_npz(feat_dir / "title_tfidf.npz", tfidf)
+    sparse.save_npz(feat_dir / "abstract_tfidf.npz", tfidf)
+
+    def _write_imp(path, n_rows: int) -> None:
+        path.mkdir(parents=True)
+        pq.write_table(
+            pa.table(
+                {
+                    "user_idx": list(range(n_rows)),
+                    "history_item_idxs": [[0, 1, 2] for _ in range(n_rows)],
+                    "candidate_item_idxs": [[3, 4, 5, 6, 7] for _ in range(n_rows)],
+                    "labels": [[1, 0, 0, 0, 0] for _ in range(n_rows)],
+                }
+            ),
+            path / "part.parquet",
+        )
+
+    train_imp = tmp_path / "train_imp"
+    val_imp = tmp_path / "val_imp"
+    # 32 clicks, batch_size=4 => 8 microbatches/epoch, grad_accum=2 => 4 opt steps/epoch.
+    _write_imp(train_imp, 32)
+    _write_imp(val_imp, 6)
+
+    cfg = {
+        "experiment_name": "test_accum_eval",
+        "seed": 42,
+        "data": {
+            "train_impressions": str(train_imp),
+            "val_impressions": str(val_imp),
+            "items_mapping": str(items_dir),
+            "news_paths": [str(news_dir)],
+            "feature_dir": str(feat_dir),
+            "cache_dir": str(tmp_path / "cache"),
+        },
+        "news_encoder": {"backbone": "features", "svd_dim": 8},
+        "model": {"name": "plm_miner", "dim": 16, "max_history": 5, "num_interests": 2},
+        "train": {
+            "device": "cpu",
+            "batch_size": 4,
+            "grad_accum": 2,
+            "epochs": 1,
+            "amp": False,
+            "num_workers": 0,
+            "eval_every_steps": 2,  # every 2 optimizer steps => opt_step=2 (mid) and opt_step=4 (end)
+            "log_every": 0,
+        },
+        "output": {
+            "checkpoint": str(tmp_path / "out" / "m.pkl"),
+            "news_table": str(tmp_path / "out" / "t.npy"),
+            "summary": str(tmp_path / "out" / "s.json"),
+        },
+    }
+    trained = train_plm_miner(cfg)
+    summary = trained.training_summary
+    assert [row["opt_step"] for row in summary["history"]] == [2, 4]
+    assert summary["effective_batch_size"] == 8
+    assert summary["total_clicks"] == 32
+    assert summary["throughput_clicks_per_sec"] > 0.0
+
+
+def test_gpu_batch_probe_helpers_and_packaging_working_tree():
+    from pathlib import Path
+
+    from scripts.gpu.benchmark_gpu_batch import (
+        ProbeResult,
+        format_results_table,
+        parse_candidates,
+        select_recommended_candidate,
+    )
+    from scripts.package_source import select, working_tree_files
+
+    cands = parse_candidates("32:ckpt,64:ckpt,128:nockpt", effective_batch=128)
+    assert [(c.batch_size, c.grad_accum, c.gradient_checkpointing) for c in cands] == [
+        (32, 4, True),
+        (64, 2, True),
+        (128, 1, False),
+    ]
+
+    results = [
+        ProbeResult(32, 4, 128, True, "ok", clicks_per_sec=180.0, est_subtrain_epoch_hours=4.19, peak_allocated_gb=25.0, peak_reserved_gb=27.0, headroom_gb=53.0),
+        ProbeResult(64, 2, 128, True, "ok", clicks_per_sec=260.0, est_subtrain_epoch_hours=2.90, peak_allocated_gb=33.0, peak_reserved_gb=36.0, headroom_gb=44.0),
+        ProbeResult(128, 1, 128, False, "ok", clicks_per_sec=320.0, est_subtrain_epoch_hours=2.35, peak_allocated_gb=76.5, peak_reserved_gb=78.5, headroom_gb=1.5),
+        ProbeResult(128, 1, 128, True, "OOM", error="CUDA out of memory"),
+    ]
+    # bs=128/nockpt is faster but below the 4 GB headroom safety threshold -> picks bs=64/ckpt
+    best = select_recommended_candidate(results, min_headroom_gb=4.0)
+    assert best is not None and best.batch_size == 64 and best.gradient_checkpointing is True
+    table = format_results_table(results)
+    assert "OOM" in table and "260.0" in table
+
+    repo = Path(__file__).resolve().parents[2]
+    wt_selected = set(select(working_tree_files(repo), repo))
+    for required in (
+        "configs/experiment/exp06_mind_plm_miner.yaml",
+        "configs/experiment/exp06_mind_plm_miner_refit.yaml",
+        "configs/experiment/exp06a_roberta_mean.yaml",
+        "configs/experiment/exp06b_plm_nrms.yaml",
+        "configs/experiment/exp06c_miner_vanilla.yaml",
+        "configs/experiment/exp06d_roberta_miner_v2.yaml",
+        "scripts/gpu/run_cloud_gpu.sh",
+        "scripts/gpu/benchmark_gpu_batch.py",
+    ):
+        assert required in wt_selected
+

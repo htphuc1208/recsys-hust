@@ -26,6 +26,7 @@ class RetrievalQuery:
     history_item_idxs: tuple[int, ...] = ()
     context: dict[str, Any] = field(default_factory=dict)
     filter_item_idxs: frozenset[int] = frozenset()
+    allowed_item_mask: np.ndarray | None = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.user_idx is not None and self.user_idx < 0:
@@ -78,6 +79,14 @@ class SourceHits:
         ids = np.asarray(item_ids, dtype=np.int64).ravel()
         values = np.asarray(scores, dtype=np.float32).ravel()
         keep = ids >= 0
+        if query.allowed_item_mask is not None:
+            allowed = np.asarray(query.allowed_item_mask, dtype=bool).ravel()
+            if allowed.size == 0:
+                keep &= False
+            else:
+                in_bounds = (ids >= 0) & (ids < allowed.size)
+                safe_ids = np.clip(ids, 0, allowed.size - 1)
+                keep &= in_bounds & allowed[safe_ids]
         if query.filter_item_idxs:
             filtered = np.fromiter(
                 query.filter_item_idxs, dtype=np.int64, count=len(query.filter_item_idxs)

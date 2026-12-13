@@ -8,6 +8,7 @@ from src.features.news_content import (
     build_category_feature,
     build_text_feature,
     build_title_entity_feature,
+    get_train_records,
     load_train_entity_embeddings,
 )
 
@@ -23,6 +24,22 @@ def make_record(item_idx, title, category, entity_ids=()):
         subcategory=category,
         title_entity_ids=tuple(entity_ids),
     )
+
+
+def test_get_train_records_respects_subtrain_fit_item_mask():
+    """fit_item_mask phải loại bỏ bài ngày 14/11 dù first_seen_split=='train'."""
+
+    records = [
+        make_record(0, "subtrain sports headline", "sports"),
+        make_record(1, "valday exclusive zeppelin headline", "news"),
+        make_record(2, "dev headline", "finance"),
+    ]
+    first_seen = ["train", "train", "dev"]
+    subtrain_mask = np.array([True, False, False])
+    sub_records = get_train_records(records, first_seen, fit_item_mask=subtrain_mask)
+    assert [r.item_idx for r in sub_records] == [0]
+    _, vectorizer = build_text_feature(records, sub_records, "title", 100, 1, 2)
+    assert "zeppelin" not in vectorizer.vocabulary_
 
 
 def test_train_only_tfidf_and_new_item():

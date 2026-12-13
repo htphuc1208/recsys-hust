@@ -1,3 +1,6 @@
+# Stage 2 (Option B): Content-Based refitted on Full Train (features/b4 + train/positive_interactions)
+# using feature weights locked strictly on Temporal Val (14/11) with Sub-Train TF-IDF (b4_subtrain).
+# See reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json.
 experiment_name: "exp05_mind_content"
 seed: 42
 
@@ -16,11 +19,11 @@ model:
   cold_user_strategy: "zero"
   recommendation_batch_size: 8192
   feature_weights:
-    title: 0.70
-    abstract: 0.00
-    category: 0.15
-    subcategory: 0.15
-    title_entity: 0.00
+    title: 0.55
+    abstract: 0.30
+    category: 0.00
+    subcategory: 0.10
+    title_entity: 0.05
 
 evaluation:
   top_k_list: [5, 10, 20]

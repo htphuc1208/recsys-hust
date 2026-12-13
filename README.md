@@ -1,62 +1,105 @@
-# RecSys HUST — `CoG-News + CA-Gate + UA-P3` (IT 4613)
+# RecSys HUST — `PLM-MINER + UA-P3 + FAISS Serving` (IT 4613)
 
-Hệ thống gợi ý tin tức đa tầng, nhận thức bài lạnh và tái xếp hạng có trách nhiệm trên bộ dữ liệu quy mô lớn **Microsoft MIND Large** (`130,379` bài báo · `2.23M` Train · `376K` Dev · `2.37M` Test impressions).
+Hệ thống gợi ý tin tức **end-to-end**, nhận thức bài lạnh (*cold-start*), tái xếp hạng có trách nhiệm và phục vụ trực tuyến gọn nhẹ trên bộ dữ liệu **Microsoft MIND Large** (`130,379` bài báo · `2.23M` Train · `376K` Dev · `2.37M` Test impressions).
 
-> **Tài liệu chính thức duy nhất** (hợp nhất từ `README.md` cũ và `README_THREE_TASKS.md`).
-> - Tổng quan kiến trúc & tài liệu tham khảo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-> - Nhật ký thực nghiệm & số liệu chi tiết: [reports/cog_news_progress.md](reports/cog_news_progress.md)
-> - Báo cáo đồ án cuối kỳ (LaTeX & PDF): `reports/IT4613_BaoCao_RecSys_HUST.pdf` (mã nguồn LaTeX/Overleaf XeLaTeX: `reports/latex/main.tex` & `reports/latex/references.bib`)
-> - Slide thuyết trình bảo vệ (15 phút): `reports/IT4613_Presentation_RecSys_HUST.pptx`
+> - **Tài liệu kiến trúc chi tiết & tham khảo:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+> - **Báo cáo đồ án IT4613:** [PDF](reports/IT4613_BaoCao_RecSys_HUST.pdf) · [LaTeX](reports/latex/DoAn.tex)
+> - **Kho lưu trữ phiên bản trước (v1 — `CoG-News + CA-Gate`):** [archive/v1_cog_news_cagate/README_ARCHIVE.md](archive/v1_cog_news_cagate/README_ARCHIVE.md)
 
 ---
 
-## 1. Kết quả nổi bật (Full Dev 376,471 impressions & Full Test 2.37M)
+## 1. Tổng quan kiến trúc hiện hành
 
-Mọi cấu hình đều được **chọn trên Temporal Val (14/11)**; kết quả dưới đây đo sạch trên **Full Dev (15/11)** bằng kiểm định **User-Clustered Paired Bootstrap** (1,000 lần, 95% CI):
+Kiến trúc trên nhánh `main` được tinh gọn thành một pipeline duy nhất, rõ ràng từ dữ liệu tới phục vụ trực tuyến:
 
-| Mô hình | NDCG@10 | Recall@10 | MRR@10 | AUC (MIND) | MRR (MIND) | Catalog-Cold NDCG@10 |
-|---|---:|---:|---:|---:|---:|---:|
-| Random (`exp00`) | 0.2872 | 0.5243 | 0.2269 | — | — | — |
-| Popularity (`exp01`) | 0.3079 | 0.5557 | 0.2439 | — | — | — |
-| ID-SASRec (`exp05`, 50K mẫu) | 0.3106 | 0.5555 | 0.2511 | 0.5372 | 0.2364 | 0.2617 |
-| BPR-MF (`exp04`) | 0.3572 | 0.6152 | 0.2947 | — | — | 0.2934 |
-| Content-Based + Pop Fallback (`exp05b`, mốc cũ) | 0.3920 | 0.6346 | 0.3377 | 0.6222 | 0.3057 | 0.4966 |
-| **`CA-Gate + CoG-News` (`exp14t3`, đề xuất chính)** | **0.4073 (+1.54 ✓)** | **0.6606 (+2.60 ✓)** | **0.3515 (+1.38 ✓)** | **0.6469 (+2.47 ✓)** | **0.3148 (+0.91 ✓)** | **0.5513 (+5.48 ✓)** |
-
-* **Full MIND Test Submission:** Đã chạy trọn `2,370,727` impressions (`93,115,001` ứng viên, 86.02% bài mới) bằng `exp14t3`, kiểm định khớp thứ tự gốc `behaviors.tsv` (`submission_ready: true`, `zip_valid: true`, `unknown_candidates: 0`).
-* **Online Serving 5 tầng:** Bundle `v1.0.0-cagate-cognews` tích hợp 3 chỉ mục FAISS (CoG-News `130,379 × 256d`, Content `130,379 × 64d`, BPR `19,089 × 65d`), RRF fusion, CA-Gate ranking, UA-P3 opt-in (`"diversify": true`), Circuit Breaker và Web UI.
+1. **Mô hình chính — `PLM-MINER` v2** ([src/models/plm_miner/](src/models/plm_miner/)):
+   - **News Encoder (`BAAI/bge-base-en-v1.5`):** đọc đa trường `[CAT] category / subcategory [TITLE] title [ABS] abstract` (tối đa `96` token), mở khóa fine-tune 4 lớp Transformer trên cùng (cache chính xác 8 lớp dưới đóng băng), gộp bằng *Additive Attention Pooling* và chiếu về vector `256` chiều; lưu thêm trọng số delta `news_encoder_trainable.pt` (~58 MB) để mã hóa bài mới sau triển khai.
+   - **User Encoder (`MINER` Multi-Interest + Recency + CAUM):** trích xuất `K = 16` sở thích bằng *Poly-Attention* có *Category-Aware Weighting* và *Recency Embedding* (độ mới lịch sử đọc), kết hợp *Candidate Cross-Attention (CAUM)* đối sánh trực tiếp bài ứng viên với lịch sử đọc, *Disagreement Regularization* (`0.4`), *Content Prior Bias* và huấn luyện bằng **strict impression negatives (`npratio = 4`, tắt in-batch negatives)**.
+   - **Huấn luyện GPU và suy luận CPU:** sau khi huấn luyện, bộ mã hóa bài tạo bảng vector `130,379 × 256`. Đánh giá Dev/Test và API dùng bảng vector đã tính sẵn cùng bộ mã hóa sở thích trên CPU (~3.4 ms / 200 ứng viên).
+2. **Tái xếp hạng có trách nhiệm — `UA-P3`** ([src/reranking/user_adaptive.py](src/reranking/user_adaptive.py)):
+   - Tái xếp hạng greedy trên top-K để cân bằng **Relevance**, **Category Diversity**, **Long-Tail Novelty** và **Category Calibration ($C_{\text{KL}}$)**, tự động điều chỉnh cường độ đa dạng theo *entropy chuẩn hóa* lịch sử đọc có làm mịn Bayesian cho lịch sử ngắn (`entropy_shrinkage = 5.0`), đối chiếu trực tiếp với `Static P3`, `MMR` và `Calibrated-only` (Steck 2018).
+3. **Online Serving 2 tầng gọn nhẹ** ([src/indexing/](src/indexing/), [src/serving/](src/serving/)):
+   - **Stage 1 (Retrieval):** **1 chỉ mục FAISS chính xác duy nhất** (`IndexIDMap2(IndexFlatIP)` cho trọn `130,379 × 256d` bài kể cả bài lạnh) truy vấn theo **Top-4 Multi-Interest** kết hợp nguồn **Popular fallback**, trộn bằng **RRF** (`k = 60`).
+   - **Stage 2 (Ranking):** `PLM-MINER` CPU ranker chấm lại **top-200 ứng viên** (loại bỏ nút thắt 800 → 50), gắn dẫn chứng bài lịch sử khớp mạnh nhất (`matched_history_news_id`), bảo vệ bởi timeout + `BoundedSemaphore` circuit breaker và deadline toàn request (`300 ms`).
+   - **Stage 3 (Tùy chọn):** `UA-P3` trực tuyến khi client gửi `"diversify": true`, kèm API FastAPI và Web UI tương tác.
 
 ---
 
-## 2. Cấu trúc thư mục
+## 2. Kết quả Baseline trên Full Dev (`376,471` impressions)
+
+Giao thức hai giai đoạn dùng **Temporal Val (14/11)** để chọn cấu hình trước khi huấn luyện lại trên **Full Train (09–14/11)**. Bảng lấy số liệu đã đo trên **Full Dev (15/11)** từ các tệp `reports/metrics/*_dev.json`.
+
+| Thí nghiệm | Mô hình | Dữ liệu huấn luyện | NDCG@10 | Recall@10 | MRR@10 | Catalog-Cold NDCG@10 |
+|---|---|---|---:|---:|---:|---:|
+| `exp00` | Random | — | 0.2872 | 0.5243 | 0.2269 | — |
+| `exp02` | ItemKNN | Full Train (`3.38M` clicks) | 0.2907 | 0.5269 | 0.2314 | — |
+| `exp03` | Matrix Factorization (BCE) | Full Train *(giới hạn `500K` mẫu)* | 0.2929 | 0.5354 | 0.2337 | — |
+| `exp01` | Popularity | Full Train (`3.38M` clicks) | 0.3079 | 0.5557 | 0.2439 | — |
+| `exp05` | ID-SASRec (50K) | Full Train *(giới hạn `50K` mẫu)* | 0.3106 | 0.5555 | 0.2511 | 0.2617 |
+| `exp05c` | ID-SASRec (Full) | Full Train (`3.38M` clicks — GPU Cloud) | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* |
+| `exp04` | BPR-MF | Full Train (`16.15M` pointwise) | 0.3572 | 0.6152 | 0.2947 | 0.2934 |
+| `exp05` | Content-Based | Full Train (`b4`, trọng số chọn trên Temporal Val) | 0.39365 | 0.63705 | 0.33915 | 0.51241 |
+| `exp05b` | Content + Popularity | Full Train (`b4` + số lượt nhấp) | **0.39417** | **0.63807** | **0.33949** | 0.50952 |
+| `exp06` refit | PLM-MINER v2 (BGE-base + Recency + CAUM) | Full Train, khóa ngân sách từ Temporal Val | Chưa có | — | — | — |
+| `exp07` | PLM-MINER + UA-P3 | Checkpoint refit và cấu hình UA-P3 | Chưa có | — | — | — |
+
+Lần dò trọng số Content-Based ban đầu dùng 5.000 lượt Dev. Số liệu trong bảng đến từ lần chạy sau khi chọn lại trọng số trên Temporal Val với `b4_subtrain` và huấn luyện lại bằng `b4`. Trọng số đang dùng là `title=0.55`, `abstract=0.30`, `category=0`, `subcategory=0.10` và `title_entity=0.05`.
+
+Biến thể kiểm tra CPU `exp06s` dùng `FeatureNewsEncoder` và đạt NDCG@10 `0.36386` trên mẫu Temporal Val tối đa 2.000 lượt hiển thị. [Kết quả kiểm tra CPU](reports/metrics/exp06s_mind_plm_miner_cpu_training.json)
+
+---
+
+## 3. Cấu trúc thư mục
 
 ```text
 recsys-hust/
 ├── configs/
-│   ├── benchmark/serving.yaml        # Cấu hình HTTP load benchmark
-│   ├── experiment/                   # YAML thí nghiệm (exp00..exp14, temporal/)
-│   └── serving/mind_production.yaml  # Cấu hình Online Serving 5 tầng (FAISS + CA-Gate + UA-P3)
-├── docs/ARCHITECTURE.md              # Kiến trúc chi tiết & 25 tài liệu tham khảo
-├── notebooks/                        # Notebook huấn luyện GPU Kaggle/Colab
-├── scripts/                          # Đóng gói ZIP, phân tích CA-Gate, kiểm thử Demo, tạo báo cáo/slide
+│   ├── benchmark/serving.yaml                 # Cấu hình HTTP load benchmark
+│   ├── experiment/
+│   │   ├── exp00_mind_random.yaml             # Baseline Random
+│   │   ├── exp01_mind_popularity.yaml         # Baseline Popularity
+│   │   ├── exp02_mind_itemknn.yaml            # Baseline ItemKNN
+│   │   ├── exp03_mind_mf.yaml                 # Baseline Matrix Factorization
+│   │   ├── exp04_mind_bpr.yaml                # Baseline BPR-MF
+│   │   ├── exp05_mind_content.yaml            # Baseline Content-Based (Full Train refit, Val-tuned weights)
+│   │   ├── exp05_mind_content_val_tuning.yaml # Stage 1 Content-Based weight sweep trên Temporal Val (b4_subtrain)
+│   │   ├── exp05b_mind_content_pop.yaml       # Content-Based + Popularity fallback cho empty history
+│   │   ├── exp05_mind_sasrec.yaml             # Baseline ID-SASRec (50K mẫu)
+│   │   ├── exp05c_mind_sasrec_full.yaml       # ID-SASRec streaming toàn bộ click (Full Train)
+│   │   ├── exp06s_mind_plm_miner_cpu.yaml     # PLM-MINER CPU smoke test (FeatureNewsEncoder + b4_subtrain)
+│   │   ├── exp06_mind_plm_miner.yaml          # PLM-MINER v2 GPU Stage 1 (Sub-Train → chọn budget trên Temporal Val)
+│   │   ├── exp06_mind_plm_miner_refit.yaml    # PLM-MINER v2 GPU Stage 2 (Refit Full Train khóa budget — Option B)
+│   │   ├── exp06a..d_*.yaml                   # SOTA baselines & ablations (MeanPool, NRMS, MINER gốc, RoBERTa v2)
+│   │   └── exp07_mind_plm_miner_uap3.yaml     # Tái xếp hạng UA-P3 trên PLM-MINER (Refit)
+│   └── serving/mind_production.yaml           # Cấu hình Online Serving (1 FAISS index + Popular + UA-P3)
+├── docs/
+│   └── ARCHITECTURE.md                        # Thiết kế kỹ thuật chi tiết & tài liệu tham khảo
+├── scripts/
+│   ├── gpu/pack_for_gpu.py                    # Đóng gói dữ liệu xử lý và mã nguồn để chạy trên GPU
+│   ├── gpu/run_cloud_gpu.sh                   # Script train GPU + Full Dev eval một lệnh
+│   ├── run_plm_miner_analyses.py              # Chạy trọn bộ phân tích sau train & build serving bundle
+│   ├── verify_demo.py                         # Xác minh tự động 4 kịch bản demo API trực tuyến
+│   ├── extract_thesis_eda.py                  # Trích xuất thống kê EDA mở rộng cho MIND Large
+│   └── package_source.py                      # Đóng gói ZIP mã nguồn sạch (không gồm data/checkpoint)
 ├── src/
-│   ├── ingest/                       # Đọc MIND Large TSV -> chunked Parquet
-│   ├── features/                     # prepare_mind, news_content, entity_coverage, temporal_split
+│   ├── ingest/                                # Đọc MIND Large TSV → chunked Parquet
+│   ├── features/                              # prepare_mind, temporal_split, news_content, entity_coverage
 │   ├── models/
-│   │   ├── baselines/                # Random, Popularity, ItemKNN
-│   │   ├── matrix_factorization/     # Pointwise BCE MF
-│   │   ├── bpr/                      # BPR-MF
-│   │   ├── content_based/            # TF-IDF + Category + Entity + Pop fallback
-│   │   ├── sequential/               # Streaming ID-SASRec (observed_item_mask)
-│   │   ├── cog_news/                 # DeBERTa-v3 + SpeedyFeed + 2-Layer RGAT + MI-CASRec + PP-Rec
-│   │   └── hybrid/                   # CA-Gate (Cold-Aware Reliability Gating) & masked fusion
-│   ├── reranking/                    # Static P3 & UA-P3 (User-Adaptive + Calibration C_KL)
-│   ├── evaluation/                   # Ranking/Beyond-Accuracy metrics, Bootstrap CI, compare_models
-│   ├── analysis/                     # MIND EDA & Error Analysis + Case Studies
-│   ├── indexing/                     # FAISS index, Multi-Source RRF, build_bundle, evaluate_retrieval
-│   ├── serving/                      # FastAPI service, Circuit Breaker, UA-P3 online, Web UI
-│   └── submission/                   # Streaming MIND Test prediction.zip + validation + --resume
-├── tests/                            # Unit & integration test suite
+│   │   ├── baselines/                         # Random, Popularity, ItemKNN
+│   │   ├── matrix_factorization/              # Pointwise BCE MF
+│   │   ├── bpr/                               # Streaming BPR-MF
+│   │   ├── content_based/                     # TF-IDF + Category + Subcategory + Weight Sweep
+│   │   ├── sequential/                        # Streaming ID-SASRec
+│   │   └── plm_miner/                         # RoBERTa-base NewsEncoder + MINER UserEncoder + Trainer
+│   ├── reranking/                             # Static P3 & UA-P3 (User-Adaptive + Calibration C_KL)
+│   ├── evaluation/                            # Metrics (NDCG/AUC/MRR/Cov/Gini), 10 slices, Bootstrap CI
+│   ├── analysis/                              # MIND EDA & Error Analysis + Case Studies
+│   ├── indexing/                              # FAISS IndexIDMap2(IndexFlatIP), RRF, build_bundle, eval retrieval
+│   ├── serving/                               # FastAPI, Circuit Breaker, UA-P3 online, Web UI & Benchmark
+│   └── submission/                            # Streaming MIND Test prediction.zip + validation + --resume
+├── tests/                                     # Unit & integration test suite
+├── reports/latex/                             # Mã nguồn báo cáo IT4613
+├── archive/v1_cog_news_cagate/                # Lưu trữ toàn bộ phiên bản v1 (CoG-News + CA-Gate)
 ├── Dockerfile & docker-compose.yml
 ├── Makefile
 └── pyproject.toml
@@ -64,7 +107,7 @@ recsys-hust/
 
 ---
 
-## 3. Cài đặt môi trường (Linux/macOS & Windows PowerShell)
+## 4. Cài đặt môi trường
 
 Yêu cầu **Python ≥ 3.10**.
 
@@ -86,13 +129,13 @@ python -m venv .venv
 python -m pip install -e ".[dev,serving]"
 ```
 
-*(Để huấn luyện `CoG-News` trên GPU Kaggle/Colab, cài thêm `transformers` và `sentencepiece`.)*
+Để huấn luyện các cấu hình dùng BGE-base hoặc RoBERTa-base trên GPU, cài thêm `transformers`, `sentencepiece` và `accelerate`.
 
 ---
 
-## 4. Chuẩn bị dữ liệu MIND Large & Giao thức chống rò rỉ
+## 5. Chuẩn bị dữ liệu MIND Large & Giao thức chống rò rỉ
 
-Dataset và checkpoint không được lưu trong Git. Tải `MINDlarge_train.zip`, `MINDlarge_dev.zip`, `MINDlarge_test.zip` từ Microsoft MIND và giải nén vào:
+Tải `MINDlarge_train.zip`, `MINDlarge_dev.zip` và `MINDlarge_test.zip` từ [Microsoft MIND](https://msnews.github.io/) rồi giải nén vào `data/raw/mind_large/`.
 
 ```text
 data/raw/mind_large/
@@ -101,107 +144,145 @@ data/raw/mind_large/
 └── MINDlarge_test/{behaviors.tsv, news.tsv}
 ```
 
-**Bước 1 — Chuyển đổi TSV → Parquet, tạo Feature Store & Temporal Split (0% rò rỉ):**
+Chạy các bước chuyển TSV sang Parquet, tách Sub-Train (09–13/11) và Temporal Val (14/11), rồi tạo kho đặc trưng cho hai phạm vi huấn luyện.
 
 ```bash
-# Chạy giống nhau trên Linux/macOS và Windows PowerShell
 python -m src.ingest.mind --split all
 python -m src.features.prepare_mind --split all
-python -m src.features.temporal_split             # Sub-Train (09-13/11) / Temporal Val (14/11)
-python -m src.features.news_content               # Feature store TF-IDF + Category + Entity
-python -m src.features.entity_coverage            # Thống kê độ phủ Wikidata entities
-python -m src.models.cog_news.data                # item_first_seen.npy (nhân quả, không nhãn)
+python -m src.features.temporal_split             # 1.80M Sub-Train / 431K Temporal Val
+python -m src.features.news_content               # b4 cho baseline huấn luyện trên Full Train
+python -m src.features.news_content \
+  --output-dir data/processed/mind_large/features/b4_subtrain \
+  --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
+python -m src.features.entity_coverage            # (Tùy chọn) Thống kê độ phủ Wikidata entities
+python -m src.analysis.mind_eda --split all       # (Tùy chọn) EDA toàn bộ 3 tập Train/Dev/Test
 ```
-
-*(Tùy chọn tối ưu tải feature: `python -m src.features.feature_store_tools convert ...` và `benchmark ...`; khám phá dữ liệu: `python -m src.analysis.mind_eda --split all`.)*
 
 ---
 
-## 5. Huấn luyện, Đánh giá, Phân tích & Xuất file nộp MIND Test
+## 6. Huấn luyện, Đánh giá, Phân tích & Xuất file nộp MIND Test
 
-### 5.1. Huấn luyện các nhánh nền, CoG-News & CA-Gate
+### 6.1. Huấn luyện các Baseline (tùy chọn để tái lập bảng so sánh)
 ```bash
-# 1. Các nhánh nền trên Sub-Train (09–13/11)
-python -m src.train --config configs/experiment/temporal/exp04t_mind_bpr_subtrain.yaml
-python -m src.train --config configs/experiment/temporal/exp05t_mind_content_subtrain.yaml
+make train-baselines                              # Popularity, ItemKNN, MF, BPR
+python -m src.train --config configs/experiment/exp05_mind_content.yaml
 python -m src.train --config configs/experiment/exp05b_mind_content_pop.yaml
-
-# 2. CoG-News (CPU pipeline check, sau đó chạy GPU trên Kaggle T4)
-python -m src.models.cog_news.train --config configs/experiment/exp13s_mind_cog_news_cpu.yaml
-python -m src.models.cog_news.train --config configs/experiment/exp13_mind_cog_news.yaml
-# Hoặc đẩy trực tiếp lên Kaggle GPU (cần KAGGLE_API_TOKEN trong .env):
-python scripts/kaggle/push_cognews.py --mode full --download
-
-# 3. Huấn luyện CA-Gate (5 nhánh) trên Temporal Val (14/11)
-python -m src.train --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml
+python -m src.train --config configs/experiment/exp05_mind_sasrec.yaml
 ```
 
-### 5.2. Đánh giá đa lát cắt, Paired Bootstrap, UA-P3 & Error Analysis
+Đánh giá bản đã huấn luyện với `python -m src.evaluate --config <đường-dẫn-YAML>`. Ví dụ `python -m src.evaluate --config configs/experiment/exp05b_mind_content_pop.yaml` ghi kết quả Full Dev của Content + Popularity.
+
+### 6.2. Huấn luyện mô hình chính `PLM-MINER`
+
+**Kiểm thử nhanh pipeline cục bộ trên CPU (không cần GPU):**
 ```bash
-# So sánh ghép cặp có kiểm định thống kê trên Full Dev (376,471 impressions)
-python -m src.evaluation.compare_models \
-  --model content_pop_exp05b=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl \
-  --model cagate_cognews_exp14t3=artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl \
-  --reference content_pop_exp05b \
-  --output reports/metrics/compare_fulldev_cagate_cognews_vs_content.json
-
-# Đánh giá Full Dev đầy đủ 10 lát cắt + Beyond-Accuracy (Coverage/Gini)
-python -m src.evaluate --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml
-
-# Phân tích tổng hợp (Error Analysis + Trọng số CA-Gate theo lát cắt + UA-P3 Pareto trên CA-Gate)
-python scripts/run_exp14t3_analyses.py --sample-size 20000
-
-# Tổng hợp báo cáo đa model, xuất bảng/biểu đồ & biên dịch báo cáo LaTeX (Tectonic / XeLaTeX)
-python -m src.evaluation.final_report --profile all
-python scripts/generate_final_report_assets.py
-python scripts/build_latex_report.py
+python -m src.models.plm_miner.train --config configs/experiment/exp06s_mind_plm_miner_cpu.yaml
 ```
 
-### 5.3. Xuất & kiểm định Full MIND Test (`prediction.zip`)
+Checkpoint `artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl` dùng cho demo ở mục 7. Biến thể này có vector 128 chiều, tám vector sở thích và sử dụng kho đặc trưng `b4_subtrain` từ mục 5.
+
+**Huấn luyện đầy đủ trên Cloud GPU — Phương án B (RunPod / Vast.ai — H100 / A100 / RTX 4090):**
 ```bash
-# Chạy streaming 2,370,727 impressions (hỗ trợ --resume nếu bị ngắt điện/tắt máy)
+# 1. Trên máy local: đóng gói Parquet Sub-Train, Temporal Val và Full Train
+python scripts/gpu/pack_for_gpu.py --output dist/mind_gpu_bundle.tar
+
+# 2. Tải lên máy GPU, giải nén và chạy một lệnh duy nhất (nên chạy trong tmux)
+#    Tự động: nhận diện VRAM -> smoke 20 bước -> Stage 1 Sub-Train + Temporal Val (overall & catalog-cold)
+#    -> Stage 2 Refit Full Train khóa budget (không nhìn Dev) -> Full Dev eval 376K
+#    -> ID-SASRec Full (exp05c) -> đóng gói kết quả.
+bash scripts/gpu/run_cloud_gpu.sh
+```
+
+Hoặc chạy trực tiếp từng giai đoạn trên máy có GPU cục bộ:
+```bash
+# Giai đoạn 1: Sub-Train (09–13/11) -> chọn best_opt_step trên Temporal Val (14/11)
+python -m src.models.plm_miner.train --config configs/experiment/exp06_mind_plm_miner.yaml
+
+# Giai đoạn 2: chạy lại từ cấu hình đã khóa, quy đổi ngân sách theo số lượt nhấp
+REFIT_STEPS=$(python -c 'import json; from pathlib import Path; s = json.loads(Path("reports/metrics/exp06_mind_plm_miner_training.json").read_text()); print(max(1, round(s["best_opt_step"] * 3383656 / 2712612)))')
+python -m src.models.plm_miner.train --config configs/experiment/exp06_mind_plm_miner_refit.yaml --no-val --max-total-steps "$REFIT_STEPS"
+```
+
+### 6.3. Đánh giá Full Dev, UA-P3 & Phân tích sau huấn luyện
+```bash
+# Đánh giá Full Dev (376,471 impressions, 10 lát cắt khớp 100% mask Full Train + Bootstrap 95% CI)
+python -m src.evaluate --config configs/experiment/exp06_mind_plm_miner_refit.yaml
+python -m src.evaluate --config configs/experiment/exp07_mind_plm_miner_uap3.yaml
+
+# Chạy trọn gói 5 bước: Paired Bootstrap vs Content+Pop, Error Analysis, UA-P3 Val Selection -> Dev Report,
+# Build Serving Bundle (130,379 bài) & Đánh giá Retrieval lọc theo timestamp (0 bài Test tương lai)
+python scripts/run_plm_miner_analyses.py --sample-size 20000
+# (Thêm --full-dev-compare để so sánh ghép cặp trên toàn bộ 376,471 impressions)
+```
+
+### 6.4. Xuất & kiểm định Full MIND Test (`prediction.zip`)
+```bash
+# Chạy streaming 2,370,727 impressions từ checkpoint Refit Full Train (hỗ trợ --resume nếu bị gián đoạn)
 python -m src.submission \
-  --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml \
+  --config configs/experiment/exp06_mind_plm_miner_refit.yaml \
   --split test --require-raw --resume
 
-# Chỉ kiểm định lại file đã xuất
+# Kiểm định độc lập file đã xuất
 python -m src.submission \
-  --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml \
+  --config configs/experiment/exp06_mind_plm_miner_refit.yaml \
   --split test --require-raw --validate-only
 ```
 
 ---
 
-## 6. Phục vụ trực tuyến (Online Serving), Web UI, Benchmark & Demo
+## 7. Phục vụ trực tuyến (Online Serving), Web UI & Benchmark
 
-### 6.1. Đóng gói Serving Bundle (`CA-Gate + CoG-News + FAISS 130K + UA-P3`)
+### 7.1. Dựng bundle phục vụ
+
+Để trình diễn từ checkpoint CPU trong mục 6.2 trên Linux/macOS, dựng bundle riêng và trỏ Uvicorn đến thư mục đó.
+
 ```bash
-# Linux/macOS (Make)
-make build-serving-bundle MODEL_VERSION=v1.0.0-cagate-cognews
+make build-serving-bundle \
+  SERVING_CHECKPOINT=artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl \
+  SERVING_BUNDLE=artifacts/serving/it4613-cpu MODEL_VERSION=it4613-cpu-smoke
 
-# Hoặc lệnh Python trực tiếp (chạy được trên cả Windows PowerShell)
+MODEL_BUNDLE_DIR=artifacts/serving/it4613-cpu \
+  python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
+```
+
+Với checkpoint refit từ giai đoạn GPU, `make build-serving-bundle` dựng gói mặc định ở `artifacts/serving/current`. Có thể dùng lệnh Python tương đương bên dưới trên Linux/macOS. Trên PowerShell, nhập cùng lệnh trên một dòng hoặc thay các dấu `\` cuối dòng bằng dấu backtick.
+
+```bash
 python -m src.indexing.build_bundle \
-  --checkpoint artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl \
+  --checkpoint artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl \
   --users-mapping data/processed/mind_large/mappings/users \
   --items-mapping data/processed/mind_large/mappings/items \
   --output-dir artifacts/serving/current \
-  --model-version v1.0.0-cagate-cognews \
+  --model-version v2.1.0-plm-miner-refit \
   --news-paths data/processed/mind_large/train/news data/processed/mind_large/dev/news data/processed/mind_large/test/news \
   --train-interactions data/processed/mind_large/train/positive_interactions \
   --overwrite
 ```
 
-### 6.2. Chạy API, Giao diện Web & Kiểm thử Demo
+### 7.2. Chạy API, Giao diện Web & Kiểm thử Demo
+
+Với bundle refit mặc định, khởi động dịch vụ từ gốc repo bằng lệnh sau. Với bundle CPU, dùng lệnh có `MODEL_BUNDLE_DIR` ở mục 7.1.
+
 ```bash
-# Khởi chạy server
 python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
-# Mở trình duyệt: http://127.0.0.1:8000/ (Web UI) | http://127.0.0.1:8000/docs (Swagger)
+```
 
-# (Terminal 2) Xác minh tự động 4 kịch bản Demo bảo vệ
+Mở [Web UI](http://127.0.0.1:8000/) để chọn hồ sơ mẫu, đổi lịch sử đọc hoặc bật UA-P3. [Swagger](http://127.0.0.1:8000/docs) hiển thị lược đồ API. Trong terminal thứ hai, thử yêu cầu dành cho người dùng mới và chạy trình kiểm chứng bốn kịch bản.
+
+```bash
+curl -fsS http://127.0.0.1:8000/ready
+curl -fsS http://127.0.0.1:8000/recommend \
+  -H 'Content-Type: application/json' \
+  -d '{"history_news_ids":[],"top_k":3,"diversify":false}'
 python scripts/verify_demo.py --base-url http://127.0.0.1:8000
+```
 
-# Đánh giá truy hồi FAISS 130K & Benchmark tải HTTP (C=1, 5, 10, 20)
-python -m src.indexing.evaluate_retrieval --config configs/serving/mind_production.yaml --sample-size 2000
+`/ready` trả trạng thái và `model_version`. `/recommend` trả thứ tự gợi ý, mã lý do và trạng thái dự phòng. Với lịch sử rỗng và không có `user_id`, API trả `fallback_reason` là `COLD_USER`. [Kết quả demo CPU](reports/benchmarks/it4613_cpu_demo.json)
+
+Để đánh giá truy hồi và tải HTTP với bundle refit mặc định, dùng các lệnh sau.
+
+```bash
+python -m src.indexing.evaluate_retrieval --config configs/serving/mind_production.yaml --catalog-filter timestamp --sample-size 2000
 python -m src.serving.benchmark_payloads
 python -m src.serving.benchmark --config configs/benchmark/serving.yaml --server-pid <SERVER_PID>
 ```
@@ -213,37 +294,55 @@ docker compose up --build
 
 ---
 
-## 7. Kiểm thử tự động & Đóng gói mã nguồn nộp bài
+## 8. Kiểm thử tự động & Đóng gói mã nguồn
 
 ```bash
-# Kiểm tra chất lượng mã & chạy toàn bộ unit + integration tests
+# Lint & chạy toàn bộ unit + integration tests
 ruff check src tests scripts
 MPLBACKEND=Agg pytest tests -q
-
-# Đóng gói ZIP mã nguồn sạch (loại bỏ dataset, checkpoint .pkl/.faiss/.parquet, .venv)
-python scripts/package_source.py --output dist/recsys-hust-source.zip
 ```
 
 *(Windows PowerShell: đặt `$env:MPLBACKEND = "Agg"` trước khi chạy `python -m pytest tests -q`.)*
 
+Biên dịch báo cáo từ thư mục `reports/latex` bằng `latexmk -pdf DoAn.tex`, với TeX Live có VnTeX, TikZ, Biber và `biblatex-ieee`. Khi đưa lên Overleaf, tải cả thư mục `reports/latex`, chọn `DoAn.tex` làm tài liệu chính và dùng pdfLaTeX.
+
+Đóng ZIP từ gốc bản Git đang chỉnh sửa bằng Bash. Tùy chọn `--include` thêm các tệp được chọn, kể cả khi chưa được Git theo dõi.
+
+```bash
+extra=()
+for path in reports/latex/*.tex reports/latex/*.bib reports/latex/Chuong/*.tex \
+  reports/latex/Hinhve/* reports/IT4613_BaoCao_RecSys_HUST.pdf \
+  reports/benchmarks/it4613_cpu_*.json reports/tables/it4613_eda_report.json \
+  reports/metrics/exp05b_mind_content_pop_dev.json \
+  reports/metrics/exp06s_mind_plm_miner_cpu_training.json \
+  reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json \
+  configs/experiment/exp05_mind_content_val_tuning.yaml \
+  configs/experiment/exp06[a-d]_*.yaml \
+  configs/experiment/exp06_mind_plm_miner_refit.yaml; do
+  extra+=(--include "$path")
+done
+python scripts/package_source.py --output dist/recsys-hust-source.zip "${extra[@]}"
+```
+
 ---
 
-## 8. Bảng kê khai các gói phần mềm & tài nguyên sử dụng
+## 9. Bảng công nghệ & tài nguyên sử dụng
 
 | Nhóm | Gói / Tài nguyên | Mục đích sử dụng |
 |---|---|---|
-| **Học sâu & NLP** | `torch ≥ 2.1`, `transformers` (`microsoft/deberta-v3-base`) | Cài đặt BPR, SASRec, CoG-News (PLM + RGAT + MI-CASRec + PP-Rec) và CA-Gate |
-| **Truy hồi Vector** | `faiss-cpu ≥ 1.7.4` | Chỉ mục ANN chính xác (`IndexIDMap2(IndexFlatIP)`) cho 130K bài báo |
-| **Xử lý dữ liệu & ML** | `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` | Nạp Parquet, TF-IDF thưa CSR, TruncatedSVD, thống kê Bootstrap |
-| **Serving & UI** | `fastapi`, `uvicorn`, `pydantic v2`, `httpx`, `psutil`, `pyyaml`, `threadpoolctl`, `Docker` | API 5 tầng, Circuit Breaker, Web UI, benchmark tải & đo tài nguyên |
-| **Trực quan & Báo cáo** | `matplotlib`, `LaTeX` (`XeLaTeX` / `Tectonic`, `BibTeX`, `TikZ`), `python-pptx` | Vẽ biểu đồ phân tích, biên soạn Báo cáo LaTeX/PDF (Overleaf-ready) & Slide PPTX |
-| **Kiểm thử & Linting** | `pytest`, `pytest-cov`, `ruff` | Unit/Integration tests và chuẩn hóa phong cách mã |
-| **Dữ liệu** | Microsoft MIND Large (ACL 2020) & Wikidata `entity_embedding.vec` | Tập dữ liệu tin tức & vector thực thể chuẩn nghiên cứu |
+| **Học sâu & NLP** | `torch ≥ 2.1`, `transformers` (`BAAI/bge-base-en-v1.5`, `roberta-base`), `sentencepiece` | Cài đặt `PLM-MINER` v2, SOTA baselines (`NRMS`, `MINER`), `BPR`, `MF`, `ID-SASRec` |
+| **Truy hồi Vector** | `faiss-cpu ≥ 1.7.4` | Chỉ mục chính xác `IndexIDMap2(IndexFlatIP)` cho `130,379 × 256d` bài báo |
+| **Xử lý dữ liệu & ML** | `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` | Nạp Parquet, TF-IDF thưa CSR, TruncatedSVD, kiểm định Paired Bootstrap |
+| **Serving & UI** | `fastapi`, `uvicorn`, `pydantic v2`, `httpx`, `psutil`, `pyyaml`, `threadpoolctl`, `Docker` | API 2 tầng, Circuit Breaker, `UA-P3` trực tuyến, Web UI, benchmark tải |
+| **Kiểm thử & Linting** | `pytest`, `pytest-cov`, `ruff`, `mypy` | Unit/Integration tests và chuẩn hóa chất lượng mã |
+| **Dữ liệu** | Microsoft MIND Large (ACL 2020) | Bộ dữ liệu gợi ý tin tức chuẩn nghiên cứu |
 
 ---
 
-## 9. Nhóm thực hiện (IT 4613 — HUST)
+## 10. Nhóm thực hiện (IT 4613 — HUST)
 
-* **Hoàng Tấn Phúc** — PLM News Encoder (`DeBERTa-v3`), `MI-CASRec`, huấn luyện GPU Kaggle & tối ưu suy luận.
-* **Nguyễn Quang Kiên** — Đồ thị dị thể `RGAT`, `CA-Gate` Meta-Ranker, Serving Bundle 5 tầng, Benchmark & Demo.
-* **Nguyễn Trung Hiếu** — Giao thức Temporal Split, `UA-P3`, Evaluation Rigor & Bootstrap CI, Error Analysis, Data Minimization & Full Test Submission.
+Nhóm 9, lớp 172918, giảng viên hướng dẫn PTS.TS Nguyễn Thị Kim Anh.
+
+- **Hoàng Tấn Phúc**, 20235189
+- **Nguyễn Quang Kiên**, 20235128
+- **Nguyễn Trung Hiếu**, 20235079

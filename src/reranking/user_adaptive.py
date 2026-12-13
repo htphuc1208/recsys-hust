@@ -83,6 +83,7 @@ class UserAdaptiveReranker:
         calibration_weight: float = 0.10,
         calibration_alpha: float = 0.01,
         default_entropy: float = 0.5,
+        entropy_shrinkage: float = 0.0,
         top_k: int = 20,
         adaptive: bool = True,
     ) -> None:
@@ -93,6 +94,8 @@ class UserAdaptiveReranker:
             raise ValueError("calibration_weight phải thuộc [0, 1).")
         if not 0.0 < calibration_alpha < 1.0:
             raise ValueError("calibration_alpha phải thuộc (0, 1).")
+        if float(entropy_shrinkage) < 0.0:
+            raise ValueError("entropy_shrinkage phải >= 0.")
         self.categories = [str(category or "") for category in categories]
         self.vocabulary = {
             name: index for index, name in enumerate(sorted({c for c in self.categories if c}))
@@ -104,6 +107,7 @@ class UserAdaptiveReranker:
         self.calibration_weight = float(calibration_weight)
         self.calibration_alpha = float(calibration_alpha)
         self.default_entropy = float(default_entropy)
+        self.entropy_shrinkage = float(entropy_shrinkage)
         self.top_k = top_k
         self.adaptive = adaptive
         maximum = int(counts.max()) if counts.size else 0
@@ -117,9 +121,20 @@ class UserAdaptiveReranker:
     def user_profile(self, history_item_idxs: list[int] | tuple[int, ...] | None) -> np.ndarray:
         return category_distribution(self.categories, history_item_idxs or [], self.vocabulary)
 
-    def user_weights(self, profile: np.ndarray) -> UserAdaptiveWeights:
+    def user_weights(
+        self, profile: np.ndarray, history_length: int | None = None
+    ) -> UserAdaptiveWeights:
         has_profile = bool(profile.sum() > 0)
-        entropy = normalized_entropy(profile) if has_profile else self.default_entropy
+        if has_profile:
+            raw_entropy = normalized_entropy(profile)
+            if self.entropy_shrinkage > 0.0 and history_length is not None:
+                n = max(0, int(history_length))
+                m = self.entropy_shrinkage
+                entropy = (n * raw_entropy + m * self.default_entropy) / (n + m)
+            else:
+                entropy = raw_entropy
+        else:
+            entropy = self.default_entropy
         beta0, gamma0 = self.base_weights.diversity, self.base_weights.long_tail
         if self.adaptive:
             diversity = beta0 * 2.0 * entropy
@@ -165,7 +180,12 @@ class UserAdaptiveReranker:
 
         baseline = np.argsort(-scores, kind="stable")
         profile = self.user_profile(history_item_idxs)
-        weights = self.user_weights(profile)
+        valid_history_count = sum(
+            1
+            for item in (history_item_idxs or ())
+            if 0 <= int(item) < len(self.categories) and self.item_category_index[int(item)] >= 0
+        )
+        weights = self.user_weights(profile, history_length=valid_history_count)
 
         spread = scores.max() - scores.min()
         relevance = (scores - scores.min()) / spread if spread > 0 else np.ones(items.size)

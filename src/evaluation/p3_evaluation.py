@@ -265,7 +265,10 @@ def evaluate_p3_impressions(
     total_evaluated = 0
     start_time = time.perf_counter()
 
-    for batch in dataset.to_batches(columns=required_cols):
+    read_cols = required_cols + (
+        ["is_known_user"] if "is_known_user" in dataset.schema.names else []
+    )
+    for batch in dataset.to_batches(columns=read_cols):
         rows = batch.to_pydict()
         row_count = len(rows["impression_id"])
 
@@ -276,6 +279,10 @@ def evaluate_p3_impressions(
 
             candidates = [int(item) for item in rows["candidate_item_idxs"][row_index]]
             user_idx = int(rows["user_idx"][row_index])
+            known_user_col = rows.get("is_known_user")
+            is_known_user = (
+                bool(known_user_col[row_index]) if known_user_col is not None else (user_idx >= 0)
+            )
             history = rows["history_item_idxs"][row_index] or []
             seen_mask = rows["candidate_seen_in_train_mask"][row_index]
 
@@ -296,7 +303,7 @@ def evaluate_p3_impressions(
             active_base_slices = ["overall"]
             has_cold_candidate = False in seen_mask
             active_base_slices.append("cold_item" if has_cold_candidate else "warm_item")
-            is_cold_user = len(history) <= 5 or user_idx == -1
+            is_cold_user = len(history) <= 5 or user_idx == -1 or (not is_known_user)
             active_base_slices.append("cold_user" if is_cold_user else "warm_user")
 
             bootstrap_user = user_idx if user_idx >= 0 else -(total_evaluated + 1)

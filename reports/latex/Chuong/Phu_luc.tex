@@ -1,0 +1,102 @@
+\chapter{Nguồn sử dụng và tái lập}
+\label{app:reproducibility}
+
+\section{Tài nguyên kế thừa và phần hiện thực của nhóm}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tài nguyên có sẵn và cách sử dụng trong đồ án.}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{37mm}Y@{}}
+\toprule
+Tài nguyên & Nội dung sử dụng \\
+\midrule
+MIND Large~\cite{wu2020mind} & Văn bản, nhật ký lượt hiển thị, nhãn nhấp Train/Dev và vector thực thể được cung cấp cùng dữ liệu. \\
+BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý chấm điểm theo lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm hiện thực phần ghép trường văn bản, huấn luyện, xuất bảng vector và phục vụ. \\
+BPR, SASRec, RRF và hiệu chuẩn & Phương pháp đối chứng, hợp nhất danh sách truy hồi và tiêu chí hiệu chuẩn~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm áp dụng các thành phần trong giao thức MIND và UA-P3. \\
+PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện mạng, mã hóa văn bản, ma trận thưa, rút gọn đặc trưng và xử lý Parquet. \\
+FAISS, FastAPI, Uvicorn, Pydantic & Chỉ mục tương đồng vector, máy chủ HTTP và lược đồ yêu cầu/phản hồi. \\
+Mẫu LaTeX SoICT & Mẫu tiếng Việt định hướng ứng dụng, dùng cho bố cục bìa, định dạng chương và trích dẫn IEEE. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm hiện thực pipeline MIND theo thời gian, các mô hình gợi ý, tái xếp hạng, API/Web UI và kịch bản kiểm chứng. \path{pyproject.toml} khai báo các thư viện, còn \path{README.md} hướng dẫn cài và tái lập. Mẫu LaTeX gốc do SoICT công bố trên \href{https://www.overleaf.com/read/vwyvykhjhzmx}{Overleaf}.
+
+\section{Phân công trong nhóm}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Phân công theo ghi chú công việc của nhóm trong \texttt{note.pdf}.}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Thành viên & Phạm vi phụ trách \\
+\midrule
+Hoàng Tấn Phúc & Nghiên cứu thuật toán và mô hình hóa. \\
+Nguyễn Quang Kiên & Truy hồi ứng viên, serving và tích hợp hệ thống. \\
+Nguyễn Trung Hiếu & Kỹ thuật dữ liệu, đánh giá và phân tích. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tệp đối chiếu số liệu}
+
+{\small\begin{itemize}
+\item Dữ liệu và ranh giới thời gian được ghi trong \path{reports/mind_eda/summary.json} và \path{reports/temporal_split_manifest.json}.
+\item Thống kê danh mục và lượt nhấp nằm trong \path{reports/tables/thesis_eda_extended.json}. Số đếm của Hình~\ref{fig:eda} nằm trong \path{reports/tables/it4613_eda_report.json}.
+\item Các điểm đối chứng Full Dev nằm trong tám tệp \path{exp*_dev.json} tại \path{reports/metrics/}. Tệp \path{exp05_mind_sasrec_dev.json} tương ứng với ID-SASRec 50\,000 mẫu.
+\item Trọng số Content-Based được lưu trong \nolinkurl{reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json}.
+\item JSON huấn luyện lại CPU, so sánh hai bộ mã hóa, đo UA-P3, truy hồi và tải HTTP nằm trong các tệp \path{it4613_cpu_*.json} dưới \path{reports/benchmarks/}.
+\end{itemize}\par}
+
+\chapter{Lệnh thực thi và điều kiện đo}
+\label{app:commands}
+
+\section{Phiên bản và tham số chung}
+
+Kho mã nguồn ở \url{https://github.com/htphuc1208/recsys-hust}. Commit cơ sở là \texttt{39547fd}. ZIP nộp chứa bản làm việc đã dùng cho các phép đo, cùng cấu hình và tệp kết quả. Các lần huấn luyện CPU dùng seed 42 và chọn checkpoint trên Temporal Val. Phép so sánh trên Dev giữ thứ tự mẫu theo cách công cụ đọc bộ Parquet đã xử lý.
+
+\section{Tiền xử lý và huấn luyện CPU}
+
+Sau khi đặt MIND Large tại các thư mục mô tả trong README, chạy từ thư mục gốc dự án.
+\begin{lstlisting}
+python -m src.ingest.mind --split all
+python -m src.features.prepare_mind --split all
+python -m src.features.temporal_split
+python -m src.features.news_content
+python -m src.features.news_content \
+  --output-dir data/processed/mind_large/features/b4_subtrain \
+  --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
+python -m src.models.plm_miner.train \
+  --config configs/experiment/exp06s_mind_plm_miner_cpu.yaml
+\end{lstlisting}
+Để tạo đối chứng MeanPool, dùng một bản sao YAML CPU, đặt \path{model.user_encoder_type} thành \texttt{mean} và \path{model.disagreement_weight} thành \texttt{0.0}. Chọn đường dẫn đầu ra riêng để hai checkpoint cùng tồn tại. Phiên bản mô hình CPU đã lưu trước một thay đổi cấu trúc cần được tạo lại bằng mã nguồn hiện hành trước khi dùng cho demo.
+
+\section{Truy hồi và tái xếp hạng}
+
+Các lệnh dưới đây dùng biến môi trường \path{CPU_CKPT} trỏ tới checkpoint MINER CPU vừa tạo. Các tệp đầu ra được lưu riêng với các lần thực nghiệm trong báo cáo.
+\begin{lstlisting}
+CPU_CKPT=artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl
+make build-serving-bundle SERVING_CHECKPOINT="$CPU_CKPT" \
+  SERVING_BUNDLE=artifacts/serving/it4613-cpu MODEL_VERSION=it4613-cpu-smoke-v2
+MODEL_BUNDLE_DIR=artifacts/serving/it4613-cpu \
+  python -m src.indexing.evaluate_retrieval --catalog-filter timestamp \
+  --sample-size 2000 --eval-end-to-end --rerank-limits 50 100 200 500 \
+  --output reports/benchmarks/retrieval_recheck.json
+python -m src.reranking.evaluate_uap3 --checkpoint "$CPU_CKPT" \
+  --impressions data/processed/mind_large/dev/impressions \
+  --train-interactions data/processed/mind_large/temporal/subtrain/positive_interactions \
+  --sample-size 2000 --num-resamples 200 \
+  --output reports/benchmarks/uap3_recheck.json
+\end{lstlisting}
+Để so sánh hai bộ mã hóa CPU, dùng \path{src.evaluation.compare_models} với hai tham số \path{--model} dạng \texttt{ten=checkpoint}, \path{--reference mean}, \path{--sample-size 2000} và \path{--num-resamples 500}. Khi đo tải HTTP, dùng các mức 1, 5, 10 và 20. Tạo 2\,000 payload từ Dev bằng \path{src.serving.benchmark_payloads} với seed mặc định 42, đặt \path{duration_seconds} thành 8 và giữ 20 lượt làm nóng trong cấu hình benchmark.
+
+\section{Huấn luyện GPU và báo cáo Full Dev}
+
+\begin{lstlisting}
+bash scripts/gpu/run_cloud_gpu.sh
+python -m src.evaluate \
+  --config configs/experiment/exp06_mind_plm_miner_refit.yaml
+python -m src.evaluate \
+  --config configs/experiment/exp07_mind_plm_miner_uap3.yaml
+\end{lstlisting}
+Script GPU chạy giai đoạn chọn cấu hình và giai đoạn huấn luyện lại. Các lệnh đánh giá cần đúng checkpoint refit và mặt nạ Full Train theo cấu hình. Với nhãn Test ẩn, script xuất dự đoán, còn so sánh số liệu trong báo cáo thực hiện trên Dev. README mô tả cách cài thư viện, chạy demo và đóng gói bản nộp.

@@ -1,0 +1,122 @@
+{
+  "config": {
+    "experiment_name": "exp06s_mind_plm_miner_cpu",
+    "seed": 42,
+    "data": {
+      "train_impressions": "data/processed/mind_large/temporal/subtrain/impressions",
+      "val_impressions": "data/processed/mind_large/temporal/val/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items",
+      "news_paths": [
+        "data/processed/mind_large/train/news",
+        "data/processed/mind_large/dev/news",
+        "data/processed/mind_large/test/news"
+      ],
+      "feature_dir": "data/processed/mind_large/features/b4_subtrain",
+      "fit_item_mask": "data/processed/mind_large/temporal/subtrain_item_mask.npy",
+      "cache_dir": "data/processed/mind_large/features/plm_miner",
+      "max_train_impressions": 20000,
+      "max_val_impressions": 2000
+    },
+    "news_encoder": {
+      "backbone": "features",
+      "plm_name": "roberta-base",
+      "max_tokens": 64,
+      "trainable_layers": 4,
+      "gradient_checkpointing": false,
+      "cache_frozen_layers": true,
+      "frozen_cache_device": "auto",
+      "svd_dim": 128,
+      "dropout": 0.1
+    },
+    "model": {
+      "name": "plm_miner",
+      "dim": 128,
+      "max_history": 30,
+      "num_interests": 8,
+      "category_aware": true,
+      "category_dim": 32,
+      "content_prior": true,
+      "dropout": 0.1,
+      "disagreement_weight": 0.05,
+      "in_batch_negatives": true,
+      "num_negatives": 4
+    },
+    "train": {
+      "device": "cpu",
+      "batch_size": 128,
+      "grad_accum": 1,
+      "epochs": 2,
+      "lr_head": 0.001,
+      "lr_plm": 2e-05,
+      "weight_decay": 0.01,
+      "warmup_ratio": 0.1,
+      "amp": false,
+      "num_workers": 0,
+      "max_steps_per_epoch": 200,
+      "max_total_steps": null,
+      "eval_every_steps": null,
+      "time_budget_hours": null,
+      "log_every": 50,
+      "popular_top_k": 5000
+    },
+    "output": {
+      "checkpoint": "artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl",
+      "news_table": "artifacts/plm_miner/exp06s_news_table.npy",
+      "summary": "reports/metrics/exp06s_mind_plm_miner_cpu_training.json"
+    },
+    "dataset": {
+      "name": "mind_large",
+      "train_interactions": "data/processed/mind_large/train/positive_interactions",
+      "dev_impressions": "data/processed/mind_large/dev/impressions",
+      "items_mapping": "data/processed/mind_large/mappings/items"
+    }
+  },
+  "refit_mode": false,
+  "num_items": 130379,
+  "observed_train_items": 39067,
+  "device": "cpu",
+  "trainable_params": 127361,
+  "total_params": 127361,
+  "planned_opt_steps": 400,
+  "history": [
+    {
+      "epoch": 1,
+      "step": 200,
+      "global_step": 200,
+      "opt_step": 200,
+      "train_ce": 4.71792,
+      "val_ndcg@10": 0.36264,
+      "val_auc": 0.61843,
+      "val_catalog_cold_ndcg@10": 0.28082,
+      "val_catalog_cold_count": 195,
+      "val_catalog_warm_ndcg@10": 0.36302,
+      "val_catalog_warm_count": 1881,
+      "elapsed_seconds": 109.6
+    },
+    {
+      "epoch": 2,
+      "step": 200,
+      "global_step": 400,
+      "opt_step": 400,
+      "train_ce": 4.62698,
+      "val_ndcg@10": 0.36386,
+      "val_auc": 0.62817,
+      "val_catalog_cold_ndcg@10": 0.28491,
+      "val_catalog_cold_count": 195,
+      "val_catalog_warm_ndcg@10": 0.3635,
+      "val_catalog_warm_count": 1881,
+      "elapsed_seconds": 184.2
+    }
+  ],
+  "best_epoch": 2,
+  "best_global_step": 400,
+  "best_opt_step": 400,
+  "best_val_ndcg@10": 0.36386,
+  "best_val_auc": 0.62817,
+  "best_val_catalog_cold_ndcg@10": 0.28491,
+  "total_seconds": 184.4,
+  "final_global_step": 400,
+  "final_opt_step": 400,
+  "stopped_by_time_budget": false,
+  "stopped_by_step_budget": false
+}

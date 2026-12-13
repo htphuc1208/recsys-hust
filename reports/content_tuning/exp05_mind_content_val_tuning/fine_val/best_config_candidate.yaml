@@ -1,0 +1,22 @@
+experiment_name: exp05_mind_content_val_tuning_sweep_candidate
+seed: 42
+dataset:
+  name: mind_large
+  train_interactions: data/processed/mind_large/temporal/subtrain/positive_interactions
+  val_impressions: data/processed/mind_large/temporal/val/impressions
+  dev_impressions: data/processed/mind_large/dev/impressions
+  items_mapping: data/processed/mind_large/mappings/items
+model:
+  name: content_based
+  feature_dir: data/processed/mind_large/features/b4_subtrain
+  user_col: user_idx
+  item_col: item_idx
+  label_col: label
+  cold_user_strategy: zero
+  recommendation_batch_size: 8192
+  feature_weights:
+    title: 0.55
+    abstract: 0.3
+    category: 0.0
+    subcategory: 0.1
+    title_entity: 0.05

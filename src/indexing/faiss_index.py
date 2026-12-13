@@ -106,7 +106,13 @@ class FaissVectorIndex:
         )
         return cls(index=index, metadata=metadata)
 
-    def search(self, query_vectors: np.ndarray, top_k: int) -> SearchResult:
+    def search(
+        self,
+        query_vectors: np.ndarray,
+        top_k: int,
+        *,
+        allowed_mask: np.ndarray | None = None,
+    ) -> SearchResult:
         faiss = _import_faiss()
         queries = np.asarray(query_vectors, dtype=np.float32)
         if queries.ndim == 1:
@@ -125,7 +131,18 @@ class FaissVectorIndex:
             faiss.normalize_L2(queries)
 
         limit = min(top_k, self.metadata.num_items)
-        scores, item_ids = self._index.search(queries, limit)
+        if allowed_mask is not None:
+            mask_arr = np.asarray(allowed_mask, dtype=bool).ravel()
+            if mask_arr.size == 0 or not mask_arr.any():
+                return SearchResult(
+                    item_ids=np.empty((len(queries), 0), dtype=np.int64),
+                    scores=np.empty((len(queries), 0), dtype=np.float32),
+                )
+            bits = np.packbits(mask_arr, bitorder="little")
+            params = faiss.SearchParameters(sel=faiss.IDSelectorBitmap(bits))
+            scores, item_ids = self._index.search(queries, limit, params=params)
+        else:
+            scores, item_ids = self._index.search(queries, limit)
         return SearchResult(item_ids=item_ids, scores=scores)
 
     def save(self, index_path: str | Path, metadata_path: str | Path | None = None) -> None:

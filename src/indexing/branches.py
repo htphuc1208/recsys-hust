@@ -52,7 +52,7 @@ def model_branches(model: Any | None) -> ModelBranches:
 
 
 def observed_item_ids(model: Any, num_rows: int) -> np.ndarray:
-    """Item rows that were actually trained; untouched rows hold random initial weights."""
+    """Item rows that were actually trained; untouched ID rows hold random initial weights."""
     mask = getattr(model, "observed_item_mask", None)
     if mask is not None and len(mask) == num_rows:
         return np.flatnonzero(np.asarray(mask, dtype=bool)).astype(np.int64)
@@ -61,3 +61,17 @@ def observed_item_ids(model: Any, num_rows: int) -> np.ndarray:
         ids = np.unique(np.asarray(seen, dtype=np.int64))
         return ids[(ids >= 0) & (ids < num_rows)]
     return np.arange(num_rows, dtype=np.int64)
+
+
+def indexable_item_ids(model: Any, num_rows: int) -> np.ndarray:
+    """Item rows eligible for FAISS vector indexing.
+
+    Content/PLM models (such as ``PLMMINERRecommender``) encode every catalog article — including
+    zero-click cold-start items — into valid embeddings and expose ``indexable_item_mask`` so they
+    are not mistakenly truncated to ``popular_items_fallback``. ID-based models without
+    ``indexable_item_mask`` fall back to ``observed_item_ids``.
+    """
+    indexable_mask = getattr(model, "indexable_item_mask", None)
+    if indexable_mask is not None and len(indexable_mask) == num_rows:
+        return np.flatnonzero(np.asarray(indexable_mask, dtype=bool)).astype(np.int64)
+    return observed_item_ids(model, num_rows)

@@ -1,14 +1,15 @@
-# PLM-MINER — Primary Proposed Model (Cloud GPU: RunPod / Vast.ai — H100 / A100 / RTX 4090)
+# PLM-MINER v2 — Primary Proposed Model (Cloud GPU: RunPod / Vast.ai — H100 / A100 / RTX 4090)
 #
-# Leakage-free temporal protocol:
+# Leakage-free Option B temporal protocol (Stage 1 — Model Selection):
 #   - Train end-to-end on Sub-Train (09–13/11, 1.80M impressions, ~2.71M clicks)
 #   - Select best checkpoint strictly by NDCG@10 on Temporal Val (14/11, 20K impressions)
-#   - Report final offline numbers on Full Dev (15/11, 376,471 impressions)
+#   - Lock step budget and refit on Full Train via exp06_mind_plm_miner_refit.yaml
 #
-# Architecture:
-#   1. RoBERTa-base News Encoder (top 4 layers fine-tuned + Additive Attention Pooling -> 256d)
-#   2. MINER Multi-Interest User Encoder (K=16 Poly-Attention + Category-Aware + Target-Aware
-#      Aggregation + Disagreement Regularization + Content Prior Bias)
+# Lean, Easy-to-Defend Architecture:
+#   1. BGE-base-en-v1.5 News Encoder (top 4 layers fine-tuned, max_tokens=96, Additive Attention -> 256d)
+#   2. MINER Multi-Interest User Encoder (K=16 Poly-Attention + Category-Aware + Recency Embedding
+#      + CAUM Candidate Cross-Attention + Disagreement Regularization + Content Prior Bias)
+#   3. Strict impression-matched negative sampling (npratio=4, in_batch_negatives=false)
 experiment_name: "exp06_mind_plm_miner"
 seed: 42
 
@@ -45,40 +46,47 @@ data:
 
 news_encoder:
   backbone: "plm"
-  plm_name: "roberta-base"
-  max_tokens: 64
+  plm_name: "BAAI/bge-base-en-v1.5"
+  text_format: "cat_title_abstract"
+  max_tokens: 96
   trainable_layers: 4
   gradient_checkpointing: false   # upper 4 layers only; auto-tuned by GPU VRAM
   cache_frozen_layers: true       # exact precomputation of frozen layers 0..7 (~2.5-3x faster)
   frozen_cache_device: "auto"     # uses GPU VRAM when headroom >= 22 GB, else pinned CPU RAM
+  meta_fusion: false
   dropout: 0.1
 
 model:
   name: "plm_miner"
+  user_encoder_type: "miner"
   dim: 256
   max_history: 50
   num_interests: 16
   category_aware: true
   category_dim: 64
   content_prior: true
+  recency_embedding: true         # encodes click recency from newest to oldest
+  history_self_attn: false        # kept off in main model for architectural simplicity
+  candidate_cross_attn: true      # CAUM direct candidate-to-history attention + learnable gate
   dropout: 0.1
-  disagreement_weight: 0.05
-  in_batch_negatives: true
+  disagreement_weight: 0.4        # aligns with MINER (ACL 2022) to keep K=16 interests distinct
+  aux_subcat_weight: 0.0
+  in_batch_negatives: false       # strict impression-matched npratio=4 (eliminates false negatives & LogQ bias)
   num_negatives: 4
 
 train:
   device: "auto"
-  batch_size: 64
+  batch_size: 128
   grad_accum: 1
-  epochs: 2
-  lr_head: 0.0003
+  epochs: 3
+  lr_head: 0.0001
   lr_plm: 0.00002
   weight_decay: 0.01
   warmup_ratio: 0.05
   amp: true
   num_workers: 4
-  max_steps_per_epoch: null       # Full Sub-Train (~42,384 steps/epoch at batch_size=64)
-  eval_every_steps: 10000         # Periodic Val check + auto-save best checkpoint
+  max_steps_per_epoch: null       # Full Sub-Train (~21,192 steps/epoch at batch_size=128)
+  eval_every_steps: 5000          # Periodic Val check + auto-save best checkpoint
   time_budget_hours: null
   log_every: 250
   popular_top_k: 5000
@@ -86,4 +94,5 @@ train:
 output:
   checkpoint: "artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl"
   news_table: "artifacts/plm_miner/exp06_news_table.npy"
+  news_encoder_trainable: "artifacts/plm_miner/exp06_news_encoder_trainable.pt"
   summary: "reports/metrics/exp06_mind_plm_miner_training.json"
