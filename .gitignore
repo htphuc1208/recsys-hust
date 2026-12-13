@@ -89,6 +89,9 @@ artifacts/serving/*
 # CoG-News news tables and downloaded Kaggle kernel outputs (checkpoints, ~GBs)
 artifacts/cog_news/
 artifacts/kaggle/
+# CA-Gate branch-score caches (src.experiments.gate_cache), ~GBs
+artifacts/gate_cache/
+artifacts/logs/
 *.pt
 *.pth
 *.onnx

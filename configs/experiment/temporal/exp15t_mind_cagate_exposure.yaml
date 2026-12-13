@@ -1,0 +1,54 @@
+# CA-Gate + CoG-News with a label-free exposure prior instead of the stale click prior
+# (reports/cog_news_progress.md §4d). Same frozen Sub-Train branches and gate recipe as exp14t3;
+# the Sub-Train click-popularity branch is replaced by ExposurePrior: -log1p of causal,
+# time-decayed exposure counts from impression logs (half-life chosen on Temporal Val).
+#   python -m src.features.exposure --root data/processed/mind_large   # table for all splits
+#   python -m src.train --config configs/experiment/temporal/exp15t_mind_cagate_exposure.yaml
+# The reported checkpoint was assembled from the cached-score run (same gate by construction):
+#   python -m src.experiments.assemble_gate_variant \
+#     --base artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl \
+#     --variant artifacts/gate_cache/variants/swap_exposure.pkl \
+#     --config configs/experiment/temporal/exp15t_mind_cagate_exposure.yaml \
+#     --output artifacts/checkpoints/exp15t_mind_cagate_exposure_ca_gate.pkl
+experiment_name: "exp15t_mind_cagate_exposure"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/temporal/subtrain/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+model:
+  name: "ca_gate"
+  branch_checkpoints:
+    content: "artifacts/checkpoints/exp05t_mind_content_subtrain_content_based.pkl"
+    cf: "artifacts/checkpoints/exp04t_mind_bpr_subtrain_bpr.pkl"
+    seq: "artifacts/checkpoints/exp05_mind_sasrec_sasrec.pkl"
+    cog_news: "artifacts/checkpoints/exp13_mind_cog_news_cog_news.pkl"
+  include_popularity_prior: false
+  exposure_table: "data/processed/mind_large/features/exposure_popularity.npz"
+  exposure_half_life_hours: 6.0
+  gate_impressions: "data/processed/mind_large/temporal/val/impressions"
+  gate_sample_size: 50000
+  gate_epochs: 6
+  gate_learning_rate: 0.002
+  gate_batch_impressions: 256
+  hidden_dim: 64
+  dropout: 0.1
+  device: "cpu"
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  eval_batch_size: 10000
+  metrics: ["ndcg", "recall", "hit_rate", "mrr", "coverage", "gini"]
+  slices: ["overall", "cold_item", "warm_item", "cold_user", "warm_user", "head_item", "long_tail_item", "zero_click_item", "catalog_cold_item", "catalog_warm_item"]
+  item_slicing:
+    head_fraction: 0.20
+  bootstrap:
+    enabled: true
+    num_resamples: 1000
+    confidence_level: 0.95
+    unit: "user"
+    seed: 42
+    batch_size: 32

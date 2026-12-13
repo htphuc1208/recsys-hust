@@ -133,3 +133,51 @@ def test_exposes_branches_for_serving_bundle(tmp_path):
     assert model.popular_items_fallback[0] == 8
     branches = model_branches(model)
     assert branches.content is None  # stub content branch has no feature_dir
+
+
+def _exposure_table(tmp_path: Path):
+    from src.features.exposure import build_exposure_table
+
+    day0 = 1_573_257_600
+    rows = [(day0 + 60, [1, 2]), (day0 + 120, [1]), (day0 + 180, [1, 3])]
+    path = tmp_path / "exposure_logs"
+    path.mkdir()
+    stamps = np.array([t for t, _ in rows], dtype="datetime64[s]")
+    pq.write_table(
+        pa.table(
+            {
+                "timestamp": pa.array(stamps).cast(pa.timestamp("ms")),
+                "candidate_item_idxs": pa.array([c for _, c in rows], pa.list_(pa.int64())),
+            }
+        ),
+        path / "part-0.parquet",
+    )
+    table = build_exposure_table([path], 10, 600, (6.0,))
+    table.save(tmp_path / "exposure.npz")
+    return tmp_path / "exposure.npz", day0 + 3_600
+
+
+def test_exposure_prior_scores_inverse_causal_exposure(tmp_path):
+    from src.features.exposure import ExposureTable
+    from src.models.hybrid.ca_gate import ExposurePrior
+
+    path, later = _exposure_table(tmp_path)
+    prior = ExposurePrior(ExposureTable.load(path))
+    scores = prior.predict(None, np.array([1, 2, 4]), impression_time=later)
+    assert scores[2] == 0.0 and scores[0] < scores[1] < 0.0  # shown 3x < shown 1x < never
+    assert np.isnan(prior.predict(None, np.array([1]))).all()  # no time: no signal
+    assert prior.signal_mask(None, np.array([-1, 1, 10]), []).tolist() == [False, True, False]
+    context_time = prior.predict(None, np.array([1]), context={"impression_time": later})
+    assert context_time[0] == scores[0]
+
+
+def test_ca_gate_exposure_branch_is_masked_without_an_impression_time(tmp_path):
+    path, later = _exposure_table(tmp_path)
+    model = CAGateHybrid(exposure_table=str(path), exposure_half_life_hours=6.0, seed=0)
+    model.add_branch("content", HistoryBranch())
+    model.fit(_train_df())
+    assert model.branch_names == ["content", "popularity", "exposure"]
+    timed = model.explain(0, np.array([1, 2, 4]), history_item_idxs=[1], impression_time=later)
+    untimed = model.explain(0, np.array([1, 2, 4]), history_item_idxs=[1])
+    assert (timed["w_exposure"] > 0).all()
+    assert np.allclose(untimed["w_exposure"], 0.0)

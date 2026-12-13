@@ -242,6 +242,18 @@ def compare_models(
         raise ValueError(f"reference '{reference}' is not among the models")
     settings = settings or BootstrapSettings()
     slices, info = collect_paired_metrics(models, impressions_path, sample_size)
+    return report_from_slices(slices, info, list(models), reference, settings)
+
+
+def report_from_slices(
+    slices: dict[str, SliceMetrics],
+    info: dict[str, Any],
+    model_names: list[str],
+    reference: str,
+    settings: BootstrapSettings,
+) -> dict[str, Any]:
+    """Paired-bootstrap report of every model against ``reference`` (metrics already scored,
+    so several references can share one scoring pass)."""
     report: dict[str, Any] = {
         **info,
         "reference": reference,
@@ -261,7 +273,7 @@ def compare_models(
             continue
         users = np.frombuffer(data.user_ids, dtype=np.int64)
         reference_matrix = data.matrix(reference)
-        for name in models:
+        for name in model_names:
             matrix = data.matrix(name)
             entry["means"][name] = {
                 metric: round(float(matrix[:, j].mean()), 6) for j, metric in enumerate(METRICS)
