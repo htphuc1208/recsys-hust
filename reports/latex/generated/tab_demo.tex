@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử tự động 4 kịch bản Demo trực tiếp (\texttt{scripts/verify\_demo.py} --- 4/4 PASSED).}
+\label{tab:demo_verify}
+\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}C{0.6cm}L{3.3cm}R{1.6cm}Y@{}}
+\toprule
+\textbf{\#} & \textbf{Kịch bản Demo} & \textbf{Độ trễ} & \textbf{Kết quả kiểm định chức năng} \\
+\midrule
+1 & \textbf{Warm User} (\texttt{U134050}) & 46.7~ms & Trả đủ Top-10, \texttt{degraded = false}, đầy đủ \texttt{branch\_weights} và mã giải thích \texttt{reason\_code} (PASSED). \\
+2 & \textbf{Session Cold User} & 105.5~ms & User lạ nhưng có lịch sử phiên vẫn đi qua \texttt{CA-Gate}; đổi lịch sử lập tức đổi gợi ý (chỉ trùng 3/10 bài, PASSED). \\
+3 & \textbf{Bật công tắc UA-P3} & 65.5~ms & Cờ \texttt{diversified = true}, mở rộng số chuyên mục phân biệt trong Top-10 từ \textbf{4 $\rightarrow$ 7} (PASSED). \\
+4 & \textbf{Pure Cold User} (Rỗng) & 2.3~ms & Hạ cấp tức thời an toàn về nhánh \texttt{COLD\_USER} Popularity, mã trạng thái HTTP 200 (PASSED). \\
+\bottomrule
+\end{tabularx}
+\end{table}

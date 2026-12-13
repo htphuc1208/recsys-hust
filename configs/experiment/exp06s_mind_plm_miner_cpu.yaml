@@ -1,0 +1,58 @@
+# CPU smoke-test config for verifying the PLM-MINER pipeline locally without a GPU.
+experiment_name: "exp06s_mind_plm_miner_cpu"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/train/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+
+data:
+  train_impressions: "data/processed/mind_large/temporal/subtrain/impressions"
+  val_impressions: "data/processed/mind_large/temporal/val/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+  news_paths:
+    - "data/processed/mind_large/train/news"
+    - "data/processed/mind_large/dev/news"
+    - "data/processed/mind_large/test/news"
+  feature_dir: "data/processed/mind_large/features/b4"
+  cache_dir: "data/processed/mind_large/features/plm_miner"
+  max_train_impressions: 20000
+  max_val_impressions: 2000
+
+news_encoder:
+  backbone: "features"
+  svd_dim: 128
+
+model:
+  name: "plm_miner"
+  dim: 128
+  max_history: 30
+  num_interests: 8
+  category_aware: true
+  category_dim: 32
+  content_prior: true
+  dropout: 0.1
+  disagreement_weight: 0.05
+  in_batch_negatives: true
+  num_negatives: 4
+
+train:
+  device: "cpu"
+  batch_size: 128
+  grad_accum: 1
+  epochs: 2
+  lr_head: 0.001
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  amp: false
+  num_workers: 0
+  max_steps_per_epoch: 200
+  eval_every_steps: null
+  log_every: 50
+
+output:
+  checkpoint: "artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl"
+  news_table: "artifacts/plm_miner/exp06s_news_table.npy"
+  summary: "reports/metrics/exp06s_mind_plm_miner_cpu_training.json"

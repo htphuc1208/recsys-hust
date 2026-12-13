@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\caption{Kết quả HTTP Load Benchmark của Serving Bundle \texttt{v1.0.0-cagate-cognews} (1,914 requests, 0.00\% HTTP Error trên mọi mức tải).}
+\label{tab:serving_bench}
+\sffamily\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+\textbf{Mức tải} & \textbf{Requests} & \textbf{RPS} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{p99 (ms)} & \textbf{HTTP Err} & \textbf{Fallback} & \textbf{RSS Peak / CPU} \\
+\midrule
+$C = 1$ & 206 & \textbf{6.85} & 129.3 & 265.7 & 434.2 & 0.00\% & 3.4\% & 907 MB / 84.0\% \\
+$C = 5$ & 425 & \textbf{14.02} & 353.9 & 549.3 & 646.8 & 0.00\% & 13.6\% & 454 MB / 175.7\% \\
+$C = 10$ & 467 & \textbf{15.23} & 592.6 & 1076.5 & 1806.8 & 0.00\% & 94.0\% & 391 MB / 172.7\% \\
+$C = 20$ & 816 & \textbf{26.71} & 686.9 & 1354.0 & 1743.9 & 0.00\% & 100.0\% & 388 MB / 234.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}

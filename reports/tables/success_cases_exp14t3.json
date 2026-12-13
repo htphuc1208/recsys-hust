@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "case_type": "catalog_cold_win",
+      "impression_id": 577,
+      "user_idx": 230245,
+      "history_len": 45,
+      "history_distinct_categories": 11,
+      "num_candidates": 37,
+      "clicked_item_is_catalog_cold": true,
+      "clicked_item_has_entity": true,
+      "exp14t3_rank": 1,
+      "exp05b_rank": 11,
+      "exp14t3_ndcg10": 1.0,
+      "exp05b_ndcg10": 0.0,
+      "clicked_item_branch_weights_pct": {
+        "content": 17.2,
+        "cf": 0.0,
+        "seq": 0.0,
+        "cog_news": 76.3,
+        "popularity": 6.4
+      },
+      "impression_avg_branch_weights_pct": {
+        "content": 16.3,
+        "cf": 3.9,
+        "seq": 17.9,
+        "cog_news": 49.4,
+        "popularity": 12.4
+      },
+      "recent_history": [
+        "[news] One of FBI's Most Wanted fugitives offers surrender",
+        "[news] Republicans urge Bevin to provide proof of election fraud or concede",
+        "[finance] Global billionaires' wealth falls for the first time since 2015",
+        "[foodanddrink] Snow crab sells for record price in Japan",
+        "[autos] Load up on vintage trucks and SUVs crossing the block in Iowa"
+      ],
+      "clicked_articles": [
+        "[sports] Report: Police investigating woman's death after Redskins' player Montae Nicholson took her to hospital"
+      ],
+      "exp14t3_top3": [
+        "[sports] Report: Police investigating woman's death after Redskins' player Montae Nicholson took her to hospital",
+        "[news] Israel says it is probing 'harm caused to civilians' from deadly Gaza air strike",
+        "[news] Police look for motive behind California school shooting"
+      ],
+      "exp05b_top3": [
+        "[news] Russia lands forces at former U.S. air base in northern Syria",
+        "[news] Highway blockade reveals splits in Hong Kong protest movement",
+        "[news] Israel says it is probing 'harm caused to civilians' from deadly Gaza air strike"
+      ]
+    },
+    {
+      "case_type": "multi_interest_win",
+      "impression_id": 143,
+      "user_idx": 365704,
+      "history_len": 25,
+      "history_distinct_categories": 9,
+      "num_candidates": 46,
+      "clicked_item_is_catalog_cold": false,
+      "clicked_item_has_entity": true,
+      "exp14t3_rank": 1,
+      "exp05b_rank": 16,
+      "exp14t3_ndcg10": 0.6131,
+      "exp05b_ndcg10": 0.0,
+      "clicked_item_branch_weights_pct": {
+        "content": 28.8,
+        "cf": 21.0,
+        "seq": 14.6,
+        "cog_news": 8.7,
+        "popularity": 27.0
+      },
+      "impression_avg_branch_weights_pct": {
+        "content": 17.1,
+        "cf": 3.6,
+        "seq": 18.4,
+        "cog_news": 40.1,
+        "popularity": 20.8
+      },
+      "recent_history": [
+        "[movies] Dakota Johnson's Tribute to Former Stepdad Antonio Banderas Will Leave You In Tears",
+        "[health] This is how much water you need to drink for weight loss",
+        "[foodanddrink] A burrito-stuffed bagel now exists   here's what's inside",
+        "[lifestyle] 200 Shocking Home Photos You Have to See",
+        "[tv] Donald Trump Jr. reflects on explosive 'View' chat: 'I don't think they like me much anymore'"
+      ],
+      "clicked_articles": [
+        "[health] Halle Berry Shares Photo of 6-Pack Abs on Instagram and Her Fans are Freaking Out",
+        "[movies] The most talked about movie moments of the 2010s"
+      ],
+      "exp14t3_top3": [
+        "[health] Halle Berry Shares Photo of 6-Pack Abs on Instagram and Her Fans are Freaking Out",
+        "[health] I Overate at Dinner Until I Started Doing This 1 Simple Thing on Sundays (It Takes 10 Minutes!)",
+        "[news] Federal Prosecutors Probe Giuliani's Links to Ukrainian Energy Projects"
+      ],
+      "exp05b_top3": [
+        "[news] Trump defends Yovanovitch attack: 'I have freedom of speech'",
+        "[sports] Opinion: NFL had no choice but to send a clear message with Garrett punishment",
+        "[news] Federal Prosecutors Probe Giuliani's Links to Ukrainian Energy Projects"
+      ]
+    }
+  ]
+}

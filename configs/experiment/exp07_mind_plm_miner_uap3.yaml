@@ -1,0 +1,39 @@
+# Responsible Re-ranking (UA-P3) on top of the trained PLM-MINER checkpoint.
+experiment_name: "exp07_mind_plm_miner_uap3"
+seed: 42
+
+dataset:
+  name: "mind_large"
+  train_interactions: "data/processed/mind_large/train/positive_interactions"
+  dev_impressions: "data/processed/mind_large/dev/impressions"
+  items_mapping: "data/processed/mind_large/mappings/items"
+  news_paths:
+    - "data/processed/mind_large/train/news"
+    - "data/processed/mind_large/dev/news"
+    - "data/processed/mind_large/test/news"
+
+model:
+  name: "plm_miner"
+
+reranking:
+  enabled: true
+  method: "ua_p3"
+  base_checkpoint: "artifacts/checkpoints/exp06_mind_plm_miner_plm_miner.pkl"
+  top_k: 20
+  weights:
+    relevance: 0.80
+    diversity: 0.15
+    long_tail: 0.05
+  calibration_weight: 0.05
+
+evaluation:
+  top_k_list: [5, 10, 20]
+  item_slicing:
+    head_fraction: 0.20
+  bootstrap:
+    enabled: true
+    num_resamples: 1000
+    confidence_level: 0.95
+    unit: "user"
+    seed: 42
+    batch_size: 32

@@ -5,11 +5,9 @@ from src.models.baselines.itemknn import ItemKNNRecommender
 from src.models.baselines.popularity import PopularityRecommender
 from src.models.baselines.random import RandomRecommender
 from src.models.bpr import BPRRecommender
-from src.models.cog_news import CoGNewsRecommender
 from src.models.content_based import ContentBasedRecommender
-from src.models.hybrid import AdaptiveGatingHybrid
-from src.models.hybrid.ca_gate import CAGateHybrid
 from src.models.matrix_factorization import MatrixFactorizationRecommender
+from src.models.plm_miner import PLMMINERRecommender
 from src.models.sequential import SASRecRecommender
 
 MODEL_REGISTRY: dict[str, type[BaseRecommender]] = {
@@ -22,12 +20,7 @@ MODEL_REGISTRY: dict[str, type[BaseRecommender]] = {
     "bpr": BPRRecommender,
     "content_based": ContentBasedRecommender,
     "sasrec": SASRecRecommender,
-    "hybrid": AdaptiveGatingHybrid,
-    "adaptive_hybrid": AdaptiveGatingHybrid,
-    "adaptive_gating_hybrid": AdaptiveGatingHybrid,
-    "cog_news": CoGNewsRecommender,
-    "ca_gate": CAGateHybrid,
-    "ca_gate_hybrid": CAGateHybrid,
+    "plm_miner": PLMMINERRecommender,
 }
 
 

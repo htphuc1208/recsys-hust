@@ -1,0 +1,217 @@
+% ============================================================================
+% TRANG BÌA CHUẨN ĐẠI HỌC BÁCH KHOA HÀ NỘI
+% ============================================================================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[line width=2.2pt, color=hustNavy]
+    ($(current page.north west)+(1.6cm,-1.6cm)$)
+    rectangle
+    ($(current page.south east)+(-1.6cm,1.6cm)$);
+  \draw[line width=0.6pt, color=hustTeal]
+    ($(current page.north west)+(1.82cm,-1.82cm)$)
+    rectangle
+    ($(current page.south east)+(-1.82cm,1.82cm)$);
+\end{tikzpicture}
+
+\centering
+\vspace*{0.15cm}
+{\sffamily\bfseries\fontsize{13.5}{16}\selectfont\color{hustNavy} ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[4pt]
+{\sffamily\bfseries\fontsize{11.5}{14}\selectfont\color{hustSlate} TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[8pt]
+{\color{hustTeal}\rule{9.2cm}{1.4pt}}
+
+\vspace{0.85cm}
+{\sffamily\bfseries\fontsize{12}{15}\selectfont\color{hustBlue} BÁO CÁO ĐỒ ÁN MÔN HỌC}\\[4pt]
+{\sffamily\bfseries\fontsize{10.5}{13}\selectfont\color{hustMuted} HỌC PHẦN: IT 4613 --- HỆ THỐNG GỢI Ý (RECOMMENDER SYSTEMS)}
+
+\vspace{0.8cm}
+{\sffamily\bfseries\fontsize{16.5}{22.5}\selectfont\color{hustNavy}
+CoG-News + CA-Gate + UA-P3:\\[5pt]
+Hệ thống Gợi ý Tin tức Đa tầng, Nhận thức Bài lạnh\\[3pt]
+và Tái xếp hạng Có Trách nhiệm trên Microsoft MIND Large}\\[12pt]
+
+{\sffamily\itshape\fontsize{10.2}{14}\selectfont\color{hustMuted}
+Cold-Aware Graph-Enhanced Multi-Interest News Recommender with Reliability Gating,\\
+User-Adaptive Calibration, and 5-Stage Production Serving}
+
+\vspace{0.9cm}
+\begin{tcolorbox}[width=13.6cm, colback=hustSoft, colframe=hustBorder, arc=3pt, boxrule=0.7pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt]
+\sffamily\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}Y@{}}
+  \textbf{Giảng viên hướng dẫn:} & \textit{[Điền tên Giảng viên hướng dẫn học phần IT 4613]} \\
+  \textbf{Sinh viên thực hiện:} & \textbf{Hoàng Tấn Phúc} --- MSSV: \texttt{20235189} (\path{phuc.ht235189@sis.hust.edu.vn}) \\
+                                 & \textbf{Nguyễn Quang Kiên} --- MSSV: \textit{[Điền MSSV]} \\
+                                 & \textbf{Nguyễn Trung Hiếu} --- MSSV: \textit{[Điền MSSV]} \\
+  \textbf{Bộ dữ liệu chuẩn:}     & Microsoft News Dataset --- MIND Large (130,379 bài báo; 4.98 triệu phiên) \\
+  \textbf{Kho mã nguồn:}         & \path{recsys-hust} (nhánh \path{feat/cog-news-full}; 263 unit/integration tests) \\
+\end{tabularx}
+\end{tcolorbox}
+
+\vfill
+{\color{hustBorder}\rule{8.5cm}{0.6pt}}\\[6pt]
+{\sffamily\bfseries\normalsize\color{hustNavy} HÀ NỘI, THÁNG 12 NĂM 2026}
+\vspace*{0.15cm}
+\end{titlepage}
+
+% ============================================================================
+% LỜI CAM ĐOAN & LỜI CẢM ƠN
+% ============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Lời cam đoan và Lời cảm ơn}
+\markboth{Lời cam đoan và Lời cảm ơn}{}
+\addcontentsline{toc}{chapter}{Lời cam đoan và Lời cảm ơn}
+
+\subsection*{Lời cam đoan về liêm chính học thuật}
+Nhóm nghiên cứu xin cam đoan toàn bộ nội dung trình bày trong quyển báo cáo này, bao gồm quy trình xử lý dữ liệu không rò rỉ, các mô-đun kiến trúc thuật toán, mã nguồn thực nghiệm, hệ thống phục vụ trực tuyến và toàn bộ số liệu định lượng trên bộ dữ liệu Microsoft MIND Large, đều là kết quả thực hiện nghiêm túc của nhóm trong khuôn khổ học phần \textbf{IT 4613 --- Hệ thống gợi ý} tại Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội.
+
+Mọi bộ dữ liệu công khai, trọng số mô hình ngôn ngữ tiền huấn luyện, ý tưởng thuật toán học thuật và thư viện phần mềm mã nguồn mở được kế thừa trong quá trình thực hiện đều được trích dẫn chuẩn xác trong mục \textit{Tài liệu tham khảo} và kê khai minh bạch, tách bạch rạch ròi với phần tự thiết kế, tự cài đặt của nhóm tại \textbf{Phụ lục~\ref{app:inventory}}. Tất cả các kết quả thực nghiệm (bao gồm cả 5 thử nghiệm cho kết quả âm và phân tích lỗi định lượng) đều được báo cáo trung thực, có thể tái lập hoàn toàn từ kho mã nguồn và tệp cấu hình kèm theo.
+
+\vspace{0.6cm}
+\subsection*{Lời cảm ơn}
+Nhóm thực hiện xin gửi lời cảm ơn chân thành tới Giảng viên phụ trách học phần \textbf{IT 4613 --- Hệ thống gợi ý}, Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội, đã trang bị hệ thống kiến thức nền tảng vững chắc về lọc cộng tác, học biểu diễn, đánh giá xếp hạng, tính công bằng/đa dạng và tư duy thiết kế hệ thống gợi ý quy mô công nghiệp.
+
+Nhóm cũng xin trân trọng cảm ơn Microsoft Research đã công bố bộ dữ liệu chuẩn quy mô lớn MIND~\cite{wu2020mind} cùng cộng đồng mã nguồn mở (PyTorch, HuggingFace Transformers, FAISS, FastAPI) đã tạo điều kiện để nhóm triển khai, kiểm chứng thống kê nghiêm ngặt và đưa mô hình nghiên cứu tới hệ thống phục vụ thời gian thực.
+
+\vspace{1.0cm}
+\begin{flushright}
+\textit{Hà Nội, tháng 12 năm 2026}\\
+\textbf{Nhóm sinh viên thực hiện}\\
+Hoàng Tấn Phúc --- Nguyễn Quang Kiên --- Nguyễn Trung Hiếu
+\end{flushright}
+
+% ============================================================================
+% TÓM TẮT (ABSTRACT — TIẾNG VIỆT & TIẾNG ANH) — GÓI GỌN TRONG 1 TRANG
+% ============================================================================
+\clearpage
+\chapter*{Tóm tắt (Abstract)}
+\markboth{Tóm tắt (Abstract)}{}
+\addcontentsline{toc}{chapter}{Tóm tắt (Abstract)}
+
+\begin{spacing}{1.07}\small
+\noindent\textbf{\sffamily\color{hustNavy}Tóm tắt.}
+Hệ gợi ý tin tức trực tuyến đối mặt với các thách thức khác biệt căn bản so với thương mại điện tử: vòng đời tin tức cực ngắn (73.86\% lượt click trên tập kiểm thử diễn ra trong 24 giờ đầu, trung vị 18.59 giờ), mất cân bằng nhãn nghiêm trọng (CTR chỉ 4.05\%--4.08\%, tỷ lệ $\approx 1:23.5$), và hiện tượng bài báo mới (\textit{Catalog Cold-Start}) áp đảo khi 86.73\% kho bài báo có 0 click ở tập huấn luyện và 86.02\% ứng viên tập Test chưa từng xuất hiện. Các mô hình thuần mã định danh (MF, BPR-MF, ID-SASRec) mất tín hiệu trên bài mới, trong khi TF-IDF tĩnh thiếu hiểu biết ngữ nghĩa sâu, không nắm bắt đa sở thích và bỏ qua đồ thị thực thể. Ngoài ra, mạng lai không nhận thức độ tin cậy thường bơm nhiễu vào bài lạnh, còn tái xếp hạng đa dạng tĩnh làm giảm độ liên quan của người đọc chuyên sâu.
+
+Chúng tôi đề xuất hệ thống gợi ý tin tức đa tầng \textbf{CoG-News + CA-Gate + UA-P3} theo giao thức phân tách thời gian sạch 0\% rò rỉ (\textit{Sub-Train $\to$ Temporal Val $\to$ Offline Test Dev}). Thứ nhất, \textbf{CoG-News} kết hợp tinh chỉnh đầu-cuối \texttt{DeBERTa-v3-base} (tăng tốc bằng \textit{SpeedyFeed}), mạng đồ thị dị thể 2 lớp \texttt{RGAT} bắc cầu tín hiệu cộng tác sang bài mới qua 50,925 thực thể Wikidata, và bộ mã hóa đa sở thích \texttt{MI-CASRec + PP-Rec} với nhân tử hóa đại số tăng tốc CPU $>12\times$ (sai số $<2\times 10^{-6}$). Thứ hai, \textbf{CA-Gate} dung hợp 5 nhánh mô hình dựa trên ngữ cảnh độ tin cậy 32 chiều, \textit{Hard Branch Masking} và hiệu chuẩn tuyến tính. Thứ ba, \textbf{UA-P3} điều biến đa dạng theo entropy chuyên mục từng độc giả kết hợp hiệu chuẩn $C_{\text{KL}}$.
+
+Kiểm định \textit{User-Clustered Paired Bootstrap} (1,000 lần, 95\% CI) trên trọn \textbf{376,471 phiên} MIND Large Dev cho thấy \texttt{exp14t3} đạt \textbf{nDCG@10 = 0.4073} ($+1.54$, $p<0.0001$), \textbf{AUC = 0.6469} ($+2.47$), \textbf{MRR = 0.3148} ($+0.91$), \textbf{Recall@10 = 0.6606} ($+2.60$), và đặc biệt \textbf{Catalog-Cold nDCG@10 = 0.5513} ($+5.48$) so với mốc mạnh nhất \texttt{Content+Pop}. Tầng \texttt{UA-P3} thống trị \texttt{Static P3} trên biên Pareto (\texttt{Div@10 = 0.8679}, $C_{\text{KL}}$ giảm $1.4667 \to 1.1758$). Hệ thống được đóng gói thành kiến trúc phục vụ 5 tầng FAISS 130K (0\% HTTP Error, 4/4 Demo đạt chuẩn) và xuất tệp nộp hợp lệ cho đủ \textbf{2,370,727 phiên} MIND Test.
+
+\vspace{0.25cm}
+\noindent\textbf{\sffamily\color{hustNavy}Abstract.}
+Online news recommendation suffers from ultra-short article lifespans (73.86\% of clicks within 24 hours), severe label imbalance ($\approx 4.08\%$ CTR), and pervasive item cold-start (86.02\% of MIND Large Test candidates are unseen during training). Pure ID-based recommenders collapse on new articles, whereas static TF-IDF models lack deep semantics, multi-interest representation, and entity-graph reasoning. We propose \textbf{CoG-News + CA-Gate + UA-P3}, evaluated under a strict leakage-free causal temporal protocol. \textbf{CoG-News} unifies end-to-end fine-tuned \texttt{DeBERTa-v3-base} (SpeedyFeed caching), a two-layer heterogeneous News--Entity--CoClick \texttt{RGAT} bridging collaborative signals to zero-click news via 50,925 Wikidata entities, and a multi-interest \texttt{MI-CASRec} encoder with algebraic CPU factorization ($>12\times$ speedup). \textbf{CA-Gate} fuses five branches using a 32-dimensional reliability context, hard branch masking, and affine calibration, while \textbf{UA-P3} adapts diversity and KL calibration to each reader's category entropy. Across all \textbf{376,471 MIND Large Dev impressions}, our system attains \textbf{nDCG@10 = 0.4073} ($+1.54$), \textbf{AUC = 0.6469} ($+2.47$), \textbf{MRR = 0.3148} ($+0.91$), and \textbf{Catalog-Cold nDCG@10 = 0.5513} ($+5.48$, $p < 0.0001$), alongside a 5-stage FAISS serving bundle (0\% HTTP error) and a validated \textbf{2,370,727-impression} Test submission.
+
+\vspace{0.18cm}
+\noindent\textbf{\sffamily\footnotesize\color{hustNavy}Từ khóa:} \footnotesize Gợi ý tin tức, Microsoft MIND Large, Khởi đầu lạnh (Cold-Start), DeBERTa-v3, RGAT, Đa sở thích, CA-Gate, UA-P3, Phục vụ trực tuyến FAISS.
+\end{spacing}
+
+% ============================================================================
+% MỤC LỤC, DANH MỤC HÌNH VẼ, BẢNG BIỂU, THUẬT TOÁN
+% ============================================================================
+\clearpage
+{\setstretch{1.08}\small\tableofcontents}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục Hình vẽ}
+{\setstretch{1.08}\small\listoffigures}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục Bảng biểu}
+{\setstretch{1.08}\small\listoftables}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục Thuật toán}
+{\setstretch{1.08}\small\listofalgorithms}
+
+% ============================================================================
+% DANH MỤC TỪ VIẾT TẮT & KÝ HIỆU TOÁN HỌC NHẤT QUÁN
+% ============================================================================
+\clearpage
+\chapter*{Danh mục Từ viết tắt và Ký hiệu Toán học}
+\markboth{Danh mục Từ viết tắt và Ký hiệu Toán học}{}
+\addcontentsline{toc}{chapter}{Danh mục Từ viết tắt và Ký hiệu Toán học}
+
+\subsection*{Danh mục Từ viết tắt}
+{\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{longtable}{@{}L{2.5cm}L{5.2cm}L{6.7cm}@{}}
+\toprule
+\textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Diễn giải tiếng Việt} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Viết tắt} & \textbf{Thuật ngữ tiếng Anh} & \textbf{Diễn giải tiếng Việt} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+AMP & Automatic Mixed Precision & Huấn luyện hỗn hợp độ chính xác (fp16/fp32) \\
+ANN & Approximate Nearest Neighbor & Tìm kiếm láng giềng gần nhất xấp xỉ \\
+AUC & Area Under the ROC Curve & Diện tích dưới đường cong ROC \\
+BPR & Bayesian Personalized Ranking & Học xếp hạng cá nhân hóa theo cặp Bayes \\
+CA-Gate & Cold-Aware Reliability Gate & Mạng trọng tài dung hợp nhận thức độ tin cậy \\
+CF & Collaborative Filtering & Lọc cộng tác \\
+CoG-News & Cold-Aware Graph News Recommender & Mô hình gợi ý tin tức ngữ nghĩa -- đồ thị kháng bài lạnh \\
+CTR & Click-Through Rate & Tỷ lệ nhấp chuột \\
+DIN & Deep Interest Network & Mạng sở thích sâu với chú ý mục tiêu \\
+EDA & Exploratory Data Analysis & Phân tích khám phá dữ liệu \\
+FAISS & Facebook AI Similarity Search & Thư viện tìm kiếm tương đồng vector quy mô lớn \\
+GAT / RGAT & (Relational) Graph Attention Network & Mạng chú ý đồ thị (đa quan hệ dị thể) \\
+GDPR & General Data Protection Regulation & Quy định chung về bảo vệ dữ liệu châu Âu \\
+GNN & Graph Neural Network & Mạng nơ-ron đồ thị \\
+KL & Kullback--Leibler (Divergence) & Độ phân kỳ Kullback--Leibler \\
+LSTUR & Long- and Short-Term User Rep. & Biểu diễn người dùng dài hạn và ngắn hạn \\
+MF & Matrix Factorization & Phân rã ma trận \\
+MI-CASRec & Multi-Interest Candidate-Aware SeqRec & Bộ mã hóa tuần tự đa sở thích nhận thức ứng viên \\
+MIND & Microsoft News Dataset & Bộ dữ liệu chuẩn gợi ý tin tức của Microsoft \\
+MLP & Multi-Layer Perceptron & Mạng nơ-ron truyền thẳng nhiều tầng \\
+MoE & Mixture of Experts & Hỗn hợp chuyên gia \\
+MRR & Mean Reciprocal Rank & Trung bình nghịch đảo thứ hạng \\
+nDCG@$K$ & Normalized Discounted Cumulative Gain & Độ lợi tích lũy chiết khấu chuẩn hóa tại Top-$K$ \\
+PLM & Pre-trained Language Model & Mô hình ngôn ngữ tiền huấn luyện \\
+PMI & Pointwise Mutual Information & Thông tin tương hỗ điểm \\
+PP-Rec & Personalized \& Popularity-aware Rec. & Mô hình kết hợp sở thích cá nhân và độ phổ biến theo thời gian \\
+RRF & Reciprocal Rank Fusion & Hợp nhất hạng nghịch đảo đa nguồn \\
+SASRec & Self-Attentive Sequential Rec. & Gợi ý tuần tự dùng cơ chế tự chú ý \\
+SVD & Singular Value Decomposition & Phân rã giá trị kỳ dị \\
+TF-IDF & Term Frequency--Inverse Document Freq. & Tần suất từ -- nghịch đảo tần suất tài liệu \\
+UA-P3 & User-Adaptive Calibrated P3 & Tái xếp hạng đa dạng, đuôi dài và hiệu chuẩn thích ứng người dùng \\
+\end{longtable}
+}
+
+\subsection*{Quy ước Ký hiệu Toán học Nhất quán}
+Để bảo đảm tính chặt chẽ và tránh xung đột ký hiệu xuyên suốt Chương~\ref{ch:problem_eda}, Chương~\ref{ch:methodology} và Chương~\ref{ch:experiments}, toàn bộ báo cáo tuân thủ quy ước sau: tập hợp ký hiệu bằng chữ hoa thư pháp ($\mathcal{D}, \mathcal{H}_u$), ma trận bằng chữ hoa đậm ($\mathbf{W}, \mathbf{E}_{\text{news}}$), vector cột bằng chữ thường đậm ($\mathbf{e}_i, \mathbf{h}_t, \bm{\phi}$), và đại lượng vô hướng bằng chữ thường nghiêng ($y, s, t, \eta$).
+
+{\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{@{}L{3.1cm}L{11.5cm}@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa và miền giá trị} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa và miền giá trị} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$\mathcal{U}, \mathcal{D}, \mathcal{E}, \mathcal{G}$ & Tập người dùng, toàn bộ catalog bài báo ($|\mathcal{D}| = 130{,}379$), tập thực thể Wikidata ($|\mathcal{E}| = 50{,}925$), tập chuyên mục cấp 1 ($|\mathcal{G}| = 18$). \\
+$\mathcal{H}_u = [h_1, \dots, h_L]$ & Chuỗi lịch sử đọc có thứ tự thời gian của người dùng $u \in \mathcal{U}$, độ dài $L \le L_{\max} = 50$. \\
+$\mathcal{C}_m = \{c_1, \dots, c_M\}$ & Tập $M$ bài báo ứng viên xuất hiện trong phiên hiển thị (\textit{impression}) $m$ tại thời điểm $t_m$. \\
+$y_{u,i} \in \{0, 1\}$ & Nhãn nhấp chuột thực tế của người dùng $u$ trên ứng viên $i \in \mathcal{C}_m$ ($1$: click, $0$: bỏ qua). \\
+$\mathbf{e}_i^{\text{PLM}}, \mathbf{h}_i^{\text{GNN}}, \mathbf{e}_i \in \mathbb{R}^d$ & Biểu diễn bài báo $i$ từ DeBERTa-v3, từ đồ thị RGAT và vector dung hợp cuối ($d = 256$). \\
+$\mathbf{E}_{\text{news}} \in \mathbb{R}^{|\mathcal{D}| \times d}$ & Bảng vector biểu diễn tĩnh xuất một lần cho toàn bộ 130,379 bài báo phục vụ suy luận CPU. \\
+$\mathbf{H}_u \in \mathbb{R}^{L \times d}$ & Ma trận trạng thái ngữ cảnh lịch sử đọc sau bộ mã hóa Transformer 2 lớp. \\
+$P = 16$ & Số mã truy vấn đa sở thích (\textit{Poly-Attention interest codes}) trong \texttt{MI-CASRec}. \\
+$N_{\text{neg}} = 4$ & Số mẫu âm cứng (\textit{hard negatives}) trong cùng phiên khi huấn luyện hàm mất mát InfoNCE. \\
+$K \in \{5, 10, 20\}$ & Ngưỡng cắt danh sách gợi ý Top-$K$ trong các độ đo $\text{nDCG}@K$, $\text{Recall}@K$, $\text{MRR}@K$. \\
+$B = 5;\; \omega_b, m_b, z_b$ & Số nhánh trong \texttt{CA-Gate} ($b \in \{\text{content}, \text{cf}, \text{seq}, \text{cog\_news}, \text{pop}\}$), trọng số cổng, mặt nạ tín hiệu nhị phân $m_b \in \{0,1\}$, và điểm chuẩn hóa có mặt nạ $z_b$. \\
+$\bm{\phi}(u, i, \mathcal{C}_m) \in \mathbb{R}^{32}$ & Vector ngữ cảnh độ tin cậy ($5 \times 5 + 7 = 32$ đặc trưng) đưa vào mạng MLP của \texttt{CA-Gate}. \\
+$p_u(g), q_{\mathcal{S}}(g), H_{\text{norm}}(u)$ & Phân bố chuyên mục trong lịch sử người dùng $u$, trong danh sách gợi ý $\mathcal{S}$, và entropy chuẩn hóa $H_{\text{norm}}(u) \in [0, 1]$ dùng trong \texttt{UA-P3}. \\
+$C_{\text{KL}}(p_u \Vert \tilde{q}_{\mathcal{S}})$ & Độ lệch hiệu chuẩn chuyên mục theo phân kỳ Kullback--Leibler làm trơn của Steck~\cite{steck2018calibrated}. \\
+\end{longtable}
+}

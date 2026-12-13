@@ -1,0 +1,546 @@
+% ============================================================================
+% CHƯƠNG 4: PHƯƠNG PHÁP ĐỀ XUẤT (PROPOSED METHODOLOGY)
+% ============================================================================
+\chapter{Phương pháp Đề xuất}
+\label{ch:methodology}
+
+Chương này trình bày trọng tâm kỹ thuật của quyển báo cáo: hệ phương pháp gợi ý tin tức đa tầng \textbf{CoG-News + CA-Gate + UA-P3} cùng kiến trúc triển khai phục vụ trực tuyến 5 tầng. Mọi công thức toán học tuân thủ tuyệt đối quy ước ký hiệu đã định nghĩa ở phần Mở đầu và Chương~\ref{ch:problem_eda}.
+
+\section{Kiến trúc Tổng thể Hệ phương pháp}
+\label{sec:method_overview}
+
+Để giải quyết đồng thời bốn khoảng trống nghiên cứu (G1--G4, Mục~\ref{sec:bg_gap}), hệ thống được thiết kế theo kiến trúc hai pha tách biệt rõ ràng giữa \textbf{Pha Huấn luyện \& Tiền tính toán ngoại tuyến} (GPU/CPU) và \textbf{Pha Phục vụ thời gian thực thuần CPU}, hội tụ bốn trụ cột thuật toán bổ trợ nhau như minh họa trong Hình~\ref{fig:arch_overall}:
+\begin{enumerate}
+  \item \textbf{Trụ cột 1A--1B (\texttt{News Encoder} sâu + Đồ thị dị thể \texttt{RGAT}):} Học biểu diễn bài báo $d = 256$ chiều từ văn bản đa trường bằng \texttt{DeBERTa-v3-base} tinh chỉnh đầu-cuối (SpeedyFeed), rồi làm giàu qua mạng đồ thị dị thể 2 lớp News--Entity--CoClick để bắc cầu tín hiệu cộng tác sang bài báo mới 0 click, trước khi xuất một lần thành bảng vector tĩnh $\mathbf{E}_{\text{news}} \in \mathbb{R}^{130379 \times 256}$.
+  \item \textbf{Trụ cột 2 (\texttt{MI-CASRec} đa sở thích + \texttt{PP-Rec}):} Mã hóa lịch sử đọc tối đa $L \le 50$ bài thành $P = 16$ vector sở thích kết hợp chú ý mục tiêu DIN có suy giảm thời gian, vector người dùng dài hạn LSTUR và độ phổ biến nhân quả PP-Rec; được tối ưu đại số giúp suy luận CPU nhanh gấp $>12\times$.
+  \item \textbf{Trụ cột 3 (\texttt{CA-Gate} --- Mạng trọng tài nhận thức độ tin cậy):} Dung hợp năm nhánh mô hình bổ trợ nhau (\texttt{CoG-News}, \texttt{Content}, \texttt{BPR}, \texttt{SASRec}, \texttt{Popularity}) thông qua vector ngữ cảnh độ tin cậy 32 chiều $\bm{\phi}(u, i, \mathcal{C}_m)$, cơ chế che nhánh cứng (\textit{Hard Branch Masking}) và hiệu chuẩn tuyến tính (\textit{Affine Calibration}).
+  \item \textbf{Trụ cột 4 (\texttt{UA-P3} --- Tái xếp hạng thích ứng \& Hệ thống Serving 5 tầng):} Điều biến đa dạng, phơi sáng đuôi dài và hiệu chuẩn $C_{\text{KL}}$ theo entropy $H_{\text{norm}}(u)$ của từng độc giả, tích hợp trọn vẹn trong đường ống phục vụ 5 tầng dùng 3 chỉ mục FAISS 130K.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.42cm,
+  inp/.style={rectangle, rounded corners=3pt, draw=hustSlate, fill=hustSoft, text width=3.1cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize},
+  mod/.style={rectangle, rounded corners=3pt, draw=hustBlue, thick, fill=hustTint!55, text width=5.15cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize\bfseries},
+  outb/.style={rectangle, rounded corners=3pt, draw=hustTeal, thick, fill=hustTealSoft, text width=2.95cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize\bfseries},
+  arr/.style={-{Latex[length=2.1mm]}, thick, hustNavy}
+]
+  \node[inp] (i1) {\textbf{Văn bản Bài báo}\\ \texttt{[CAT] [TITLE] [ABS]}};
+  \node[mod, right=of i1] (m1) {Trụ cột 1A: DeBERTa-v3 (4 tầng trên)\\+ Additive Attention + SpeedyFeed Cache};
+  \node[outb, right=of m1] (o1) {$\mathbf{e}_i^{\text{PLM}} \in \mathbb{R}^{256}$};
+
+  \node[inp, below=of i1] (i2) {\textbf{Đồ thị Dị thể $\mathcal{G}_{\text{het}}$}\\130K Tin + 51K Thực thể};
+  \node[mod, right=of i2] (m2) {Trụ cột 1B: RGAT 2 lớp (Membership\\+ Co-Click PMI) + Gated Residual};
+  \node[outb, right=of m2] (o2) {Bảng $\mathbf{E}_{\text{news}}$\\($130{,}379 \times 256$)};
+
+  \node[inp, below=of i2] (i3) {\textbf{Lịch sử đọc} $\mathcal{H}_u$ ($L\le 50$)\\+ Ứng viên $\mathcal{C}_m$ + $t_m$};
+  \node[mod, right=of i3] (m3) {Trụ cột 2: MI-CASRec ($P=16$ Poly-Attn\\+ DIN + LSTUR) + PP-Rec (CPU $>12\times$)};
+  \node[outb, right=of m3] (o3) {Điểm $s_{\text{CoG}}(u,i)$};
+
+  \node[inp, below=of i3] (i4) {\textbf{4 nhánh nền} (Content, BPR,\\SASRec, Pop) + $\bm{\phi}\in\mathbb{R}^{32}$};
+  \node[mod, right=of i4, draw=hustAmber, fill=hustWarnSoft] (m4) {Trụ cột 3: CA-Gate (Masked Z-Score\\+ Hard Branch Masking + Affine Calib.)};
+  \node[outb, right=of m4] (o4) {Điểm $s_{\text{final}}(u,i)$\\+ Trọng số $\bm{\omega}$};
+
+  \node[inp, below=of i4] (i5) {Hồ sơ $p_u(g)$\\+ Entropy $H_{\text{norm}}(u)$};
+  \node[mod, right=of i5, draw=hustTeal, fill=hustTealSoft] (m5) {Trụ cột 4: UA-P3 (Đa dạng thích ứng\\+ Hiệu chuẩn $C_{\text{KL}}$ + Long-Tail)};
+  \node[outb, right=of m5, draw=hustNavy, fill=hustNavy, text=white] (o5) {Top-$K$ Gợi ý\\+ Giải thích};
+
+  \begin{pgfonlayer}{background}
+    \node[draw=hustMuted, dashed, rounded corners=4pt, fill=hustSoft!40, inner sep=5pt,
+          fit=(i1)(m1)(o1)(i2)(m2)(o2), label={[font=\sffamily\tiny\bfseries, text=hustMuted]above left:Pha 1: Huấn luyện GPU \& Tiền tính toán bảng vector tĩnh (Offline)}] {};
+    \node[draw=hustBlue!60, dashed, rounded corners=4pt, fill=hustTint!12, inner sep=5pt,
+          fit=(i3)(m3)(o3)(i4)(m4)(o4)(i5)(m5)(o5), label={[font=\sffamily\tiny\bfseries, text=hustBlue]below left:Pha 2: Suy luận thuần CPU (Full Dev / Full Test / Online Serving 5 tầng)}] {};
+  \end{pgfonlayer}
+
+  \draw[arr] (i1) -- (m1); \draw[arr] (m1) -- (o1);
+  \draw[arr] (i2) -- (m2); \draw[arr] (m2) -- (o2);
+  \draw[arr] (o1) -- (o2);
+  \draw[arr] (i3) -- (m3); \draw[arr] (m3) -- (o3);
+  \draw[arr] (o2.south) -- ++(0,-0.22) -| (m3.north);
+  \draw[arr] (i4) -- (m4); \draw[arr] (m4) -- (o4);
+  \draw[arr] (o3.south) -- ++(0,-0.22) -| (m4.north);
+  \draw[arr] (i5) -- (m5); \draw[arr] (m5) -- (o5);
+  \draw[arr] (o4.south) -- ++(0,-0.22) -| (m5.north);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc tổng thể 4 trụ cột của hệ thống CoG-News + CA-Gate + UA-P3 tách biệt pha tiền tính toán ngoại tuyến và pha suy luận CPU thời gian thực.}
+\label{fig:arch_overall}
+\end{figure}
+
+\section{Trụ cột 1: Bộ mã hóa Tin tức Ngữ nghĩa PLM và Đồ thị Dị thể RGAT}
+\label{sec:method_news_encoder}
+
+\subsection{Bộ mã hóa Văn bản Đa trường \texttt{DeBERTa-v3} (Trụ cột 1A)}
+Mô-đun \texttt{PLMNewsEncoder} (\path{src/models/cog_news/news_encoder.py}) hợp nhất cả bốn trường nội dung của mỗi bài báo $i \in \mathcal{D}$ thành một chuỗi đầu vào có cấu trúc chuẩn hóa:
+\begin{equation}
+  \text{Text}(i) = \texttt{[CAT]}\; g_i \texttt{ / } g_i^{\text{sub}} \;\texttt{[TITLE]}\; \mathbf{w}_i^{\text{title}} \;\texttt{[ABS]}\; \mathbf{w}_i^{\text{abs}},
+  \label{eq:news_input_str}
+\end{equation}
+được cắt ở ngưỡng $T_{\max} = 96$ token (phủ trên 95\% tổng độ dài thực tế theo phân tích EDA Mục~\ref{sec:eda_deep}). Chuỗi token đi qua xương sống \texttt{microsoft/deberta-v3-base}~\cite{he2023debertav3} (12 tầng, chiều ẩn $d_{\text{plm}} = 768$). Để cân bằng giữa năng lực thích nghi miền tin tức và giới hạn 16~GB VRAM, 8 tầng dưới cùng được đóng băng nhằm giữ nguyên tri thức ngôn ngữ tổng quát, trong khi \textbf{4 tầng Transformer trên cùng} được mở khóa tinh chỉnh đầu-cuối với tốc độ học phân biệt ($\text{lr}_{\text{plm}} = 2 \times 10^{-5}$ cho backbone và $\text{lr}_{\text{head}} = 3 \times 10^{-4}$ cho phần đầu chú ý).
+
+Gọi chuỗi biểu diễn ngữ cảnh tầng cuối là $\mathbf{Z}_i = [\mathbf{z}_{i,1}, \dots, \mathbf{z}_{i,T}] \in \mathbb{R}^{T \times 768}$. Cơ chế \textit{Additive Attention Pooling}~\cite{wu2021plmnr} kết hợp phép chiếu tuyến tính $\mathbf{W}_{\text{proj}} \in \mathbb{R}^{d \times 768}$ và chuẩn hóa tầng tạo ra biểu diễn bài báo $d = 256$ chiều:
+\begin{equation}
+  \alpha_{i,j}^{\text{tok}} = \frac{\exp\!\big(\mathbf{q}_{\text{tok}}^\top \tanh(\mathbf{W}_{\text{tok}}\mathbf{z}_{i,j} + \mathbf{b}_{\text{tok}})\big)}{\sum_{t=1}^{T} \exp\!\big(\mathbf{q}_{\text{tok}}^\top \tanh(\mathbf{W}_{\text{tok}}\mathbf{z}_{i,t} + \mathbf{b}_{\text{tok}})\big)}, \qquad
+  \mathbf{e}_i^{\text{PLM}} = \layernorm\!\left(\mathbf{W}_{\text{proj}}\sum_{j=1}^{T} \alpha_{i,j}^{\text{tok}}\,\mathbf{z}_{i,j}\right).
+  \label{eq:plm_pool}
+\end{equation}
+
+\subsection{Huấn luyện đầu-cuối tiết kiệm VRAM với \textit{SpeedyFeed Algorithm 2}}
+Để huấn luyện đầu-cuối trên 1,801,231 phiên Sub-Train bằng duy nhất $1\times$ GPU NVIDIA T4 (16~GB VRAM), chúng tôi cài đặt đúng \textbf{SpeedyFeed Algorithm 2}~\cite{xiao2022speedyfeed} (Thuật toán~\ref{alg:speedyfeed}). Tại bước tối ưu $t$, mỗi bài báo xuất hiện trong lô huấn luyện (cả lịch sử lẫn ứng viên) được quyết định lấy từ bộ đệm $\mathbf{M}_{\text{cache}}$ với xác suất tăng theo lịch mũ nếu tuổi vector chưa vượt ngưỡng $\gamma = 20$ bước:
+\begin{equation}
+  p_t = 1 - e^{-\beta t}, \qquad \beta = 0.002,\quad \gamma = 20.
+  \label{eq:speedyfeed_prob}
+\end{equation}
+Tập bài báo không trúng cache (giới hạn ngân sách $B_{\text{enc}} = 384$ bài/bước, luôn ưu tiên các bài ứng viên để bảo đảm tín hiệu gradient sắc nét) được đưa qua \texttt{DeBERTa-v3} \textit{có lan truyền gradient} và cập nhật ngược lại vào cache. Ngoài ra, toàn bộ bộ đệm được làm mới định kỳ ở các bước sớm $\{250, 750, 1500\}$ và mỗi $3{,}000$ bước tiếp theo nhằm triệt tiêu hiện tượng trôi biểu diễn (\textit{embedding staleness}). Kết hợp \texttt{gradient\_checkpointing} (\texttt{use\_reentrant=False})~\cite{chen2016checkpointing} và hỗn hợp độ chính xác \texttt{fp16} AMP + \texttt{GradScaler}~\cite{micikevicius2018mixed} (giữ trọng số chủ của DeBERTa-v3 ở \texttt{fp32}), hệ thống đạt tốc độ ổn định $\approx 3.0$~giây/bước trên T4. Sau khi kết thúc Giai đoạn 1, toàn bộ 130,379 bài báo được xuất một lần ở chế độ \texttt{eval()} (tắt hoàn toàn dropout) thành ma trận tĩnh $\mathbf{E}_{\text{text}} \in \mathbb{R}^{130379 \times 256}$ ($\approx 133$~MB).
+
+\begin{algorithm}[htbp]
+\caption{Huấn luyện đầu-cuối PLM News Encoder với SpeedyFeed Cache Refresh}
+\label{alg:speedyfeed}
+\KwIn{Lô phiên huấn luyện $\mathcal{B}_t$ gồm lịch sử $\mathcal{H}$ và ứng viên $\mathcal{C}$; bộ đệm $\mathbf{M}_{\text{cache}} \in \mathbb{R}^{|\mathcal{D}|\times d}$ kèm dấu bước $\mathbf{v}$; tham số $\beta = 0.002$, $\gamma = 20$, ngân sách $B_{\text{enc}} = 384$.}
+\KwOut{Tập vector bài báo cho lô $\mathcal{B}_t$ (có gradient trên tập tươi) và bộ đệm đã cập nhật.}
+Tính xác suất tái sử dụng $p_t \leftarrow 1 - \exp(-\beta \cdot t)$\;
+Thu thập tập mã bài duy nhất trong lô: $\mathcal{I}_{\text{cand}} \leftarrow \text{unique}(\mathcal{C})$, $\mathcal{I}_{\text{hist}} \leftarrow \text{unique}(\mathcal{H}) \setminus \mathcal{I}_{\text{cand}}$\;
+$\mathcal{I}_{\text{fresh}} \leftarrow \emptyset$;\quad $\mathcal{I}_{\text{reuse}} \leftarrow \emptyset$\;
+\ForEach{bài báo $i \in \mathcal{I}_{\text{cand}} \cup \mathcal{I}_{\text{hist}}$ (duyệt $\mathcal{I}_{\text{cand}}$ trước)}{
+  $u_{\text{rand}} \sim \text{Uniform}(0, 1)$;\quad $\text{is\_valid} \leftarrow (\mathbf{v}[i] > 0) \land (t - \mathbf{v}[i] \le \gamma)$\;
+  \eIf{$\text{is\_valid} \land (u_{\text{rand}} < p_t)$ \textbf{hoặc} $|\mathcal{I}_{\text{fresh}}| \ge B_{\text{enc}}$}{
+    $\mathcal{I}_{\text{reuse}} \leftarrow \mathcal{I}_{\text{reuse}} \cup \{i\}$ \tcp*{Lấy từ cache (detach gradient)}
+  }{
+    $\mathcal{I}_{\text{fresh}} \leftarrow \mathcal{I}_{\text{fresh}} \cup \{i\}$ \tcp*{Mã hóa tươi qua DeBERTa-v3 có gradient}
+  }
+}
+Tính $\mathbf{E}_{\text{fresh}} \leftarrow \texttt{PLMNewsEncoder}(\mathcal{I}_{\text{fresh}})$ với \texttt{AMP fp16} + \texttt{checkpointing(use\_reentrant=False)}\;
+Cập nhật (không lưu đồ thị gradient \texttt{torch.no\_grad()}): $\mathbf{M}_{\text{cache}}[\mathcal{I}_{\text{fresh}}] \leftarrow \mathbf{E}_{\text{fresh}}.\text{detach}()$;\quad $\mathbf{v}[\mathcal{I}_{\text{fresh}}] \leftarrow t$\;
+Ghép $\mathbf{E}_{\text{fresh}}$ (có gradient) và $\mathbf{M}_{\text{cache}}[\mathcal{I}_{\text{reuse}}]$ (ngắt gradient) theo đúng vị trí lô $\mathcal{B}_t$\;
+\If{$t \in \{250, 750, 1500\}$ \textbf{hoặc} $t \bmod 3000 = 0$}{
+  Mã hóa lại toàn bộ $\mathbf{M}_{\text{cache}}$ ở chế độ \texttt{eval()} (không gradient) để khử trôi biểu diễn\;
+}
+\end{algorithm}
+
+\subsection{Đồ thị Dị thể News--Entity--CoClick và Mạng \texttt{RGAT} 2 lớp (Trụ cột 1B)}
+Như đã phát hiện trong thực nghiệm cắt bỏ nội dung (\texttt{exp12}), việc cộng thô vector thực thể vào TF-IDF tuy tăng điểm bài lạnh nhưng làm giảm điểm tổng thể do nhiễu từ thực thể phụ. Để khai thác tri thức cấu trúc một cách chọn lọc và giải quyết 86.02\% bài mới trên tập Test, mô-đun \path{src/models/cog_news/graph_encoder.py} xây dựng \textbf{đồ thị dị thể có hướng} $\mathcal{G}_{\text{het}} = (\mathcal{D} \cup \mathcal{E}, \mathcal{E}_{\text{graph}}, \mathcal{R})$ trên không gian chỉ mục thống nhất gồm \textbf{130,379 nút Tin tức} và \textbf{50,925 nút Thực thể Wikidata} (tổng 181,304 nút, trong đó 115,300 bài có liên kết thực thể) với ba quan hệ có hướng $\mathcal{R} = \{\text{n}\to\text{e},\; \text{e}\to\text{n},\; \text{n}\to\text{n}\}$:
+\begin{itemize}
+  \item \textbf{Quan hệ Membership ($\text{n}\to\text{e}$ và $\text{e}\to\text{n}$, 321,217 cạnh hai chiều):} Trích xuất từ siêu dữ liệu thực thể tiêu đề và tóm tắt công khai của \path{news.tsv} trên cả ba phân vùng (0\% nhãn tương tác). Vector khởi tạo nút thực thể được chiếu tuyến tính từ vector Wikidata 100 chiều (\path{entity_embedding.vec}) về không gian $d = 256$.
+  \item \textbf{Quan hệ Co-Click ($\text{n}\to\text{n}$, 262,592 cạnh có hướng):} Khai phá \textit{duy nhất từ lịch sử click của Sub-Train} trong cửa sổ trượt $W = 20$ bài gần nhất (ngưỡng tối thiểu $c_{\min} = 2$ lần đồng xuất hiện), tính trọng số bằng chỉ số thông tin tương hỗ điểm dương (PPMI) ở mức chuỗi và giữ Top-10 láng giềng mạnh nhất cho mỗi bài:
+  \begin{equation}
+    \operatorname{PPMI}(i, j) = \max\!\left(0,\; \ln \frac{P(i, j)}{P(i)\,P(j)}\right).
+    \label{eq:ppmi}
+  \end{equation}
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.8cm and 1.1cm,
+  warm/.style={circle, draw=hustBlue, very thick, fill=hustTint!75, minimum size=1.18cm, align=center, font=\sffamily\scriptsize\bfseries, text=hustNavy},
+  ent/.style={diamond, draw=hustAmber, very thick, fill=hustWarnSoft, aspect=1.25, minimum size=1.25cm, align=center, font=\sffamily\scriptsize\bfseries, text=hustNavy},
+  cold/.style={circle, draw=hustTeal, very thick, fill=hustTealSoft, minimum size=1.25cm, align=center, font=\sffamily\scriptsize\bfseries, text=hustNavy},
+  iso/.style={circle, draw=hustMuted, dashed, thick, fill=hustSoft, minimum size=1.12cm, align=center, font=\sffamily\scriptsize, text=hustSlate},
+  gate/.style={rectangle, rounded corners=3pt, draw=hustNavy, thick, fill=hustSoft, text width=4.6cm, minimum height=0.9cm, align=center, font=\sffamily\scriptsize},
+  arr/.style={-{Latex[length=2.1mm]}, thick}
+]
+  \node[warm] (w1) {Bài ấm\\$w_1$};
+  \node[warm, below=0.85cm of w1] (w2) {Bài ấm\\$w_2$};
+  \node[ent, right=2.1cm of $(w1)!0.5!(w2)$] (e1) {Thực thể\\Wikidata $e$};
+  \node[cold, right=2.1cm of e1] (c1) {Bài mới\\(0 click)\\$c_{\text{cold}}$};
+  \node[iso, below=0.95cm of c1] (iso1) {Bài cô lập\\(0 entity)};
+  \node[gate, right=1.15cm of c1] (g1) {\textbf{Gated Residual Eq.~\eqref{eq:rgat_residual}}\\$\mathbf{e}_i = \layernorm(\mathbf{e}_i^{\text{PLM}} + \mathbf{g}_i \odot \mathbf{h}_i^{\text{GNN}})$};
+
+  \draw[arr, hustBlue, bend left=20] (w1) to node[left, font=\sffamily\tiny\bfseries, text=hustBlue]{Co-Click PMI} (w2);
+  \draw[arr, hustBlue, bend left=20] (w2) to (w1);
+  \draw[arr, hustAmber] (w1) -- node[above, sloped, font=\sffamily\tiny\bfseries, text=hustAmber]{Tầng 1: $\text{n}\to\text{e}$} (e1);
+  \draw[arr, hustAmber] (w2) -- node[below, sloped, font=\sffamily\tiny\bfseries, text=hustAmber]{Tầng 1: $\text{n}\to\text{e}$} (e1);
+  \draw[arr, hustTeal, very thick] (e1) -- node[above, font=\sffamily\tiny\bfseries, text=hustTeal]{Tầng 2: $\text{e}\to\text{n}$} (c1);
+  \draw[arr, hustNavy] (c1) -- (g1);
+  \draw[arr, hustMuted, dashed] (iso1.east) -| node[below right, font=\sffamily\tiny\itshape, text=hustMuted]{$\mathbf{h}_i^{\text{GNN}}=\mathbf{0} \Rightarrow$ giữ $\mathbf{e}_i^{\text{PLM}}$} (g1.south);
+\end{tikzpicture}%
+}
+\caption{Cơ chế truyền tin 2 bước trên đồ thị dị thể RGAT bắc cầu tín hiệu cộng tác từ các bài ấm sang bài mới (0 click) qua thực thể Wikidata và bảo vệ 12.79\% bài cô lập bằng Gated Residual.}
+\label{fig:rgat_bridge}
+\end{figure}
+
+Mạng \textbf{RGAT 2 lớp} (4 đầu chú ý, chiều ẩn mỗi đầu $d/4 = 64$, cài đặt thuần PyTorch bằng \texttt{index\_add\_} không phụ thuộc \texttt{torch-geometric}) thực hiện truyền tin động kiểu GATv2~\cite{brody2022gatv2} với chuẩn hóa softmax riêng theo từng quan hệ $r \in \mathcal{R}$ (Thuật toán~\ref{alg:rgat}). Tại tầng $\ell \in \{1, 2\}$, biểu diễn cập nhật của nút đích $v$ được tính bởi:
+\begin{equation}
+  \mathbf{h}_v^{(\ell)} = \layernorm\!\left(\mathbf{h}_v^{(\ell-1)} + \frac{1}{|\mathcal{R}_v|}\sum_{r \in \mathcal{R}_v} \Big\Vert_{h=1}^{4} \sum_{u \in \mathcal{N}_r(v)} \alpha_{u \to v}^{(r,h,\ell)}\,\mathbf{W}_{r,\text{val}}^{(h,\ell)}\,\mathbf{h}_u^{(\ell-1)}\right),
+  \label{eq:rgat_layer}
+\end{equation}
+trong đó $\alpha_{u \to v}^{(r,h,\ell)}$ là trọng số chú ý GATv2 tính theo Phương trình~\eqref{eq:bg_gatv2} có tích hợp trọng số cạnh chuẩn hóa $\ln(1 + \text{PPMI})$ cho quan hệ co-click. Như minh họa tại Hình~\ref{fig:rgat_bridge}, sau 2 tầng truyền tin, tín hiệu cộng tác từ các bài báo ấm đã chảy qua nút thực thể tới các bài báo mới chưa từng có click. Cuối cùng, vector đồ thị $\mathbf{h}_i^{\text{GNN}} = \mathbf{h}_i^{(2)}$ được dung hợp với biểu diễn ngôn ngữ $\mathbf{e}_i^{\text{PLM}}$ thông qua \textbf{Cổng dư (\textit{Gated Residual})}:
+\begin{equation}
+  \mathbf{g}_i = \sigma\!\Big(\mathbf{W}_g \big[\mathbf{e}_i^{\text{PLM}} \;\Vert\; \mathbf{h}_i^{\text{GNN}}\big] + \mathbf{b}_g\Big), \qquad
+  \mathbf{e}_i = \layernorm\!\Big(\mathbf{e}_i^{\text{PLM}} + \mathbf{g}_i \odot \mathbf{h}_i^{\text{GNN}}\Big).
+  \label{eq:rgat_residual}
+\end{equation}
+Cơ chế này giải quyết triệt để vấn đề 12.79\% bài cô lập (không có thực thể và không có click): với các bài này $\mathbf{h}_i^{\text{GNN}} = \mathbf{0}$, nên $\mathbf{e}_i$ tự động bảo toàn hoàn toàn vector ngữ nghĩa từ \texttt{DeBERTa-v3}.
+
+\begin{algorithm}[htbp]
+\caption{Truyền tin Đồ thị Dị thể RGAT 2 lớp (thuần PyTorch \texttt{index\_add\_})}
+\label{alg:rgat}
+\KwIn{Bảng vector văn bản đóng băng $\mathbf{E}_{\text{text}} \in \mathbb{R}^{|\mathcal{D}|\times d}$; vector thực thể $\mathbf{E}_{\text{ent}} \in \mathbb{R}^{|\mathcal{E}|\times 100}$; tập cạnh có hướng $\{(\mathbf{src}_r, \mathbf{dst}_r, \mathbf{w}_r)\}_{r \in \mathcal{R}}$; số tầng $L_{\text{gnn}}=2$, số đầu $H=4$.}
+\KwOut{Bảng biểu diễn bài báo cuối cùng $\mathbf{E}_{\text{news}} \in \mathbb{R}^{|\mathcal{D}|\times d}$.}
+Khởi tạo ma trận nút hợp nhất $\mathbf{H}^{(0)} \leftarrow \operatorname{Concat}\big(\mathbf{E}_{\text{text}},\; \mathbf{W}_{\text{ent}}\mathbf{E}_{\text{ent}}\big) \in \mathbb{R}^{(|\mathcal{D}|+|\mathcal{E}|)\times d}$\;
+\For{$\ell = 1$ \KwTo $L_{\text{gnn}}$}{
+  $\mathbf{M}_{\text{agg}} \leftarrow \mathbf{0}_{(|\mathcal{D}|+|\mathcal{E}|)\times d}$;\quad $\mathbf{deg} \leftarrow \mathbf{0}_{|\mathcal{D}|+|\mathcal{E}|}$\;
+  \ForEach{quan hệ $r \in \{\text{n}\to\text{e},\; \text{e}\to\text{n},\; \text{n}\to\text{n}\}$}{
+    Tính (ở \texttt{fp32}) $\mathbf{Q}_r \leftarrow \mathbf{W}_{r,\text{dst}}^{(\ell)}\mathbf{H}^{(\ell-1)}[\mathbf{dst}_r]$,\quad $\mathbf{K}_r \leftarrow \mathbf{W}_{r,\text{src}}^{(\ell)}\mathbf{H}^{(\ell-1)}[\mathbf{src}_r]$\;
+    $e_r \leftarrow \langle \mathbf{a}_r^{(\ell)},\; \leakyrelu(\mathbf{Q}_r + \mathbf{K}_r) \rangle + \lambda_w \ln(1 + \mathbf{w}_r)$ \tcp*{GATv2 đa đầu}
+    Tính $\bm{\alpha}_r \leftarrow \operatorname{SegmentSoftmax}(e_r,\; \text{by}=\mathbf{dst}_r)$ ổn định số học (trừ $\max$ theo nút đích)\;
+    Cộng dồn tin nhắn $\mathbf{M}_r \leftarrow \texttt{index\_add\_}(\mathbf{dst}_r,\; \bm{\alpha}_r \odot \mathbf{K}_r)$\;
+    $\mathbf{M}_{\text{agg}} \leftarrow \mathbf{M}_{\text{agg}} + \mathbf{M}_r$;\quad đánh dấu nút đích có cạnh thuộc quan hệ $r$ vào $\mathbf{deg}$\;
+  }
+  $\mathbf{H}^{(\ell)} \leftarrow \layernorm\!\big(\mathbf{H}^{(\ell-1)} + \mathbf{M}_{\text{agg}} / \max(\mathbf{deg}, 1)\big)$\;
+}
+Trích $\mathbf{H}_{\text{news}}^{\text{GNN}} \leftarrow \mathbf{H}^{(L_{\text{gnn}})}[0 : |\mathcal{D}|]$ và dung hợp qua Gated Residual Eq.~\eqref{eq:rgat_residual} thu được $\mathbf{E}_{\text{news}}$\;
+\end{algorithm}
+
+\section{Trụ cột 2: Bộ mã hóa Người dùng \texttt{MI-CASRec}, \texttt{PP-Rec} và Tối ưu CPU \texorpdfstring{$>12\times$}{>12x}}
+\label{sec:method_user_encoder}
+
+\subsection{Kiến trúc \texttt{MI-CASRec} Đa sở thích và Nhận thức Ứng viên}
+Từ bảng vector tĩnh $\mathbf{E}_{\text{news}}$, với mỗi người dùng $u$ có chuỗi lịch sử $\mathcal{H}_u = [h_1, \dots, h_L]$ ($L \le 50$, xếp từ cũ nhất đến mới nhất) và tập ứng viên $\mathcal{C}_m = \{c_1, \dots, c_M\}$, mô-đun \texttt{MICASRecUserEncoder} (\path{src/models/cog_news/user_encoder.py}) kết hợp bốn thành phần bổ trợ nhau (Hình~\ref{fig:micasrec_arch}):
+
+\begin{enumerate}
+  \item \textbf{Contextual History Transformer hai chiều:} Cộng nhúng độ gần đây $\mathbf{r}_{L-t}$ (đếm ngược từ bài mới đọc nhất) vào chuỗi vector lịch sử $\mathbf{E}_{\text{news}}[\mathcal{H}_u]$ và đưa qua 2 tầng Transformer hai chiều (8 đầu chú ý, dropout $0.1$) để thu được ma trận trạng thái ngữ cảnh $\mathbf{H}_u = [\mathbf{h}_1, \dots, \mathbf{h}_L] \in \mathbb{R}^{L \times d}$.
+
+  \item \textbf{MINER Poly-Attention ($P = 16$) có trọng số chuyên mục và gộp nhận thức ứng viên~\cite{li2022miner}:} Sử dụng $P = 16$ mã truy vấn sở thích học được $\{\mathbf{q}_1, \dots, \mathbf{q}_P\} \subset \mathbb{R}^d$ cùng vector nhúng chuyên mục học được $\mathbf{b}_{g} \in \mathbb{R}^{64}$. Trọng số chú ý của sở thích thứ $p$ lên bài lịch sử $h_j$ khi xét ứng viên $c$ kết hợp tương đồng ngữ nghĩa và tương đồng chuyên mục (MINER Eq.~5):
+  \begin{equation}
+    a_{p,j}(c) = \mathbf{q}_p^\top \tanh(\mathbf{W}_{\text{poly}} \mathbf{h}_j) + \lambda_{\text{cat}}\,\cos\!\big(\mathbf{b}_{g_{h_j}},\, \mathbf{b}_{g_c}\big), \qquad
+    \tilde{\alpha}_{p,j}(c) = \frac{\exp(a_{p,j}(c))}{\sum_{l=1}^{L} \exp(a_{p,l}(c))}.
+    \label{eq:poly_attn}
+  \end{equation}
+  Tạo ra $P$ vector sở thích $\mathbf{u}_p(c) = \sum_{j=1}^{L} \tilde{\alpha}_{p,j}(c)\mathbf{h}_j$ và điểm khớp $s_p(u, c) = \mathbf{u}_p(c)^\top \mathbf{e}_c$. Điểm đa sở thích được tổng hợp theo cơ chế \textit{Target-Aware Aggregation} (biến thể mạnh nhất của MINER):
+  \begin{equation}
+    \pi_p(c) = \softmax_{p=1..P}\!\Big(\mathbf{u}_p(c)^\top \gelu(\mathbf{W}_e \mathbf{e}_c)\Big), \qquad
+    s_{\text{poly}}(u, c) = \sum_{p=1}^{P} \pi_p(c)\,s_p(u, c).
+    \label{eq:miner_agg}
+  \end{equation}
+  Để $P = 16$ sở thích không suy biến về cùng một hướng, chúng tôi bổ sung hàm phạt bất đồng (\textit{Disagreement Regularization}) trên chuẩn hóa L2 của các vector sở thích $\hat{\mathbf{u}}_p$:
+  \begin{equation}
+    \mathcal{L}_{\text{dis}} = \frac{1}{P(P-1)} \sum_{p=1}^{P}\sum_{q \neq p} \max\!\big(0,\; \hat{\mathbf{u}}_p^\top \hat{\mathbf{u}}_q\big).
+    \label{eq:disagreement}
+  \end{equation}
+
+  \item \textbf{DIN Recency Target Attention~\cite{zhou2018din} và LSTUR User Residual~\cite{an2019lstur}:} Bổ sung cơ chế so khớp trực tiếp giữa ứng viên $\mathbf{e}_c$ và từng bài trong lịch sử kèm hệ số suy giảm thời gian học được $\gamma_{\text{rec}} > 0$:
+  \begin{align}
+    \alpha_t^{\text{DIN}}(c) &= \softmax_{t=1..L}\!\left(\frac{\langle \mathbf{W}_Q \mathbf{e}_c,\; \mathbf{W}_K \mathbf{h}_t \rangle}{\sqrt{d}} - \gamma_{\text{rec}} \ln(1 + L - t)\right), \nonumber\\
+    s_{\text{DIN}}(u, c) &= \left(\sum_{t=1}^{L} \alpha_t^{\text{DIN}}(c)\,\mathbf{h}_t\right)^\top \mathbf{e}_c.
+    \label{eq:din_recency}
+  \end{align}
+  Đồng thời cộng thêm điểm dư từ vector nhúng người dùng dài hạn $\mathbf{r}_u \in \mathbb{R}^d$ (áp dụng \textit{User-ID Dropout 25\%} khi huấn luyện để chống quá khớp ID trên 25.68\% cold user):
+  \begin{equation}
+    s_{\text{personal}}(u, c) = s_{\text{poly}}(u, c) + w_{\text{din}}\,s_{\text{DIN}}(u, c) + \mathbf{r}_u^\top \mathbf{e}_c.
+    \label{eq:personal_score}
+  \end{equation}
+  Trong trường hợp \texttt{empty\_history} ($L = 0$), cả $s_{\text{poly}}$ và $s_{\text{DIN}}$ bằng chính xác $0$ (không bao giờ sinh \texttt{NaN}).
+
+  \item \textbf{PP-Rec Time-Aware Popularity~\cite{qi2021pprec}:} Dự đoán sức hút tự nhiên $s_{\text{pop}}(c, t_m)$ từ biểu diễn nội dung $\mathbf{e}_c$ ghép với nhúng độ mới bài báo chia thành 32 khoảng logarit (\texttt{recency\_buckets = 32}) tính nhân quả từ \texttt{item\_first\_seen} (chỉ dùng dấu thời gian hiển thị $\le t_m$, 0\% nhãn). Điểm cuối cùng của \texttt{CoG-News} trộn điểm cá nhân hóa và điểm phổ biến qua cổng phụ thuộc người dùng $\eta(u) \in (0, 1)$:
+  \begin{equation}
+    s_{\text{CoG}}(u, c, t_m) = \big(1 - \eta(u)\big)\,s_{\text{personal}}(u, c) + \eta(u)\,s_{\text{pop}}(c, t_m).
+    \label{eq:pprec_mix}
+  \end{equation}
+\end{enumerate}
+
+\subsection{Hàm Mất mát Huấn luyện (\textit{Multi-Positive InfoNCE})}
+Trên mỗi mẫu huấn luyện gồm bài báo dương $i^+$, $N_{\text{neg}} = 4$ bài mẫu âm cứng lấy trong cùng phiên hiển thị và tập các bài khác trong cùng lô huấn luyện (\textit{in-batch negatives}, có che mọi bài dương khác xuất hiện trong cùng phiên để tránh nhãn âm giả), hàm mất mát tổng hợp của \texttt{CoG-News} là:
+\begin{equation}
+  \mathcal{L}_{\text{CoG}} = -\frac{1}{|\mathcal{B}|}\sum_{(u, i^+) \in \mathcal{B}} \ln \frac{\exp\!\big(s_{\text{CoG}}(u, i^+) / \tau\big)}{\exp\!\big(s_{\text{CoG}}(u, i^+) / \tau\big) + \sum_{j \in \mathcal{N}^-(u)} \exp\!\big(s_{\text{CoG}}(u, j) / \tau\big)} + \lambda_{\text{dis}}\,\mathcal{L}_{\text{dis}},
+  \label{eq:cog_loss}
+\end{equation}
+trong đó $\mathcal{N}^-(u) = \mathcal{N}_{\text{hard}}(u) \cup \mathcal{N}_{\text{batch}}(u)$ và $\lambda_{\text{dis}} = 0.05$. Cấu hình hiệu chỉnh \texttt{logQ}~\cite{yi2019logq} được kiểm chứng thực nghiệm và tắt mặc định (xem Mục~\ref{sec:exp_ablation}).
+
+\subsection{Tối ưu Đại số Suy luận CPU (\texorpdfstring{$>12\times$}{>12x} nhanh hơn, sai số \texorpdfstring{$< 2 \times 10^{-6}$}{< 2e-6})}
+Trong cài đặt trực tiếp của Phương trình~\eqref{eq:poly_attn}--\eqref{eq:miner_agg}, do trọng số chú ý $\tilde{\alpha}_{b,m,p,l}$ phụ thuộc đồng thời vào cả ứng viên $m$ (qua hạng mục chuyên mục) lẫn sở thích $p$, việc hiện thực hóa tường minh tensor sở thích 4 chiều $\mathbf{U} \in \mathbb{R}^{B \times M \times P \times d}$ bằng $\mathbf{U}_{b,m,p,:} = \sum_{l=1}^{L} \tilde{\alpha}_{b,m,p,l}\mathbf{H}_{b,l,:}$ rồi mới lấy tích vô hướng với $\mathbf{C}_{b,m,:}$ và $\mathbf{Q}_{b,m,:} = \gelu(\mathbf{W}_e \mathbf{C}_{b,m,:})$ tiêu tốn chi phí $\mathcal{O}(B \cdot M \cdot P \cdot L \cdot d)$ phép tính và hàng trăm MB bộ nhớ trung gian.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.55cm,
+  box/.style={rectangle, rounded corners=3pt, draw=hustNavy, fill=hustSoft, text width=3.55cm, minimum height=0.82cm, align=center, font=\sffamily\scriptsize},
+  hl/.style={rectangle, rounded corners=3pt, draw=hustTeal, very thick, fill=hustTealSoft, text width=4.4cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries},
+  bad/.style={rectangle, rounded corners=3pt, draw=hustRed, dashed, fill=hustRedSoft, text width=4.4cm, minimum height=0.85cm, align=center, font=\sffamily\scriptsize},
+  arr/.style={-{Latex[length=2mm]}, thick, hustNavy}
+]
+  \node[box] (H) {\textbf{Lịch sử ngữ cảnh} $\mathbf{H}_u$\\$[B, L_{\text{act}}, d]$ (cắt padding động)};
+  \node[box, below=0.55cm of H] (C) {\textbf{Ứng viên} $\mathbf{C}$ \& $\mathbf{Q}_c$\\$[B, M, d]$};
+
+  \node[bad, right=0.85cm of H] (naive) {\textbf{Cách tính trực tiếp (Chậm):}\\Hiện thực hóa 4D $\mathbf{U} \in \mathbb{R}^{B \times M \times P \times d}$\\Chi phí: $\mathcal{O}(MPLd)$ --- \textbf{149.2~ms}};
+  \node[hl, below=0.5cm of naive] (fact) {\textbf{Nhân tử hóa Đại số (Đề xuất):}\\1. $\mathbf{G} = \langle \mathbf{C}, \mathbf{H} \rangle \in \mathbb{R}^{B \times M \times L_{\text{act}}}$\\2. $s_{p} = \sum_l \tilde{\alpha}_{p,l}\,\mathbf{G}_l$ (không tạo 4D!)\\Chi phí: $\mathcal{O}(MLd + MPL)$ --- \textbf{12.25~ms}};
+
+  \node[box, right=0.8cm of fact, draw=hustBlue, fill=hustTint!55, text width=3.1cm] (out) {\textbf{Hợp nhất Điểm CoG}\\Poly + DIN + LSTUR\\+ PP-Rec $\eta(u)$\\(Sai số $< 1.91\times 10^{-6}$)};
+
+  \draw[arr, hustRed, dashed] (H) -- (naive);
+  \draw[arr, hustTeal, very thick] (H.south east) -- (fact.north west);
+  \draw[arr, hustTeal, very thick] (C.east) -- (fact.west);
+  \draw[arr, hustBlue, very thick] (fact.east) -- (out.west);
+\end{tikzpicture}%
+}
+\caption{Minh họa tối ưu đại số nhân tử hóa phép tính Poly-Attention loại bỏ tensor 4D $[B, M, P, d]$ trên CPU, rút ngắn độ trễ 100 ứng viên từ 149.2~ms xuống 12.25~ms ($>12\times$).}
+\label{fig:micasrec_arch}
+\end{figure}
+
+Nhờ tính chất song tuyến tính của tích vô hướng, chúng tôi đảo thứ tự phép lấy tổng để \textbf{nhân ứng viên với lịch sử trước khi nhân trọng số chú ý} (Thuật toán~\ref{alg:factored_micasrec}):
+\begin{align}
+  \mathbf{G}_{b,m,l}^{\text{cand}} &= \langle \mathbf{C}_{b,m,:},\; \mathbf{H}_{b,l,:} \rangle \in \mathbb{R}^{B \times M \times L_{\text{act}}}, &
+  s_{b,m,p} &= \sum_{l=1}^{L_{\text{act}}} \tilde{\alpha}_{b,m,p,l}\,\mathbf{G}_{b,m,l}^{\text{cand}}, \label{eq:factor_s}\\
+  \mathbf{G}_{b,m,l}^{\text{query}} &= \langle \gelu(\mathbf{W}_e \mathbf{C}_{b,m,:}),\; \mathbf{H}_{b,l,:} \rangle \in \mathbb{R}^{B \times M \times L_{\text{act}}}, &
+  u_{b,m,p}^{\text{att}} &= \sum_{l=1}^{L_{\text{act}}} \tilde{\alpha}_{b,m,p,l}\,\mathbf{G}_{b,m,l}^{\text{query}}. \label{eq:factor_q}
+\end{align}
+Cách nhân tử hóa này giữ nguyên hoàn toàn biểu thức toán học (chỉ khác thứ tự cộng dấu phẩy động, sai số tối đa đo thực nghiệm bằng $1.91 \times 10^{-6}$), nhưng loại bỏ tuyệt đối tensor 4 chiều $[B, M, P, d]$, hạ độ phức tạp xuống $\mathcal{O}(B(ML_{\text{act}}d + MPL_{\text{act}}))$ (giảm hệ số phép nhân $\approx P = 16\times$ khi $d \gg P$). Kết hợp với cắt đệm lịch sử động theo độ dài thực tế $L_{\text{act}} \le 50$, độ trễ suy luận trên CPU 1 luồng (100 ứng viên) giảm mạnh từ \textbf{149.2~ms xuống 12.25~ms} ($>12\times$) và \texttt{encode\_history} giảm từ \textbf{41.1~ms xuống 6.09~ms}.
+
+\begin{algorithm}[htbp]
+\caption{Suy luận nhanh MI-CASRec nhân tử hóa trên CPU (Loại bỏ Tensor 4D)}
+\label{alg:factored_micasrec}
+\KwIn{Lịch sử đọc $\mathcal{H}_u$ độ dài thực $L_{\text{act}} \le 50$; tập ứng viên $\mathcal{C}_m$ ($|\mathcal{C}_m| = M$); bảng tĩnh $\mathbf{E}_{\text{news}}$; thời điểm phiên $t_m$.}
+\KwOut{Vector điểm $\mathbf{s}_{\text{CoG}} \in \mathbb{R}^M$.}
+\eIf{$L_{\text{act}} = 0$}{
+  $\mathbf{s}_{\text{personal}} \leftarrow \mathbf{E}_{\text{news}}[\mathcal{C}_m]\,\mathbf{r}_u$ \tcp*{Nhánh không lịch sử, không sinh NaN}
+}{
+  Tra cứu $\mathbf{H}_0 \leftarrow \mathbf{E}_{\text{news}}[\mathcal{H}_u] + \mathbf{R}_{\text{pos}}[0:L_{\text{act}}]$ \tcp*{Cắt đệm động theo $L_{\text{act}}$}
+  $\mathbf{H} \leftarrow \texttt{Transformer2Layer}(\mathbf{H}_0) \in \mathbb{R}^{L_{\text{act}} \times d}$;\quad $\mathbf{C} \leftarrow \mathbf{E}_{\text{news}}[\mathcal{C}_m] \in \mathbb{R}^{M \times d}$\;
+  Tính ma trận tương tác 2 chiều trước: $\mathbf{G}^{\text{cand}} \leftarrow \mathbf{C}\mathbf{H}^\top \in \mathbb{R}^{M \times L_{\text{act}}}$\;
+  Tính $\mathbf{Q}_c \leftarrow \gelu(\mathbf{W}_e \mathbf{C})$ và $\mathbf{G}^{\text{query}} \leftarrow \mathbf{Q}_c \mathbf{H}^\top \in \mathbb{R}^{M \times L_{\text{act}}}$\;
+  Tính điểm cơ sở $\mathbf{A}_{\text{base}} \leftarrow \mathbf{Q}_{\text{poly}} \tanh(\mathbf{W}_{\text{poly}}\mathbf{H})^\top \in \mathbb{R}^{P \times L_{\text{act}}}$\;
+  Tính tương đồng chuyên mục $\mathbf{S}_{\text{cat}} \leftarrow \cos(\mathbf{B}_c, \mathbf{B}_h) \in \mathbb{R}^{M \times L_{\text{act}}}$\;
+  $\tilde{\bm{\alpha}} \leftarrow \softmax_l(\mathbf{A}_{\text{base}} + \lambda_{\text{cat}}\mathbf{S}_{\text{cat}}) \in \mathbb{R}^{M \times P \times L_{\text{act}}}$\;
+  Nhân rút gọn \texttt{einsum("mpl,ml->mp")}: $\mathbf{S}_{\text{poly}} \leftarrow \sum_l \tilde{\bm{\alpha}}\odot\mathbf{G}^{\text{cand}}$;\quad $\mathbf{U}_{\text{att}} \leftarrow \sum_l \tilde{\bm{\alpha}}\odot\mathbf{G}^{\text{query}}$\;
+  $\mathbf{s}_{\text{poly}} \leftarrow \sum_{p=1}^P \softmax_p(\mathbf{U}_{\text{att}})_{:,p}\,\mathbf{S}_{\text{poly},:,p}$\;
+  Tính $\mathbf{s}_{\text{DIN}}$ qua Eq.~\eqref{eq:din_recency} và $\mathbf{s}_{\text{personal}} \leftarrow \mathbf{s}_{\text{poly}} + w_{\text{din}}\mathbf{s}_{\text{DIN}} + \mathbf{C}\mathbf{r}_u$\;
+}
+Tính điểm phổ biến nhân quả $\mathbf{s}_{\text{pop}}(\mathcal{C}_m, t_m)$ và cổng $\eta(u)$\;
+\Return{$\mathbf{s}_{\text{CoG}} \leftarrow (1 - \eta(u))\mathbf{s}_{\text{personal}} + \eta(u)\mathbf{s}_{\text{pop}}$}\;
+\end{algorithm}
+
+\section{Trụ cột 3: \texttt{CA-Gate} --- Mạng Trọng tài Nhận thức Độ tin cậy}
+\label{sec:method_cagate}
+
+Kết quả thực nghiệm ở Chương~\ref{ch:experiments} cho thấy mỗi họ mô hình sở hữu vùng mạnh độc lập: \texttt{CoG-News} vượt trội trên người dùng ấm và ngữ nghĩa sâu, \texttt{Content} mạnh ở khớp từ khóa chính xác, \texttt{BPR} và \texttt{SASRec} hữu ích trên bài ấm có nhiều lượt click, còn \texttt{Popularity} là lưới an toàn khi thiếu lịch sử. Tuy nhiên, kiến trúc \texttt{AdaptiveHybrid} giai đoạn đầu thất bại nặng nề vì: (i) chuẩn hóa z-score trên toàn bộ ứng viên kể cả các bài có điểm 0 (như BPR/SASRec trên bài lạnh) làm bơm nhiễu âm hoặc dương giả tạo, và (ii) mạng cổng không biết nhánh nào đang thiếu tín hiệu.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.55cm,
+  br/.style={rectangle, rounded corners=2pt, draw=hustSlate, fill=hustSoft, text width=2.45cm, minimum height=0.58cm, align=center, font=\sffamily\scriptsize},
+  mod/.style={rectangle, rounded corners=3pt, draw=hustBlue, thick, fill=hustTint!55, text width=3.5cm, minimum height=0.88cm, align=center, font=\sffamily\scriptsize\bfseries},
+  gate/.style={rectangle, rounded corners=3pt, draw=hustAmber, very thick, fill=hustWarnSoft, text width=3.9cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries},
+  outbox/.style={rectangle, rounded corners=3pt, draw=hustTeal, very thick, fill=hustTealSoft, text width=2.95cm, minimum height=0.95cm, align=center, font=\sffamily\scriptsize\bfseries},
+  arr/.style={-{Latex[length=2mm]}, thick, hustNavy}
+]
+  \node[br] (b1) {1. \texttt{content} (TF-IDF)};
+  \node[br, below=0.16cm of b1] (b2) {2. \texttt{cf} (BPR-MF)};
+  \node[br, below=0.16cm of b2] (b3) {3. \texttt{seq} (SASRec)};
+  \node[br, below=0.16cm of b3, draw=hustBlue, fill=hustTint!45] (b4) {\textbf{4. \texttt{cog\_news}}};
+  \node[br, below=0.16cm of b4] (b5) {5. \texttt{popularity}};
+
+  \node[mod, right=0.85cm of b2] (std) {Masked Z-Score $z_b$\\\& Mặt nạ $m_b \in \{0,1\}$};
+  \node[mod, below=0.6cm of std, draw=hustSlate, fill=hustSoft] (ctx) {Trích xuất Ngữ cảnh\\$\bm{\phi}(u, i, \mathcal{C}_m) \in \mathbb{R}^{32}$};
+
+  \node[gate, right=0.85cm of ctx] (mlp) {MLP 2 tầng (64 ẩn, GELU)\\+ \textbf{Hard Masking} ($-10^9$)\\$\Rightarrow \bm{\omega}(\bm{\phi}) \in \Delta^4$};
+  \node[outbox, right=0.8cm of std] (cal) {\textbf{Affine Calibration}\\$\tilde{z}_b = \softplus(a_b)z_b + b_b$\\$s_{\text{final}} = \sum_{b=1}^5 \omega_b \tilde{z}_b$};
+
+  \draw[arr] (b1.east) -- ++(0.3,0) |- (std.west);
+  \draw[arr] (b2.east) -- (std.west);
+  \draw[arr] (b3.east) -- ++(0.3,0) |- (std.west);
+  \draw[arr] (b4.east) -- ++(0.3,0) |- (std.west);
+  \draw[arr] (b5.east) -- ++(0.3,0) |- (std.west);
+
+  \draw[arr] (std.south) -- (ctx.north);
+  \draw[arr] (std.east) -- (cal.west);
+  \draw[arr] (ctx.east) -- (mlp.west);
+  \draw[arr, hustAmber, very thick] (mlp.north) -- node[right, font=\sffamily\tiny\bfseries, text=hustAmber]{$\omega_b=0$ khi $m_b=0$} (cal.south);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc mạng trọng tài \texttt{CA-Gate} với chuẩn hóa có mặt nạ, trích xuất ngữ cảnh độ tin cậy 32 chiều, Hard Branch Masking và Affine Calibration.}
+\label{fig:cagate_arch}
+\end{figure}
+
+Mô-đun \texttt{CAGateHybrid} (\path{src/models/hybrid/ca_gate.py}, Hình~\ref{fig:cagate_arch}) khắc phục triệt để bằng ba thành phần:
+\begin{enumerate}
+  \item \textbf{Chuẩn hóa có mặt nạ (\textit{Masked Standardization}):} Với mỗi nhánh $b \in \{1,\dots,B\}$ ($B = 5$), xác định mặt nạ tín hiệu nhị phân $m_b(u, i) \in \{0, 1\}$ (ví dụ: $m_{\text{cf}} = 0$ nếu $i$ có 0 click hoặc $u$ chưa biết; $m_{\text{seq}} = 0$ nếu $|\mathcal{H}_u| = 0$ hoặc $i$ ngoài tập huấn luyện SASRec). Trung bình $\mu_b$ và độ lệch chuẩn $\sigma_b$ chỉ được tính trên tập con ứng viên có $m_b = 1$ trong phiên $\mathcal{C}_m$:
+  \begin{equation}
+    z_b(u, i) = \begin{cases}
+      \dfrac{s_b(u, i) - \mu_b}{\max(\sigma_b,\, 10^{-6})}, & \text{nếu } m_b(u, i) = 1,\\[6pt]
+      0, & \text{nếu } m_b(u, i) = 0.
+    \end{cases}
+    \label{eq:masked_z}
+  \end{equation}
+
+  \item \textbf{Vector ngữ cảnh độ tin cậy 32 chiều $\bm{\phi}(u, i, \mathcal{C}_m)$:} Gồm 5 đặc trưng riêng cho từng nhánh ($\times 5$ nhánh = 25 chiều) và 7 đặc trưng toàn cục mô tả trạng thái lạnh/ấm của người dùng, bài báo và phiên hiển thị (chi tiết tại Bảng~\ref{tab:cagate_features}).
+
+  \item \textbf{Hard Branch Masking + Affine Calibration:} Mạng MLP 2 tầng ẩn (64 nút, kích hoạt GELU, Dropout 0.1) dự đoán logit $\bm{\ell} = \operatorname{MLP}(\bm{\phi}) \in \mathbb{R}^B$, gán cứng $\ell_b = -10^9$ cho mọi nhánh có $m_b = 0$ trước khi qua Softmax, rồi dung hợp điểm đã hiệu chuẩn tuyến tính với tham số học được $a_b, b_b$:
+  \begin{equation}
+    \omega_b(\bm{\phi}) = \frac{m_b \exp(\ell_b)}{\sum_{k=1}^{B} m_k \exp(\ell_k)}, \qquad
+    s_{\text{final}}(u, i) = \sum_{b=1}^{B} \omega_b(\bm{\phi})\,\Big(\softplus(a_b)\,z_b(u, i) + b_b\Big).
+    \label{eq:cagate_eq}
+  \end{equation}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Chi tiết 32 đặc trưng trong vector ngữ cảnh độ tin cậy $\bm{\phi}(u, i, \mathcal{C}_m)$ đầu vào mạng trọng tài \texttt{CA-Gate}.}
+\label{tab:cagate_features}
+\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}C{1.3cm}Y@{}}
+\toprule
+\textbf{Nhóm đặc trưng} & \textbf{Số chiều} & \textbf{Định nghĩa và Vai trò nhận thức độ tin cậy} \\
+\midrule
+\textbf{Đặc trưng theo từng nhánh} ($b=1..5$) & $5 \times 5 = 25$ &
+(1) Mặt nạ khả dụng $m_b(u,i) \in \{0,1\}$; (2) Điểm chuẩn hóa có mặt nạ $z_b(u,i)$; (3) Hạng phần trăm của $i$ trong phiên theo nhánh $b$; (4) Tỷ lệ phủ tín hiệu của nhánh $b$ trong phiên $\frac{1}{M}\sum_{c \in \mathcal{C}_m} m_b(u,c)$; (5) Độ phân tán điểm $\ln(1 + \sigma_b)$ phản ánh độ tự tin phân tách của nhánh $b$. \\
+\addlinespace[3pt]
+\textbf{Đặc trưng toàn cục phiên \& đối tượng} & $7$ &
+(6) Cờ người dùng đã biết $\mathbb{I}[u \ge 0]$; (7) Cờ có lịch sử $\mathbb{I}[|\mathcal{H}_u| > 0]$; (8) Độ dài lịch sử $\ln(1 + |\mathcal{H}_u|)$; (9) Độ ấm bài báo $\ln(1 + \text{click}_{\text{train}}(i))$; (10) Cờ bài lạnh 0 click $\mathbb{I}[\text{click}_{\text{train}}(i) = 0]$; (11) Hoạt động người dùng $\ln(1 + \text{click}_{\text{train}}(u))$; (12) Quy mô phiên $\ln(1 + |\mathcal{C}_m|)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Chiến lược huấn luyện chống rò rỉ:} Toàn bộ 5 nhánh nền được \textbf{đóng băng tuyệt đối} sau khi huấn luyện trên Sub-Train (09--13/11). Chỉ duy nhất mạng trọng tài \texttt{CA-Gate} ($\approx 6{,}600$ tham số) được huấn luyện trên 50,000 phiên lấy mẫu từ \textbf{Temporal Val} (14/11) bằng hàm mất mát \textbf{Multi-Positive Listwise Softmax}~\cite{cao2007listnet}:
+\begin{equation}
+  \mathcal{L}_{\text{gate}} = -\frac{1}{|\mathcal{M}_{\text{val}}|} \sum_{m \in \mathcal{M}_{\text{val}}} \sum_{i \in \mathcal{C}_m} \frac{y_{u,i}}{\sum_{j \in \mathcal{C}_m} y_{u,j}} \ln \frac{\exp(s_{\text{final}}(u, i))}{\sum_{c \in \mathcal{C}_m} \exp(s_{\text{final}}(u, c))},
+  \label{eq:gate_loss}
+\end{equation}
+với bộ tối ưu AdamW ($\text{lr} = 0.002$, 6 epoch, kích thước lô 256 phiên, thời gian chạy chỉ $\approx 45$ phút trên CPU).
+
+\section{Trụ cột 4: \texttt{UA-P3} --- Tái xếp hạng Thích ứng Người dùng và Hiệu chuẩn}
+\label{sec:method_uap3}
+
+Các phương pháp đa dạng hóa tĩnh như \texttt{Static P3} áp đặt cùng một trọng số phạt $(\beta_0, \gamma_0)$ cho tất cả độc giả, khiến người đọc chuyên sâu (ví dụ: chỉ đọc \texttt{sports}) bị ép xem các chủ đề không mong muốn, còn người đọc thích khám phá lại chưa được đa dạng hóa đủ mạnh. Mô-đun \texttt{UserAdaptiveReranker} (\path{src/reranking/user_adaptive.py}) đề xuất cơ chế \textbf{UA-P3} điều biến tự động theo độ rộng sở thích từng cá nhân.
+
+Từ lịch sử đọc $\mathcal{H}_u$, hệ thống tính phân bố chuyên mục $p_u(g)$ ($g \in \mathcal{G}$) và \textbf{Entropy chuyên mục chuẩn hóa} $H_{\text{norm}}(u) \in [0, 1]$ (đặt mặc định $0.5$ nếu $|\mathcal{H}_u| = 0$):
+\begin{equation}
+  H_{\text{norm}}(u) = -\frac{1}{\ln |\mathcal{G}|} \sum_{g:\, p_u(g) > 0} p_u(g)\,\ln p_u(g).
+  \label{eq:user_entropy}
+\end{equation}
+Từ $H = H_{\text{norm}}(u)$, bốn trọng số cá nhân hóa được xác định tuyến tính từ bộ trọng số gốc $(\beta_0, \gamma_0, \lambda_0)$ (chọn trên Temporal Val: $\beta_0 = 0.15, \gamma_0 = 0.05, \lambda_0 = 0.05$):
+\begin{align}
+  \beta(u) &= 2\,\beta_0\,H, & \gamma(u) &= \gamma_0\,(0.5 + H), \nonumber\\
+  \lambda(u) &= \lambda_0\,\mathbb{I}[|\mathcal{H}_u| > 0], & \alpha(u) &= \max\!\big(0,\; 1 - \beta(u) - \gamma(u) - \lambda(u)\big).
+  \label{eq:uap3_weights}
+\end{align}
+Nhờ Phương trình~\eqref{eq:uap3_weights}, độc giả chuyên sâu ($H \to 0$) nhận $\beta(u) \to 0$ (giữ độ liên quan tối đa), trong khi độc giả khám phá ($H \to 1$) nhận gấp đôi mức khuyến khích đa dạng ($2\beta_0$) và tăng phơi sáng đuôi dài ($1.5\gamma_0$).
+
+Ở từng bước chọn tham lam $k = 1 \dots K$ trên bể ứng viên đầu $\mathcal{P}_m$ ($P_{\text{pool}} = 50$), mỗi ứng viên còn lại $i \in \mathcal{R}$ được đánh giá theo bốn thành phần đã chuẩn hóa về $[0, 1]$ (Thuật toán~\ref{alg:uap3}): độ liên quan min-max $r_i$, độ mới chuyên mục nhị phân $d_i = \mathbb{I}[g_i \notin \mathcal{G}(\mathcal{S})]$, điểm đuôi dài $t_i = 1 - \frac{\ln(1 + \text{click}_{\text{train}}(i))}{\ln(1 + \max_j \text{click}_{\text{train}}(j))}$, và độ lợi hiệu chuẩn $c_i$ chuẩn hóa từ $-C_{\text{KL}}(p_u \Vert \tilde{q}_{\mathcal{S} \cup \{i\}})$ theo Phương trình~\eqref{eq:bg_ckl}.
+
+\begin{algorithm}[htbp]
+\caption{Tái xếp hạng Tham lam Thích ứng Người dùng và Hiệu chuẩn (UA-P3)}
+\label{alg:uap3}
+\KwIn{Bể ứng viên đầu $\mathcal{P}_m$ ($|\mathcal{P}_m| \le 50$) kèm điểm $s_{\text{final}}$; lịch sử $\mathcal{H}_u$; số click huấn luyện $\mathbf{n}_{\text{click}}$; tham số gốc $(\beta_0, \gamma_0, \lambda_0) = (0.15, 0.05, 0.05)$, $\alpha_{\text{cal}} = 0.01$, độ dài danh sách $K$.}
+\KwOut{Danh sách gợi ý đã tái xếp hạng $\mathcal{S} = [i_1, \dots, i_K]$.}
+Tính phân bố chuyên mục $p_u(g)$ từ $\mathcal{H}_u$ và entropy chuẩn hóa $H_{\text{norm}}(u)$ qua Eq.~\eqref{eq:user_entropy}\;
+Tính bộ trọng số cá nhân hóa $(\alpha(u), \beta(u), \gamma(u), \lambda(u))$ qua Eq.~\eqref{eq:uap3_weights}\;
+Chuẩn hóa độ liên quan $r_i \leftarrow \frac{s_i - s_{\min}}{\max(s_{\max} - s_{\min}, 10^{-12})}$ và tính điểm đuôi dài $t_i$ cho mọi $i \in \mathcal{P}_m$\;
+$\mathcal{S} \leftarrow [\,]$;\quad $\mathcal{R} \leftarrow \mathcal{P}_m$;\quad $\mathcal{G}_{\text{seen}} \leftarrow \emptyset$\;
+\For{$k = 1$ \KwTo $\min(K, |\mathcal{P}_m|)$}{
+  \ForEach{$i \in \mathcal{R}$}{
+    $d_i \leftarrow \mathbb{I}[g_i \notin \mathcal{G}_{\text{seen}}]$ \tcp*{Thưởng chuyên mục chưa xuất hiện}
+    \eIf{$\lambda(u) > 0$}{
+      Tính $v_i^{\text{cal}} \leftarrow -C_{\text{KL}}\big(p_u \Vert (1 - \alpha_{\text{cal}})q_{\mathcal{S}\cup\{i\}} + \alpha_{\text{cal}}p_u\big)$\;
+    }{
+      $v_i^{\text{cal}} \leftarrow 0$\;
+    }
+  }
+  Chuẩn hóa min-max $\{v_i^{\text{cal}}\}_{i \in \mathcal{R}}$ thành $\{c_i\}_{i \in \mathcal{R}} \in [0, 1]$\;
+  $i^* \leftarrow \argmax_{i \in \mathcal{R}} \big[\alpha(u)\,r_i + \beta(u)\,d_i + \gamma(u)\,t_i + \lambda(u)\,c_i\big]$\;
+  Thêm $i^*$ vào cuối $\mathcal{S}$;\quad $\mathcal{R} \leftarrow \mathcal{R} \setminus \{i^*\}$;\quad $\mathcal{G}_{\text{seen}} \leftarrow \mathcal{G}_{\text{seen}} \cup \{g_{i^*}\}$\;
+}
+\Return{$\mathcal{S}$}\;
+\end{algorithm}
+
+\section{Kiến trúc Hệ thống Phục vụ Trực tuyến 5 Tầng (Online Serving)}
+\label{sec:method_serving}
+
+Trong thực tế sản xuất, hệ thống không nhận sẵn danh sách ứng viên $\mathcal{C}_m$ mà phải tự truy hồi từ toàn bộ kho \textbf{130,379 bài báo}, chấm điểm và phản hồi dưới ràng buộc thời gian thực. Chúng tôi thiết kế và hiện thực hóa hoàn chỉnh kiến trúc phục vụ trực tuyến \textbf{5 tầng} (\path{src/indexing/}, \path{src/serving/}, cấu hình \path{configs/serving/mind_production.yaml}) như minh họa tại Hình~\ref{fig:serving_arch}:
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.45cm,
+  st/.style={rectangle, rounded corners=3pt, draw=hustNavy, thick, fill=hustSoft, text width=2.45cm, minimum height=1.55cm, align=center, font=\sffamily\scriptsize},
+  fb/.style={rectangle, rounded corners=3pt, draw=hustRed, dashed, thick, fill=hustRedSoft, text width=6.0cm, minimum height=0.72cm, align=center, font=\sffamily\scriptsize\bfseries, text=hustRed},
+  arr/.style={-{Latex[length=2mm]}, thick, hustNavy}
+]
+  \node[st, fill=hustTint!40] (s1) {\textbf{Tầng 1: Bundle v1.0}\\SHA-256 + 3 FAISS\\CoG 130K$\times$256d\\SVD 130K$\times$64d\\BPR 19K$\times$65d};
+  \node[st, right=of s1, fill=hustTint!65] (s2) {\textbf{Tầng 2: Truy hồi}\\4 kênh song song\\(CF, CoG, Content,\\Pop) + RRF ($k=60$)\\$\rightarrow \approx 800$ ứng viên};
+  \node[st, right=of s2, draw=hustAmber, fill=hustWarnSoft] (s3) {\textbf{Tầng 3: Xếp hạng}\\CA-Gate Top-50\\1-pass score + $\bm{\omega}$\\Deadline 500~ms\\Semaphore = 16};
+  \node[st, right=of s3, draw=hustTeal, fill=hustTealSoft] (s4) {\textbf{Tầng 4: UA-P3}\\Opt-in \texttt{diversify}\\$0.80/0.15/0.05$\\Hiệu chuẩn $0.05$\\Pool size = 50};
+  \node[st, right=of s4, draw=hustNavy, fill=hustNavy, text=white] (s5) {\textbf{Tầng 5: API \& UI}\\FastAPI + Swagger\\Provenance Codes\\Bar Chart $\bm{\omega}$\\4 Personas Demo};
+
+  \node[fb, below=0.55cm of $(s2.south)!0.5!(s4.south)$] (cb) {Cầu dao bảo vệ (\textit{Circuit Breaker}): Quá hạn hoặc quá tải $\rightarrow$ Hạ cấp tức thời về RRF / Popularity (\textbf{0.00\% HTTP 500})};
+
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5);
+  \draw[arr, hustRed, dashed] (s2.south) |- (cb.west);
+  \draw[arr, hustRed, dashed] (s3.south) -- (cb.north);
+  \draw[arr, hustRed, dashed] (cb.east) -| (s5.south);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc triển khai Hệ thống Phục vụ Trực tuyến 5 tầng với Serving Bundle v1.0, 3 chỉ mục FAISS 130K và cơ chế Cầu dao bảo vệ tải.}
+\label{fig:serving_arch}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Tầng 1 --- Đóng gói \textit{Serving Bundle v1.0} tự chứa (\path{src/indexing/build_bundle.py}):} Đóng gói mô hình chính \texttt{exp14t3} thành gói bất biến \texttt{v1.0.0-cagate-cognews} tại \path{artifacts/serving/current/} gồm manifest SHA-256 kiểm tra toàn vẹn lúc khởi động, bộ giải tuần tự tương thích chéo Windows/Linux (\texttt{\_PortablePickler}), siêu dữ liệu tái xếp hạng \path{rerank_metadata.npz} và \textbf{3 chỉ mục FAISS tìm kiếm tích vô hướng chính xác} (\texttt{IndexIDMap2(IndexFlatIP)})~\cite{johnson2019faiss}: kênh \textit{Sequential/CoG-News} (\textbf{130,379 $\times$ 256d} phủ 100\% catalog kể cả bài mới), kênh \textit{Content SVD} (\textbf{130,379 $\times$ 64d} chuẩn hóa cosine) và kênh \textit{Collaborative BPR} (19,089 $\times$ 65d).
+  \item \textbf{Tầng 2 --- Truy hồi đa nguồn song song và Hợp nhất RRF (\path{multi_source.py}):} Bốn luồng truy hồi chạy song song với giới hạn ứng viên và timeout độc lập: \texttt{collaborative} (400, 120~ms), \texttt{sequential} (300, 200~ms), \texttt{content} (300, 120~ms) và \texttt{popular} (500, 50~ms). Kết quả được hợp nhất không cần hiệu chuẩn thang điểm bằng \textit{Reciprocal Rank Fusion}~\cite{cormack2009rrf}:
+  \begin{equation}
+    \operatorname{RRF}(d) = \sum_{s \in \mathcal{S}_{\text{ret}}} \frac{w_s}{60 + \operatorname{rank}_s(d)},
+    \label{eq:rrf_serving}
+  \end{equation}
+  với trọng số nguồn $(1.0, 1.0, 0.8, 0.5)$, thu về mục tiêu $\approx 800$ ứng viên tiềm năng.
+  \item \textbf{Tầng 3 --- Xếp hạng \texttt{CA-Gate} 1 lượt và Cầu dao bảo vệ (\path{pipeline.py}):} Chấm lại Top-50 ứng viên đầu từ RRF (khớp chính xác \texttt{pool\_size = 50} của UA-P3) cho \textbf{cả người dùng ấm lẫn người dùng lạnh có lịch sử phiên} (\textit{Session Cold User}, gán \texttt{user\_idx = -1}). Điểm xếp hạng và trọng số giải thích \texttt{branch\_weights} được tính trong đúng 1 lượt suy luận. Hệ thống áp đặt kiểm soát tiếp nhận (\texttt{BoundedSemaphore(16)} nhả khe qua callback khi tác vụ thực sự kết thúc) và hạn chót tổng \texttt{request\_deadline\_ms = 500}: nếu quá tải, cầu dao tự động hạ cấp mượt về thứ hạng RRF hoặc độ phổ biến với cờ \texttt{degraded = true}, bảo đảm tuyệt đối \textbf{0\% lỗi HTTP 500}.
+  \item \textbf{Tầng 4 --- Tái xếp hạng có trách nhiệm \texttt{UA-P3} (\path{serving/reranking.py}):} Kích hoạt linh hoạt theo yêu cầu (\textit{opt-in}) qua cờ JSON \texttt{"diversify": true} hoặc nút gạt trên giao diện web.
+  \item \textbf{Tầng 5 --- Dịch vụ FastAPI, Giải thích nguồn gốc và Giao diện Web (\path{app.py}, \path{reasons.py}):} Cung cấp đầy đủ các điểm cuối \texttt{GET /}, \path{/health}, \path{/ready}, \path{/api/personas}, \texttt{POST /recommend}, \path{POST /api/recommend-rich}; tự động gắn mã giải thích nguồn gốc cho từng bài báo (\path{SIMILAR_TO_RECENT_HISTORY}, \path{CONTINUES_RECENT_INTEREST}, \path{MATCHES_YOUR_TASTE}, \path{POPULAR_NOW}) và hiển thị biểu đồ thanh trực quan tỷ trọng 5 nhánh của \texttt{CA-Gate}.
+\end{enumerate}
+
+\section{Phân tích Độ phức tạp Tính toán và Bộ nhớ}
+\label{sec:method_complexity}
+
+Bảng~\ref{tab:complexity} tổng hợp độ phức tạp tiệm cận về thời gian, không gian lưu trữ và chi phí thực đo của toàn bộ sáu mô-đun trong hệ thống đề xuất. Nhờ kiến trúc tách biệt hai pha (tiền tính toán bảng $\mathbf{E}_{\text{news}}$ dung lượng 133~MB một lần và nhân tử hóa đại số \texttt{MI-CASRec}), chi phí suy luận trực tuyến hoàn toàn độc lập với độ sâu 184 triệu tham số của \texttt{DeBERTa-v3}, cho phép triển khai mượt mà trên máy chủ CPU thông thường.
+
+\begin{table}[htbp]
+\centering
+\caption{Phân tích độ phức tạp thời gian, bộ nhớ và chi phí thực đo của từng mô-đun trong hệ thống đề xuất.}
+\label{tab:complexity}
+\sffamily\scriptsize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}L{2.85cm}L{3.55cm}L{3.1cm}Y@{}}
+\toprule
+\textbf{Mô-đun / Giai đoạn} & \textbf{Độ phức tạp thời gian} & \textbf{Không gian / Lưu trữ} & \textbf{Chi phí thực đo trong đồ án} \\
+\midrule
+\textbf{PLM + SpeedyFeed} (Huấn luyện Stage 1) &
+$\mathcal{O}\big(B_{\text{enc}}\,L_{\text{plm}}\,T_{\max}^2\,d_{\text{plm}}\big)$ mỗi bước ($B_{\text{enc}} \le 384$) &
+184M tham số; cache $\mathbf{M}_{\text{cache}}$ $\approx 133$~MB &
+$\approx 3.0$~s/bước trên $1\times$ GPU T4 ($\approx 8.0$~h cho Stage 1, đỉnh VRAM $< 14$~GB). \\
+\addlinespace[2pt]
+\textbf{RGAT 2 lớp} (Huấn luyện Stage 2) &
+$\mathcal{O}\big(L_{\text{gnn}}(|\mathcal{V}|d^2 + |\mathcal{E}_{\text{graph}}|d)\big)$ mỗi bước &
+181K nút, 584K cạnh; bảng xuất $\mathbf{E}_{\text{news}}$ = 133~MB &
+$\approx 2.6$~h trên GPU T4 (~11.5K bước); suy luận trực tuyến = $\mathcal{O}(1)$ tra bảng! \\
+\addlinespace[2pt]
+\textbf{MI-CASRec} (Nhân tử hóa CPU) &
+$\mathcal{O}\big(L_{\text{act}}^2 d + M L_{\text{act}} d + M P L_{\text{act}}\big)$ (giảm từ $\mathcal{O}(MPLd)$) &
+Trọng số User Encoder $\approx 8$~MB; không tạo 4D &
+\textbf{12.25~ms} cho 100 ứng viên (1 luồng CPU), tăng tốc $>12\times$ so với bản gốc 149.2~ms. \\
+\addlinespace[2pt]
+\textbf{CA-Gate} (MLP 2 tầng, 5 nhánh) &
+$\mathcal{O}\big(M(32 H_g + H_g^2 + H_g B)\big)$, với $H_g=64, B=5$ &
+$\approx 6{,}600$ tham số ($< 100$~KB cho mạng cổng) &
+Huấn luyện 50K phiên Val trong $\approx 45$ phút CPU; suy luận Top-50 $< 1$~ms. \\
+\addlinespace[2pt]
+\textbf{UA-P3 Re-ranking} (Tham lam Top-$K$) &
+$\mathcal{O}\big(K \cdot P_{\text{pool}} \cdot |\mathcal{G}|\big)$ ($K=10, P_{\text{pool}}=50, |\mathcal{G}|=18$) &
+Bảng chuyên mục \& click \path{rerank_metadata.npz} (168~KB) &
+Phụ phí $< 3$~ms/phiên (xác minh Demo: tổng yêu cầu bật UA-P3 chỉ 65.5~ms). \\
+\addlinespace[2pt]
+\textbf{FAISS Retrieval} (3 chỉ mục chính xác) &
+$\mathcal{O}(|\mathcal{D}| \cdot d)$ tối ưu SIMD AVX2 trên 3 chỉ mục song song &
+Tổng RAM Serving Bundle $\approx 388$--$907$~MB RSS &
+Trung vị p50 = \textbf{80.5~ms} (p95 = 126.8~ms) truy hồi trên toàn bộ 130,379 bài. \\
+\bottomrule
+\end{tabularx}
+\end{table}

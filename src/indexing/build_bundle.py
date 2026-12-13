@@ -1,13 +1,9 @@
 """Build a self-contained, checksummed serving bundle from a trained recommender.
 
-Supports single-branch checkpoints (e.g. BPR, CoG-News), ``AdaptiveGatingHybrid``,
-and ``CAGateHybrid``. For each retrieval branch found in the model the bundle stores
-the embedding matrices and an exact FAISS index:
-
-- collaborative: BPR/MF item factors (+ item bias column) and per-user query vectors
-- sequential:    CoG-News semantic+RGAT table (all catalog items) or SASRec item embeddings;
-                 queries are encoded online from the user's click history
-- content:       weighted TF-IDF/one-hot features reduced to ``content_dim`` with SVD
+Supports single-model checkpoints (PLM-MINER, BPR, SASRec, Content-Based, Popularity).
+For PLM-MINER (the primary production model), the bundle stores a single exact FAISS
+index over all catalog news embeddings (``indexes/sequential.faiss``), a popularity
+fallback for pure cold-start users, and optional ``rerank_metadata.npz`` for online UA-P3.
 """
 
 import argparse
@@ -48,19 +44,31 @@ def _write_mapping(source: Path, destination: Path, columns: list[str]) -> int:
     return len(table)
 
 
-def _popular_items(model: BaseRecommender) -> tuple[np.ndarray, np.ndarray]:
+def _popular_items(
+    model: BaseRecommender,
+    train_interactions: str | Path | None = None,
+    num_items: int = 0,
+    top_k: int = 5000,
+) -> tuple[np.ndarray, np.ndarray]:
     items = getattr(model, "popular_items", None) or getattr(model, "popular_items_fallback", None)
-    if not items:
-        raise ValueError("model does not contain a popularity fallback")
-    item_ids = np.asarray(items, dtype=np.int64)
-    item_scores = getattr(model, "item_scores", {})
-    if item_scores:
-        scores = np.asarray(
-            [item_scores.get(int(item), 0.0) for item in item_ids], dtype=np.float32
-        )
-    else:
-        scores = np.arange(len(item_ids), 0, -1, dtype=np.float32)
-    return item_ids, scores
+    if items:
+        item_ids = np.asarray(items, dtype=np.int64)
+        item_scores = getattr(model, "item_scores", {})
+        if item_scores:
+            scores = np.asarray(
+                [item_scores.get(int(item), 0.0) for item in item_ids], dtype=np.float32
+            )
+        else:
+            scores = np.arange(len(item_ids), 0, -1, dtype=np.float32)
+        return item_ids, scores
+    if train_interactions is not None and num_items > 0:
+        from src.reranking.pipeline import load_train_click_counts
+
+        counts = load_train_click_counts(train_interactions, num_items)
+        positive = np.flatnonzero(counts > 0)
+        order = positive[np.argsort(-counts[positive], kind="stable")][:top_k]
+        return order.astype(np.int64), np.log1p(counts[order]).astype(np.float32)
+    raise ValueError("model does not contain a popularity fallback")
 
 
 def _move_to_cpu(*models: Any) -> None:
@@ -161,7 +169,9 @@ def build_serving_bundle(
     num_users = _write_mapping(Path(users_mapping), users_output, ["user_id", "user_idx"])
     num_items = _write_mapping(Path(items_mapping), items_output, ["news_id", "item_idx"])
 
-    popular_ids, popular_scores = _popular_items(model)
+    popular_ids, popular_scores = _popular_items(
+        model, train_interactions=train_interactions, num_items=num_items
+    )
     popularity_output = root / "popularity.npz"
     np.savez_compressed(popularity_output, item_ids=popular_ids, scores=popular_scores)
 
@@ -206,7 +216,9 @@ def build_serving_bundle(
     if branches.sequential is not None:
         item_factors = np.asarray(branches.sequential.item_factors, dtype=np.float32)
         item_ids = observed_item_ids(branches.sequential, len(item_factors))
-        add_index("sequential", item_factors[item_ids], item_ids, "inner_product")
+        seq_dim = add_index("sequential", item_factors[item_ids], item_ids, "inner_product")
+        if embedding_dimension is None:
+            embedding_dimension = seq_dim
 
     if branches.content is not None:
         vectors = _content_item_vectors(branches.content, content_dim, seed)

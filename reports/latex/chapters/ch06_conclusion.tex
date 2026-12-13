@@ -1,0 +1,133 @@
+% ============================================================================
+% CHƯƠNG 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ============================================================================
+\chapter{Kết luận và Hướng Phát triển}
+\label{ch:conclusion}
+
+\section{Tổng kết Kết quả đạt được}
+\label{sec:conc_summary}
+
+Đồ án đã thiết kế, cài đặt và kiểm chứng trọn vẹn chuỗi giá trị của một hệ thống gợi ý tin tức hiện đại trên quy mô đầy đủ của bộ dữ liệu \textbf{Microsoft MIND Large} (130,379 bài báo, 4.98 triệu phiên hiển thị). Đối chiếu trực tiếp với bốn mục tiêu nghiên cứu (M1--M4) đặt ra tại Chương~\ref{ch:intro}, Bảng~\ref{tab:goal_mapping} tổng hợp đầy đủ các kết quả định lượng đã đạt được và kiểm chứng thực nghiệm tại Chương~\ref{ch:experiments}.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu kết quả thực nghiệm đạt được so với bốn mục tiêu nghiên cứu đề ra tại Chương~\ref{ch:intro}.}
+\label{tab:goal_mapping}
+\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}L{4.5cm}Y@{}}
+\toprule
+\textbf{Mục tiêu} & \textbf{Yêu cầu đặt ra (Chương 1)} & \textbf{Kết quả định lượng đã đạt \& Kiểm chứng} \\
+\midrule
+\textbf{M1:} Giao thức sạch 0\% rò rỉ &
+Loại bỏ validation bias, tách nhân quả thời gian và kiểm định ghép cặp thống kê. &
+Hoàn thiện \path{temporal_split.py} (Sub-Train 1.80M $\to$ Temporal Val 431K $\to$ Dev 376K), khắc phục 5/5 lỗ hổng kiểm toán, kiểm định \textit{User-Clustered Paired Bootstrap} 1,000 lần (95\% CI). \\
+\addlinespace[2pt]
+\textbf{M2:} Kiến trúc kháng bài lạnh &
+Kết hợp PLM, đồ thị dị thể, đa sở thích và dung hợp nhận thức độ tin cậy. &
+\texttt{CA-Gate + CoG-News (exp14t3)} đạt trên Full Dev 376,471 phiên: \textbf{nDCG@10 = 0.4073} ($+1.54$), \textbf{AUC = 0.6469} ($+2.47$), \textbf{MRR = 0.3148} ($+0.91$), \textbf{Recall@10 = 0.6606} ($+2.60$), \textbf{Catalog-Cold = 0.5513} ($+5.48$, $p < 0.0001$). \\
+\addlinespace[2pt]
+\textbf{M3:} AI có trách nhiệm &
+Tái xếp hạng thích ứng hiệu chuẩn vượt P3 tĩnh, phân tích lỗi \& tối thiểu hóa dữ liệu. &
+\texttt{UA-P3} nâng \texttt{Div@10} $0.7670 \to \mathbf{0.8679}$, giảm $C_{\text{KL}}$ $1.4667 \to \mathbf{1.1758}$ (vượt P3 tĩnh $1.3037$); GDPR cắt 40\%--79\% dung lượng log mà giữ 96.5\%--99.0\% hữu ích; hoàn tất Error Analysis (25.36\% lỗi) kèm Success/Error Case Studies. \\
+\addlinespace[2pt]
+\textbf{M4:} Triển khai thực tế &
+Tăng tốc CPU, Serving 5 tầng 130K bài, kiểm thử tự động \& Full Test 2.37M. &
+Tăng tốc \texttt{CoG-News} CPU $>12\times$ (149.2 $\to$ 12.25~ms, sai số $<2\times 10^{-6}$); Serving Bundle 5 tầng FAISS 130K đạt \textbf{0.00\% HTTP Error} (26.7 RPS tại $C=20$), 4/4 kịch bản Demo đạt chuẩn, 263 unit/integration tests, xuất tệp nộp hợp lệ trọn \textbf{2,370,727 phiên} MIND Test. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Nhìn nhận Hạn chế, Thách thức Thực tế và Báo cáo 5 Kết quả Âm}
+\label{sec:conc_limitations}
+
+\subsection{Nhìn nhận thẳng thắn các hạn chế hiện tại}
+Bên cạnh các kết quả tích cực, chúng tôi thẳng thắn chỉ ra năm hạn chế còn tồn tại của hệ thống hiện hành:
+\begin{enumerate}
+  \item \textbf{Sự suy giảm của độ phổ biến dựa trên click cũ ở lát cắt \texttt{empty\_history}:} Trên 11,270 phiên không có lịch sử đọc của tập Dev (3.0\% Dev, chỉ 1.23\% Test), \texttt{exp14t3} thấp hơn \texttt{exp05b} $-2.31$ điểm nDCG@10 (AUC $0.503$ vs $0.537$) vì toàn bộ các nhánh Sub-Train dừng cập nhật click ở ngày 13/11, khiến 87.1\% bài được click ngày 15/11 có 0 click trong Sub-Train.
+  \item \textbf{Giới hạn ngân sách GPU huấn luyện:} Do giới hạn phiên 12 giờ của Kaggle $1\times$ T4, giai đoạn tinh chỉnh văn bản \texttt{DeBERTa-v3} dừng ở bước $\approx 9{,}000 / 42{,}000$ ($\approx 21\%$ của 1 epoch Sub-Train); việc huấn luyện trọn vẹn 1--2 epoch trên đa GPU nhiều khả năng sẽ tiếp tục nâng chất lượng biểu diễn bài báo.
+  \item \textbf{Độ trễ CPU dưới tải đồng thời cao ($C \ge 10$):} Dù đã tăng tốc \texttt{CoG-News} trên $12\times$, khi tải đồng thời vượt $C = 10$ trên máy chủ CPU 8 lõi đơn lẻ không GPU, cầu dao bảo vệ kích hoạt hạ cấp về RRF ở 94\%--100\% yêu cầu để giữ 0\% lỗi HTTP.
+  \item \textbf{Phụ thuộc miền ngôn ngữ tiếng Anh và 12.79\% bài cô lập:} Xương sống \texttt{DeBERTa-v3-base} và đồ thị Wikidata hiện gắn với tin tức tiếng Anh của MSN News; 12.79\% bài báo không có thực thể Wikidata chưa nhận được tín hiệu lan truyền cộng tác từ RGAT.
+  \item \textbf{Chưa có điểm Leaderboard Test trực tiếp:} Nhãn tập Test (2,370,727 phiên) do Microsoft ẩn hoàn toàn nên đánh giá ngoại suy trên Test hiện chỉ xác nhận toàn vẹn định dạng (\texttt{submission\_ready = True}) cho tới khi tệp \path{prediction.zip} được nộp lên máy chủ chấm điểm chính thức.
+\end{enumerate}
+
+\subsection{Báo cáo trung thực năm thử nghiệm cho kết quả âm}
+Tuân thủ chuẩn mực khoa học mở, thay vì chỉ công bố các cấu hình thành công, chúng tôi ghi nhận đầy đủ năm giả thuyết thất bại hoặc không mang lại cải thiện trên Temporal Val / Dev để làm bài học tham khảo:
+\begin{enumerate}
+  \item \textbf{Trọng số suy giảm thời gian cho Content-Based (\texttt{hl = 3}):} Giảm có ý nghĩa \textbf{$-1.20$ nDCG@10} trên Temporal Val ($p < 0.001$); \texttt{hl = 40} không khác biệt có ý nghĩa ($p = 0.52$). Nguyên nhân: lịch sử MIND trải dài 4 tuần nên sở thích dài hạn chi phối mạnh hơn vài lượt click tức thời $\Rightarrow$ giữ trung bình đều.
+  \item \textbf{Hiệu chỉnh \texttt{logQ} cho \textit{in-batch negatives}~\cite{yi2019logq}:} Khi bật trên \texttt{CoG-News}, Val nDCG@10 giảm từ \texttt{0.3794} xuống \texttt{0.3740} ($-0.54$) do tập ứng viên đánh giá MIND vốn đã mang thiên lệch phân phối phiên $\Rightarrow$ tắt mặc định.
+  \item \textbf{Lịch tốc độ học theo ngân sách thời gian (\texttt{CoG-News v2} trên Kaggle):} Giai đoạn warmup ngắn gấp 3 lần ($\approx 400$ bước so với $1{,}200$ bước của v1) làm hỏng quá trình tinh chỉnh \texttt{DeBERTa-v3} (Val \texttt{0.2960} so với \texttt{0.3830} ở giai đoạn text, và \texttt{0.3441} so với \texttt{0.3846} ở giai đoạn graph) $\Rightarrow$ giữ lịch cosine theo bước làm mặc định.
+  \item \textbf{Huấn luyện \texttt{CA-Gate} dài hơn trên gấp đôi mẫu Val (\texttt{exp14t2}, 100K phiên, 10 epoch):} Dù loss trên Val thấp hơn nhưng trên Dev giảm mạnh (bài lạnh tụt từ \texttt{0.5788} xuống \texttt{0.5434}) $\Rightarrow$ chứng minh mạng cổng rất dễ quá khớp phân phối riêng của ngày 14/11 nếu huấn luyện quá lâu.
+  \item \textbf{Refit cục bộ 3/4 nhánh trên trọn 6 ngày Train (\texttt{exp14c}):} Không tạo khác biệt có ý nghĩa trên nDCG@10 tổng thể so với \texttt{exp14t3} ($-0.15$, $p = 0.16$) và làm giảm bài lạnh ($-1.16$) do phân phối điểm bị lệch giữa 3 nhánh 6 ngày và nhánh CoG-News 5 ngày $\Rightarrow$ chọn \texttt{exp14t3} theo đúng kỷ luật giao thức kiểm chứng trọn vẹn trên Val.
+\end{enumerate}
+
+\subsection{Tổng kết năm thách thức kỹ thuật thực chiến đã xử lý}
+Bảng~\ref{tab:challenges} tóm lược năm khó khăn kỹ thuật phát sinh trực tiếp từ thực tế triển khai trên GPU Kaggle, Serving CPU và Full Test 2.37M cùng các bài kiểm thử hồi quy bảo vệ.
+
+\begin{table}[htbp]
+\centering
+\caption{Tổng kết năm thách thức kỹ thuật, edge cases thực tế và giải pháp đã kiểm chứng bằng kiểm thử tự động.}
+\label{tab:challenges}
+\sffamily\scriptsize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}L{2.85cm}L{4.85cm}Y@{}}
+\toprule
+\textbf{Khó khăn / Edge Case} & \textbf{Vấn đề thực tế gặp phải} & \textbf{Giải pháp triển khai \& Kiểm thử hồi quy} \\
+\midrule
+\textbf{Rà soát theo bài báo gốc trước khi chạy GPU} &
+Bản nháp đầu đọc lịch sử từ cache đầu chưa train (mất gradient), gộp MINER kiểu max, xuất bảng tin ở chế độ train còn dropout. &
+Cài đúng SpeedyFeed Alg.~2, MINER Target-Aware + Category-Aware Eq.~5, xuất \texttt{eval()}, sửa PMI mức chuỗi $\rightarrow$ tăng ngay $+1.1$ nDCG@10 (\path{test_cog_news_review_fixes.py}). \\
+\addlinespace[2pt]
+\textbf{Lỗi số học chỉ xuất hiện trên GPU T4} &
+Mask \texttt{float32.min} tràn số dưới \texttt{fp16}; backbone nạp \texttt{fp16} bị \texttt{GradScaler} từ chối; \texttt{index\_add\_} lệch dtype; reentrant checkpointing triệt tiêu gradient. &
+Mask theo dtype tensor; ép trọng số chủ backbone về \texttt{fp32}; chạy RGAT message passing ở \texttt{fp32}; bật \texttt{use\_reentrant=False}; smoke test 10 phút T4 trước full run. \\
+\addlinespace[2pt]
+\textbf{Nghẽn độ trễ CPU khi phục vụ trực tuyến} &
+Tensor 4D $[B,M,P,d]$ làm CoG-News mất 149.2~ms/req; gọi \texttt{explain=True} chạy lặp 5 nhánh lần 2; xung đột luồng OpenMP. &
+Nhân tử hóa đại số \texttt{einsum} + cắt padding động (149.2 $\to$ \textbf{12.25~ms}); tính điểm + $\bm{\omega}$ trong 1 pass; import FAISS trước \texttt{threadpool\_limits(1)} \& \texttt{gc.freeze()}. \\
+\addlinespace[2pt]
+\textbf{Edge cases Serving \& Quá tải đồng thời} &
+Cold user có lịch sử bị bỏ qua Ranker; \texttt{future.cancel()} không dừng ngay tác vụ CPU gây nghẽn hàng đợi ở $C=20$. &
+Xếp hạng đầy đủ \textit{Session Cold User}; áp đặt \texttt{request\_deadline\_ms} và \texttt{BoundedSemaphore} nhả slot qua callback khi task thật sự kết thúc (\path{test_serving_edge_cases.py}). \\
+\addlinespace[2pt]
+\textbf{Mất điện giữa chừng khi chạy Full Test 2.37M} &
+Lượt chạy đầu tắt nguồn ở dòng 849,290, để lại 670 byte \texttt{NUL} ở cuối tệp \path{prediction.txt.part}. &
+Bổ sung cờ \texttt{--resume} + \texttt{fsync} mỗi 50K dòng: tự cắt đuôi hỏng, đối chiếu input từng dòng và kiểm chứng \textbf{trùng từng byte} tại mối nối 849,001--849,600 (\path{test_submission.py}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Hướng Phát triển Tương lai}
+\label{sec:conc_future}
+
+Từ các hạn chế đã chẩn đoán định lượng, chúng tôi đề xuất bốn hướng phát triển ưu tiên tiếp theo:
+
+\begin{enumerate}
+  \item \textbf{Tích hợp đầy đủ tín hiệu \texttt{ExposurePrior} không dùng nhãn (\texttt{exp15t}) --- Phát hiện hiệu ứng đảo dấu hiển thị:}
+  Để giải quyết triệt để điểm yếu trên lát cắt \texttt{empty\_history} và độ cũ của click popularity trên tập Test, nhóm đã xây dựng mô-đun đếm tần suất hiển thị nhân quả \path{src/features/exposure.py} (chỉ đọc nhật ký impression theo khung 10 phút trước thời điểm $t_m$, 0\% nhãn, tổng 3.72 triệu cặp bài--khung). Khảo sát sơ bộ trên trọn bộ \textbf{431,517 phiên Temporal Val} (Bảng~\ref{tab:exposure_val}) phát hiện một hiện tượng rất đáng chú ý: bài báo được hiển thị càng rộng rãi thì xác suất được click trong từng phiên càng \textit{thấp} (\texttt{+exposure} $h=6$h chỉ đạt AUC \texttt{0.4556}, vì tin đại chúng được hiển thị tràn lan cho mọi người trong khi tin ngách được nhắm đích chặt hơn). Ngược lại, tín hiệu đảo dấu \textbf{$-\ln(1 + E_{6\text{h}})$} đạt \textbf{AUC = 0.5444} (\texttt{empty\_history} \textbf{0.5424}) và \textbf{nDCG@10 = 0.2948} — vượt trội click popularity Sub-Train mà \textit{không bao giờ cũ đi theo thời gian} trên Dev và Test. Bước tiếp theo là huấn luyện và đánh giá đầy đủ biến thể \texttt{exp15t\_mind\_cagate\_exposure} thay thế nhánh click popularity tĩnh.
+
+  \begin{table}[htbp]
+  \centering
+  \caption{Kết quả khảo sát tín hiệu nhân quả không nhãn \texttt{ExposurePrior} trên trọn bộ 431,517 phiên Temporal Val.}
+  \label{tab:exposure_val}
+  \sffamily\footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+  \toprule
+  \textbf{Tín hiệu đơn lẻ (0\% nhãn, trừ dòng trần cuối)} & \textbf{AUC} & \textbf{AUC (Empty)} & \textbf{nDCG@10} & \textbf{nDCG@10 (Empty)} \\
+  \midrule
+  $\ln(1 + \text{click Sub-Train})$ (nhánh Pop của \texttt{exp14t3}) & 0.5332 & 0.5392 & 0.2847 & 0.2895 \\
+  $+\ln(1 + E_{6\text{h}})$ (hiển thị nhiều $\Rightarrow$ điểm cao) & 0.4556 & 0.4576 & 0.2395 & 0.2426 \\
+  \rowcolor{hustTint}\textbf{$-\ln(1 + E_{6\text{h}})$ (\texttt{ExposurePrior} đề xuất, $h=6$~giờ)} & \textbf{0.5444} & \textbf{0.5424} & \textbf{0.2948} & \textbf{0.2932} \\
+  $-\ln(1 + E_h)$ ($h = 1 / 3 / 24$~giờ / không giảm) & 0.5411 / 0.5438 / 0.5431 / 0.5417 & 0.5395 / 0.5423 / 0.5401 / 0.5384 & 0.2930 / 0.2936 / 0.2941 / 0.2929 & 0.2928 / 0.2929 / 0.2922 / 0.2911 \\
+  Độ mới bài báo ($-$tuổi bài từ \texttt{item\_first\_seen}) & 0.5401 & 0.5324 & 0.2780 & 0.2753 \\
+  \midrule
+  \textit{Trần tham chiếu (dùng nhãn): CTR tươi, $h=6$~giờ} & \textit{0.6525} & \textit{0.6464} & \textit{0.3628} & \textit{0.3552} \\
+  \bottomrule
+  \end{tabularx}
+  \end{table}
+
+  \item \textbf{Huấn luyện đồng nhất trọn 6 ngày Train và khắc phục lệch user mapping ở Val:} Khi có thêm hạn mức GPU, huấn luyện lại đồng bộ \texttt{CoG-News} trên đủ 6 ngày Train ($\approx 11$--$20$ giờ GPU) kết hợp đánh dấu rõ các user chưa xuất hiện ở Sub-Train thành \texttt{user\_idx = -1} trong quá trình huấn luyện \texttt{CA-Gate} để đồng nhất hoàn toàn phân phối Train--Val--Dev.
+  \item \textbf{Lượng tử hóa INT8 / ONNX Runtime và Triển khai phân tán cho Online Serving:} Chuyển đổi \texttt{MICASRecUserEncoder} và \texttt{CA-Gate} sang ONNX Runtime lượng tử hóa INT8, kết hợp nhiều worker độc lập phía sau bộ cân bằng tải Nginx và chỉ mục FAISS IVF-PQ khi danh mục mở rộng lên hàng triệu bài báo, nhằm duy trì tỷ lệ hạ cấp $<1\%$ ở $C \ge 20$.
+  \item \textbf{Mở rộng đa ngôn ngữ (Tiếng Việt) và Tích hợp LLM giàu hóa thực thể:} Thử nghiệm thay xương sống bằng \texttt{PhoBERT} / \texttt{XLM-RoBERTa} cho bài toán báo chí tiếng Việt, đối chứng đa xương sống (\texttt{roberta-base} vs \texttt{deberta-v3-base}), dùng LLM ngoại tuyến trích xuất thực thể bổ sung cho 12.79\% bài cô lập và nộp tệp \path{prediction.zip} lên máy chủ chính thức Microsoft MIND Leaderboard để ghi nhận điểm thực địa.
+\end{enumerate}

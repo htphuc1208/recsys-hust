@@ -1,42 +1,32 @@
 bundle_dir: artifacts/serving/current
 
+# Simplified two-stage serving:
+#   Stage 1 (Retrieval): 1 exact FAISS index (PLM-MINER 130,379 x 256d) + Popular fallback.
+#   Stage 2 (Ranking):   PLM-MINER user encoder on CPU (~2 ms for 50 candidates).
+#   Stage 3 (Optional):  UA-P3 diversity & calibration re-ranking ("diversify": true).
 retrieval:
   target_candidates: 800
   min_candidates: 500
   max_candidates: 1000
   rrf_constant: 60
   sources:
-    collaborative:
-      enabled: true
-      limit: 400
-      weight: 1.0
-      timeout_ms: 120
     sequential:
       enabled: true
-      limit: 300
+      limit: 600
       weight: 1.0
-      timeout_ms: 200
-    content:
-      enabled: true
-      limit: 300
-      weight: 0.8
-      timeout_ms: 120
+      timeout_ms: 100
     popular:
       enabled: true
       limit: 500
-      weight: 0.5
+      weight: 0.25
       timeout_ms: 50
 
-rank_timeout_ms: 350
+rank_timeout_ms: 150
 rerank_limit: 50
 rank_workers: 8
-
-# Whole-request budget and admission control (audit fix #5).
-request_deadline_ms: 500
+request_deadline_ms: 300
 rank_max_inflight: 16
 
-# Online responsible re-ranking; weights selected on Temporal Val
-# (reports/reranking/uap3_pareto_val.md). Requests opt in with "diversify": true.
 reranking:
   enabled: true
   default_on: false
