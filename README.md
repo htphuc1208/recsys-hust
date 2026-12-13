@@ -5,7 +5,7 @@ Hệ thống gợi ý tin tức đa tầng, nhận thức bài lạnh và tái x
 > **Tài liệu chính thức duy nhất** (hợp nhất từ `README.md` cũ và `README_THREE_TASKS.md`).
 > - Tổng quan kiến trúc & tài liệu tham khảo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 > - Nhật ký thực nghiệm & số liệu chi tiết: [reports/cog_news_progress.md](reports/cog_news_progress.md)
-> - Báo cáo đồ án cuối kỳ (PDF): `reports/IT4613_BaoCao_RecSys_HUST.pdf`
+> - Báo cáo đồ án cuối kỳ (LaTeX & PDF): `reports/IT4613_BaoCao_RecSys_HUST.pdf` (mã nguồn LaTeX/Overleaf XeLaTeX: `reports/latex/main.tex` & `reports/latex/references.bib`)
 > - Slide thuyết trình bảo vệ (15 phút): `reports/IT4613_Presentation_RecSys_HUST.pptx`
 
 ---
@@ -151,9 +151,10 @@ python -m src.evaluate --config configs/experiment/temporal/exp14t3_mind_cagate_
 # Phân tích tổng hợp (Error Analysis + Trọng số CA-Gate theo lát cắt + UA-P3 Pareto trên CA-Gate)
 python scripts/run_exp14t3_analyses.py --sample-size 20000
 
-# Tổng hợp báo cáo đa model & xuất bảng/biểu đồ báo cáo cuối
+# Tổng hợp báo cáo đa model, xuất bảng/biểu đồ & biên dịch báo cáo LaTeX (Tectonic / XeLaTeX)
 python -m src.evaluation.final_report --profile all
 python scripts/generate_final_report_assets.py
+python scripts/build_latex_report.py
 ```
 
 ### 5.3. Xuất & kiểm định Full MIND Test (`prediction.zip`)
@@ -235,7 +236,7 @@ python scripts/package_source.py --output dist/recsys-hust-source.zip
 | **Truy hồi Vector** | `faiss-cpu ≥ 1.7.4` | Chỉ mục ANN chính xác (`IndexIDMap2(IndexFlatIP)`) cho 130K bài báo |
 | **Xử lý dữ liệu & ML** | `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` | Nạp Parquet, TF-IDF thưa CSR, TruncatedSVD, thống kê Bootstrap |
 | **Serving & UI** | `fastapi`, `uvicorn`, `pydantic v2`, `httpx`, `psutil`, `pyyaml`, `threadpoolctl`, `Docker` | API 5 tầng, Circuit Breaker, Web UI, benchmark tải & đo tài nguyên |
-| **Trực quan & Báo cáo** | `matplotlib`, `weasyprint`, `python-pptx` | Vẽ biểu đồ phân tích, xuất Báo cáo PDF & Slide PPTX |
+| **Trực quan & Báo cáo** | `matplotlib`, `LaTeX` (`XeLaTeX` / `Tectonic`, `BibTeX`, `TikZ`), `python-pptx` | Vẽ biểu đồ phân tích, biên soạn Báo cáo LaTeX/PDF (Overleaf-ready) & Slide PPTX |
 | **Kiểm thử & Linting** | `pytest`, `pytest-cov`, `ruff` | Unit/Integration tests và chuẩn hóa phong cách mã |
 | **Dữ liệu** | Microsoft MIND Large (ACL 2020) & Wikidata `entity_embedding.vec` | Tập dữ liệu tin tức & vector thực thể chuẩn nghiên cứu |
 

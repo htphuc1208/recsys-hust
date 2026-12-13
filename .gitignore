@@ -108,3 +108,16 @@ reports/submissions/
 
 # Local pytest basetemp directories
 tmp_pytest_*/
+
+# LaTeX intermediate build artifacts (final compiled PDF lives at reports/IT4613_BaoCao_RecSys_HUST.pdf)
+reports/latex/main.pdf
+reports/latex/*.aux
+reports/latex/*.bbl
+reports/latex/*.blg
+reports/latex/*.fdb_latexmk
+reports/latex/*.fls
+reports/latex/*.lof
+reports/latex/*.lot
+reports/latex/*.out
+reports/latex/*.synctex.gz
+reports/latex/*.toc

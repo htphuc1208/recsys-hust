@@ -462,7 +462,9 @@ phá hoà ngẫu nhiên; mọi lựa chọn ở đây làm trên Val):
   `catalog_cold_item = 0.2617` (sụp đổ dưới mức Random `0.2872` trên bài mới, trong khi `head_item = 0.4203`),
   `Coverage@10 = 0.0284`, `Gini@10 = 0.9989`.
 * **Hồ sơ nộp đồ án IT 4613:** Tổng hợp bảng/biểu đồ tiếng Việt (`reports/tables/final_report/`,
-  `reports/figures/final_report/`), Báo cáo PDF (`reports/IT4613_BaoCao_RecSys_HUST.pdf`),
+  `reports/figures/final_report/`), Báo cáo **LaTeX** chuẩn ĐHBK Hà Nội (`reports/latex/main.tex`,
+  `reports/latex/references.bib`, tương thích Overleaf XeLaTeX & Tectonic qua `scripts/build_latex_report.py`,
+  biên dịch thành `reports/IT4613_BaoCao_RecSys_HUST.pdf` — 25 trang A4),
   Slide bảo vệ 18 trang (`reports/IT4613_Presentation_RecSys_HUST.pptx`) và gói mã nguồn sạch
   (`dist/recsys-hust-source.zip`).
 
