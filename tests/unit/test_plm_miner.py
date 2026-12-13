@@ -692,6 +692,158 @@ def test_gpu_batch_probe_helpers_and_packaging_working_tree():
         "configs/experiment/exp06d_roberta_miner_v2.yaml",
         "scripts/gpu/run_cloud_gpu.sh",
         "scripts/gpu/benchmark_gpu_batch.py",
+        "scripts/gpu/sync_progress.sh",
+        "scripts/gpu/handoff_to_gpu.sh",
     ):
         assert required in wt_selected
+
+
+def test_mid_epoch_resume_across_different_microbatch_and_refit(tmp_path):
+    """Simulate GPU interruption mid-epoch and verify seamless resume on a different GPU batch size."""
+    import json
+
+    from src.models.plm_miner.train import _build_arg_parser, apply_cli_overrides
+
+    num_items = 20
+    rng = np.random.default_rng(11)
+    items_dir = tmp_path / "mappings" / "items"
+    items_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table(
+            {
+                "news_id": [f"N{i}" for i in range(num_items)],
+                "item_idx": list(range(num_items)),
+                "seen_in_train": [True] * num_items,
+            }
+        ),
+        items_dir / "part.parquet",
+    )
+    news_dir = tmp_path / "news"
+    news_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table(
+            {
+                "item_idx": list(range(num_items)),
+                "category": ["news"] * num_items,
+                "subcategory": ["sub"] * num_items,
+                "title": [f"Title {i}" for i in range(num_items)],
+                "abstract": [f"Abstract {i}" for i in range(num_items)],
+            }
+        ),
+        news_dir / "part.parquet",
+    )
+    feat_dir = tmp_path / "features"
+    feat_dir.mkdir(parents=True)
+    tfidf = sparse.csr_matrix(rng.random((num_items, 16)).astype(np.float32))
+    sparse.save_npz(feat_dir / "title_tfidf.npz", tfidf)
+    sparse.save_npz(feat_dir / "abstract_tfidf.npz", tfidf)
+
+    def _write_imp(path, n_rows: int) -> None:
+        path.mkdir(parents=True)
+        pq.write_table(
+            pa.table(
+                {
+                    "user_idx": list(range(n_rows)),
+                    "history_item_idxs": [[0, 1, 2] for _ in range(n_rows)],
+                    "candidate_item_idxs": [[3, 4, 5, 6, 7] for _ in range(n_rows)],
+                    "labels": [[1, 0, 0, 0, 0] for _ in range(n_rows)],
+                }
+            ),
+            path / "part.parquet",
+        )
+
+    train_imp = tmp_path / "train_imp"
+    val_imp = tmp_path / "val_imp"
+    # 32 clicks, effective_batch=8 => 4 opt steps/epoch => 8 opt steps over 2 epochs.
+    _write_imp(train_imp, 32)
+    _write_imp(val_imp, 6)
+
+    resume_path = tmp_path / "out" / "stage1_resume.pt"
+    base_cfg = {
+        "experiment_name": "test_resume_stage1",
+        "seed": 42,
+        "data": {
+            "train_impressions": str(train_imp),
+            "val_impressions": str(val_imp),
+            "items_mapping": str(items_dir),
+            "news_paths": [str(news_dir)],
+            "feature_dir": str(feat_dir),
+            "cache_dir": str(tmp_path / "cache"),
+        },
+        "news_encoder": {"backbone": "features", "svd_dim": 8},
+        "model": {"name": "plm_miner", "dim": 16, "max_history": 5, "num_interests": 2},
+        "train": {
+            "device": "cpu",
+            "batch_size": 8,
+            "grad_accum": 1,
+            "epochs": 2,
+            "amp": False,
+            "num_workers": 0,
+            "eval_every_steps": 2,
+            "save_resume_every_steps": 2,
+            "max_total_steps": 2,  # stop mid-epoch 1 (2/8 opt steps done)
+            "log_every": 0,
+        },
+        "output": {
+            "checkpoint": str(tmp_path / "out" / "m.pkl"),
+            "news_table": str(tmp_path / "out" / "t.npy"),
+            "resume_checkpoint": str(resume_path),
+            "summary": str(tmp_path / "out" / "s.json"),
+        },
+    }
+
+    part1 = train_plm_miner(base_cfg)
+    assert resume_path.is_file()
+    assert part1.training_summary["final_opt_step"] == 2
+    assert part1.training_summary["total_clicks"] == 16
+
+    # Resume on a "smaller GPU" with batch_size=4, grad_accum=2 (same effective_batch=8) to full 2 epochs
+    parser = _build_arg_parser()
+    args = parser.parse_args(
+        [
+            "--config",
+            "dummy.yaml",
+            "--batch-size",
+            "4",
+            "--grad-accum",
+            "2",
+            "--resume",
+            str(resume_path),
+            "--save-resume-every-steps",
+            "2",
+        ]
+    )
+    resumed_cfg = apply_cli_overrides(base_cfg, args)
+    resumed_cfg["train"]["max_total_steps"] = None
+    part2 = train_plm_miner(resumed_cfg)
+    summary = part2.training_summary
+    assert summary["completed"] is True
+    assert summary["resumed_from"] == str(resume_path)
+    assert summary["final_opt_step"] == 8
+    assert summary["total_clicks"] == 64
+    assert [row["opt_step"] for row in summary["history"]] == [2, 4, 6, 8]
+    assert np.isfinite(part2.news_table).all()
+
+    # Refit mode (val_impressions=None) also writes resumable checkpoints and resumes cleanly
+    refit_resume = tmp_path / "refit" / "refit_resume.pt"
+    refit_cfg = json.loads(json.dumps(base_cfg))
+    refit_cfg["experiment_name"] = "test_resume_refit"
+    refit_cfg["data"]["val_impressions"] = None
+    refit_cfg["train"]["max_total_steps"] = 3
+    refit_cfg["output"] = {
+        "checkpoint": str(tmp_path / "refit" / "m.pkl"),
+        "news_table": str(tmp_path / "refit" / "t.npy"),
+        "resume_checkpoint": str(refit_resume),
+        "summary": str(tmp_path / "refit" / "s.json"),
+    }
+    train_plm_miner(refit_cfg)
+    assert refit_resume.is_file()
+
+    refit_cfg["train"]["max_total_steps"] = 6
+    refit_cfg["train"]["resume_from"] = str(refit_resume)
+    refit_done = train_plm_miner(refit_cfg)
+    assert refit_done.training_summary["completed"] is True
+    assert refit_done.training_summary["final_opt_step"] == 6
+    assert refit_done.training_summary["total_clicks"] == 48
+
 

@@ -27,6 +27,8 @@
 #   GRAD_ACCUM=4               Override gradient accumulation (default: 4, effective=128)
 #   GRADIENT_CHECKPOINTING=1   1=--gradient-checkpointing (default), 0=--no-gradient-checkpointing
 #   FROZEN_CACHE_DEVICE=auto   Override frozen lower-layer cache placement (auto|gpu|cpu)
+#   AUTO_RESUME=1              1=auto-skip completed stages & resume *_resume.pt (default: 1), 0=fresh run
+#   SAVE_RESUME_EVERY=2500     Save atomic *_resume.pt every N opt steps (default: 2500, ~11 min on L40S)
 #   SKIP_REFIT=1               Skip Stage 2 Full Train refit (evaluate Stage 1 Sub-Train model only)
 #   SKIP_FULL_DEV=1            Skip Full Dev 376K evaluation on the cloud machine
 #   SKIP_SASREC_FULL=1         Skip full-data ID-SASRec baseline (exp05c)
@@ -82,9 +84,56 @@ EXTRA_TRAIN_ARGS=()
 if [[ -n "${FROZEN_CACHE_DEVICE:-}" ]]; then
   EXTRA_TRAIN_ARGS+=(--frozen-cache-device "$FROZEN_CACHE_DEVICE")
 fi
+AUTO_RESUME="${AUTO_RESUME:-1}"
+SAVE_RESUME_EVERY="${SAVE_RESUME_EVERY:-2500}"
+EXTRA_TRAIN_ARGS+=(--save-resume-every-steps "$SAVE_RESUME_EVERY")
+
+_stage_state() {
+  # Print "<completed|resume|fresh> <resume_path>" for a PLM-MINER experiment YAML.
+  STAGE_CFG="$1" python - <<'PY'
+import json
+import os
+from pathlib import Path
+import yaml
+
+cfg = yaml.safe_load(Path(os.environ["STAGE_CFG"]).read_text(encoding="utf-8"))
+out = cfg["output"]
+summary_path = Path(out["summary"])
+ckpt_path = Path(out["checkpoint"])
+nt_path = Path(out["news_table"])
+resume_path = Path(out["resume_checkpoint"]) if out.get("resume_checkpoint") else nt_path.with_name(f"{nt_path.stem}_resume.pt")
+
+completed = False
+if summary_path.is_file() and ckpt_path.is_file():
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        completed = bool(summary.get("completed"))
+    except Exception:
+        completed = False
+
+if completed:
+    print(f"completed {resume_path}")
+elif resume_path.is_file():
+    print(f"resume {resume_path}")
+else:
+    print(f"fresh {resume_path}")
+PY
+}
+
+_dev_report_path() {
+  STAGE_CFG="$1" python - <<'PY'
+import os
+from pathlib import Path
+import yaml
+
+cfg = yaml.safe_load(Path(os.environ["STAGE_CFG"]).read_text(encoding="utf-8"))
+print(f"reports/metrics/{cfg['experiment_name']}_dev.json")
+PY
+}
+
 EFF_BATCH=$((BATCH_SIZE * GRAD_ACCUM))
 echo "  GPU: $GPU_NAME (${VRAM_GB} GB VRAM)"
-echo "  Selected: batch_size=$BATCH_SIZE, grad_accum=$GRAD_ACCUM (effective=$EFF_BATCH), $CKPT_FLAG"
+echo "  Selected: batch_size=$BATCH_SIZE, grad_accum=$GRAD_ACCUM (effective=$EFF_BATCH), $CKPT_FLAG, auto_resume=$AUTO_RESUME, save_resume_every=$SAVE_RESUME_EVERY"
 
 if [[ "${RUN_BENCH:-0}" == "1" || "${BENCH_ONLY:-0}" == "1" ]]; then
   echo "[2b/7] Probing peak VRAM & clicks/s across microbatch/checkpointing configs on real batches..."
@@ -125,21 +174,37 @@ if [[ "${SKIP_SMOKE:-0}" != "1" ]]; then
   fi
 fi
 
-echo "[4/7] Stage 1: Training PLM-MINER on Sub-Train (09–13/11) with Temporal Val (14/11) selection..."
-python -m src.models.plm_miner.train \
-  --config "$CONFIG" \
-  --batch-size "$BATCH_SIZE" \
-  --grad-accum "$GRAD_ACCUM" \
-  "$CKPT_FLAG" \
-  ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"} \
-  2>&1 | tee "$LOG_DIR/train_stage1_subtrain.log"
+read -r STAGE1_STATE STAGE1_RESUME_PATH < <(_stage_state "$CONFIG")
+if [[ "$AUTO_RESUME" == "1" && "$STAGE1_STATE" == "completed" ]]; then
+  echo "[4/7] Stage 1 ALREADY COMPLETED (AUTO_RESUME=1); skipping Sub-Train training."
+else
+  STAGE1_ARGS=(
+    --config "$CONFIG"
+    --batch-size "$BATCH_SIZE"
+    --grad-accum "$GRAD_ACCUM"
+    "$CKPT_FLAG"
+    ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"}
+  )
+  if [[ "$AUTO_RESUME" == "1" && "$STAGE1_STATE" == "resume" ]]; then
+    echo "[4/7] Stage 1: RESUMING PLM-MINER Sub-Train from $STAGE1_RESUME_PATH ..."
+    STAGE1_ARGS+=(--resume "$STAGE1_RESUME_PATH")
+  else
+    echo "[4/7] Stage 1: Training PLM-MINER on Sub-Train (09–13/11) with Temporal Val (14/11) selection..."
+  fi
+  python -m src.models.plm_miner.train "${STAGE1_ARGS[@]}" \
+    2>&1 | tee -a "$LOG_DIR/train_stage1_subtrain.log"
+fi
 
 FINAL_CONFIG="$CONFIG"
 if [[ "${SKIP_REFIT:-0}" != "1" ]]; then
-  # Lock epoch-equivalent optimizer steps from Stage 1's best Temporal Val checkpoint:
-  # Full Train has 3,383,656 clicks vs Sub-Train 2,712,612 clicks (ratio 1.24738).
-  REFIT_OPT_STEPS=$(
-  STAGE1_CFG="$CONFIG" python - <<'PY'
+  read -r STAGE2_STATE STAGE2_RESUME_PATH < <(_stage_state "$REFIT_CONFIG")
+  if [[ "$AUTO_RESUME" == "1" && "$STAGE2_STATE" == "completed" ]]; then
+    echo "[5/7] Stage 2 Refit ALREADY COMPLETED (AUTO_RESUME=1); skipping Full Train refit."
+  else
+    # Lock epoch-equivalent optimizer steps from Stage 1's best Temporal Val checkpoint:
+    # Full Train has 3,383,656 clicks vs Sub-Train 2,712,612 clicks (ratio 1.24738).
+    REFIT_OPT_STEPS=$(
+    STAGE1_CFG="$CONFIG" python - <<'PY'
 import json
 import os
 from pathlib import Path
@@ -152,38 +217,58 @@ best_opt = int(summary.get("best_opt_step") or summary.get("best_global_step") o
 scale = 3383656.0 / 2712612.0
 print(max(1, int(round(best_opt * scale))) if best_opt > 0 else "")
 PY
-  )
-  echo "[5/7] Stage 2 (Option B Refit): Training PLM-MINER on Full Train (09–14/11), zero Dev peeking..."
-  echo "  Locked refit optimizer-step budget (epoch-equivalent to Stage 1 best): ${REFIT_OPT_STEPS:-full epochs}"
-  REFIT_ARGS=(
-    --config "$REFIT_CONFIG"
-    --no-val
-    --batch-size "$BATCH_SIZE"
-    --grad-accum "$GRAD_ACCUM"
-    "$CKPT_FLAG"
-    ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"}
-  )
-  if [[ -n "$REFIT_OPT_STEPS" ]]; then
-    REFIT_ARGS+=(--max-total-steps "$REFIT_OPT_STEPS")
+    )
+    echo "[5/7] Stage 2 (Option B Refit): Full Train (09–14/11), zero Dev peeking..."
+    echo "  Locked refit optimizer-step budget (epoch-equivalent to Stage 1 best): ${REFIT_OPT_STEPS:-full epochs}"
+    REFIT_ARGS=(
+      --config "$REFIT_CONFIG"
+      --no-val
+      --batch-size "$BATCH_SIZE"
+      --grad-accum "$GRAD_ACCUM"
+      "$CKPT_FLAG"
+      ${EXTRA_TRAIN_ARGS[@]+"${EXTRA_TRAIN_ARGS[@]}"}
+    )
+    if [[ -n "$REFIT_OPT_STEPS" ]]; then
+      REFIT_ARGS+=(--max-total-steps "$REFIT_OPT_STEPS")
+    fi
+    if [[ "$AUTO_RESUME" == "1" && "$STAGE2_STATE" == "resume" ]]; then
+      echo "  RESUMING Stage 2 Refit from $STAGE2_RESUME_PATH ..."
+      REFIT_ARGS+=(--resume "$STAGE2_RESUME_PATH")
+    fi
+    python -m src.models.plm_miner.train "${REFIT_ARGS[@]}" \
+      2>&1 | tee -a "$LOG_DIR/train_stage2_refit.log"
   fi
-  python -m src.models.plm_miner.train "${REFIT_ARGS[@]}" \
-    2>&1 | tee "$LOG_DIR/train_stage2_refit.log"
   FINAL_CONFIG="$REFIT_CONFIG"
 fi
 
 if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
   echo "[6/7] Stage 3: Evaluating trained PLM-MINER on Full Dev (376,471 impressions)..."
-  python -m src.evaluate --config "$FINAL_CONFIG" 2>&1 | tee "$LOG_DIR/eval_dev_refit.log"
+  FINAL_DEV_REPORT=$(_dev_report_path "$FINAL_CONFIG")
+  if [[ "$AUTO_RESUME" == "1" && -f "$FINAL_DEV_REPORT" ]]; then
+    echo "  Found existing $FINAL_DEV_REPORT (AUTO_RESUME=1); skipping duplicate eval."
+  else
+    python -m src.evaluate --config "$FINAL_CONFIG" 2>&1 | tee -a "$LOG_DIR/eval_dev_refit.log"
+  fi
   if [[ "$FINAL_CONFIG" != "$CONFIG" ]]; then
-    python -m src.evaluate --config "$CONFIG" 2>&1 | tee "$LOG_DIR/eval_dev_stage1.log"
+    STAGE1_DEV_REPORT=$(_dev_report_path "$CONFIG")
+    if [[ "$AUTO_RESUME" == "1" && -f "$STAGE1_DEV_REPORT" ]]; then
+      echo "  Found existing $STAGE1_DEV_REPORT (AUTO_RESUME=1); skipping duplicate eval."
+    else
+      python -m src.evaluate --config "$CONFIG" 2>&1 | tee -a "$LOG_DIR/eval_dev_stage1.log"
+    fi
   fi
 fi
 
 if [[ "${SKIP_SASREC_FULL:-0}" != "1" && -f "$SASREC_CONFIG" ]]; then
-  echo "[7/7] Training & evaluating full-data ID-SASRec baseline (exp05c, Full Train 3.38M clicks)..."
-  python -m src.train --config "$SASREC_CONFIG" 2>&1 | tee "$LOG_DIR/train_sasrec_full.log"
-  if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
-    python -m src.evaluate --config "$SASREC_CONFIG" 2>&1 | tee "$LOG_DIR/eval_sasrec_full_dev.log"
+  SASREC_DEV_REPORT=$(_dev_report_path "$SASREC_CONFIG")
+  if [[ "$AUTO_RESUME" == "1" && -f "artifacts/checkpoints/exp05c_mind_sasrec_full_sasrec.pkl" && -f "$SASREC_DEV_REPORT" ]]; then
+    echo "[7/7] Full-data ID-SASRec (exp05c) ALREADY COMPLETED (AUTO_RESUME=1); skipping."
+  else
+    echo "[7/7] Training & evaluating full-data ID-SASRec baseline (exp05c, Full Train 3.38M clicks)..."
+    python -m src.train --config "$SASREC_CONFIG" 2>&1 | tee -a "$LOG_DIR/train_sasrec_full.log"
+    if [[ "${SKIP_FULL_DEV:-0}" != "1" ]]; then
+      python -m src.evaluate --config "$SASREC_CONFIG" 2>&1 | tee -a "$LOG_DIR/eval_sasrec_full_dev.log"
+    fi
   fi
 fi
 
