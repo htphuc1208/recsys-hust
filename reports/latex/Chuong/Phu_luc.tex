@@ -24,7 +24,7 @@ Nhóm trực tiếp xây dựng pipeline xử lý MIND theo mốc thời gian, t
 
 \section{Phân công công việc trong nhóm}
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
 \caption{Phân công công việc giữa các thành viên trong nhóm.}
 \begin{tabularx}{\textwidth}{@{}lY@{}}
@@ -98,22 +98,29 @@ python -m src.models.plm_miner.train \
 
 \section{Đánh giá truy hồi, tái xếp hạng và benchmark tải HTTP}
 
-Đặt biến môi trường \path{CPU_CKPT} trỏ tới checkpoint MINER CPU vừa huấn luyện; các tệp JSON đầu ra dưới đây dùng tên riêng để không ghi đè kết quả gốc của báo cáo:
-\begin{lstlisting}
+Đặt \path{CPU_CKPT} trỏ tới checkpoint MINER CPU vừa huấn luyện. Các lệnh dưới đây ghi kết quả kiểm tra lại vào tệp JSON riêng.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily]
 CPU_CKPT=artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl
+SUBTRAIN=data/processed/mind_large/temporal/subtrain
 make build-serving-bundle SERVING_CHECKPOINT="$CPU_CKPT" \
-  SERVING_BUNDLE=artifacts/serving/it4613-cpu MODEL_VERSION=it4613-cpu-smoke
+  SERVING_BUNDLE=artifacts/serving/it4613-cpu \
+  MODEL_VERSION=it4613-cpu-smoke
 MODEL_BUNDLE_DIR=artifacts/serving/it4613-cpu \
-  python -m src.indexing.evaluate_retrieval --catalog-filter timestamp \
-  --sample-size 2000 --eval-end-to-end --rerank-limits 50 100 200 500 \
+  python -m src.indexing.evaluate_retrieval \
+  --catalog-filter timestamp --sample-size 2000 \
+  --eval-end-to-end --rerank-limits 50 100 200 500 \
   --output reports/benchmarks/retrieval_recheck.json
 python -m src.reranking.evaluate_uap3 --checkpoint "$CPU_CKPT" \
   --impressions data/processed/mind_large/dev/impressions \
-  --train-interactions data/processed/mind_large/temporal/subtrain/positive_interactions \
+  --train-interactions "$SUBTRAIN/positive_interactions" \
   --sample-size 2000 --num-resamples 200 \
   --output reports/benchmarks/uap3_recheck.json
 \end{lstlisting}
-Để so sánh ghép cặp hai bộ mã hóa CPU (MeanPool và MINER), gọi mô-đun \path{src.evaluation.compare_models} với hai tham số \texttt{--model} dạng \texttt{<tên>=<checkpoint>}, kèm \texttt{--reference mean}, \texttt{--sample-size 2000} và \texttt{--num-resamples 500}. Với phép đo tải HTTP ở bốn mức đồng thời 1, 5, 10 và 20, sinh 2\,000 yêu cầu mẫu từ tập Dev qua mô-đun \path{src.serving.benchmark_payloads} (hạt giống mặc định 42), thiết lập \path{duration_seconds} bằng 8 giây và giữ 20 lượt làm nóng trong cấu hình benchmark.
+\end{minipage}
+
+Để so sánh ghép cặp hai bộ mã hóa CPU (MeanPool và MINER), gọi mô-đun \path{src.evaluation.compare_models} với hai tham số \verb|--model| dạng \texttt{<tên>=<checkpoint>}, kèm \verb|--reference mean|, \verb|--sample-size 2000| và \verb|--num-resamples 500|. Với phép đo tải HTTP ở bốn mức đồng thời 1, 5, 10 và 20, sinh 2\,000 yêu cầu mẫu từ tập Dev qua mô-đun \path{src.serving.benchmark_payloads} (hạt giống mặc định 42), thiết lập \path{duration_seconds} bằng 8 giây và giữ 20 lượt làm nóng trong cấu hình benchmark.
 
 \section{Kịch bản huấn luyện GPU và đánh giá trên Full Dev}
 

@@ -36,7 +36,7 @@ Hình~\ref{fig:miner-tensors} minh họa luồng tính điểm và kích thướ
 
 \subsection{Mã hóa nội dung bài báo}
 
-Ở cấu hình mục tiêu trên GPU, bộ mã hóa văn bản được khởi tạo từ trọng số tiền huấn luyện BGE-base~\cite{baai2023bge}. Văn bản đầu vào ghép theo thứ tự chuyên mục, chuyên mục con, tiêu đề và tóm tắt cùng dấu phân cách giữa các trường, sau đó cắt ở giới hạn độ dài 96 token và đệm các vị trí thiếu kèm mặt nạ token hợp lệ. Trong quá trình tinh chỉnh, nhóm chỉ cập nhật bốn lớp Transformer trên cùng cùng lớp gộp chú ý và lớp chiếu đầu ra nhằm cân bằng giữa độ biểu đạt và chi phí bộ nhớ.
+Ở cấu hình mục tiêu trên GPU, bộ mã hóa văn bản được khởi tạo từ trọng số tiền huấn luyện BGE-base~\cite{baai2023bge}. Văn bản đầu vào ghép theo thứ tự chuyên mục, chuyên mục con, tiêu đề và tóm tắt cùng dấu phân cách giữa các trường, sau đó cắt ở giới hạn độ dài 96 token và đệm các vị trí thiếu kèm mặt nạ token hợp lệ. Trong quá trình tinh chỉnh, nhóm chỉ cập nhật hai lớp Transformer trên cùng, lớp gộp chú ý và lớp chiếu đầu ra nhằm cân bằng giữa độ biểu đạt và chi phí bộ nhớ.
 
 Gọi $v_{i,k}$ là vector biểu diễn token tại vị trí hợp lệ $k$ của bài báo $i$. Cơ chế gộp chú ý cộng (\textit{additive attention pooling}) tổng hợp chuỗi token thành vector bài báo $e_i \in \mathbb{R}^{d}$ ($d=256$) theo công thức:
 \begin{align}
@@ -75,10 +75,10 @@ Bên cạnh nhánh đa sở thích, PLM-MINER bổ sung nhánh đối sánh tr�
 \begin{align}
   \gamma_{ij}&=\softmax_j\!\left(
     \frac{(W_q e_i)^\top(W_k\bar{h}_j)}{\sqrt{d}}+b_{ij}\right),\\
-  s_{\mathrm{direct}}(i\mid H_u)
+  s_{\mathrm{direct}}\,(i\mid H_u)
     &=\sum_{j=1}^{L} \gamma_{ij}\frac{e_i^\top\bar{h}_j}{\sqrt{d}},\\
   s(i\mid H_u)&=\mathbf{1}_{\{|H_u|>0\}}
-     \big(s_{\mathrm{poly}}(i\mid H_u)+g\,s_{\mathrm{direct}}(i\mid H_u)\big)+w_b^\top e_i.
+     \big(s_{\mathrm{poly}}(i\mid H_u)+g\,s_{\mathrm{direct}}\,(i\mid H_u)\big)+w_b^\top e_i.
 \end{align}
 Hai phép chiếu tuyến tính $W_q, W_k$ lược bỏ hạng tử điều chỉnh (\textit{bias}) trong công thức cho gọn. Hệ số vô hướng học được $g$ (khởi tạo bằng 0,5) điều tiết mức đóng góp của nhánh chú ý trực tiếp, còn $w_b^\top e_i$ là điểm tiên nghiệm dựa thuần vào nội dung bài báo. Nhờ hạng tử tiên nghiệm này, các yêu cầu có mã người dùng hợp lệ nhưng lịch sử trống vẫn phân biệt được bài ứng viên theo nội dung, còn các phiên thiếu cả định danh lẫn lịch sử sẽ đi qua cơ chế dự phòng theo độ phổ biến.
 
@@ -99,9 +99,9 @@ Khi hai vector sở thích hướng gần nhau, tích vô hướng dương tăng
   \mathcal{L}=\mathcal{L}_{\mathrm{CE}} + 0{,}4\,\mathcal{L}_{\mathrm{dis}}.
 \end{equation}
 
-Quá trình tối ưu dùng thuật toán AdamW với tốc độ học $10^{-4}$ cho các lớp mới khởi tạo và $2\times 10^{-5}$ cho bốn lớp Transformer được tinh chỉnh, giữ kích thước lô hiệu dụng bằng 128 nhờ tích lũy gradient. Giao thức huấn luyện gồm hai giai đoạn tách biệt:
+Quá trình tối ưu dùng thuật toán AdamW với tốc độ học $10^{-4}$ cho các lớp mới khởi tạo và $2\times 10^{-5}$ cho hai lớp Transformer được tinh chỉnh, giữ kích thước lô hiệu dụng bằng 128 nhờ tích lũy gradient. Giao thức huấn luyện gồm hai giai đoạn tách biệt:
 \begin{itemize}
-\item \textbf{Giai đoạn 1 (chọn cấu hình trên Sub-Train):} Huấn luyện trên dữ liệu ngày 09--13/11 và định kỳ đo NDCG@10 trên mẫu tối đa 20\,000 lượt Temporal Val (14/11) để ghi nhận số bước tối ưu.
+\item \textbf{Giai đoạn 1 (chọn cấu hình trên Sub-Train):} Huấn luyện tối đa hai epoch trên dữ liệu ngày 09--13/11 và định kỳ đo NDCG@10 trên mẫu tối đa 20\,000 lượt Temporal Val (14/11) để ghi nhận số bước tối ưu.
 \item \textbf{Giai đoạn 2 (huấn luyện lại trên Full Train):} Khởi tạo lại từ trọng số tiền huấn luyện và chạy trên toàn bộ dữ liệu 09--14/11. Số bước tối ưu ở giai đoạn 1 được nhân với tỷ lệ số lượt nhấp $3\,383\,656 / 2\,712\,612$ giữa Full Train và Sub-Train để giữ nguyên mức bao phủ dữ liệu theo epoch trước khi đánh giá một lần duy nhất trên Full Dev.
 \end{itemize}
 

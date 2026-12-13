@@ -27,6 +27,6 @@ Từ các nút thắt đã chỉ ra, công việc tiếp theo nên tập trung t
 \begin{enumerate}
 \item \textbf{Hoàn tất thực nghiệm GPU trên Full Dev:} Chạy trọn vẹn quy trình huấn luyện hai giai đoạn cho PLM-MINER dùng BGE-base và bốn cấu hình đối chiếu RoBERTa/NRMS/MeanPool, sau đó kiểm định ghép cặp với Content + Popularity và chạy phân tích loại bỏ từng thành phần (\textit{ablation}).
 \item \textbf{Nâng cấp tầng truy hồi:} Bổ sung cơ chế lọc hoặc suy giảm theo độ mới (\textit{freshness window}) để loại tin đã quá hạn khỏi tập truy vấn hằng ngày, đồng thời xây lại chỉ mục FAISS bằng không gian vector chuẩn hóa từ checkpoint BGE-base nhằm nâng Recall@200 trước khi mở rộng số ứng viên chấm.
-\item \textbf{Tinh chỉnh điểm đánh đổi UA-P3 và minh họa trực quan:} Cố định ngưỡng suy giảm NDCG chấp nhận được trên Temporal Val trước khi báo cáo một lần trên Full Dev, đồng thời bổ sung ảnh đối chiếu trực tiếp hai trạng thái tắt và bật UA-P3 trên cùng phiên giao diện Web.
+\item \textbf{Tinh chỉnh điểm đánh đổi của UA-P3.} Cố định ngưỡng suy giảm NDCG chấp nhận được trên Temporal Val trước khi báo cáo kết quả một lần trên Full Dev.
 \item \textbf{Kiểm thử vận hành dài hạn:} Mở rộng thời lượng đo tải HTTP với nhiều tiến trình phục vụ và theo dõi song song độ trễ P95/P99 cùng tỷ lệ dự phòng trên đúng gói phục vụ dự kiến triển khai.
 \end{enumerate}

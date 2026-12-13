@@ -12,11 +12,11 @@ Trước khi đánh giá các mạng nơ-ron khai thác văn bản, cần xác �
   \mathrm{sim}(i,j)=\frac{D_{ij}}{\sqrt{D_{ii}D_{jj}}+\lambda}.
   \label{eq:itemknn}
 \end{equation}
-Trong đó, hằng số dương $\lambda$ giúp làm dịu điểm số đối với những cặp bài có quá ít lượt đồng xuất hiện, tránh nhiễu thống kê. Khi chấm điểm một bài ứng viên, mô hình giữ tập láng giềng gần nhất và cộng dồn độ tương đồng với các bài trong lịch sử đọc. Cách tiếp cận này dễ diễn giải, nhưng khi bài mới thiếu lượt đồng xuất hiện trên Train, phần lớn ứng viên sẽ nhận điểm ngang nhau.
+Trong đó, hằng số dương~\(\lambda\) giúp làm dịu điểm số đối với những cặp bài có quá ít lượt đồng xuất hiện, tránh nhiễu thống kê. Khi chấm điểm một bài ứng viên, mô hình giữ tập láng giềng gần nhất và cộng dồn độ tương đồng với các bài trong lịch sử đọc. Cách tiếp cận này dễ diễn giải, nhưng khi bài mới thiếu lượt đồng xuất hiện trên Train, phần lớn ứng viên sẽ nhận điểm ngang nhau.
 
 Nhóm phân rã ma trận biểu diễn mỗi người dùng $u$ và bài báo $i$ bằng các vector tiềm ẩn $p_u, q_i$. Với \textbf{MF (BCE)}, mô hình tính điểm tuyến tính $p_u^\top q_i + b_u + b_i$, đưa qua hàm sigmoid về đoạn $[0,1]$ rồi tối ưu hàm mất mát entropy chéo nhị phân độc lập trên từng mẫu. Vì xử lý từng cặp người dùng--bài riêng lẻ, hàm mất mát phân loại đôi khi không phân biệt tốt thứ tự tương đối giữa bài được nhấp và bài bị bỏ qua trong cùng một lượt hiển thị.
 
-Để bám sát bài toán xếp hạng trên phản hồi ẩn hơn, \textbf{BPR-MF}~\cite{rendle2009bpr} tối ưu theo cặp nhằm ưu tiên bài được nhấp (mẫu dương) $i^+$ có điểm cao hơn bài không được nhấp (mẫu âm) $i^-$. Với $\theta$ là tập tham số của mô hình và $s_\theta(u, i)$ là điểm dự đoán, thành phần mất mát cho một bộ ba $(u, i^+, i^-)$ có dạng
+Để bám sát bài toán xếp hạng trên phản hồi ẩn hơn, \textbf{BPR-MF}~\cite{rendle2009bpr} tối ưu theo cặp nhằm ưu tiên bài được nhấp (mẫu dương) $i^+$ có điểm cao hơn bài không được nhấp (mẫu âm) $i^-$. Với~\(\theta\) là tập tham số của mô hình và $s_\theta(u, i)$ là điểm dự đoán, thành phần mất mát cho một bộ ba $(u, i^+, i^-)$ có dạng
 \begin{equation}
   \mathcal{L}_{\mathrm{BPR}}(u,i^+,i^-)
     =-\log\sigma\!\left(s_\theta(u,i^+)-s_\theta(u,i^-)\right),
@@ -47,7 +47,7 @@ Sau khi xác định đóng góp của đặc trưng văn bản qua nhóm đối
 \item \textbf{MINER}~\cite{li2022miner}. Duy trì nhiều vector sở thích song song và điều chỉnh trọng số tổ hợp theo từng bài ứng viên cụ thể, giúp tránh hiện tượng trung bình hóa làm mờ các chủ đề phụ.
 \end{itemize}
 
-Nhằm tách bạch tác động giữa bộ mã hóa văn bản (RoBERTa-base~\cite{liu2019roberta} so với BGE-base~\cite{baai2023bge}) và cơ chế mô hình hóa người dùng ở giai đoạn thực nghiệm GPU, kho mã nguồn định nghĩa năm cấu hình so sánh có kiểm soát ở Bảng~\ref{tab:gpu-comparators}. Tên tệp cấu hình tương ứng được ánh xạ chi tiết tại Phụ lục~\ref{app:commands}.
+Nhằm tách bạch tác động giữa bộ mã hóa văn bản (RoBERTa-base~\cite{liu2019roberta} so với BGE-base~\cite{baai2023bge}) và cơ chế mô hình hóa người dùng ở giai đoạn thực nghiệm GPU, kho mã nguồn định nghĩa năm cấu hình so sánh có kiểm soát ở Bảng~\ref{tab:gpu-comparators}. Phụ lục~\ref{app:reproducibility} (Bảng~\ref{tab:code-mapping}) liệt kê tên tệp tương ứng với từng cấu hình.
 
 \begin{table}[htbp]
 \centering\small
@@ -66,4 +66,4 @@ PLM-MINER (BGE-base) & BGE-base & Kiến trúc đề xuất chính dùng bộ m�
 \end{tabularx}
 \end{table}
 
-Hai cấu hình PLM-MINER dùng BGE-base và RoBERTa-base giữ nguyên các trường văn bản đầu vào và bộ mã hóa người dùng để đo riêng ảnh hưởng của bộ mã hóa bài. Để đo đóng góp của nhánh chú ý trực tiếp kiểu CAUM hoặc mã hóa độ gần đây, cần tắt lần lượt từng thành phần và giữ cố định các thiết lập còn lại trong thử nghiệm loại bỏ thành phần (\textit{ablation}) trên GPU.
+Hai cấu hình PLM-MINER dùng BGE-base và RoBERTa-base có chung các trường văn bản đầu vào và bộ mã hóa người dùng. Khi đo riêng ảnh hưởng của bộ mã hóa bài, cần dùng cùng số lớp Transformer được tinh chỉnh và cùng ngân sách huấn luyện cho cả hai cấu hình. Để đo đóng góp của nhánh chú ý trực tiếp kiểu CAUM hoặc mã hóa độ gần đây, cần tắt lần lượt từng thành phần và giữ cố định các thiết lập còn lại trong thử nghiệm loại bỏ thành phần (\textit{ablation}) trên GPU.

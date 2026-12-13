@@ -124,7 +124,7 @@ Quá trình tìm kiếm tinh khảo sát 302 tổ hợp trọng số trên mẫu
 
 \section{So sánh biểu diễn một sở thích và nhiều sở thích trên nguyên mẫu CPU}
 
-Để kiểm tra câu hỏi nghiên cứu RQ2 trong điều kiện chưa có GPU, nhóm so sánh hai bộ mã hóa người dùng (MeanPool một vector và MINER tám vector sở thích) trên cùng bộ mã hóa bài rút gọn dùng đặc trưng SVD 128 chiều. Cả hai cấu hình dùng chung giới hạn tối đa 30 bài lịch sử, 20\,000 lượt Sub-Train, 2\,000 lượt Temporal Val và 400 bước tối ưu (tên lớp và tệp cấu hình cụ thể nằm ở Phụ lục~\ref{app:commands}). Cấu hình MeanPool bỏ thành phần phạt tách biệt, còn MINER giữ hệ số phạt tách biệt 0,05.
+Để kiểm tra câu hỏi nghiên cứu RQ2 trong điều kiện chưa có GPU, nhóm so sánh hai bộ mã hóa người dùng (MeanPool một vector và MINER tám vector sở thích) trên cùng bộ mã hóa bài rút gọn dùng đặc trưng SVD 128 chiều. Cả hai cấu hình dùng chung giới hạn tối đa 30 bài lịch sử, 20\,000 lượt Sub-Train, 2\,000 lượt Temporal Val và 400 bước tối ưu (tên lớp và tệp cấu hình ghi tại Bảng~\ref{tab:code-mapping}). Cấu hình MeanPool bỏ thành phần phạt tách biệt, còn MINER giữ hệ số phạt tách biệt 0,05.
 
 \begin{table}[htbp]
 \centering\small
@@ -168,7 +168,7 @@ Kết quả MINER thua MeanPool trên bản CPU rút gọn có thể lý giải 
 \item \textbf{Nhiễu từ mẫu âm trong cùng lô và hàm phạt phụ:} Khác với thiết kế GPU chỉ lấy mẫu âm trong đúng lượt hiển thị, cấu hình CPU bật mẫu âm trong cùng lô (\textit{in-batch negatives}) kèm hàm phạt tách biệt 0,05. Cách lấy mẫu này khiến mục tiêu tối ưu lệch khỏi điều kiện xếp hạng của từng lượt hiển thị và ảnh hưởng mạnh hơn lên mô hình nhiều tham số như MINER, thể hiện rõ ở phân khúc 54 lượt lịch sử rỗng khi điểm tiên nghiệm của MINER thấp hơn hẳn.
 \end{enumerate}
 
-Do đó, phép đo CPU này mới trả lời RQ2 trong phạm vi nguyên mẫu rút gọn: với đặc trưng SVD và 400 bước học, kiến trúc tám sở thích chưa mang lại lợi ích so với trung bình đơn giản. Để kiểm chứng công bằng giá trị thực của PLM-MINER, cần hoàn tất huấn luyện BGE-base trên GPU kèm các thử nghiệm loại bỏ từng thành phần (\textit{ablation}). Khi chạy các thử nghiệm đó, cần giữ cố định backbone, tokenizer, hạt giống và số bước tối ưu, rồi tắt lần lượt thiên lệch chuyên mục, nhánh chú ý trực tiếp, mã hóa độ gần đây, điểm tiên nghiệm và việc tinh chỉnh bốn lớp Transformer.
+Do đó, phép đo CPU này mới trả lời RQ2 trong phạm vi nguyên mẫu rút gọn: với đặc trưng SVD và 400 bước học, kiến trúc tám sở thích chưa mang lại lợi ích so với trung bình đơn giản. Để kiểm chứng công bằng giá trị thực của PLM-MINER, cần hoàn tất huấn luyện BGE-base trên GPU kèm các thử nghiệm loại bỏ từng thành phần (\textit{ablation}). Khi chạy các thử nghiệm đó, cần giữ cố định backbone, tokenizer, hạt giống và số bước tối ưu, rồi tắt lần lượt thiên lệch chuyên mục, nhánh chú ý trực tiếp, mã hóa độ gần đây, điểm tiên nghiệm và việc tinh chỉnh hai lớp Transformer trên cùng.
 
 \section{Độ nhạy và đánh đổi của bộ tái xếp hạng UA-P3}
 \label{sec:eval-uap3}
@@ -206,7 +206,7 @@ Cấu hình chỉ dùng hiệu chuẩn riêng (trọng số 0,05) tăng nhẹ ND
 \label{tab:entropy-slices}
 \begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
 \toprule
-Khoảng entropy gốc & Số lượt & $\Delta$NDCG@10 & $\Delta$Đa dạng & $\Delta$KL \\
+Khoảng entropy gốc & Số lượt & \(\Delta\)\,NDCG@10 & \(\Delta\)\,Đa dạng & \(\Delta\)\,KL \\
 \midrule
 Thấp $[0;\,1/3)$ & 240 & $+0{,}00313$ & $+0{,}05130$ & $-0{,}06823$ \\
 Trung bình $[1/3;\,2/3)$ & 1\,248 & $-0{,}00940$ & $+0{,}09487$ & $-0{,}30851$ \\
@@ -221,7 +221,7 @@ Bảng~\ref{tab:entropy-slices} kiểm chứng đúng cơ chế thích ứng c�
 
 \subsection{Kiểm thử bốn kịch bản API}
 
-Kịch bản kiểm thử tự động trên gói phục vụ CPU rút gọn (chi tiết định danh tại Phụ lục~\ref{app:commands}) xác nhận cả bốn yêu cầu hành vi đều đạt (Bảng~\ref{tab:demo}). Riêng ở kịch bản bật/tắt UA-P3, thứ tự các bài gợi ý có thay đổi nhưng số chuyên mục trong top-10 vẫn giữ nguyên ở mức 1 do bản thân tập ứng viên đầu vào của hồ sơ thử nghiệm chỉ xoay quanh một chuyên mục. Quan sát này khớp với phân tích ở Chương~\ref{chap:method}: bước tái xếp hạng chỉ có thể đa dạng hóa chuyên mục khi tầng truy hồi phía trước cung cấp đủ bài từ nhiều chuyên mục khác nhau.
+Kịch bản kiểm thử tự động trên gói phục vụ CPU rút gọn, có định danh tại Phụ lục~\ref{app:reproducibility} (Bảng~\ref{tab:code-mapping}), xác nhận cả bốn yêu cầu hành vi đều đạt (Bảng~\ref{tab:demo}). Riêng ở kịch bản bật/tắt UA-P3, thứ tự các bài gợi ý có thay đổi nhưng số chuyên mục trong top-10 vẫn giữ nguyên ở mức 1 do bản thân tập ứng viên đầu vào của hồ sơ thử nghiệm chỉ xoay quanh một chuyên mục. Quan sát này khớp với phân tích ở Chương~\ref{chap:method}: bước tái xếp hạng chỉ có thể đa dạng hóa chuyên mục khi tầng truy hồi phía trước cung cấp đủ bài từ nhiều chuyên mục khác nhau.
 
 \begin{table}[htbp]
 \centering\small
