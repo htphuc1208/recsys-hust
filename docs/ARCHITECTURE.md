@@ -23,12 +23,12 @@ flowchart LR
     subgraph DATA["1 · Dữ liệu & Chống rò rỉ (src/ingest, src/features)"]
         RAW["MIND Large TSV"] --> PARQ["Parquet: news,<br/>impressions, mappings"]
         PARQ --> SPLIT["Temporal Split:<br/>Sub-Train (09-13/11)<br/>Val (14/11) · Dev (15/11)"]
-        PARQ --> FEAT["Cache đầu vào:<br/>RoBERTa tokens (.npz)<br/>TF-IDF b4 cho baseline"]
+        PARQ --> FEAT["Cache đầu vào:<br/>PLM tokens (.npz)<br/>TF-IDF b4 cho baseline"]
     end
 
     subgraph TRAIN["2 · Huấn luyện (src/models)"]
         SPLIT --> BASE["Baselines:<br/>Pop · ItemKNN · MF<br/>BPR · Content · SASRec"]
-        SPLIT --> PLM["PLM-MINER (Cloud GPU)<br/>RoBERTa-base + MINER 16-interest"]
+        SPLIT --> PLM["PLM-MINER v2 (Cloud GPU)<br/>BGE-base-en-v1.5 + MINER 16-interest + CAUM"]
         FEAT --> PLM
         PLM --> TABLE[("news_table.npy<br/>130,379 x 256d")]
     end
@@ -57,7 +57,7 @@ flowchart LR
 | `src/serving/` | `app.py` (FastAPI), `resources.py`, `pipeline.py` (2 tầng + Circuit Breaker), `reranking.py`, `benchmark.py`, `static/` (Web UI) |
 | `src/submission/` | Sinh và xác thực `prediction.txt` / `prediction.zip` dạng streaming, hỗ trợ `--resume` và đối chiếu `behaviors.tsv` gốc |
 | `configs/experiment/` | Mỗi thí nghiệm khai báo trong một file YAML (`exp00`..`exp07`) |
-| `scripts/gpu/` | `pack_for_gpu.py` và `run_cloud_gpu.sh` phục vụ huấn luyện `PLM-MINER` trên RunPod / Vast.ai |
+| `scripts/gpu/` | `pack_for_gpu.py` (đóng gói Parquet), `benchmark_gpu_batch.py` (đo VRAM/throughput theo batch thật) và `run_cloud_gpu.sh` (train GPU Option B + eval Full Dev 1 lệnh) |
 
 ---
 
@@ -123,20 +123,20 @@ Các mô hình nền đều kế thừa `BaseRecommender` ([src/models/base.py](
 
 ## 4. Kiến trúc trung tâm: `PLM-MINER` (`src/models/plm_miner/`)
 
-`PLM-MINER` kết hợp một **Pretrained Language Model News Encoder** (`RoBERTa-base`, lấy cảm hứng từ PLM-NR [9]) với **MINER Multi-Interest User Encoder** [2] trong một mạng end-to-end duy nhất.
+`PLM-MINER` v2 kết hợp một **Pretrained Language Model News Encoder** (`BAAI/bge-base-en-v1.5` [12] ở cấu hình chính, lấy cảm hứng từ PLM-NR [9]; các ablation `exp06a..d` dùng `roberta-base` [3]) với **MINER Multi-Interest User Encoder** [2] và **CAUM Candidate Cross-Attention** [13] trong một mạng end-to-end duy nhất.
 
 ```mermaid
 flowchart TB
-    TEXT["Văn bản bài báo:<br/>[CAT] category / subcategory [TITLE] title [ABS] abstract"] --> ENC["1 · PLMNewsEncoder (news_encoder.py)<br/>RoBERTa-base (fine-tune 4 lớp trên)<br/>+ Additive Attention Pooling → Linear(768→256) + LayerNorm"]
-    ENC -->|"Huấn luyện: in-batch deduplication<br/>Suy luận: encode_all() 1 lần"| TABLE[("news_table<br/>130,379 × 256d")]
+    TEXT["Văn bản bài báo:<br/>[CAT] category / subcategory [TITLE] title [ABS] abstract"] --> ENC["1 · PLMNewsEncoder (news_encoder.py)<br/>BGE-base-en-v1.5 (fine-tune 4 lớp trên, max_tokens=96)<br/>+ Additive Attention Pooling → Linear(768→256) + LayerNorm"]
+    ENC -->|"Huấn luyện: in-batch deduplication<br/>+ cache 8 lớp đóng băng<br/>Suy luận: encode_all() 1 lần"| TABLE[("news_table<br/>130,379 × 256d")]
     TABLE --> HIST["Lịch sử đọc H (≤ 50 bài)<br/>+ category_ids"]
     TABLE --> CAND["Bài ứng viên e_c<br/>+ category_ids"]
-    HIST --> POLY["2 · MINERUserEncoder (user_encoder.py)<br/>K=16 Poly-Attention + Category-Aware Weighting<br/>+ Target-Aware Aggregation (MINER-weighted)"]
+    HIST --> POLY["2 · MINERUserEncoder (user_encoder.py)<br/>Recency Embedding + K=16 Poly-Attention (Category-Aware)<br/>+ Target-Aware Aggregation + CAUM Cross-Attention"]
     CAND --> POLY
     CAND --> PRIOR["Content Prior Bias<br/>w_b^T · e_c"]
     POLY --> SUM(("Điểm s(u, c)"))
     PRIOR --> SUM
-    POLY -.->|"Huấn luyện"| DIS["Disagreement Loss<br/>λ_dis = 0.05"]
+    POLY -.->|"Huấn luyện"| DIS["Disagreement Loss<br/>λ_dis = 0.4"]
 ```
 
 ### 4.1. News Encoder (`news_encoder.py`, `inputs.py`)
@@ -147,7 +147,7 @@ Hai cài đặt dùng chung giao diện:
    - **Đầu vào đa trường:** `build_news_text()` ghép `[CAT] category / subcategory [TITLE] title` và nối `[ABS] abstract` khi bài có tóm tắt (cũng hỗ trợ `title_only` / `title_abstract` cho ablation). Toàn bộ `130,379` bài được tokenize một lần với `max_tokens = 96` (giảm tỷ lệ cắt cụt Abstract từ 46% xuống 33%) và lưu cache tại `data/processed/mind_large/features/plm_miner/`.
    - **Fine-tuning có kiểm soát:** nạp `BAAI/bge-base-en-v1.5` (kiến trúc BERT-base 12 lớp được pretrain chuyên cho dense retrieval & semantic matching; hoặc `roberta-base` trong các ablation `exp06a..d`), đóng băng 8 lớp dưới và mở khóa **`trainable_layers = 4`** lớp Transformer trên cùng.
    - **Additive Attention Pooling:** tính trọng số $\alpha_t = \text{softmax}_t(q^\top \tanh(W h_t))$ trên các token hợp lệ (che padding), cộng có trọng số ra vector ngữ nghĩa, rồi chiếu `Dropout(0.1) → Linear(768 → 256) → LayerNorm(256)`.
-   - **In-batch Deduplication, Dynamic Trimming & Frozen Lower-Layer Cache:** trong mỗi bước huấn luyện, các ID lịch sử và ứng viên của cả batch được khử trùng bằng `torch.unique(..., return_inverse=True)` để mỗi bài chỉ chạy qua Transformer **đúng 1 lần**. `prepare_frozen_cache()` tính trước đầu ra của 8 lớp dưới đóng băng (`0..7`) cho trọn `130,379` bài (cộng thêm `cache_input_dropout` khi `train()`, chính xác 0-dropout khi `eval()`), giúp tăng tốc train GPU ~2.5–3×.
+   - **In-batch Deduplication, Dynamic Trimming & Frozen Lower-Layer Cache:** trong mỗi bước huấn luyện, các ID lịch sử và ứng viên của cả batch được khử trùng bằng `torch.unique(..., return_inverse=True)` và cắt ngắn theo độ dài token thực tế trong batch để mỗi bài chỉ chạy qua Transformer **đúng 1 lần**. `prepare_frozen_cache()` tính trước đầu ra của 8 lớp dưới đóng băng (`0..7`) cho trọn `130,379` bài (~`17.9 GiB` ở 16-bit), tự đặt trên GPU VRAM khi trống ≥ `22 GiB` sau cấp phát hoặc đặt trên **pinned CPU RAM** (`frozen_cache_device = "auto"`, stream theo batch `non_blocking=True`), cộng thêm `cache_input_dropout(0.1)` khi `train()` (chính xác 0-dropout khi `eval()`), giúp tăng tốc train GPU ~2.5–3×. Mixed precision tự chọn `bfloat16` trên Ampere+ (`sm_80+`) và `float16 + GradScaler` trên GPU cũ hơn, bật TF32. *(Mã nguồn cũng hỗ trợ `NewsMetaFusion`, mặc định tắt `meta_fusion = false` ở mô hình chính).*
    - **Mã hóa bài báo mới sau triển khai:** bên cạnh `news_table.npy`, trainer tự động lưu trọng số delta của 4 lớp trên + pooling (`exp06*_news_encoder_trainable.pt`, ~58 MB fp16) và hỗ trợ `load_trainable_weights()` + `encode_new_articles()` để mã hóa bài mới trực tiếp vào `news_table` và FAISS sau khi triển khai.
 2. **`FeatureNewsEncoder`** (smoke test CPU — [exp06s_mind_plm_miner_cpu.yaml](../configs/experiment/exp06s_mind_plm_miner_cpu.yaml)):
    - Mã hóa đặc trưng cố định (TruncatedSVD 128 chiều của TF-IDF tiêu đề + tóm tắt, chỉ fit trên bài đã thấy ở Train) nối với embedding chuyên mục/chuyên mục con → MLP 2 lớp + GELU + LayerNorm. Dùng để kiểm thử đơn vị và xác minh pipeline trên máy không có GPU.
@@ -169,7 +169,7 @@ Người đọc tin thường theo dõi nhiều mảng song song (ví dụ *spor
    giúp 16 vector tự chuyên môn hóa thay vì sụp về một cụm duy nhất.
 4. **Recency Embedding & CAUM Candidate Cross-Attention:**
    - **Recency Embedding:** cộng vector vị trí học được theo khoảng cách từ bài đọc gần nhất (`pos = 1 .. 50`), giúp mô hình ưu tiên tin tức người dùng vừa quan tâm gần đây hơn tin đọc từ nhiều ngày trước.
-   - **Candidate Cross-Attention (CAUM):** bên cạnh 16 sở thích nén, bài ứng viên chú ý trực tiếp vào toàn bộ lịch sử đọc (dùng chung tích vô hướng đã tính thừa số `cand_hist`), cộng vào điểm cuối qua cổng học được `caum_gate` (khởi tạo 0.0 để ổn định khởi điểm).
+   - **Candidate Cross-Attention (CAUM):** bên cạnh 16 sở thích nén, bài ứng viên chú ý trực tiếp vào từng bài trong lịch sử đọc (dùng chung `category_bias` và tích vô hướng `cand_hist`), cộng vào điểm cuối qua cổng học được `caum_gate` (khởi tạo `0.5`). Trọng số chú ý này (`candidate_history_weights()`) đồng thời được dùng khi serving để trích bài lịch sử khớp nhất (`matched_history_news_id`). *(Mã nguồn cũng hỗ trợ `history_self_attn`, mặc định tắt `false` ở mô hình chính để giữ kiến trúc gọn).*
 5. **Content Prior Bias & Xử lý lịch sử rỗng:**
    Điểm cuối cùng cộng thêm $w_b^\top e_{c_n}$ (`nn.Linear(256, 1, bias=False)`), học sức hút nội tại từ chính vector ngữ nghĩa của bài báo. Khi người dùng không có lịch sử đọc (`has_history == False`), phần `s_poly` được nhân với 0 an toàn (không sinh `NaN`) và xếp hạng vẫn có tín hiệu phân biệt nhờ Content Prior Bias (hoặc fallback về tần suất click nếu tắt content prior).
 
@@ -178,11 +178,11 @@ Người đọc tin thường theo dõi nhiều mảng song song (ví dụ *spor
 - **Tập mẫu (`ClickSampleDataset`):** mỗi click dương trong Sub-Train (`~2.71M` click trên `1.80M` impressions) tạo thành 1 mẫu `(history ≤ 50 bài mới nhất, [pos, neg_1..neg_4], row)`.
 - **Hàm mất mát chuẩn MIND (`model.py`, `in_batch_negatives = false`):** tối ưu Cross-Entropy nghiêm ngặt trên đúng `1` bài dương + `4` bài âm thực sự hiển thị trong cùng impression (`npratio = 4`), loại bỏ hoàn toàn *false negatives* (14% cùng chuyên mục, 9.3% trùng bài dương) và *LogQ popularity bias* từng làm mô hình v1 chững sớm:
   $$\mathcal{L} = \mathcal{L}_{\text{CE}}(\text{logits}, y=0) + 0.4 \cdot \mathcal{L}_{\text{dis}}$$
-- **Lịch tối ưu (`exp06_mind_plm_miner.yaml`):** `AdamW` với learning rate tách biệt (`lr_head = 1e-4`, `lr_plm = 2e-5`), `weight_decay = 0.01`, linear warmup `5%` + cosine decay, gradient clipping `1.0`, `batch_size = 128` (effective 128 trên mọi GPU nhờ `run_cloud_gpu.sh`), `epochs = 3`.
+- **Lịch tối ưu & quản lý VRAM GPU (`exp06_mind_plm_miner.yaml`, `scripts/gpu/`):** `AdamW` với learning rate tách biệt (`lr_head = 1e-4`, `lr_plm = 2e-5`), `weight_decay = 0.01`, linear warmup `5%` + cosine decay, gradient clipping `1.0`, `epochs = 3`, `aux_subcat_weight = 0.0` (tắt ở cấu hình chính). File YAML khai báo `batch_size = 128, grad_accum = 1`; khi chạy qua `scripts/gpu/run_cloud_gpu.sh`, mặc định khởi điểm an toàn `BATCH_SIZE = 32, GRAD_ACCUM = 4` (effective `128`) kèm `--gradient-checkpointing`, có công cụ `scripts/gpu/benchmark_gpu_batch.py` (`RUN_BENCH=1` hoặc `BENCH_ONLY=1`) đo VRAM đỉnh và tốc độ `clicks/s` trên batch MIND thật để chọn cấu hình nhanh nhất còn dư ≥ `4 GB` VRAM, cùng bước smoke check cô lập 20 bước (`artifacts/smoke/gpu_check`, `SMOKE_ONLY=1`) trước khi vào Stage 1.
 - **Chọn mô hình & Refit (Phương án B):**
-  - *Giai đoạn 1 (`exp06_mind_plm_miner.yaml`, Sub-Train → Temporal Val):* cứ mỗi `5,000` bước và cuối mỗi epoch, mô hình gọi `encode_all()` ở chế độ `eval()` rồi đo đồng thời `val_ndcg@10`, `val_auc` và **`val_catalog_cold_ndcg@10`** trên 20,000 impression Temporal Val; ghi nhận `best_opt_step`.
-  - *Giai đoạn 2 (`exp06_mind_plm_miner_refit.yaml`, Full Train Refit):* khóa toàn bộ siêu tham số và quy đổi `max_total_steps` tương đương số epoch tối ưu từ Giai đoạn 1, train lại trên `Full Train (09–14/11)` với `val_impressions: null` (không nhìn Dev) rồi đánh giá trên `Full Dev (15/11)` với mask khớp 100% cùng mọi baseline.
-  - *So sánh SOTA & Ablations:* `exp06a_roberta_mean.yaml` (Mean Pooling), `exp06b_plm_nrms.yaml` (PLM-NR / NRMS), `exp06c_miner_vanilla.yaml` (MINER ACL 2022 gốc) và `exp06d_roberta_miner_v2.yaml` (cô lập đóng góp của `BGE-base-en-v1.5` so với `RoBERTa-base`).
+  - *Giai đoạn 1 (`exp06_mind_plm_miner.yaml`, Sub-Train → Temporal Val):* cứ mỗi `5,000` bước tối ưu và cuối mỗi epoch, mô hình gọi `encode_all()` ở chế độ `eval()` rồi đo đồng thời `val_ndcg@10`, `val_auc` và **`val_catalog_cold_ndcg@10`** trên 20,000 impression Temporal Val; ghi nhận `best_opt_step`.
+  - *Giai đoạn 2 (`exp06_mind_plm_miner_refit.yaml`, Full Train Refit):* khóa toàn bộ siêu tham số và tự động quy đổi `max_total_steps = round(best_opt_step × 3,383,656 / 2,712,612)` tương đương số epoch tối ưu từ Giai đoạn 1, train lại trên `Full Train (09–14/11)` với `--no-val` (`val_impressions: null`, không nhìn Dev) rồi đánh giá trên `Full Dev (15/11)` với mask khớp 100% cùng mọi baseline.
+  - *So sánh SOTA & Ablations (`RUN_ABLATIONS=1`):* `exp06a_roberta_mean.yaml` (Mean Pooling), `exp06b_plm_nrms.yaml` (PLM-NR / NRMS [14]), `exp06c_miner_vanilla.yaml` (MINER ACL 2022 gốc) và `exp06d_roberta_miner_v2.yaml` (cô lập đóng góp của `BGE-base-en-v1.5` so với `RoBERTa-base`).
 - **Checkpoint gọn nhẹ cho CPU:** file `.pkl` lưu `news_table` (`130,379 × 256`, `float32`, ~133 MB), `user_encoder` (~0.6 MB), `item_category`, `observed_item_mask` (tách biệt rõ khỏi `indexable_item_mask` để FAISS lập chỉ mục trọn `130,379` bài kể cả bài lạnh), và `popular_items_fallback`. Trọng số delta của `PLMNewsEncoder` được lưu tách riêng tại `*_news_encoder_trainable.pt` (~58 MB) để cập nhật bài mới mà không làm chậm suy luận CPU.
 
 ---
@@ -193,12 +193,12 @@ Xếp hạng thuần theo xác suất click thường tạo hiệu ứng "bong b
 
 - **Static `P3`** ([popularity_diversity.py](../src/reranking/popularity_diversity.py)): áp dụng một bộ trọng số cố định $(w_{\text{rel}}, w_{\text{div}}, w_{\text{tail}})$ cho mọi người dùng.
 - **`UA-P3` — User-Adaptive & Calibrated P3** ([user_adaptive.py](../src/reranking/user_adaptive.py), cấu hình [exp07_mind_plm_miner_uap3.yaml](../configs/experiment/exp07_mind_plm_miner_uap3.yaml)):
-  - Tính phân phối chuyên mục $p_u$ từ lịch sử đọc của người dùng và **entropy chuẩn hóa**:
-    $$H_{\text{norm}}(u) = \frac{-\sum_c p_u(c) \log p_u(c)}{\log |\mathcal{C}|} \in [0, 1]$$
+  - Tính phân phối chuyên mục $p_u$ từ lịch sử đọc (độ dài hợp lệ $n$) và **entropy chuẩn hóa có làm mịn Bayesian** (`entropy_shrinkage` $m = 5.0$, tiên nghiệm $H_0 = 0.5$ để lịch sử ngắn không bị kéo cực đoan về $0$ hay $1$):
+    $$H_{\text{raw}}(u) = \frac{-\sum_c p_u(c) \log p_u(c)}{\log |\mathcal{C}|} \in [0, 1], \qquad H(u) = \frac{n \cdot H_{\text{raw}}(u) + m \cdot 0.5}{n + m}$$
     *(nếu lịch sử rỗng, dùng $H = 0.5$ và tắt hạng mục hiệu chuẩn).*
-  - Điều chỉnh trọng số theo đúng tính cách đọc của từng người (người đọc chuyên sâu $H \approx 0$ giữ độ liên quan cao; người thích khám phá $H$ lớn được tăng đa dạng lên tới $2\times$):
+  - Điều chỉnh trọng số theo đúng tính cách đọc của từng người (người đọc chuyên sâu $H \approx 0$ giữ độ liên quan cao; người thích khám phá $H$ lớn được tăng đa dạng lên tới $2\times$; nếu tổng `div + tail + cal > 1` thì chuẩn hóa lại và kẹp `rel = 0`):
     $$\text{div}(u) = \beta_0 \cdot 2H, \quad \text{tail}(u) = \gamma_0 \cdot (0.5 + H), \quad \text{cal}(u) = \lambda_0, \quad \text{rel}(u) = 1 - \text{div}(u) - \text{tail}(u) - \text{cal}(u)$$
-    *(mặc định: $\beta_0 = 0.15,\; \gamma_0 = 0.05,\; \lambda_0 = 0.05$).*
+    *(cấu hình chính `exp07` & serving: $\beta_0 = 0.15,\; \gamma_0 = 0.05,\; \lambda_0 = 0.05,\; m = 5.0$).*
   - Ở mỗi bước chọn greedy $t = 1 \dots K$, chấm điểm từng ứng viên còn lại $i$:
     $$\text{score}(i) = \text{rel}(u)\, r_i + \text{div}(u)\, d_i + \text{tail}(u)\, t_i + \text{cal}(u)\, c_i$$
     trong đó:
@@ -284,7 +284,7 @@ sequenceDiagram
 ### 7.3. Cơ chế đảm bảo hiệu năng & độ tin cậy (`src/serving/`)
 
 - **Kiểm soát luồng CPU (`resources.py`):** tự động giới hạn số thread nội bộ cho OpenBLAS / OpenMP / FAISS / PyTorch (`_limit_intra_op_threads`) để tránh tranh chấp luồng (*oversubscription*) khi phục vụ nhiều request đồng thời.
-- **Bộ nhớ đệm truy vấn (`_cache_history_encoding`):** gắn `lru_cache(maxsize=4096)` lên `encode_history()` giúp tái sử dụng vector truy vấn khi lặp lịch sử đọc.
+- **Bộ nhớ đệm truy vấn (`_cache_history_encoding`):** gắn `lru_cache(maxsize=4096)` lên cả `encode_history()` lẫn `encode_history_multi_interest()` giúp tái sử dụng vector truy vấn khi lặp lịch sử đọc.
 - **Circuit Breaker & Graceful Degradation (`pipeline.py`):**
   - Ngân sách toàn request (`request_deadline_ms = 300`): thời gian còn lại sau Stage 1 chính là timeout tối đa cho Stage 2 (trần `rank_timeout_ms = 150`).
   - Chống nghẽn hàng đợi bằng `BoundedSemaphore(rank_max_inflight = 16)` không chặn (`blocking=False`): khi quá tải lập tức cắt tải (`RANKER_OVERLOADED`) và trả thứ tự truy hồi RRF thay vì xếp hàng gây đổ dây chuyền.
@@ -312,3 +312,6 @@ sequenceDiagram
 9. **PLM-NR:** C. Wu et al., *Empowering News Recommendation with Pre-trained Language Models*, SIGIR 2021.
 10. **Bootstrap:** B. Efron & R. J. Tibshirani, *An Introduction to the Bootstrap*, Chapman & Hall, 1993.
 11. **NDCG:** K. Järvelin & J. Kekäläinen, *Cumulated Gain-Based Evaluation of IR Techniques*, ACM TOIS 2002.
+12. **BGE:** Beijing Academy of Artificial Intelligence, *BAAI/bge-base-en-v1.5 Model Card*, Hugging Face, 2023.
+13. **CAUM:** T. Qi et al., *News Recommendation with Candidate-aware User Modeling*, SIGIR 2022.
+14. **NRMS:** C. Wu et al., *Neural News Recommendation with Multi-Head Self-Attention*, EMNLP-IJCNLP 2019.

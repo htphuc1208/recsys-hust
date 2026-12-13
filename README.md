@@ -75,8 +75,9 @@ recsys-hust/
 ├── docs/
 │   └── ARCHITECTURE.md                        # Thiết kế kỹ thuật chi tiết & tài liệu tham khảo
 ├── scripts/
-│   ├── gpu/pack_for_gpu.py                    # Đóng gói dữ liệu xử lý và mã nguồn để chạy trên GPU
-│   ├── gpu/run_cloud_gpu.sh                   # Script train GPU + Full Dev eval một lệnh
+│   ├── gpu/pack_for_gpu.py                    # Đóng gói các thư mục Parquet xử lý sẵn để tải lên GPU
+│   ├── gpu/benchmark_gpu_batch.py             # Đo VRAM đỉnh & clicks/s trên batch MIND thật trước khi train
+│   ├── gpu/run_cloud_gpu.sh                   # Script train GPU Option B + Full Dev eval một lệnh
 │   ├── run_plm_miner_analyses.py              # Chạy trọn bộ phân tích sau train & build serving bundle
 │   ├── verify_demo.py                         # Xác minh tự động 4 kịch bản demo API trực tuyến
 │   ├── extract_thesis_eda.py                  # Trích xuất thống kê EDA mở rộng cho MIND Large
@@ -90,7 +91,7 @@ recsys-hust/
 │   │   ├── bpr/                               # Streaming BPR-MF
 │   │   ├── content_based/                     # TF-IDF + Category + Subcategory + Weight Sweep
 │   │   ├── sequential/                        # Streaming ID-SASRec
-│   │   └── plm_miner/                         # RoBERTa-base NewsEncoder + MINER UserEncoder + Trainer
+│   │   └── plm_miner/                         # PLMNewsEncoder (BGE-base / RoBERTa-base) + MINER/NRMS/Mean + Trainer
 │   ├── reranking/                             # Static P3 & UA-P3 (User-Adaptive + Calibration C_KL)
 │   ├── evaluation/                            # Metrics (NDCG/AUC/MRR/Cov/Gini), 10 slices, Bootstrap CI
 │   ├── analysis/                              # MIND EDA & Error Analysis + Case Studies
@@ -183,15 +184,22 @@ Checkpoint `artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl` dùng
 
 **Huấn luyện đầy đủ trên Cloud GPU — Phương án B (RunPod / Vast.ai — H100 / A100 / RTX 4090):**
 ```bash
-# 1. Trên máy local: đóng gói Parquet Sub-Train, Temporal Val và Full Train
+# 1. Trên máy local: đóng gói Parquet Sub-Train, Temporal Val, Full Train và Dev
 python scripts/gpu/pack_for_gpu.py --output dist/mind_gpu_bundle.tar
 
-# 2. Tải lên máy GPU, giải nén và chạy một lệnh duy nhất (nên chạy trong tmux)
-#    Tự động: nhận diện VRAM -> smoke 20 bước -> Stage 1 Sub-Train + Temporal Val (overall & catalog-cold)
-#    -> Stage 2 Refit Full Train khóa budget (không nhìn Dev) -> Full Dev eval 376K
-#    -> ID-SASRec Full (exp05c) -> đóng gói kết quả.
-bash scripts/gpu/run_cloud_gpu.sh
+# 2. Trên máy GPU (nên chạy trong tmux): giải nén rồi đo VRAM/throughput trên batch thật
+#    Mặc định run_cloud_gpu.sh dùng cấu hình an toàn BATCH_SIZE=32, GRAD_ACCUM=4 (effective=128)
+#    kèm --gradient-checkpointing; probe giúp chọn tổ hợp nhanh nhất còn dư >= 4 GB VRAM.
+BENCH_ONLY=1 bash scripts/gpu/run_cloud_gpu.sh
+
+# 3. Chạy trọn quy trình Option B (hoặc kiểm tra nhanh 20 bước trước với SMOKE_ONLY=1):
+#    smoke cô lập -> Stage 1 Sub-Train + Temporal Val -> Stage 2 Refit Full Train (không nhìn Dev)
+#    -> Full Dev eval 376K -> ID-SASRec Full (exp05c) -> đóng gói dist/plm_miner_results.tar.gz.
+#    Thêm RUN_ABLATIONS=1 nếu muốn chạy kèm 4 ablation exp06a..exp06d.
+BATCH_SIZE=32 GRAD_ACCUM=4 GRADIENT_CHECKPOINTING=1 bash scripts/gpu/run_cloud_gpu.sh
 ```
+
+> **Lưu ý bộ nhớ:** Cache 8 lớp đóng băng (`prepare_frozen_cache`) chiếm khoảng `17.9 GiB` ở 16-bit. Với `frozen_cache_device: "auto"`, cache nằm trên GPU VRAM khi máy còn trống ≥ `22 GiB` sau cấp phát (như A100/H100 80GB) và tự chuyển sang pinned CPU RAM trên GPU 24 GB (nên chọn instance có ≥ `48 GB` RAM hệ thống).
 
 Hoặc chạy trực tiếp từng giai đoạn trên máy có GPU cục bộ:
 ```bash
@@ -341,7 +349,7 @@ python scripts/package_source.py --output dist/recsys-hust-source.zip "${extra[@
 
 ## 10. Nhóm thực hiện (IT 4613 — HUST)
 
-Nhóm 9, lớp 172918, giảng viên hướng dẫn PTS.TS Nguyễn Thị Kim Anh.
+Nhóm 9, lớp 172918, giảng viên hướng dẫn PGS.TS. Nguyễn Thị Kim Anh.
 
 - **Hoàng Tấn Phúc**, 20235189
 - **Nguyễn Quang Kiên**, 20235128
