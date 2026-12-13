@@ -321,12 +321,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = result ? [
             ['Người đọc', isGuest(state.selected) ? 'Người đọc mới' : state.selected.id],
             ['Phiên bản model', result.model_version || '—'],
-            ['Cách gợi ý', result.strategy === 'hybrid' ? 'Kết hợp nhiều nguồn' : result.strategy === 'popular' ? 'Theo mức độ phổ biến' : result.strategy || '—'],
+            ['Cách gợi ý', result.strategy === 'hybrid' ? 'PLM-MINER (Cá nhân hóa)' : result.strategy === 'popular' ? 'Theo mức độ phổ biến' : result.strategy || '—'],
             ['Thời gian trong pipeline', Number.isFinite(result.latency_ms) ? `${result.latency_ms.toFixed(1)} ms` : '—'],
             ['Thời gian HTTP', `${state.httpMs} ms`],
             ['Số bài trả về', result.recommendations.length],
-            ['Tái xếp hạng đa dạng', result.diversified ? 'Đã áp dụng' : 'Không'],
-            ['Trọng số CA-Gate', result.branch_weights ? Object.entries(result.branch_weights).map(([name, w]) => `${name} ${(w * 100).toFixed(0)}%`).join(' · ') : '—'],
+            ['Tái xếp hạng đa dạng (UA-P3)', result.diversified ? 'Đã áp dụng' : 'Không'],
             ['Trạng thái', result.degraded ? `Dùng dự phòng (${result.fallback_reason || 'không rõ'})` : 'Hoàn tất'],
         ] : [['Trạng thái', 'Chưa có kết quả của hồ sơ hiện tại']];
         $('request-details').innerHTML = rows.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join('');

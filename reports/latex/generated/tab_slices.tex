@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{Kiểm định ghép cặp theo cụm người dùng trên 7 lát cắt (Full MIND Large Dev 376,471 impressions, 95\% Paired Bootstrap CI).}
+\label{tab:slices}
+\sffamily\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
+\toprule
+\textbf{Lát cắt (Slice)} & \textbf{Impr.} & \textbf{exp05b} & \textbf{exp14t3} & \textbf{$\Delta$nDCG$\times$100} & \textbf{95\% Paired CI} & \textbf{$\Delta$AUC$\times$100} \\
+\midrule
+\rowcolor{hustTint}\bfseries Tổng thể (Overall) & \bfseries 376,471 & \bfseries 0.3920 & \bfseries 0.4073 & \bfseries +1.54 ($\checkmark^+$) & \bfseries [+1.46, +1.61] & \bfseries +2.47 \\
+Người dùng lạnh ($\le 5$ click / user lạ) & 96,685 & 0.3847 & 0.3937 & +0.90 ($\checkmark^+$) & [+0.75, +1.05] & +1.92 \\
+Người dùng ấm ($> 5$ click) & 279,786 & 0.3945 & 0.4120 & +1.75 ($\checkmark^+$) & [+1.67, +1.84] & +2.66 \\
+Không có lịch sử đọc & 11,270 & 0.3080 & 0.2850 & -2.31 ($\checkmark^-$) & [-2.91, -1.76] & -3.37 \\
+Phiên có chứa bài mới & 230,384 & 0.3544 & 0.3692 & +1.48 ($\checkmark^+$) & [+1.39, +1.57] & +2.60 \\
+\rowcolor{hustTint}\bfseries Bài mới (Catalog-Cold Item) & \bfseries 46,547 & \bfseries 0.4966 & \bfseries 0.5513 & \bfseries +5.48 ($\checkmark^+$) & \bfseries [+5.23, +5.71] & \bfseries +2.58 \\
+Bài cũ (Catalog-Warm Item) & 348,829 & 0.3696 & 0.3810 & +1.14 ($\checkmark^+$) & [+1.07, +1.21] & +2.49 \\
+\bottomrule
+\end{tabularx}
+\end{table}

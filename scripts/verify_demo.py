@@ -1,10 +1,10 @@
 """Automated verification for the 4 IT 4613 live demo scenarios against the running API.
 
 Checks:
-1. Warm multi-interest user: personalized CA-Gate + CoG-News ranking, non-empty branch
-   weights and provenance reasons.
-2. Session cold user (unknown user_id, with click history): still ranked by CA-Gate
-   (never bypassed), and recommendations adapt when reading history changes.
+1. Warm multi-interest user: personalized PLM-MINER ranking with FAISS retrieval and
+   provenance reasons.
+2. Session cold user (unknown user_id, with click history): ranked end-to-end by
+   PLM-MINER (never bypassed), adapting immediately when reading history changes.
 3. UA-P3 toggle (``diversify: false`` vs ``true``): activates responsible re-ranking and
    increases or preserves category diversity without HTTP errors.
 4. Pure cold user (unknown user_id, empty history): graceful ``COLD_USER`` popularity
@@ -57,7 +57,7 @@ def verify_demo(base_url: str, timeout_s: float = 60.0) -> dict[str, Any]:
         report["model_version"] = ready.json()["model_version"]
         report["personas_count"] = len(personas)
 
-        # Warm up metadata, FAISS, and CA-Gate caches before measuring the 4 demo scenarios
+        # Warm up metadata, FAISS, and PLM-MINER caches before measuring the 4 demo scenarios
         for _ in range(2):
             client.post(
                 f"{url}/recommend",
@@ -65,11 +65,10 @@ def verify_demo(base_url: str, timeout_s: float = 60.0) -> dict[str, Any]:
                     "user_id": warm["id"],
                     "history_news_ids": warm["history_news_ids"][-20:],
                     "top_k": 10,
-                    "explain": True,
                 },
             )
 
-        # Scenario 1: Warm multi-interest user with CA-Gate explanation & provenance
+        # Scenario 1: Warm multi-interest user with PLM-MINER ranking & provenance
         r1 = client.post(
             f"{url}/api/recommend-rich",
             json={
@@ -78,7 +77,6 @@ def verify_demo(base_url: str, timeout_s: float = 60.0) -> dict[str, Any]:
                 "top_k": 10,
                 "filter_seen": True,
                 "diversify": False,
-                "explain": True,
             },
         )
         r1.raise_for_status()
@@ -86,13 +84,11 @@ def verify_demo(base_url: str, timeout_s: float = 60.0) -> dict[str, Any]:
         assert len(b1["recommendations"]) == 10, f"S1 recs len={len(b1['recommendations'])}"
         assert b1["cold_user"] is False, f"S1 expected warm user, got cold_user={b1['cold_user']} for {warm['id']}"
         assert b1["degraded"] is False, f"S1 Unexpected degradation on warm user: {b1['fallback_reason']} ({b1['latency_ms']}ms)"
-        assert b1["branch_weights"], "S1 Expected non-empty CA-Gate branch_weights"
         assert all(item["reason_code"] for item in b1["recommendations"]), "S1 missing reason_code"
         report["scenarios"]["1_warm_user"] = {
             "user_id": warm["id"],
             "latency_ms": b1["latency_ms"],
             "strategy": b1["strategy"],
-            "branch_weights": b1["branch_weights"],
             "distinct_categories": _distinct_categories(b1),
             "top_reasons": [item["reason_code"] for item in b1["recommendations"][:3]],
             "passed": True,
@@ -129,12 +125,10 @@ def verify_demo(base_url: str, timeout_s: float = 60.0) -> dict[str, Any]:
         ids_b = [item["news_id"] for item in b2b["recommendations"]]
         assert b2a["cold_user"] is True, f"S2 expected cold_user=True, got {b2a}"
         assert b2a["degraded"] is False, f"S2 unexpected degraded: {b2a['fallback_reason']} ({b2a['latency_ms']}ms)"
-        assert b2a["branch_weights"] is not None, f"S2 missing branch_weights: {b2a}"
         assert ids_a != ids_b, "S2 Cold-user recommendations should adapt to new session history"
         report["scenarios"]["2_session_cold_user"] = {
             "latency_ms_a": b2a["latency_ms"],
             "latency_ms_b": b2b["latency_ms"],
-            "branch_weights": b2a["branch_weights"],
             "overlap_after_history_switch": len(set(ids_a) & set(ids_b)),
             "adapted": ids_a != ids_b,
             "passed": True,

@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Phân bố trọng số trung bình $\omega_b$ của 5 nhánh trong \texttt{CA-Gate} trên từng lát cắt (MIND Dev, $n = 20,000$).}
+\label{tab:gate_weights}
+\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
+\toprule
+\textbf{Lát cắt đánh giá} & \textbf{Impressions} & \textbf{\texttt{content}} & \textbf{\texttt{cf}} & \textbf{\texttt{seq}} & \textbf{\texttt{cog\_news}} & \textbf{\texttt{popularity}} \\
+\midrule
+Tổng thể (Overall) & 20,000 & 15.1\% & 4.3\% & 21.2\% & 38.9\% & 20.4\% \\
+Người dùng ấm (Warm User) & 14,952 & 15.4\% & 4.4\% & 21.5\% & 40.6\% & 18.1\% \\
+Người dùng lạnh (Cold User) & 5,048 & 14.1\% & 4.2\% & 20.3\% & 33.3\% & 28.1\% \\
+\rowcolor{hustTint}Không lịch sử (Empty History) & 547 & 17.2\% & 7.1\% & 0.0\% & 26.2\% & 49.4\% \\
+Bài cũ (Catalog Warm) & 19,952 & 15.0\% & 4.6\% & 22.4\% & 37.9\% & 20.1\% \\
+\rowcolor{hustTint}Bài mới (Catalog Cold) & 12,187 & 17.5\% & 0.0\% & 0.0\% & 56.3\% & 26.2\% \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -86,12 +86,15 @@ artifacts/indexes/*
 !artifacts/indexes/.gitkeep
 artifacts/serving/*
 !artifacts/serving/.gitkeep
-# CoG-News news tables and downloaded Kaggle kernel outputs (checkpoints, ~GBs)
+# Precomputed news tables and downloaded cloud GPU outputs (checkpoints, ~GBs)
 artifacts/cog_news/
+artifacts/plm_miner/
 artifacts/kaggle/
 # CA-Gate branch-score caches (src.experiments.gate_cache), ~GBs
 artifacts/gate_cache/
 artifacts/logs/
+logs/
+.~lock.*#
 *.pt
 *.pth
 *.onnx

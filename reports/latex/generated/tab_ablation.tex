@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Nghiên cứu cắt bỏ và tiến trình cải thiện qua từng giai đoạn kiến trúc trên cùng 20,000 phiên MIND Large Dev.}
+\label{tab:ablation}
+\sffamily\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
+\toprule
+\textbf{Giai đoạn / Biến thể (Dev 20K cùng mẫu)} & \textbf{nDCG@10} & \textbf{Rec@10} & \textbf{AUC} & \textbf{Cold User} & \textbf{Warm User} & \textbf{Cat.-Cold} \\
+\midrule
+1. Sửa fusion & 0.3641 & 0.6225 & --- & 0.3735 & 0.3609 & 0.5578 \\
+2. Train gate cũ & 0.3750 & 0.6335 & --- & 0.3806 & 0.3732 & 0.5608 \\
+3. CoG-News CPU & 0.3797 & 0.6304 & 0.6179 & 0.3843 & 0.3781 & 0.3973 \\
+4. CA-Gate (4 nhánh) & 0.3899 & 0.6403 & 0.6234 & 0.3900 & 0.3898 & 0.5551 \\
+5. Rà soát paper & 0.3906 & 0.6408 & 0.6187 & 0.3897 & 0.3909 & 0.3688 \\
+6. CA-Gate 6 ngày & 0.3924 & 0.6496 & 0.6349 & 0.3970 & 0.3908 & 0.5788 \\
+Mốc đối chứng & 0.3935 & 0.6373 & 0.6244 & 0.3879 & 0.3954 & 0.4958 \\
+7. CoG-News GPU & 0.3956 & 0.6549 & 0.6269 & 0.3831 & 0.3998 & 0.4731 \\
+8. Refit một phần & 0.4086 & 0.6718 & 0.6557 & 0.4022 & 0.4107 & 0.5413 \\
+9. Mô hình chính & 0.4101 & 0.6677 & 0.6479 & 0.3996 & 0.4137 & 0.5529 \\
+\bottomrule
+\end{tabularx}
+\end{table}

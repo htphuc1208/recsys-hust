@@ -9,6 +9,7 @@ import numpy as np
 
 from src.models.base import BaseRecommender
 from src.reranking.popularity_diversity import PopularityDiversityReranker, RerankingWeights
+from src.reranking.user_adaptive import UserAdaptiveReranker
 
 
 def load_item_catalog(mapping_path: str | Path, news_paths: list[str | Path]) -> list[str]:
@@ -81,24 +82,32 @@ def load_train_click_counts(train_interactions: str | Path, num_items: int) -> n
 class RerankingPipeline:
     """Tái xếp hạng điểm dự đoán của bất kỳ BaseRecommender nào."""
 
-    def __init__(self, reranker: PopularityDiversityReranker):
+    def __init__(self, reranker: PopularityDiversityReranker | UserAdaptiveReranker):
         self.reranker = reranker
 
     @classmethod
     def from_config(cls, config: dict[str, Any]) -> RerankingPipeline:
-        """Khởi tạo P3 từ cấu hình và metadata MIND đã chuẩn bị."""
+        """Khởi tạo P3 hoặc UA-P3 từ cấu hình và metadata MIND đã chuẩn bị."""
         rerank_cfg = config.get("reranking", {})
-        if rerank_cfg.get("method", "popularity_diversity") != "popularity_diversity":
-            raise ValueError("Phương pháp P3 không được hỗ trợ.")
+        method = str(rerank_cfg.get("method", "popularity_diversity")).lower()
+        if method not in {"popularity_diversity", "ua_p3"}:
+            raise ValueError(f"Phương pháp P3 không được hỗ trợ: {method}")
         dataset_cfg = config.get("dataset", {})
         data_root = Path(dataset_cfg.get("processed_root", "data/processed/mind_large"))
         mapping_path = dataset_cfg.get("items_mapping", str(data_root / "mappings/items"))
         news_paths = rerank_cfg.get(
-            "news_paths", [str(data_root / split / "news") for split in ("train", "dev", "test")]
+            "news_paths",
+            dataset_cfg.get(
+                "news_paths",
+                [str(data_root / split / "news") for split in ("train", "dev", "test")],
+            ),
         )
         categories = load_item_catalog(mapping_path, news_paths)
         train_path = rerank_cfg.get(
-            "popularity_train_path", str(data_root / "train/positive_interactions")
+            "popularity_train_path",
+            dataset_cfg.get(
+                "train_interactions", str(data_root / "train/positive_interactions")
+            ),
         )
         click_counts = load_train_click_counts(train_path, len(categories))
         weight_cfg = rerank_cfg.get("weights", {})
@@ -107,19 +116,36 @@ class RerankingPipeline:
             diversity=float(weight_cfg.get("diversity", 0.20)),
             long_tail=float(weight_cfg.get("long_tail", 0.10)),
         )
-        reranker = PopularityDiversityReranker(
-            categories=categories,
-            train_click_counts=click_counts,
-            weights=weights,
-            top_k=int(rerank_cfg.get("top_k", 20)),
-            candidate_pool_size=rerank_cfg.get("candidate_pool_size"),
-        )
+        if method == "ua_p3":
+            reranker: PopularityDiversityReranker | UserAdaptiveReranker = UserAdaptiveReranker(
+                categories=categories,
+                train_click_counts=click_counts,
+                base_weights=weights,
+                calibration_weight=float(rerank_cfg.get("calibration_weight", 0.05)),
+                top_k=int(rerank_cfg.get("top_k", 20)),
+            )
+        else:
+            reranker = PopularityDiversityReranker(
+                categories=categories,
+                train_click_counts=click_counts,
+                weights=weights,
+                top_k=int(rerank_cfg.get("top_k", 20)),
+                candidate_pool_size=rerank_cfg.get("candidate_pool_size"),
+            )
         return cls(reranker)
 
     def rerank(
-        self, candidate_item_idxs: list[int], scores: np.ndarray, top_k: int | None = None
+        self,
+        candidate_item_idxs: list[int],
+        scores: np.ndarray,
+        top_k: int | None = None,
+        history_item_idxs: list[int] | None = None,
     ) -> list[int]:
         """Chuyển điểm mô hình nền thành danh sách đã tái xếp hạng."""
+        if isinstance(self.reranker, UserAdaptiveReranker):
+            return self.reranker.rerank(
+                candidate_item_idxs, scores, top_k=top_k, history_item_idxs=history_item_idxs
+            )
         return self.reranker.rerank(candidate_item_idxs, scores, top_k=top_k)
 
     def score_and_rerank(
@@ -130,7 +156,7 @@ class RerankingPipeline:
         history_item_idxs: list[int] | None,
         top_k: int | None = None,
     ) -> tuple[list[int], list[int], np.ndarray]:
-        """Chấm điểm một impression và trả về baseline, P3, điểm gốc."""
+        """Chấm điểm một impression và trả về baseline, P3/UA-P3, điểm gốc."""
         scores = np.asarray(
             model.predict(
                 np.array([user_idx], dtype=np.int64),
@@ -143,5 +169,7 @@ class RerankingPipeline:
             raise ValueError("Mô hình nền trả về số điểm không khớp số ứng viên.")
         baseline_indices = np.argsort(-scores, kind="stable")
         baseline = [int(candidate_item_idxs[index]) for index in baseline_indices]
-        reranked = self.rerank(candidate_item_idxs, scores, top_k=top_k)
+        reranked = self.rerank(
+            candidate_item_idxs, scores, top_k=top_k, history_item_idxs=history_item_idxs
+        )
         return baseline, reranked, scores

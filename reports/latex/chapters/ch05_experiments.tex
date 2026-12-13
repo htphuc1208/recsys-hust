@@ -1,0 +1,283 @@
+% ============================================================================
+% CHƯƠNG 5: THỰC NGHIỆM VÀ ĐÁNH GIÁ (EXPERIMENTS & EVALUATION)
+% ============================================================================
+\chapter{Thực nghiệm và Đánh giá}
+\label{ch:experiments}
+
+Chương này trình bày hệ thống thực nghiệm toàn diện nhằm kiểm chứng từng mục tiêu và đóng góp đề ra ở Chương~\ref{ch:intro}, bao gồm: thiết lập thực nghiệm và bảng siêu tham số đầy đủ (Mục~\ref{sec:exp_setup}), kết quả chính trên toàn bộ 376,471 phiên MIND Large Dev (Mục~\ref{sec:exp_main}), nghiên cứu cắt bỏ và khả năng giải thích \texttt{CA-Gate} (Mục~\ref{sec:exp_ablation}), phân tích chuyên sâu theo lát cắt, độ nhạy siêu tham số, tái xếp hạng \texttt{UA-P3} và tối thiểu hóa dữ liệu GDPR (Mục~\ref{sec:exp_indepth}), phân tích lỗi định lượng cùng các ví dụ dự đoán đúng/sai (Mục~\ref{sec:exp_error}), cuối cùng là đánh giá hệ thống Online Serving 5 tầng và minh chứng Full MIND Test (Mục~\ref{sec:exp_serving}).
+
+\section{Thiết lập Thực nghiệm (Experimental Setup)}
+\label{sec:exp_setup}
+
+\subsection{Giao thức phân tách dữ liệu và Môi trường phần cứng}
+Toàn bộ thực nghiệm tuân thủ nghiêm ngặt giao thức phân tách theo dòng thời gian đã định nghĩa tại Hình~\ref{fig:timeline} và Mục~\ref{sec:eda_audit}:
+\begin{itemize}
+  \item \textbf{Sub-Train (09--13/11/2019, 1,801,231 impressions):} Dùng để huấn luyện toàn bộ các nhánh mô hình (\texttt{CoG-News}, \texttt{Content}, \texttt{BPR}, \texttt{SASRec}, \texttt{Popularity}) và trích xuất cạnh đồ thị co-click PMI.
+  \item \textbf{Temporal Val (14/11/2019, 431,517 impressions):} Dùng duy nhất cho việc chọn siêu tham số, chọn epoch, huấn luyện mạng cổng \texttt{CA-Gate} (50,000 phiên lấy mẫu, 6 epoch) và chọn cấu hình \texttt{UA-P3}.
+  \item \textbf{Offline Test --- MIND Large Dev (15/11/2019, 376,471 impressions):} Tuyệt đối không chạm tới trong quá trình tinh chỉnh; là tập chuẩn công bố kết quả cuối cùng.
+  \item \textbf{Leaderboard Test (16--22/11/2019, 2,370,727 impressions):} Tập ẩn nhãn dùng để kiểm chứng khả năng suy luận quy mô lớn và xuất tệp nộp hợp lệ \path{prediction.zip}.
+\end{itemize}
+
+\textbf{Môi trường phần cứng và phần mềm:} Giai đoạn tinh chỉnh đầu-cuối \texttt{CoG-News} (\texttt{DeBERTa-v3} kết hợp \texttt{RGAT}) được thực thi trên $1\times$ GPU \textbf{NVIDIA Tesla T4} (16~GB VRAM, Kaggle, PyTorch AMP \texttt{fp16}, ngân sách 10.8 giờ). Toàn bộ quá trình huấn luyện các mô hình nền, mạng trọng tài \texttt{CA-Gate}, đánh giá Full Dev 376K, suy luận Full Test 2.37M và benchmark HTTP Serving được thực thi trên máy chủ \textbf{Linux 8 lõi CPU x86\_64} (không GPU, cố định hạt giống ngẫu nhiên \texttt{seed = 42}).
+
+\subsection{Bảng cấu hình Siêu tham số đầy đủ}
+Để bảo đảm tính tái lập tuyệt đối, Bảng~\ref{tab:hyperparams} tổng hợp toàn bộ cấu hình siêu tham số của các mô hình nền và ba mô-đun đề xuất (trích trực tiếp từ các tệp YAML trong \path{configs/experiment/} và \path{configs/serving/mind_production.yaml}).
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng cấu hình siêu tham số đầy đủ của toàn bộ các mô hình nền, mô hình đề xuất và tầng phục vụ trực tuyến.}
+\label{tab:hyperparams}
+\sffamily\scriptsize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}Y@{}}
+\toprule
+\textbf{Thành phần / Mô hình} & \textbf{Cấu hình siêu tham số chuẩn (\texttt{seed = 42})} \\
+\midrule
+\textbf{ItemKNN} (\texttt{exp02}) &
+\texttt{top\_k\_neighbors = 100}, \texttt{shrinkage = 10.0}, tương đồng cosine trên tương tác dương Train. \\
+\textbf{MF (BCE)} (\texttt{exp03}) &
+$d_{\text{cf}} = 64$, Optimizer Adam (\texttt{lr = 0.001}, \texttt{weight\_decay = 1e-4}), \texttt{batch\_size = 16,384}, 2 epochs, \texttt{use\_bias = True}, 500K mẫu pointwise (tỷ lệ 1 dương : 4 âm). \\
+\textbf{BPR-MF} (\texttt{exp04} / \texttt{04t}) &
+$d_{\text{cf}} = 64$, Adam (\texttt{lr = 0.001}, \texttt{weight\_decay = 1e-4}), \texttt{batch\_size = 16,384}, 2 epochs streaming toàn bộ Train/Sub-Train, \texttt{use\_item\_bias = True}. \\
+\textbf{ID-SASRec} (\texttt{exp05\_sasrec}) &
+$d = 64$, $L_{\max} = 50$, 2 khối Transformer, 2 heads, \texttt{dropout = 0.2}, Adam (\texttt{lr = 0.001}, \texttt{wd = 1e-4}), \texttt{batch\_size = 512}, 3 epochs, 50K mẫu đầu. \\
+\textbf{Content-Based} (\texttt{exp05b}) &
+TF-IDF + Category/Subcategory CSR; trọng số chuẩn: \texttt{title = 0.70}, \texttt{category = 0.15}, \texttt{subcategory = 0.15}, \texttt{abstract = 0.00}, \texttt{title\_entity = 0.00}; dự phòng \texttt{Popularity} cho \texttt{empty\_history}. \\
+\midrule
+\textbf{CoG-News --- Stage 1 (PLM)} (\texttt{exp13}) &
+\texttt{microsoft/deberta-v3-base} ($T_{\max} = 96$, mở khóa 4 tầng trên), $d = 256$, AdamW (\texttt{lr\_plm = 2e-5}, \texttt{lr\_head = 3e-4}, \texttt{wd = 0.01}), lịch cosine theo bước (\texttt{warmup\_ratio = 0.05}, 1,200 bước), \texttt{batch\_size = 64}, \texttt{AMP fp16}, \texttt{gradient\_checkpointing(use\_reentrant=False)}; SpeedyFeed ($\beta = 0.002$, $\gamma = 20$, $B_{\text{enc}} = 384$, refresh tại $\{250, 750, 1500\}$ và mỗi 3,000 bước). \\
+\textbf{CoG-News --- Stage 2 (RGAT)} (\texttt{exp13}) &
+Đồ thị dị thể 130,379 tin + 50,925 thực thể; co-click PPMI (\texttt{top\_k = 10}, \texttt{window = 20}, \texttt{min\_count = 2}, chỉ Sub-Train); RGAT 2 lớp, 4 heads, truyền tin \texttt{fp32} + Gated Residual; 2 epochs ($\approx 11.5$K bước). \\
+\textbf{CoG-News --- MI-CASRec} (\texttt{exp13}) &
+$L_{\max} = 50$, Transformer 2 tầng 8 heads, $P = 16$ Poly-Attention, $d_{\text{cat}} = 64$, \texttt{dropout = 0.1}, \texttt{user\_dropout = 0.25}, \texttt{disagreement\_weight = 0.05}, $N_{\text{neg}} = 4$ hard negatives + \textit{in-batch negatives}, \texttt{logQ = False}, \texttt{PP-Rec} với 32 khoảng độ mới logarit. \\
+\midrule
+\textbf{CA-Gate} (\texttt{exp14t3}) &
+5 nhánh đóng băng (\texttt{content, cf, seq, cog\_news, popularity}); MLP 2 tầng ẩn (64 nút, GELU, \texttt{dropout = 0.1}), đầu vào $\bm{\phi} \in \mathbb{R}^{32}$, Hard Masking ($-10^9$) + Affine Calibration; AdamW (\texttt{lr = 0.002}), 6 epochs trên 50,000 phiên Temporal Val (\texttt{batch = 256} phiên), Listwise Softmax loss. \\
+\textbf{UA-P3} (\texttt{user\_adaptive}) &
+Cấu hình chọn trên Temporal Val: $\alpha_0 = 0.80$, $\beta_0 = 0.15$, $\gamma_0 = 0.05$, $\lambda_0 = 0.05$, làm trơn $\alpha_{\text{cal}} = 0.01$, \texttt{pool\_size = 50}, \texttt{default\_entropy = 0.5}. \\
+\textbf{Serving 5 tầng} (\texttt{v1.0.0}) &
+3 chỉ mục FAISS \texttt{IndexIDMap2(IndexFlatIP)}; 4 kênh truy hồi (CF 400 / CoG 300 / Content 300 / Pop 500), RRF $k = 60$ ($\approx 800$ ứng viên); Ranker Top-50, \texttt{request\_deadline\_ms = 500}, \texttt{rank\_timeout\_ms = 350}, \texttt{rank\_max\_inflight = 16}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Các Mô hình Đối chứng (Baselines) và Bộ Độ đo Đánh giá}
+Hệ thống đề xuất được so sánh công bằng với chuỗi 12 mốc đối chứng bao trùm mọi trường phái: \textbf{Random} (\texttt{exp00} --- sàn ngẫu nhiên), \textbf{Popularity} (\texttt{exp01}), \textbf{ItemKNN} (\texttt{exp02}), \textbf{Matrix Factorization BCE} (\texttt{exp03}), \textbf{BPR-MF} (\texttt{exp04}), \textbf{ID-SASRec} (\texttt{exp05\_sasrec}), \textbf{Content-Based TF-IDF} (\texttt{exp05}), \textbf{Content + Popularity Fallback} (\texttt{exp05b} --- mốc mạnh nhất giai đoạn trước), \textbf{Content + Abstract Entity} (\texttt{exp12}), \textbf{Adaptive Hybrid cũ} (\texttt{exp10}), cùng hai biến thể tái xếp hạng tĩnh \textbf{BPR + Static P3} (\texttt{exp07}) và \textbf{Content + Static P3} (\texttt{exp06}).
+
+\textbf{Bốn độ đo xếp hạng chuẩn Microsoft MIND~\cite{wu2020mind}:} Khớp tuyệt đối định nghĩa trong \path{msnews/MIND/evaluate.py} (cài đặt tại \path{src/evaluation/ranking_metrics.py}), tính trung bình trên mọi phiên $m \in \mathcal{M}$:
+\begin{align}
+  \operatorname{AUC}(m) &= \frac{1}{|\mathcal{Y}_m^+|\,|\mathcal{Y}_m^-|} \sum_{i \in \mathcal{Y}_m^+}\sum_{j \in \mathcal{Y}_m^-} \Big(\mathbb{I}[\hat{s}_i > \hat{s}_j] + \tfrac{1}{2}\mathbb{I}[\hat{s}_i = \hat{s}_j]\Big), \label{eq:metric_auc}\\
+  \operatorname{MRR}(m) &= \frac{1}{|\mathcal{Y}_m^+|} \sum_{r=1}^{M} \frac{y_{(r)}}{r}, \qquad \text{(trung bình trên mọi click, không cắt Top-}K\text{)}, \label{eq:metric_mrr}\\
+  \operatorname{DCG}@K(m) &= \sum_{r=1}^{\min(K, M)} \frac{y_{(r)}}{\log_2(r + 1)}, \qquad
+  \operatorname{nDCG}@K(m) = \frac{\operatorname{DCG}@K(m)}{\sum_{r=1}^{\min(K, |\mathcal{Y}_m^+|)} \frac{1}{\log_2(r + 1)}}, \label{eq:metric_ndcg}
+\end{align}
+trong đó $y_{(r)} \in \{0, 1\}$ là nhãn của bài xếp hạng thứ $r$ và $K \in \{5, 10\}$. Ngoài bốn độ đo chuẩn trên, chúng tôi báo cáo bổ sung \texttt{Recall@10}, \texttt{MRR@10} (hạng bài click đầu tiên trong Top-10), \texttt{Catalog Coverage@10}, hệ số bất bình đẳng \texttt{Gini@10}, độ đa dạng chuyên mục \texttt{Category Diversity@10}, phơi sáng đuôi dài \texttt{Long-Tail@10} và độ lệch hiệu chuẩn $C_{\text{KL}}$@10. Mọi so sánh giữa hai mô hình đều kiểm định bằng \textbf{User-Clustered Paired Bootstrap}~\cite{efron1993bootstrap,sakai2006bootstrap} ($B_{\text{boot}} = 1{,}000$ lần lấy mẫu lại theo cụm người dùng để bảo toàn tương quan giữa các phiên của cùng độc giả, khoảng tin cậy 95\% CI và $p$-value hai phía; ký hiệu $\checkmark^+$ khi CI nằm hoàn toàn trên $0$).
+
+\section{Kết quả Thực nghiệm Chính (Main Results)}
+\label{sec:exp_main}
+
+Bảng~\ref{tab:main_results} và Hình~\ref{fig:fulldev} tổng hợp kết quả đánh giá toàn diện trên tập kiểm thử ngoại suy chuẩn \textbf{MIND Large Dev (376,471 impressions)}, cùng bảng bổ trợ đồng nhất bốn độ đo chuẩn MIND (\texttt{AUC}, \texttt{MRR}, \texttt{nDCG@5}, \texttt{nDCG@10}) và chỉ số Beyond-Accuracy tại Bảng~\ref{tab:main_4metrics}.
+
+\input{generated/tab_main_results.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_model_progression_fulldev.png}
+\caption{So sánh tiến trình cải thiện \texttt{nDCG@10} của toàn bộ chuỗi mô hình trên Full MIND Large Dev (376,471 impressions).}
+\label{fig:fulldev}
+\end{figure}
+
+\input{generated/tab_main_4metrics.tex}
+
+Từ Bảng~\ref{tab:main_results}, Bảng~\ref{tab:main_4metrics} và Hình~\ref{fig:fulldev}, có thể rút ra \textbf{bốn nhận xét khoa học trọng yếu}:
+\begin{enumerate}
+  \item \textbf{Sự sụp đổ của nhóm phương pháp thuần mã định danh (ID-only) trên miền tin tức:} Các mô hình lọc cộng tác và tuần tự cổ điển như \texttt{ItemKNN} (\texttt{0.2907}), \texttt{MF-BCE} (\texttt{0.2929}), \texttt{ID-SASRec} (\texttt{0.3106}) và \texttt{BPR-MF} (\texttt{0.3572}) đều thua xa các phương pháp sử dụng nội dung. Đáng chú ý nhất, trên lát cắt bài mới (\texttt{Catalog-Cold}), \texttt{ID-SASRec} tụt xuống \textbf{\texttt{0.2617}} (kém cả mức chọn ngẫu nhiên \texttt{Random = 0.2872}) và \texttt{BPR-MF} chỉ đạt \texttt{0.2934}, xác nhận bằng thực nghiệm quy mô 376K rằng các mô hình chỉ dựa vào lịch sử tương tác ID bất lực trước tỷ lệ bài mới của MIND Large.
+  \item \textbf{Tác hại của việc lai hóa thiếu kiểm soát độ tin cậy:} Mô hình \texttt{Adaptive Hybrid} giai đoạn đầu (\texttt{exp10}) dù kết hợp cả BPR, SASRec và Content nhưng do không huấn luyện mạng cổng và thiếu chuẩn hóa có mặt nạ nên tụt xuống \texttt{0.3852} — kém hơn cả nhánh đơn \texttt{Content-Based} (\texttt{0.3915}).
+  \item \textbf{Bước nhảy vọt toàn diện của \texttt{CA-Gate + CoG-News (exp14t3)}:} Trên trọn bộ 376,471 impressions Dev, mô hình đề xuất vượt trội có ý nghĩa thống kê ($p < 0.0001$) trước mốc mạnh nhất trước đó (\texttt{Content+Pop exp05b}) trên \textit{tất cả} các độ đo xếp hạng: \textbf{nDCG@10 đạt \texttt{0.4073}} ($+1.54$ điểm), \textbf{Recall@10 đạt \texttt{0.6606}} ($+2.60$), \textbf{MRR@10 đạt \texttt{0.3515}} ($+1.38$), \textbf{AUC đạt \texttt{0.6469}} ($+2.47$), \textbf{MRR (MIND) đạt \texttt{0.3148}} ($+0.91$). Đặc biệt trên nhóm bài báo mới chưa từng xuất hiện khi huấn luyện, \texttt{exp14t3} đạt \textbf{Catalog-Cold nDCG@10 = \texttt{0.5513}} (tăng mạnh \textbf{$+5.48$ điểm} so với \texttt{0.4966} của \texttt{exp05b}).
+  \item \textbf{Sự nhất quán trên đủ 4 độ đo chuẩn MIND (\texttt{nDCG@5}, \texttt{nDCG@10}, \texttt{AUC}, \texttt{MRR}):} Tại Bảng~\ref{tab:main_4metrics} trên cùng 20,000 phiên Dev, \texttt{exp14t3} dẫn đầu tuyệt đối cả ở Top-5 (\textbf{nDCG@5 = \ExpFourteenDevTwentyKNdcgFive{}}, vượt xa \texttt{exp05b} \ExpZeroFiveBDevTwentyKNdcgFive{} và nhánh đơn \texttt{CoG-News GPU} \ExpThirteenDevTwentyKNdcgFive{}), khẳng định mô hình không chỉ kéo bài đúng vào Top-10 mà còn cải thiện rõ rệt độ chính xác ngay ở các vị trí đầu danh sách, đồng thời duy trì độ phủ danh mục (\texttt{Coverage@10}) và hệ số \texttt{Gini@10} cân bằng hơn so với các mô hình dựa trên độ phổ biến hoặc BPR.
+\end{enumerate}
+
+\section{Nghiên cứu Cắt bỏ (Ablation Study) và Khả năng Giải thích \texttt{CA-Gate}}
+\label{sec:exp_ablation}
+
+\subsection{Phân rã đóng góp từng giai đoạn kiến trúc trên Dev 20K}
+Để bóc tách chính xác đóng góp riêng lẻ của từng cải tiến mà không lẫn tạp yếu tố dữ liệu, Bảng~\ref{tab:ablation} và Hình~\ref{fig:ablation} so sánh 10 cột mốc tiến hóa kiến trúc trên cùng một mẫu kiểm thử sạch 20,000 impressions đầu tiên của tập Dev (toàn bộ lựa chọn mô hình thực hiện trên Temporal Val).
+
+\input{generated/tab_ablation.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig3_component_ablation_dev20k.png}
+\caption{Tiến trình cải thiện \texttt{nDCG@10} tổng thể và \texttt{Catalog-Cold nDCG@10} qua từng giai đoạn rà soát và bổ sung trụ cột kiến trúc (Dev 20K).}
+\label{fig:ablation}
+\end{figure}
+
+Ba phát hiện cốt lõi từ nghiên cứu cắt bỏ tại Bảng~\ref{tab:ablation}:
+\begin{itemize}
+  \item \textbf{Tác động của việc rà soát sát bài báo gốc (+1.09 nDCG@10):} Sửa lỗi cài đặt SpeedyFeed, MINER Target-Aware Aggregation, xuất bảng tin ở chế độ \texttt{eval()} và PMI mức chuỗi ngay trên bản \texttt{CoG-News CPU} đã lập tức nâng \texttt{nDCG@10} từ \texttt{0.3797} lên \texttt{0.3906}.
+  \item \textbf{Tác động của tinh chỉnh \texttt{DeBERTa-v3} + Đồ thị \texttt{RGAT} trên GPU (+10.43 điểm bài lạnh):} Chuyển từ đặc trưng tĩnh CPU (\texttt{exp13s3}) sang tinh chỉnh đầu-cuối PLM + RGAT 2 lớp trên GPU T4 (\texttt{exp13}) giúp nâng nhánh đơn \texttt{CoG-News} lên \texttt{0.3956} (mô hình đơn có nDCG@10 và Recall@10 cao nhất dù chỉ train trên 5 ngày Sub-Train), đặc biệt bứt phá trên bài báo mới từ \texttt{0.3688} lên \textbf{\texttt{0.4731}} ($+10.43$ điểm) và tăng \texttt{Warm User} thêm $+0.89$.
+  \item \textbf{Hiệu ứng cộng hưởng giữa \texttt{CA-Gate} và \texttt{CoG-News} (+2.03 điểm tổng thể):} Nhánh đơn \texttt{CoG-News GPU} mạnh ở người dùng ấm (\texttt{0.3998}) nhưng bài lạnh (\texttt{0.4731}) vẫn thấp hơn \texttt{CA-Gate} 4 nhánh (\texttt{0.5551}). Khi hợp nhất \texttt{CoG-News} vào \texttt{CA-Gate} (\texttt{exp14t3}), hiệu năng tổng thể vọt từ \texttt{0.3899} lên \textbf{\texttt{0.4101}} ($+2.03$, CI 95\%: \texttt{[+1.77, +2.31]}) và \texttt{Warm User} lên \texttt{0.4137} ($+2.39$), trong khi \textbf{bảo toàn trọn vẹn} sức mạnh bài mới ở mức \textbf{\texttt{0.5529}} (khác biệt so với \texttt{0.5551} không có ý nghĩa thống kê, $p > 0.5$). Điều này chứng minh \texttt{CA-Gate} đã học được quy tắc chuyển mạch tối ưu giữa các nhánh.
+\end{itemize}
+
+\subsection{Nghiên cứu cắt bỏ nội bộ các mô-đun con của \texttt{CoG-News} trên Temporal Val}
+Bảng~\ref{tab:cognews_internal_ablation} tổng hợp kết quả kiểm chứng cắt bỏ các thành phần phụ của \texttt{CoG-News} trực tiếp trên 20,000 phiên \textbf{Temporal Val} (đúng kỷ luật không nhìn tập Dev). Kết quả khẳng định: (i) loại bỏ hoàn toàn mô-đun \texttt{PP-Rec} làm giảm có ý nghĩa \textbf{$-0.78$ điểm nDCG@10} ($p < 0.0001$), và tắt riêng nhúng độ mới bài báo trong PP-Rec cũng giảm \textbf{$-0.41$ điểm} ($p < 0.0001$); (ii) tắt vector người dùng dài hạn \texttt{LSTUR Residual} làm giảm \textbf{$-0.43$ điểm} (CI \texttt{[-0.73, -0.10]}); (iii) ngược lại, bật hiệu chỉnh \texttt{logQ}~\cite{yi2019logq} làm giảm từ \texttt{0.3794} xuống \texttt{0.3740} nên được tắt mặc định; và (iv) lịch LR warmup ngắn 400 bước (\texttt{v2}) làm hỏng quá trình tinh chỉnh DeBERTa-v3 (\texttt{0.2960} vs \texttt{0.3830} ở giai đoạn text), chứng minh tầm quan trọng của lịch warmup 1,200 bước.
+
+\begin{table}[htbp]
+\centering
+\caption{Nghiên cứu cắt bỏ nội bộ các thành phần của \texttt{CoG-News} trên 20,000 phiên Temporal Val (Paired Bootstrap 95\% CI).}
+\label{tab:cognews_internal_ablation}
+\sffamily\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\textwidth}{@{}L{4.8cm}rrrY@{}}
+\toprule
+\textbf{Biến thể cắt bỏ (trên Temporal Val 20K)} & \textbf{Val nDCG@10} & \textbf{$\Delta \times 100$} & \textbf{Ý nghĩa} & \textbf{Quyết định thiết kế} \\
+\midrule
+\texttt{CoG-News CPU} đầy đủ (mốc tham chiếu A) & \textbf{0.3699} & --- & --- & Giữ đầy đủ PP-Rec + recency \\
+\quad $-$ Bỏ nhúng độ mới trong PP-Rec (C) & 0.3658 & $-0.41$ & $\checkmark^-$ ($p<0.001$) & Khẳng định vai trò độ mới bài báo \\
+\quad $-$ Bỏ toàn bộ PP-Rec Popularity (D) & 0.3621 & $-0.78$ & $\checkmark^-$ ($p<0.001$) & Khẳng định vai trò PP-Rec Eq.~\eqref{eq:pprec_mix} \\
+\quad $+$ Bật hiệu chỉnh \texttt{logQ}~\cite{yi2019logq} & 0.3740* & $-0.54$ & Giảm & Tắt mặc định (\texttt{in\_batch\_logq=False}) \\
+\midrule
+\texttt{exp14t3} tắt LSTUR User Residual & $-$ & $-0.43$ & $\checkmark^-$ & Giữ User Residual + 25\% Dropout \\
+\texttt{CoG-News GPU v1} (Warmup 1,200 bước) & \textbf{0.3846} & --- & Tốt nhất & \textbf{Chọn làm mô hình chính \texttt{exp13}} \\
+\texttt{CoG-News GPU v2} (Warmup $\approx 400$ bước) & 0.3441 & $-4.05$ & Hỏng PLM & Loại bỏ; giữ lịch cosine theo bước \\
+\bottomrule
+\end{tabularx}
+\\[3pt]
+{\sffamily\scriptsize\color{hustMuted}*So với mốc đánh giá nội bộ \texttt{0.3794} cùng lô huấn luyện trước khi áp dụng \texttt{logQ}.}
+\end{table}
+
+\subsection{Khả năng giải thích (Interpretability) của Mạng trọng tài \texttt{CA-Gate}}
+Một ưu điểm nổi bật của \texttt{CA-Gate} là tính minh bạch giải thích ở mức từng ứng viên và từng phân khúc. Bảng~\ref{tab:gate_weights} và Hình~\ref{fig:gate_weights} tổng hợp phân bố trọng số trung bình $\omega_b$ của 5 nhánh trên 6 lát cắt trích trực tiếp từ \texttt{CAGateHybrid.explain()} trên 20,000 phiên Dev.
+
+\input{generated/tab_gate_weights.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig4_cagate_weights_by_slice.png}
+\caption{Phân bố trọng số trung bình 5 nhánh trong \texttt{CA-Gate} trên từng lát cắt người dùng và bài báo (MIND Dev, $n = 20,000$).}
+\label{fig:gate_weights}
+\end{figure}
+
+Biểu đồ tại Hình~\ref{fig:gate_weights} xác nhận trực quan cơ chế chuyển mạch tự động hoàn toàn khớp với lý thuyết thiết kế:
+\begin{itemize}
+  \item Trên \textbf{tổng thể}, nhánh sâu \texttt{cog\_news} đóng vai trò trụ cột với \textbf{38.9\%} trọng số (tăng lên \textbf{40.6\%} trên người dùng ấm có lịch sử đọc phong phú), bổ trợ bởi \texttt{seq} (21.2\%), \texttt{popularity} (20.4\%), \texttt{content} (15.1\%) và \texttt{cf} (4.3\%).
+  \item Trên lát cắt \textbf{Bài mới (\texttt{catalog\_cold\_item})}, cơ chế \textit{Hard Branch Masking} ép tuyệt đối \texttt{cf} và \texttt{seq} về đúng \textbf{0.0\%} (không bơm bất kỳ nhiễu nào), đồng thời dồn mạnh trọng số sang \texttt{cog\_news} (\textbf{56.3\%}) và \texttt{content} (\textbf{17.5\%}).
+  \item Trên lát cắt \textbf{Không lịch sử (\texttt{empty\_history})}, mặt nạ ép \texttt{seq} về \textbf{0.0\%} và tự động đẩy \texttt{popularity} tăng vọt từ 18.1\% lên \textbf{49.4\%} để làm lưới an toàn.
+\end{itemize}
+
+\section{Phân tích Chuyên sâu (In-Depth Analysis)}
+\label{sec:exp_indepth}
+
+\subsection{Đánh giá theo 7 Lát cắt (Đặc biệt Cold-Start News và User) trên Full Dev 376K}
+\label{sec:exp_slices}
+Bảng~\ref{tab:slices} và Hình~\ref{fig:slices} trình bày kết quả kiểm định ghép cặp \textit{User-Clustered Paired Bootstrap} (1,000 lần lấy mẫu lại) giữa mô hình chính \texttt{exp14t3} và mốc mạnh nhất \texttt{exp05b} (\texttt{Content+Pop}) trên trọn bộ \textbf{376,471 impressions} của MIND Large Dev.
+
+\input{generated/tab_slices.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig2_slice_delta_ci.png}
+\caption{Biểu đồ rừng (Forest Plot) chênh lệch $\Delta\text{nDCG@10}$ kèm 95\% Paired Bootstrap CI giữa \texttt{exp14t3} và \texttt{exp05b} trên 7 lát cắt (Full Dev 376,471 impressions).}
+\label{fig:slices}
+\end{figure}
+
+Mô hình \texttt{exp14t3} thắng vượt trội có ý nghĩa thống kê ($p < 0.0001$) trên \textbf{6/7 lát cắt}, nổi bật nhất là \textbf{Bài mới (\texttt{catalog\_cold\_item}, 46,547 phiên): $+5.48$ điểm nDCG@10} (CI 95\%: \texttt{[+5.23, +5.71]}), tiếp theo là \textbf{Người dùng ấm ($+1.75$)}, \textbf{Phiên chứa bài mới ($+1.48$)}, \textbf{Bài cũ ($+1.14$)} và \textbf{Người dùng lạnh ($+0.90$)}. Lát cắt duy nhất có chênh lệch âm là \textbf{Không có lịch sử (\texttt{empty\_history}, 11,270 phiên, chiếm 3.0\% Dev và chỉ 1.23\% Test)} với $-2.31$ điểm nDCG@10. Nguyên nhân gốc rễ đã được chẩn đoán định lượng: mọi nhánh của \texttt{exp14t3} chỉ dùng lượt click đến ngày 13/11 (Sub-Train), nên sang ngày 15/11 (trễ 2 ngày) có tới \textbf{82.6\% ứng viên và 87.1\% bài được click} thuộc nhóm này mang 0 lượt click trong Sub-Train, làm nhánh click popularity suy về ngẫu nhiên (AUC \texttt{0.497} trên Dev so với \texttt{0.541} trên Val); trong khi \texttt{exp05b} huấn luyện đến ngày 14/11 nên vẫn còn nhìn thấy click của ngày hôm trước (AUC \texttt{0.537}). Phát hiện này trực tiếp dẫn tới đề xuất nhánh \texttt{ExposurePrior} không dùng nhãn tại Mục~\ref{sec:conc_future}.
+
+\subsection{Phân tích Độ nhạy Siêu tham số (Hyperparameter Sensitivity)}
+\label{sec:exp_sensitivity}
+Hình~\ref{fig:hyperparam_sens} tổng hợp bốn khảo sát độ nhạy siêu tham số quan trọng quyết định hiệu năng từng tầng trong hệ thống:
+\begin{enumerate}
+  \item \textbf{Trọng số đặc trưng Tiêu đề $w_{\text{title}}$ của nhánh \texttt{Content-Based} (Hình~\ref{fig:hyperparam_sens}(a)):} Quét toàn bộ lưới tổ hợp trọng số cho thấy hiệu năng đạt đỉnh ổn định trong vùng $w_{\text{title}} \in [0.6, 0.7]$ kết hợp chuyên mục/chuyên mục con ($0.15$--$0.20$ mỗi trường), đạt đỉnh lưới \texttt{0.3872} tại $w_{\text{title}} = 0.6$ (cấu hình mịn chọn $0.70 / 0.15 / 0.15$ đạt \texttt{0.3915} trên Full Dev), nhưng sụp mạnh khi đặt $w_{\text{title}} = 1.0$ (bỏ hoàn toàn cấu trúc chuyên mục).
+  \item \textbf{Chu kỳ bán rã độ gần đây lịch sử đọc trên Temporal Val (Hình~\ref{fig:hyperparam_sens}(b)):} Áp dụng suy giảm mũ mạnh theo thời gian đọc (\texttt{hl = 3} bài) làm giảm sâu \textbf{$-1.20$ nDCG@10} ($p < 0.001$); hiệu năng hồi phục dần khi tăng \texttt{hl} từ 3 $\to$ 5 $\to$ 10 $\to$ 20 và hội tụ về mốc trung bình đều \texttt{Flat} (\texttt{0.3580}) ở \texttt{hl = 40} ($+0.03$, $p = 0.52$, không có ý nghĩa). Điều này chứng minh sở thích dài hạn trong lịch sử 4 tuần của MIND có vai trò chi phối cao hơn các thao tác tức thời đơn lẻ.
+  \item \textbf{Trọng số hiệu chuẩn chuyên mục $\lambda_{\text{cal}}$ của \texttt{UA-P3} (Hình~\ref{fig:hyperparam_sens}(c)):} Khi cố định $(\beta_0, \gamma_0) = (0.15, 0.05)$ và tăng dần $\lambda_{\text{cal}}$ từ $0.00 \to 0.05 \to 0.10$, độ đa dạng duy trì cao ($\approx 0.868$), trong khi độ lệch hiệu chuẩn $C_{\text{KL}}$@10 giảm đều rất mạnh từ \texttt{1.467} (gốc) $\to$ \texttt{1.265} $\to$ \textbf{\texttt{1.176}} $\to$ \texttt{1.102}. Mức $\lambda_{\text{cal}} = 0.05$ được chọn làm điểm cân bằng tối ưu vì đạt phần lớn độ giảm $C_{\text{KL}}$ trong khi vẫn giữ \texttt{nDCG@10 = 0.3979} (cao hơn mốc Content+Pop gốc).
+  \item \textbf{Chu kỳ bán rã $h$ của tín hiệu hiển thị \texttt{ExposurePrior} trên 431K Temporal Val (Hình~\ref{fig:hyperparam_sens}(d)):} Đường cong AUC có dạng hình chuông trơn và ổn định với đỉnh rõ rệt tại \textbf{$h = 6$~giờ} (\texttt{AUC = 0.5444} tổng thể và \texttt{0.5424} trên \texttt{empty\_history}), vượt trội đều đặn mốc click popularity Sub-Train trên mọi giá trị $h \in [1\text{h}, \infty)$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_hyperparam_sensitivity.png}
+\caption{Phân tích độ nhạy siêu tham số trên bốn trục trọng yếu: (a) Trọng số tiêu đề Content-Based, (b) Chu kỳ bán rã lịch sử đọc, (c) Trọng số hiệu chuẩn $\lambda_{\text{cal}}$ trong UA-P3, và (d) Chu kỳ bán rã $h$ của tín hiệu ExposurePrior.}
+\label{fig:hyperparam_sens}
+\end{figure}
+
+\subsection{Tái xếp hạng Có Trách nhiệm \texttt{UA-P3} (Đa dạng, Đuôi dài và Hiệu chuẩn)}
+\label{sec:exp_uap3}
+Bảng~\ref{tab:uap3} và Hình~\ref{fig:uap3} đánh giá trực tiếp đường biên Pareto giữa \texttt{Static P3} và \texttt{UA-P3} trên đầu ra của mô hình chính \texttt{CA-Gate + CoG-News (exp14t3)} (20,000 Dev impressions). Cấu hình được chọn trên Temporal Val là \texttt{ua\_p3\_0.80\_0.15\_0.05\_cal0.05} nâng \textbf{\texttt{Diversity@10} từ \texttt{0.7670} lên \texttt{0.8679}} ($+10.09$ điểm phần trăm), nâng \texttt{Long-Tail@10} lên \texttt{0.8955} và đặc biệt cắt giảm mạnh độ lệch hiệu chuẩn chuyên mục \textbf{$C_{\text{KL}}$@10 từ \texttt{1.4667} xuống \texttt{1.1758}} — vượt trội rõ rệt \texttt{Static P3} cùng trọng số (\texttt{1.3037}) trong khi vẫn duy trì \texttt{nDCG@10 = 0.3979} (cao hơn mốc \texttt{Content+Pop} chưa tái xếp hạng \texttt{0.3935}).
+
+\input{generated/tab_uap3.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig5_uap3_pareto_cagate.png}
+\caption{Đường biên Pareto đánh đổi giữa Độ chính xác (\texttt{nDCG@10}), Đa dạng chuyên mục (\texttt{Div@10}) và Độ lệch Hiệu chuẩn ($C_{\text{KL}}$@10) giữa \texttt{Static P3} và \texttt{UA-P3} trên nền \texttt{CA-Gate + CoG-News}.}
+\label{fig:uap3}
+\end{figure}
+
+\subsection{Nghiên cứu Tối thiểu hóa Dữ liệu (GDPR Data Minimization)}
+\label{sec:exp_dm}
+Thực hiện theo tinh thần nguyên tắc tối thiểu hóa dữ liệu của GDPR~\cite{biega2020minimization}, chúng tôi khảo sát mức độ suy giảm chất lượng gợi ý khi chỉ giữ lại các cửa sổ nhật ký tương tác gần nhất 1 ngày, 3 ngày, 5 ngày so với toàn bộ 6 ngày Train (Bảng~\ref{tab:dm} và Hình~\ref{fig:dm}; lưu ý với nhánh Content trong thí nghiệm này đặt \texttt{use\_impression\_history = False} để loại trừ đường tắt lịch sử Dev). Kết quả cho thấy một doanh nghiệp tin tức có thể định kỳ xóa lịch sử tương tác cũ hơn 3 ngày — cắt giảm khoảng \textbf{40\%} dung lượng lưu trữ dữ liệu hành vi nhạy cảm (hoặc tới \textbf{78.8\%} với cửa sổ 1 ngày trên BPR) — mà vẫn bảo toàn được \textbf{96.54\%--99.03\%} độ hữu ích gợi ý (\texttt{nDCG@10}).
+
+\input{generated/tab_dm.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig8_data_minimization.png}
+\caption{Mối quan hệ đánh đổi giữa mức giảm dung lượng lưu trữ tương tác người dùng và tỷ lệ độ hữu ích \texttt{nDCG@10} giữ lại (GDPR Data Minimization).}
+\label{fig:dm}
+\end{figure}
+
+\section{Phân tích Định tính và Phân tích Lỗi (Success Cases \& Error Analysis)}
+\label{sec:exp_error}
+
+\subsection{Phân tích định lượng các nguyên nhân thất bại (\texttt{nDCG@10 = 0})}
+Để hiểu rõ giới hạn hiện tại của \texttt{CA-Gate + CoG-News (exp14t3)}, chúng tôi phân tích định lượng toàn bộ 20,000 phiên Dev và gắn nhãn 8 tác nhân không loại trừ nhau (\path{src/analysis/error_analysis.py}). Mô hình ghi nhận \textbf{5,073 ca thất bại hoàn toàn} (\texttt{nDCG@10 = 0}, tỷ lệ \textbf{25.36\%}). Bảng~\ref{tab:error} và Hình~\ref{fig:error} báo cáo tỷ lệ xuất hiện của từng tác nhân trên nhóm lỗi so với nhóm đúng cùng hệ số nâng rủi ro ($\text{Lift} = \text{Rate}_{\text{fail}} / \text{Rate}_{\text{ok}}$).
+
+\input{generated/tab_error.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig6_error_analysis_lift.png}
+\caption{So sánh tỷ lệ xuất hiện của 8 tác nhân giữa nhóm phiên lỗi (\texttt{nDCG@10 = 0}) và nhóm đúng cùng hệ số nâng rủi ro (Lift) của \texttt{exp14t3}.}
+\label{fig:error}
+\end{figure}
+
+Ba phát hiện quan trọng nhất từ Bảng~\ref{tab:error}: (i) tác nhân gây rủi ro lỗi mạnh nhất là \textbf{phiên có quá nhiều ứng viên ($|\mathcal{C}_m| > 50$, Lift $3.04\times$)}, chiếm hơn một nửa (50.46\%) tổng số ca lỗi do độ khó tìm đúng 1 bài dương trong hơn 100 ứng viên; (ii) thứ hai là \textbf{chuyển chủ đề đột ngột (\texttt{topic\_shift}, Lift $2.27\times$)} khi người dùng bất ngờ nhấp vào một chuyên mục hoàn toàn không có mặt trong lịch sử đọc; (iii) ngược lại, tác nhân \textbf{\texttt{cold\_click} có hệ số Lift chỉ $0.45\times$} (tức tỷ lệ lỗi trên bài mới thấp hơn hơn $2\times$ so với bài ấm!), cung cấp bằng chứng độc lập cực kỳ thuyết phục rằng kiến trúc \texttt{CoG-News + CA-Gate} đã giải quyết rất thành công thách thức cốt lõi của bài báo mới.
+
+\subsection{Phân tích Định tính: Các Ví dụ Dự đoán ĐÚNG tiêu biểu (Success Case Studies)}
+Nhằm minh họa cụ thể cơ chế hoạt động vượt trội của \texttt{exp14t3} so với mô hình nền mạnh nhất \texttt{exp05b}, các hộp trường hợp dưới đây trích nguyên văn tiêu đề và trọng số \texttt{CA-Gate} thực tế từ tập MIND Large Dev trên hai tình huống mà \texttt{exp14t3} xếp bài được nhấp ở \textbf{hạng \#1 tuyệt đối} trong khi \texttt{exp05b} bỏ lỡ hoàn toàn ngoài Top-10.
+
+\input{generated/cases_success.tex}
+
+\subsection{Phân tích Định tính: Các Ví dụ Dự đoán SAI tiêu biểu (Error Case Studies)}
+Song song với các ca thành công, chúng tôi chủ động mổ xẻ bốn trường hợp dự đoán sai điển hình (\texttt{nDCG@10 = 0}) tương ứng bốn tác nhân rủi ro cao nhất gồm chuyển chủ đề đột ngột (\texttt{topic\_shift}), phiên quá nhiều ứng viên (\texttt{many\_candidates}), thiếu thực thể Wikidata (\texttt{no\_entity\_click}) và rỗng lịch sử đọc (\texttt{empty\_history}) để làm rõ biên giới năng lực của hệ thống hiện hành.
+
+\input{generated/cases_error.tex}
+
+\section{Đánh giá Hệ thống Phục vụ Trực tuyến và Minh chứng Full MIND Test}
+\label{sec:exp_serving}
+
+\subsection{Hiệu quả Truy hồi 130K, Benchmark Tải HTTP và Xác minh 4 Kịch bản Demo}
+Đánh giá tầng truy hồi đa nguồn trên toàn bộ kho \textbf{130,379 bài báo} (\path{reports/metrics/retrieval_dev.json}, 2,000 Dev impressions) đạt \textbf{Recall@500 = 2.73\%}, \textbf{Recall@800 = 4.50\%} và \textbf{HitRate@800 = 6.80\%} với độ trễ trung vị \textbf{p50 = 80.5~ms} (p95 = 126.8~ms). Trong bốn kênh truy hồi, kênh \texttt{sequential} sử dụng chỉ mục FAISS \texttt{CoG-News} 130K$\times$256d dẫn đầu số lượt trúng bài dương (\textbf{56} lượt, vượt \texttt{collaborative} 53, \texttt{content} 40 và \texttt{popular} 29), giúp giảm tỷ lệ phải bù bằng danh sách phổ biến xuống chỉ còn \textbf{5.8\%}.
+
+Bảng~\ref{tab:serving_bench} và Hình~\ref{fig:serving_bench} tổng hợp kết quả benchmark tải HTTP thực tế trên 1,914 yêu cầu trích từ MIND Dev với 4 mức tải đồng thời $C \in \{1, 5, 10, 20\}$ (CPU 8 lõi, không GPU). Ở tải đơn $C = 1$, hệ thống phản hồi p50 = \textbf{129.3~ms} với tỷ lệ hạ cấp chỉ 3.4\%; khi tải tăng gấp 20 lần ($C = 20$), thông lượng đạt \textbf{26.71 RPS} trong khi cầu dao bảo vệ (\textit{Circuit Breaker}) và cơ chế kiểm soát tiếp nhận giữ vững tuyệt đối \textbf{0.00\% lỗi HTTP 500} và mức bộ nhớ RAM ổn định dưới 1~GB.
+
+\input{generated/tab_serving.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_serving_benchmark.png}
+\caption{Độ trễ phản hồi HTTP (p50/p95/p99) và thông lượng (RPS) của Serving Bundle \texttt{v1.0.0-cagate-cognews} theo mức tải đồng thời $C \in \{1, 5, 10, 20\}$.}
+\label{fig:serving_bench}
+\end{figure}
+
+Bảng~\ref{tab:demo_verify} ghi nhận kết quả kiểm thử tự động bốn kịch bản Demo trực tiếp (\path{scripts/verify_demo.py}, đạt \textbf{4/4 PASSED}), xác minh đầy đủ chức năng từ người dùng ấm, người dùng lạnh có lịch sử phiên, bật công tắc tái xếp hạng \texttt{UA-P3} (mở rộng số chuyên mục trong Top-10 từ \textbf{4 lên 7}) đến hạ cấp an toàn cho người dùng hoàn toàn rỗng lịch sử trong 2.3~ms.
+
+\input{generated/tab_demo.tex}
+
+\subsection{Minh chứng Suy luận và Kiểm định Full MIND Large Test (2,370,727 Impressions)}
+Mô hình chính \texttt{exp14t3\_mind\_cagate\_cognews} đã hoàn tất chạy suy luận theo luồng (\textit{streaming}) trên trọn bộ tập \textbf{MIND Large Test} (16--22/11/2019, nơi 86.02\% lượt ứng viên là bài báo hoàn toàn mới), với tổng thời gian thực chạy $\approx 7.6$ giờ trên CPU (tốc độ 82--98 phiên/giây, RAM đỉnh 3.0~GB) và vượt qua toàn bộ kiểm tra đối chiếu từng dòng với tệp \path{behaviors.tsv} gốc (\texttt{--require-raw}):
+\begin{itemize}
+  \item \textbf{Tệp nộp đầu ra:} \path{reports/submissions/mind_large/test/exp14t3_mind_cagate_cognews/prediction.zip} (dung lượng nén \textbf{107.6~MB}; tệp \path{prediction.txt} bên trong 291.3~MB; mã băm SHA-256: \texttt{f74b16293e0c85fede38\dots}).
+  \item \textbf{Kiểm định toàn vẹn 100\%:} Đủ chính xác \textbf{2,370,727 impressions}, \textbf{93,115,001 ứng viên}, \texttt{unknown\_candidates = 0}, \texttt{original\_order\_verified = True}, \texttt{zip\_valid = True}, và \textbf{\texttt{submission\_ready = True}}.
+  \item \textbf{Xác minh tính tất định qua khôi phục \texttt{--resume}:} Sau sự cố tắt nguồn đột ngột ở dòng 849,290, cơ chế khôi phục \texttt{--resume} kết hợp \texttt{fsync} mỗi 50,000 dòng đã cắt sạch 670 byte NUL cuối tệp, chạy tiếp phần còn lại và được kiểm chứng \textbf{trùng khớp từng byte} tại mối nối (dòng 849,001--849,600) so với lượt chạy độc lập.
+\end{itemize}
