@@ -250,24 +250,28 @@ sequenceDiagram
 
 * **Truy hồi:** mỗi nguồn là một chỉ mục FAISS [17] chính xác; kết quả gộp bằng Reciprocal Rank
   Fusion [24]; thiếu ứng viên thì bù bằng bài phổ biến.
-* **Chống quá tải:** hạn chót cả request 150 ms (ranker chỉ được phần thời gian còn lại); tối đa 16
-  request xếp hạng đồng thời; người dùng lạ nhưng có gửi lịch sử vẫn được xếp hạng (cold start
-  theo phiên).
+* **Chống quá tải:** hạn chót cả request (`request_deadline_ms: 500`, `rank_timeout_ms: 350`, `rerank_limit: 50` khớp `pool_size` UA-P3); tối đa 16 request xếp hạng đồng thời (`rank_max_inflight`); người dùng lạ nhưng có gửi lịch sử vẫn được xếp hạng (cold start theo phiên).
 * **UA-P3** (`src/reranking/user_adaptive.py`): tham lam chọn từng bài theo
   `rel·r + div·d + tail·t + cal·c`. Khác P3 tĩnh: mức đa dạng **tuỳ người** theo entropy chuyên
   mục đã đọc (người đọc tập trung ít bị ép đa dạng, người hay khám phá được nhiều hơn), và có hạng
   *calibration* [25] giữ tỉ lệ chuyên mục của danh sách gần với thói quen người dùng. Mặc định
   **tắt**, bật bằng `"diversify": true` hoặc nút "Đa dạng hoá" trên UI.
-* ⚠️ **Giới hạn hiện tại:** serving bundle (`src/indexing/build_bundle.py`) mới hỗ trợ mô hình
-  đơn nhánh và `AdaptiveGatingHybrid` cũ; bundle đang dùng là `v0.2.0-adaptive-hybrid`.
-  **CA-Gate + CoG-News chưa được đưa lên API** — hiện dùng cho đánh giá offline và nộp bài.
+* **Serving bundle hiện hành (`v1.0.0-cagate-cognews`):** `src/indexing/build_bundle.py` đã nâng cấp
+  đóng gói đầy đủ `CAGateHybrid` (`exp14t3`) kèm 3 chỉ mục FAISS (`sequential` CoG-News 130,379 × 256d,
+  `content` SVD 130,379 × 64d, `collaborative` BPR 19,089 × 65d) và `rerank_metadata.npz` cho UA-P3.
+  Phép chiếu `_poly_score` của CoG-News được nhân tử hóa đại số + cắt padding lịch sử động, giảm độ trễ
+  CPU >12× (149 ms → 12.25 ms, sai số < 2e-6), kết hợp trả đồng thời điểm và `branch_weights` trong 1
+  lượt suy luận. Đã xác minh 4/4 kịch bản Demo (`scripts/verify_demo.py`, Warm User 46.7 ms, UA-P3 tăng
+  số chuyên mục 4 → 7 trong 65.5 ms) và benchmark tải HTTP (`reports/benchmarks/serving.json`, 0% HTTP 500).
 
 ### 6.2. Nộp bài MIND Test (`src/submission`)
 
 `python -m src.submission --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml --split test --require-raw`
 → chấm 2,370,727 impressions theo luồng (streaming), xử lý user lạ / ứng viên trùng / NaN, kiểm
-tra định dạng rồi đóng gói `prediction.zip`. Thử 2,000 impressions mất 31 giây (RAM 3.0 GB) → ước
-tính 6–10 giờ CPU cho toàn bộ.
+tra định dạng rồi đóng gói `prediction.zip`. Toàn bộ Test mất ~7.6 giờ CPU laptop (82–98
+impressions/s, RAM đỉnh 3.0 GB). Nếu tiến trình bị ngắt (tắt máy), chạy lại đúng lệnh trên thêm
+`--resume`: runner giữ các dòng hợp lệ của `prediction.txt.part` (fsync mỗi 50,000 impressions), bỏ
+phần đuôi hỏng rồi chạy tiếp; bước kiểm tra cuối vẫn đọc lại toàn bộ file.
 
 ---
 
@@ -330,6 +334,10 @@ của CA-Gate (−0.22, không có ý nghĩa) → gate học đúng "khi nào ti
 Ở **cùng mức đa dạng** (~0.735), UA-P3 có NDCG cao hơn P3 tĩnh (+0.23) và lệch chuyên mục ít hơn —
 nhưng mọi bộ tái xếp hạng đều phải trả giá NDCG trên Dev, nên UA-P3 để ở chế độ tuỳ chọn.
 Nguồn: [reports/reranking/uap3_pareto_dev.md](../reports/reranking/uap3_pareto_dev.md).
+Trên chính nền **`CA-Gate + CoG-News (exp14t3)`** ([reports/reranking/uap3_cagate_dev.md](../reports/reranking/uap3_cagate_dev.md),
+Dev 20K): `ua_p3_0.80_0.15_0.05_cal0.05` nâng độ đa dạng từ **0.7670 → 0.8679** và giảm lệch
+chuyên mục `C_KL@10` từ **1.4667 → 1.1758** (tốt hơn P3 tĩnh `1.3037`) trong khi vẫn giữ
+`NDCG@10 = 0.3979` (cao hơn cả Content+pop gốc `0.3935`).
 
 ### 7.4. Kết quả âm (giữ lại để báo cáo trung thực)
 
@@ -341,15 +349,16 @@ Nguồn: [reports/reranking/uap3_pareto_dev.md](../reports/reranking/uap3_pareto
 | Gate train gấp đôi dữ liệu, 10 epoch | loss Val thấp hơn nhưng Dev kém → gate dễ quá khớp ngày 14/11 |
 | Refit 3 nhánh trên đủ 6 ngày (exp14c) | NDCG@10 không khác exp14t3 (−0.15, p = 0.16) → giữ exp14t3 vì được kiểm chứng trọn vẹn trên Val |
 
-### 7.5. Việc còn dở
+### 7.5. Việc còn dở / Hướng phát triển
 
-* **Full Test 2.37M** cho exp14t3: đang chạy (log `artifacts/logs/fulltest_exp14t3.log`), chưa có
-  `prediction.zip` / điểm leaderboard.
-* Coverage@10 / Gini@10 trên Full Dev chưa chạy.
-* Đưa CA-Gate + CoG-News lên serving bundle (§6.1).
-* Tín hiệu popularity "tươi" (tính nhân quả từ log impression, không dùng nhãn) để sửa nhóm không
-  lịch sử; đánh dấu user chưa có dữ liệu Sub-Train là user lạ khi train gate.
-* Refit CoG-News trên đủ 6 ngày (cần thêm ~11 giờ GPU).
+* **Điểm Test** của exp14t3: `prediction.zip` đã xuất đủ 2,370,727 impressions (`submission_ready:
+  true`, ở `reports/submissions/mind_large/test/exp14t3_mind_cagate_cognews/`, git bỏ qua thư mục
+  này), nhưng nhãn Test không công khai nên chỉ có điểm khi nộp lên leaderboard MIND.
+* **Exposure popularity tươi (không nhãn):** đã khảo sát xong trên toàn bộ 431K Temporal Val
+  (`src/features/exposure.py`: `−log1p(E_6h)` đạt AUC 0.5444 > Sub-Train click 0.5332); đang tích
+  hợp thành biến thể `exp15t` (`ExposurePrior`) để khắc phục triệt để lát cắt `empty_history`.
+* Refit CoG-News trên đủ 6 ngày (cần thêm ~11 giờ GPU) và đánh dấu user chưa có dữ liệu Sub-Train
+  là user lạ khi train gate.
 
 ---
 

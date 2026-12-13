@@ -1,0 +1,21 @@
+{
+  "evaluated_impressions": 2000,
+  "metrics": {
+    "recall@500": 0.0273,
+    "recall@800": 0.044976,
+    "hit_rate@500": 0.0435,
+    "hit_rate@800": 0.068
+  },
+  "retrieval_latency_ms": {
+    "p50": 80.455,
+    "p95": 126.759,
+    "p99": 159.736
+  },
+  "source_positive_hits": {
+    "sequential": 56,
+    "content": 40,
+    "collaborative": 53,
+    "popular": 29
+  },
+  "popularity_fill_rate": 0.058
+}

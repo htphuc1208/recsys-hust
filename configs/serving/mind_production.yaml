@@ -10,29 +10,29 @@ retrieval:
       enabled: true
       limit: 400
       weight: 1.0
-      timeout_ms: 50
+      timeout_ms: 120
     sequential:
       enabled: true
       limit: 300
       weight: 1.0
-      timeout_ms: 50
+      timeout_ms: 200
     content:
       enabled: true
       limit: 300
       weight: 0.8
-      timeout_ms: 50
+      timeout_ms: 120
     popular:
       enabled: true
       limit: 500
       weight: 0.5
-      timeout_ms: 20
+      timeout_ms: 50
 
-rank_timeout_ms: 100
-rerank_limit: 100
+rank_timeout_ms: 350
+rerank_limit: 50
 rank_workers: 8
 
 # Whole-request budget and admission control (audit fix #5).
-request_deadline_ms: 150
+request_deadline_ms: 500
 rank_max_inflight: 16
 
 # Online responsible re-ranking; weights selected on Temporal Val

@@ -1,11 +1,12 @@
 """Build a self-contained, checksummed serving bundle from a trained recommender.
 
-Supports single-branch checkpoints (e.g. BPR) and ``AdaptiveGatingHybrid``. For each
-retrieval branch found in the model the bundle stores the embedding matrices and an exact
-FAISS index:
+Supports single-branch checkpoints (e.g. BPR, CoG-News), ``AdaptiveGatingHybrid``,
+and ``CAGateHybrid``. For each retrieval branch found in the model the bundle stores
+the embedding matrices and an exact FAISS index:
 
 - collaborative: BPR/MF item factors (+ item bias column) and per-user query vectors
-- sequential:    SASRec item embeddings; queries are encoded online from the history
+- sequential:    CoG-News semantic+RGAT table (all catalog items) or SASRec item embeddings;
+                 queries are encoded online from the user's click history
 - content:       weighted TF-IDF/one-hot features reduced to ``content_dim`` with SVD
 """
 
@@ -235,7 +236,14 @@ def build_serving_bundle(
         save_rerank_metadata(rerank_output, categories, click_counts)
         add_artifact("rerank_metadata", rerank_output, required=False)
 
-    _move_to_cpu(model, branches.collaborative, branches.sequential, branches.content)
+    extra_branches = list(getattr(model, "branches", {}).values())
+    _move_to_cpu(
+        model,
+        branches.collaborative,
+        branches.sequential,
+        branches.content,
+        *extra_branches,
+    )
     ranker_output = root / "models" / "ranker.pkl"
     _save_ranker(model, ranker_output)
     add_artifact("ranker", ranker_output)

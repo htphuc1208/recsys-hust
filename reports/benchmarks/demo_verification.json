@@ -1,0 +1,55 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "scenarios": {
+    "1_warm_user": {
+      "user_id": "U134050",
+      "latency_ms": 46.688,
+      "strategy": "hybrid",
+      "branch_weights": {
+        "content": 0.2175,
+        "cf": 0.3035,
+        "seq": 0.1345,
+        "cog_news": 0.159,
+        "popularity": 0.1855
+      },
+      "distinct_categories": 4,
+      "top_reasons": [
+        "MATCHES_YOUR_TASTE",
+        "MATCHES_YOUR_TASTE",
+        "MATCHES_YOUR_TASTE"
+      ],
+      "passed": true
+    },
+    "2_session_cold_user": {
+      "latency_ms_a": 105.509,
+      "latency_ms_b": 71.931,
+      "branch_weights": {
+        "content": 0.1767,
+        "cf": 0.1725,
+        "seq": 0.1916,
+        "cog_news": 0.1874,
+        "popularity": 0.2718
+      },
+      "overlap_after_history_switch": 3,
+      "adapted": true,
+      "passed": true
+    },
+    "3_uap3_diversify": {
+      "latency_ms": 65.53,
+      "diversified": true,
+      "distinct_categories_before": 4,
+      "distinct_categories_after": 7,
+      "ranking_changed": true,
+      "passed": true
+    },
+    "4_pure_cold_fallback": {
+      "latency_ms": 2.256,
+      "strategy": "popular",
+      "fallback_reason": "COLD_USER",
+      "passed": true
+    }
+  },
+  "ok": true,
+  "model_version": "v1.0.0-cagate-cognews",
+  "personas_count": 11
+}

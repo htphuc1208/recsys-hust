@@ -20,6 +20,7 @@ INCLUDE_ROOTS = (
     "tests/",
     "notebooks/",
     "scripts/",
+    "docs/",
     "reports/",
     "Dockerfile",
     "docker-compose.yml",

@@ -1,0 +1,11 @@
+﻿stage,model_key,label,NDCG@10,Recall@10,AUC,MRR,cold_user_NDCG@10,warm_user_NDCG@10,empty_history_NDCG@10,catalog_cold_NDCG@10
+1. Sửa fusion,hybrid_static_masked,Hybrid Masked (Static),0.364102,0.622487,,,0.373478,0.360936,0.290382,0.557778
+2. Train gate cũ,hybrid_gate_exp10t,Hybrid Gate cũ (trained Val),0.375045,0.63348,,,0.380618,0.373164,0.290037,0.560816
+3. CoG-News CPU,cognews_cpu_old_exp13s2,CoG-News CPU (trước rà soát),0.379658,0.630373,0.617881,0.293435,0.384284,0.378096,0.288551,0.397278
+4. CA-Gate (4 nhánh),cagate_exp14t,CA-Gate 4 nhánh (Sub-Train),0.389858,0.640293,0.623399,0.301082,0.390045,0.389795,0.299899,0.555104
+5. Rà soát paper,cognews_cpu_reviewfix_exp13s3,CoG-News CPU (sau rà soát),0.390625,0.640783,0.618701,0.301158,0.389728,0.390928,0.321513,0.368817
+6. CA-Gate 6 ngày,cagate_exp14,CA-Gate 4 nhánh (refit 6 ngày),0.392376,0.649567,0.634862,0.301028,0.39704,0.390801,0.32589,0.578766
+Mốc đối chứng,content_pop_exp05b,Content + Pop (exp05b — Mốc ref),0.393497,0.637302,0.624413,0.306693,0.387891,0.395389,0.317318,0.49583
+7. CoG-News GPU,cognews_gpu_exp13,CoG-News GPU (DeBERTa+RGAT),0.395597,0.654872,0.62685,0.302104,0.383093,0.399819,0.293186,0.473114
+8. Refit một phần,cagate_cognews_full_exp14c,"CA-Gate + CoG-News (exp14c, refit 3/4)",0.408597,0.671824,0.655682,0.312108,0.402239,0.410744,0.314678,0.541317
+9. Mô hình chính,cagate_cognews_exp14t3,CA-Gate + CoG-News (exp14t3 — Chính),0.410127,0.667676,0.647859,0.315482,0.399612,0.413677,0.295454,0.552885

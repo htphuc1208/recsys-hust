@@ -15,6 +15,10 @@ score(u, i) = Σ_k w_k(φ) · (softplus(a_k) · z_k + b_k),  w = masked softmax(
 Branches without signal get w_k = 0 (hard masking). The gate is trained with a
 multi-positive listwise softmax loss on Temporal Val (Day 6) impressions while every
 branch stays frozen (branches are fit on Sub-Train only).
+
+Optional label-free branch ``exposure`` (:class:`ExposurePrior`): inverse causal exposure
+counts from impression logs, equally fresh on Val, Dev and Test — unlike the click prior,
+whose Sub-Train counts go stale (``reports/cog_news_progress.md`` §4c, Full Dev).
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from src.common.seed import set_seed
+from src.features.exposure import ExposureTable
 from src.models.base import BaseRecommender
 from src.models.hybrid.fusion import branch_signal_mask, masked_standardize
 
@@ -73,6 +78,45 @@ class PopularityPrior(BaseRecommender):
         return {int(user): list(top) for user in np.asarray(user_ids).reshape(-1)}
 
 
+class ExposurePrior(BaseRecommender):
+    """Label-free causal prior: ``-log1p`` of decayed exposures before the impression.
+
+    Exposures (how often a news was shown as a candidate, ``src.features.exposure``) read only
+    impression logs, so the prior is as fresh on Test as on Val. On all 431,517 Temporal Val
+    impressions *more* exposure means *fewer* clicks inside an impression (AUC 0.456 for
+    +exposure): broad stories are shown to everyone, niche ones only to targeted users. Hence
+    the minus sign: with a 6 h half-life (chosen on Val) the prior reaches AUC 0.544 / NDCG@10
+    0.295 on Val, vs 0.533 / 0.285 for log1p(Sub-Train clicks).
+    """
+
+    def __init__(self, table: ExposureTable | None = None, **kwargs: Any):
+        super().__init__(**kwargs)
+        self.table = table
+        self.is_fitted = table is not None
+
+    def fit(self, train_df: pd.DataFrame, val_df: pd.DataFrame | None = None) -> ExposurePrior:
+        if self.table is None:
+            raise ValueError(
+                "ExposurePrior needs an ExposureTable (python -m src.features.exposure)"
+            )
+        self.is_fitted = True
+        return self
+
+    def predict(self, user_ids: np.ndarray, item_ids: np.ndarray, **kwargs: Any) -> np.ndarray:
+        items = np.asarray(item_ids, dtype=np.int64).reshape(-1)
+        time = _impression_seconds(kwargs)
+        if self.table is None or time is None:
+            return np.full(items.size, np.nan)  # no impression time -> no signal (gate masks NaN)
+        return -np.log1p(self.table.query(items, time))
+
+    def signal_mask(self, user_idx: int | None, items: np.ndarray, history: Any) -> np.ndarray:
+        upper = self.table.num_items if self.table is not None else 0
+        return (items >= 0) & (items < upper)  # zero exposure so far is itself information
+
+    def recommend(self, user_ids: np.ndarray, top_k: int = 10, filter_seen: bool = True):
+        raise NotImplementedError("ExposurePrior scores candidates at an impression time only")
+
+
 class ColdAwareGateNetwork(nn.Module):
     """MLP over reliability context → per-branch logits + per-branch affine calibration."""
 
@@ -109,6 +153,8 @@ class CAGateHybrid(BaseRecommender):
         self,
         branch_checkpoints: dict[str, str] | None = None,
         include_popularity_prior: bool = True,
+        exposure_table: str | Path | None = None,
+        exposure_half_life_hours: float = 6.0,
         gate_impressions: str | Path | None = None,
         gate_sample_size: int | None = 50_000,
         gate_epochs: int = 5,
@@ -123,6 +169,8 @@ class CAGateHybrid(BaseRecommender):
         super().__init__(**kwargs)
         self.branch_checkpoints = dict(branch_checkpoints or {})
         self.include_popularity_prior = include_popularity_prior
+        self.exposure_table = str(exposure_table) if exposure_table else None
+        self.exposure_half_life_hours = float(exposure_half_life_hours)
         self.gate_impressions = str(gate_impressions) if gate_impressions else None
         self.gate_sample_size = gate_sample_size
         self.gate_epochs = gate_epochs
@@ -185,6 +233,9 @@ class CAGateHybrid(BaseRecommender):
         self.user_clicks = np.bincount(users[users >= 0]).astype(np.float64)
         if self.include_popularity_prior and "popularity" not in self.branches:
             self.branches["popularity"] = PopularityPrior(self.item_clicks)
+        if self.exposure_table and "exposure" not in self.branches:
+            table = ExposureTable.load(self.exposure_table).select(self.exposure_half_life_hours)
+            self.branches["exposure"] = ExposurePrior(table)
         if not self.branches:
             raise ValueError("CA-Gate needs at least one branch")
         self.gate = ColdAwareGateNetwork(len(self.branches), self.hidden_dim, self.dropout).to(
@@ -203,19 +254,41 @@ class CAGateHybrid(BaseRecommender):
 
         ``branch_kwargs`` (e.g. ``impression_time``) are forwarded to every branch.
         """
-        n = candidates.size
-        k = len(self.branches)
-        z = np.zeros((n, k), dtype=np.float32)
-        mask = np.zeros((n, k), dtype=bool)
-        per_branch = np.zeros((n, k, PER_BRANCH_FEATURES), dtype=np.float32)
+        outputs = self.branch_scores(user_idx, candidates, history, **branch_kwargs)
+        history_len = 0 if history is None else len(history)
+        return self.assemble_features(user_idx, candidates, history_len, outputs)
+
+    def branch_scores(
+        self, user_idx: int | None, candidates: np.ndarray, history: Any, **branch_kwargs: Any
+    ) -> list[tuple[np.ndarray, np.ndarray]]:
+        """(raw score, signal mask) of every branch for one impression — the costly part,
+        cached by ``src.experiments.gate_cache`` to train gate variants without re-scoring."""
         users = np.array([user_idx if user_idx is not None else -1], dtype=np.int64)
-        for column, model in enumerate(self.branches.values()):
+        outputs = []
+        for model in self.branches.values():
             raw = np.asarray(
                 model.predict(users, candidates, history_item_idxs=history, **branch_kwargs),
                 dtype=np.float64,
             ).reshape(-1)
             signal = branch_signal_mask(model, user_idx, candidates, history)
             signal &= np.isfinite(raw)
+            outputs.append((raw, signal))
+        return outputs
+
+    def assemble_features(
+        self,
+        user_idx: int | None,
+        candidates: np.ndarray,
+        history_len: int,
+        branch_outputs: list[tuple[np.ndarray, np.ndarray]],
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Gate inputs from per-branch ``(raw, signal)`` given in ``self.branches`` order."""
+        n = candidates.size
+        k = len(branch_outputs)
+        z = np.zeros((n, k), dtype=np.float32)
+        mask = np.zeros((n, k), dtype=bool)
+        per_branch = np.zeros((n, k, PER_BRANCH_FEATURES), dtype=np.float32)
+        for column, (raw, signal) in enumerate(branch_outputs):
             z_k = masked_standardize(raw, signal)
             mask[:, column] = signal
             z[:, column] = z_k
@@ -237,7 +310,6 @@ class CAGateHybrid(BaseRecommender):
                 ],
                 axis=1,
             )
-        history_len = 0 if history is None else len(history)
         valid_items = (candidates >= 0) & (candidates < self.item_clicks.size)
         item_clicks = np.zeros(n)
         item_clicks[valid_items] = self.item_clicks[candidates[valid_items]]
@@ -326,41 +398,42 @@ class CAGateHybrid(BaseRecommender):
 
     # ------------------------------------------------------------------
     def fit_gate(self, impressions_path: str | Path, sample_size: int | None = None) -> dict:
-        import pyarrow.dataset as ds
-
         assert self.gate is not None
         set_seed(self.seed)
         sample_size = sample_size if sample_size is not None else self.gate_sample_size
-        dataset = ds.dataset(str(impressions_path), format="parquet")
-        columns = ["user_idx", "history_item_idxs", "candidate_item_idxs", "labels"]
-        if "timestamp" in dataset.schema.names:
-            columns.append("timestamp")
         contexts, zs, masks, labels_list = [], [], [], []
-        for batch in dataset.to_batches(columns=columns, batch_size=2048):
-            rows = batch.to_pydict()
-            for i in range(len(rows["user_idx"])):
-                labels = np.asarray(rows["labels"][i] or [], dtype=np.float32)
-                if labels.size < 2 or labels.sum() == 0 or labels.sum() == labels.size:
-                    continue
-                candidates = np.asarray(rows["candidate_item_idxs"][i], dtype=np.int64)
-                stamp = rows["timestamp"][i] if "timestamp" in rows else None
-                context, z, mask = self._features(
-                    int(rows["user_idx"][i]),
-                    candidates,
-                    rows["history_item_idxs"][i] or [],
-                    impression_time=_unix_seconds(stamp),
-                )
-                contexts.append(context)
-                zs.append(z)
-                masks.append(mask)
-                labels_list.append(labels)
-                if sample_size is not None and len(labels_list) >= sample_size:
-                    break
-            if sample_size is not None and len(labels_list) >= sample_size:
-                break
+        for row in iter_gate_impressions(impressions_path, sample_size):
+            context, z, mask = self._features(
+                row["user_idx"],
+                row["candidates"],
+                row["history"],
+                impression_time=row["impression_time"],
+            )
+            contexts.append(context)
+            zs.append(z)
+            masks.append(mask)
+            labels_list.append(row["labels"])
+        return self.train_gate(contexts, zs, masks, labels_list, impressions_path, reseed=False)
+
+    def train_gate(
+        self,
+        contexts: list[np.ndarray],
+        zs: list[np.ndarray],
+        masks: list[np.ndarray],
+        labels_list: list[np.ndarray],
+        impressions_path: str | Path | None = None,
+        reseed: bool = True,
+    ) -> dict:
+        """Train the gate on precomputed per-impression features (``fit_gate`` or a cache).
+
+        ``reseed`` restarts the RNGs like ``fit_gate`` does before collecting features, so a
+        gate trained from cached features matches one trained end-to-end.
+        """
+        assert self.gate is not None
         if not labels_list:
             raise ValueError("No usable impressions to train CA-Gate.")
-
+        if reseed:
+            set_seed(self.seed)
         optimizer = torch.optim.AdamW(self.gate.parameters(), lr=self.gate_learning_rate)
         rng = np.random.default_rng(self.seed)
         losses: list[float] = []
@@ -387,7 +460,7 @@ class CAGateHybrid(BaseRecommender):
         self.gate_trained = True
         all_masks = np.concatenate(masks)
         self.gate_training_summary = {
-            "impressions_path": str(impressions_path),
+            "impressions_path": str(impressions_path) if impressions_path else None,
             "train_impressions": num,
             "epochs": self.gate_epochs,
             "loss_per_epoch": [round(value, 6) for value in losses],
@@ -426,9 +499,46 @@ class CAGateHybrid(BaseRecommender):
         return -(log_probs.sum(dim=1) / target.sum(dim=1)).mean()
 
 
+def iter_gate_impressions(impressions_path: str | Path, sample_size: int | None = None):
+    """Usable gate-training impressions in file order: >= 2 candidates, >= 1 click and >= 1
+    non-click. Stops after ``sample_size`` of them (the gate's training set on Val)."""
+    import pyarrow.dataset as ds
+
+    dataset = ds.dataset(str(impressions_path), format="parquet")
+    columns = ["user_idx", "history_item_idxs", "candidate_item_idxs", "labels"]
+    if "timestamp" in dataset.schema.names:
+        columns.append("timestamp")
+    used = 0
+    for batch in dataset.to_batches(columns=columns, batch_size=2048):
+        rows = batch.to_pydict()
+        for i in range(len(rows["user_idx"])):
+            labels = np.asarray(rows["labels"][i] or [], dtype=np.float32)
+            if labels.size < 2 or labels.sum() == 0 or labels.sum() == labels.size:
+                continue
+            stamp = rows["timestamp"][i] if "timestamp" in rows else None
+            yield {
+                "user_idx": int(rows["user_idx"][i]),
+                "candidates": np.asarray(rows["candidate_item_idxs"][i], dtype=np.int64),
+                "history": rows["history_item_idxs"][i] or [],
+                "impression_time": _unix_seconds(stamp),
+                "labels": labels,
+            }
+            used += 1
+            if sample_size is not None and used >= sample_size:
+                return
+
+
 def _branch_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
     """Per-impression inputs the branches understand (all predict() accept **kwargs)."""
     return {key: kwargs[key] for key in ("impression_time", "context") if key in kwargs}
+
+
+def _impression_seconds(kwargs: dict[str, Any]) -> int | None:
+    """Impression time (unix s) from ``impression_time=`` or a serving ``context``."""
+    value = kwargs.get("impression_time")
+    if value is None and isinstance(kwargs.get("context"), dict):
+        value = kwargs["context"].get("impression_time", kwargs["context"].get("timestamp"))
+    return _unix_seconds(value)
 
 
 def _unix_seconds(value: Any) -> int | None:
