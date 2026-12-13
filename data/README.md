@@ -18,21 +18,31 @@ raw/mind_large/
 ```
 
 From the repository root, run `python -m src.ingest.mind --split all` to create
-the Parquet datasets under `interim/mind_large/`. See the root
-[`README.md`](../README.md#2-prepare-the-mindlarge-data-from-zip-files) for
-platform-specific extraction commands and single-split usage.
+the Parquet datasets under `interim/mind_large/`. See Section 5 of the root
+[`README.md`](../README.md) for the full data preparation commands.
 
-After ingestion, run `python -m src.features.prepare_mind --split all` to build
-train-fitted user mappings, global catalog item mappings with `seen_in_train`
-flags, encoded histories/candidates, positive interactions, and
-negative-sampled pointwise examples under `processed/mind_large/`.
+After ingestion, run:
+
+```bash
+python -m src.features.prepare_mind --split all
+python -m src.features.temporal_split
+python -m src.features.news_content
+python -m src.features.news_content \
+  --output-dir data/processed/mind_large/features/b4_subtrain \
+  --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
+```
+
+This builds train-fitted user mappings, global catalog item mappings (`130,379` items)
+with `seen_in_train` flags, encoded histories/candidates, leakage-free `temporal/subtrain`
+and `temporal/val` splits (`2019-11-14 00:00:00` cutoff), and `b4` / `b4_subtrain` TF-IDF
+feature stores under `processed/mind_large/`. Token caches for `PLM-MINER` (`BAAI/bge-base-en-v1.5`
+and `roberta-base`) are generated automatically on first run under `processed/mind_large/features/plm_miner/`.
 
 ## Subdirectories
 
-- **`raw/`**: Unmodified, immutable source data (e.g., downloaded zip/tar files, raw CSVs/JSONs). Never edit files in this folder manually.
-- **`interim/`**: Intermediate processed datasets, such as mapped integer user/item continuous IDs, deduplicated records, and parsed timestamps.
-- **`processed/`**: Ready-to-train datasets, dense interaction tensors, sparse CSR/COO matrices, and pre-computed item/user embeddings.
-- **`splits/`**: Train, validation, and test split partitions.
+- **`raw/`**: Unmodified, immutable source data (downloaded zip/tar archives and extracted MIND TSV files). Never edit files in this folder manually.
+- **`interim/`**: Chunked zstd-compressed Parquet tables produced by `src.ingest.mind`.
+- **`processed/`**: Ready-to-train Parquet datasets (`train/`, `dev/`, `test/`, `mappings/`, `temporal/subtrain/`, `temporal/val/`), sparse TF-IDF feature stores (`features/b4`, `features/b4_subtrain`), PLM token caches (`features/plm_miner`), and serving benchmark payloads (`benchmark/`).
  
 ## Data Versioning
  
