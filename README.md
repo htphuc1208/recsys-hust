@@ -1,553 +1,248 @@
-# recsys-hust
+# RecSys HUST — `CoG-News + CA-Gate + UA-P3` (IT 4613)
 
-A modular, reproducible, and production-ready Recommender System framework designed for academic research and production deployment.
+Hệ thống gợi ý tin tức đa tầng, nhận thức bài lạnh và tái xếp hạng có trách nhiệm trên bộ dữ liệu quy mô lớn **Microsoft MIND Large** (`130,379` bài báo · `2.23M` Train · `376K` Dev · `2.37M` Test impressions).
 
-## Features
-
-- **Multi-Stage Pipeline**: Decoupled ingestion, feature engineering, candidate generation (retrieval), scoring (ranking), and diversity reranking.
-- **Leakage-Free Splitting**: Global temporal and user-level leave-last-k-out splitters to prevent temporal data leakage.
-- **Unified Model Abstraction**: Standardized `BaseRecommender` interface supporting baselines, collaborative filtering, sequential architectures (SASRec/GRU4Rec), and two-tower embeddings.
-- **Rigorous Offline Evaluation**: Full top-$K$ ranking metrics (NDCG, Recall, HitRate, MRR) and beyond-accuracy metrics (Coverage, Gini inequality, Novelty).
-- **Production Serving**: Fast, asynchronous REST API via FastAPI with Pydantic request/response validation and Docker support.
+> **Tài liệu chính thức duy nhất** (hợp nhất từ `README.md` cũ và `README_THREE_TASKS.md`).
+> - Tổng quan kiến trúc & tài liệu tham khảo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+> - Nhật ký thực nghiệm & số liệu chi tiết: [reports/cog_news_progress.md](reports/cog_news_progress.md)
+> - Báo cáo đồ án cuối kỳ (PDF): `reports/IT4613_BaoCao_RecSys_HUST.pdf`
+> - Slide thuyết trình bảo vệ (15 phút): `reports/IT4613_Presentation_RecSys_HUST.pptx`
 
 ---
 
-## Directory Structure
+## 1. Kết quả nổi bật (Full Dev 376,471 impressions & Full Test 2.37M)
+
+Mọi cấu hình đều được **chọn trên Temporal Val (14/11)**; kết quả dưới đây đo sạch trên **Full Dev (15/11)** bằng kiểm định **User-Clustered Paired Bootstrap** (1,000 lần, 95% CI):
+
+| Mô hình | NDCG@10 | Recall@10 | MRR@10 | AUC (MIND) | MRR (MIND) | Catalog-Cold NDCG@10 |
+|---|---:|---:|---:|---:|---:|---:|
+| Random (`exp00`) | 0.2872 | 0.5243 | 0.2269 | — | — | — |
+| Popularity (`exp01`) | 0.3079 | 0.5557 | 0.2439 | — | — | — |
+| ID-SASRec (`exp05`, 50K mẫu) | 0.3106 | 0.5555 | 0.2511 | 0.5372 | 0.2364 | 0.2617 |
+| BPR-MF (`exp04`) | 0.3572 | 0.6152 | 0.2947 | — | — | 0.2934 |
+| Content-Based + Pop Fallback (`exp05b`, mốc cũ) | 0.3920 | 0.6346 | 0.3377 | 0.6222 | 0.3057 | 0.4966 |
+| **`CA-Gate + CoG-News` (`exp14t3`, đề xuất chính)** | **0.4073 (+1.54 ✓)** | **0.6606 (+2.60 ✓)** | **0.3515 (+1.38 ✓)** | **0.6469 (+2.47 ✓)** | **0.3148 (+0.91 ✓)** | **0.5513 (+5.48 ✓)** |
+
+* **Full MIND Test Submission:** Đã chạy trọn `2,370,727` impressions (`93,115,001` ứng viên, 86.02% bài mới) bằng `exp14t3`, kiểm định khớp thứ tự gốc `behaviors.tsv` (`submission_ready: true`, `zip_valid: true`, `unknown_candidates: 0`).
+* **Online Serving 5 tầng:** Bundle `v1.0.0-cagate-cognews` tích hợp 3 chỉ mục FAISS (CoG-News `130,379 × 256d`, Content `130,379 × 64d`, BPR `19,089 × 65d`), RRF fusion, CA-Gate ranking, UA-P3 opt-in (`"diversify": true`), Circuit Breaker và Web UI.
+
+---
+
+## 2. Cấu trúc thư mục
 
 ```text
 recsys-hust/
-├── configs/                      # Hierarchical YAML experiment configs
-├── data/                         # Datasets (raw, interim, processed, splits)
+├── configs/
+│   ├── benchmark/serving.yaml        # Cấu hình HTTP load benchmark
+│   ├── experiment/                   # YAML thí nghiệm (exp00..exp14, temporal/)
+│   └── serving/mind_production.yaml  # Cấu hình Online Serving 5 tầng (FAISS + CA-Gate + UA-P3)
+├── docs/ARCHITECTURE.md              # Kiến trúc chi tiết & 25 tài liệu tham khảo
+├── notebooks/                        # Notebook huấn luyện GPU Kaggle/Colab
+├── scripts/                          # Đóng gói ZIP, phân tích CA-Gate, kiểm thử Demo, tạo báo cáo/slide
 ├── src/
-│   ├── common/                   # Global logger, seed, and file I/O utilities
-│   ├── ingest/                   # Raw data downloaders and parsers
-│   ├── features/                 # ID encoders, sparse matrices, sequence builders
-│   ├── models/                   # Recommender architectures (baselines, CF, sequential, hybrid)
-│   ├── evaluation/               # Ranking & beyond-accuracy metrics engine
-│   ├── reranking/                # MMR, DPP diversity, and business constraint filters
-│   ├── indexing/                 # FAISS vector indexing for ANN candidate retrieval
-│   ├── serving/                  # FastAPI inference service & schemas
-│   ├── train.py                  # CLI training entrypoint
-│   └── evaluate.py               # CLI evaluation entrypoint
-├── notebooks/                    # Exploratory analysis and benchmark plots
-├── tests/                        # Unit and integration test suite
-├── artifacts/                    # Model weights and FAISS vector index dumps
-├── reports/                      # Visualizations and metric tables
-├── Dockerfile                    # Containerization image
-├── docker-compose.yml            # Deployment stack
-├── Makefile                      # CLI shortcuts
-└── pyproject.toml                # Project packaging & dependencies
+│   ├── ingest/                       # Đọc MIND Large TSV -> chunked Parquet
+│   ├── features/                     # prepare_mind, news_content, entity_coverage, temporal_split
+│   ├── models/
+│   │   ├── baselines/                # Random, Popularity, ItemKNN
+│   │   ├── matrix_factorization/     # Pointwise BCE MF
+│   │   ├── bpr/                      # BPR-MF
+│   │   ├── content_based/            # TF-IDF + Category + Entity + Pop fallback
+│   │   ├── sequential/               # Streaming ID-SASRec (observed_item_mask)
+│   │   ├── cog_news/                 # DeBERTa-v3 + SpeedyFeed + 2-Layer RGAT + MI-CASRec + PP-Rec
+│   │   └── hybrid/                   # CA-Gate (Cold-Aware Reliability Gating) & masked fusion
+│   ├── reranking/                    # Static P3 & UA-P3 (User-Adaptive + Calibration C_KL)
+│   ├── evaluation/                   # Ranking/Beyond-Accuracy metrics, Bootstrap CI, compare_models
+│   ├── analysis/                     # MIND EDA & Error Analysis + Case Studies
+│   ├── indexing/                     # FAISS index, Multi-Source RRF, build_bundle, evaluate_retrieval
+│   ├── serving/                      # FastAPI service, Circuit Breaker, UA-P3 online, Web UI
+│   └── submission/                   # Streaming MIND Test prediction.zip + validation + --resume
+├── tests/                            # Unit & integration test suite
+├── Dockerfile & docker-compose.yml
+├── Makefile
+└── pyproject.toml
 ```
 
 ---
 
-## Quickstart
+## 3. Cài đặt môi trường (Linux/macOS & Windows PowerShell)
 
-### 1. Installation
+Yêu cầu **Python ≥ 3.10**.
 
+**Linux / macOS:**
 ```bash
-# Clone and enter the repository
 git clone https://github.com/htphuc1208/recsys-hust.git
 cd recsys-hust
-
-# Install dependencies in editable mode
-make install-dev
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,serving]"
 ```
 
-### 2. Prepare the MINDlarge data from ZIP files
-
-Dataset files are intentionally not stored in GitHub. Obtain the official
-`MINDlarge_train.zip`, `MINDlarge_dev.zip`, and `MINDlarge_test.zip` files, then
-place and extract them into the following layout:
-
-```text
-data/raw/mind_large/
-├── archives/                     # Optional: keep the original ZIP files here
-│   ├── MINDlarge_train.zip
-│   ├── MINDlarge_dev.zip
-│   └── MINDlarge_test.zip
-├── MINDlarge_train/
-│   ├── behaviors.tsv
-│   └── news.tsv
-├── MINDlarge_dev/
-│   ├── behaviors.tsv
-│   └── news.tsv
-└── MINDlarge_test/
-    ├── behaviors.tsv
-    └── news.tsv
-```
-
-PowerShell (Windows):
-
+**Windows (PowerShell):**
 ```powershell
-New-Item -ItemType Directory -Force data/raw/mind_large/archives | Out-Null
-# Copy the downloaded ZIP files into data/raw/mind_large/archives first.
-
-Expand-Archive data/raw/mind_large/archives/MINDlarge_train.zip data/raw/mind_large/MINDlarge_train
-Expand-Archive data/raw/mind_large/archives/MINDlarge_dev.zip data/raw/mind_large/MINDlarge_dev
-Expand-Archive data/raw/mind_large/archives/MINDlarge_test.zip data/raw/mind_large/MINDlarge_test
-```
-
-Linux/macOS:
-
-```bash
-mkdir -p data/raw/mind_large/{archives,MINDlarge_train,MINDlarge_dev,MINDlarge_test}
-# Copy the downloaded ZIP files into data/raw/mind_large/archives first.
-
-unzip data/raw/mind_large/archives/MINDlarge_train.zip -d data/raw/mind_large/MINDlarge_train
-unzip data/raw/mind_large/archives/MINDlarge_dev.zip -d data/raw/mind_large/MINDlarge_dev
-unzip data/raw/mind_large/archives/MINDlarge_test.zip -d data/raw/mind_large/MINDlarge_test
-```
-
-Each extracted directory may also contain the embedding files supplied by MIND;
-the current ingestion step requires `news.tsv` and `behaviors.tsv`. Convert all
-available splits to chunked Parquet files with:
-
-```bash
-python -m src.ingest.mind --split all
-```
-
-MIND covers six weeks (12 October–22 November 2019), but the first four weeks
-are represented through each user's click `history`, not as separate training
-impressions. The released impression timeline is:
-
-```text
-12 Oct–08 Nov: click history used for user modeling
-09 Nov–14 Nov: train impressions
-15 Nov:        dev impressions (last day of week 5)
-16 Nov–22 Nov: test impressions
-```
-
-See the [official MIND dataset introduction](https://github.com/msnews/msnews.github.io/blob/master/assets/doc/introduction.md)
-for the collection and split methodology.
-
-The generated files are written to `data/interim/mind_large/`. If you only have
-one ZIP file, extract it into its matching directory and replace `all` with
-`train`, `dev`, or `test`. Add `--overwrite` when intentionally rebuilding an
-existing output.
-
-### 3. Explore the dataset (EDA)
-
-After ingestion, generate summary tables and charts for every split:
-
-```bash
-python -m src.analysis.mind_eda --split all
-```
-
-Results are saved in `reports/mind_eda/` as `summary.json`, `summary.csv`, and
-PNG charts for dataset size, history/candidate distributions, top news
-categories, and impressions over time. For a quick smoke run before analyzing
-the full MINDlarge dataset, limit each table to 100,000 rows:
-
-```bash
-python -m src.analysis.mind_eda --split all --max-rows 100000
-```
-
-When `--max-rows` is used, the JSON report marks the result as sampled. Run the
-command without this option for the complete statistics. Use `--output-dir` to
-choose another report location.
-
-### 4. Build train-ready features
-
-Convert the interim Parquet files into encoded model inputs:
-
-```bash
-python -m src.features.prepare_mind --split all
-```
-
-This writes the following leakage-safe outputs to `data/processed/mind_large/`:
-
-```text
-data/processed/mind_large/
-├── manifest.json
-├── mappings/
-│   ├── users/                    # user_id -> user_idx, fitted on train only
-│   └── items/                    # All catalog IDs, with seen_in_train flags
-├── train/
-│   ├── news/
-│   ├── impressions/              # Encoded histories and ranking candidates
-│   ├── positive_interactions/    # Clicks for popularity/CF models
-│   └── pointwise/                # Positives plus sampled negatives
-├── dev/
-│   ├── news/
-│   ├── impressions/
-│   └── positive_interactions/
-└── test/
-    ├── news/
-    └── impressions/              # No labels in the official MIND test split
-```
-
-By default, train pointwise data contains up to four negatives per positive.
-Change this with `--negative-ratio`, for example:
-
-```bash
-python -m src.features.prepare_mind --negative-ratio 2 --overwrite
-```
-
-Users are fitted from train behaviors; a user first observed later receives
-index `-1`. News IDs and metadata are not labels, so every available catalog is
-indexed and each article gets a distinct `item_idx`. The `seen_in_train` fields
-and `*_seen_in_train_mask` lists identify cold-start articles for collaborative
-models. An item receives `-1` only if it is referenced by a behavior row but is
-missing from every available news catalog. The generated `manifest.json`
-reports both unmapped and unseen-in-train rates.
-
-All files under `data/raw/`, `data/interim/`, `data/processed/`, and
-`data/splits/`, as well as common archive formats, are ignored by Git. You can
-confirm this before committing with `git status`.
-
-### 5. Run Tests
-
-```bash
-make test
-```
-
-PowerShell (Windows), dùng backend vẽ biểu đồ không cần Tcl/Tk:
-
-```powershell
-$env:MPLBACKEND = "Agg"
-python -m pytest tests -q
-```
-
-### 6. Run Recommendation Serving API
-
-#### 6.1. Chuẩn bị môi trường PowerShell
-
-Chạy tại thư mục gốc dự án. Thay đường dẫn nếu checkout ở vị trí khác:
-
-```powershell
-cd D:\RecSys\recsys-hust
+git clone https://github.com/htphuc1208/recsys-hust.git
+cd recsys-hust
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-Nếu terminal đã hiện `(.venv)` thì môi trường đã được kích hoạt. Khi cài trên
-máy mới, tạo môi trường bằng `python -m venv .venv` trước bước kích hoạt. Cài
-thư viện phục vụ API và kiểm thử khi cần:
-
-```powershell
 python -m pip install -e ".[dev,serving]"
 ```
 
-#### 6.2. Chuẩn bị serving bundle
+*(Để huấn luyện `CoG-News` trên GPU Kaggle/Colab, cài thêm `transformers` và `sentencepiece`.)*
 
-API mặc định nạp bundle tại `artifacts/serving/current/`, theo cấu hình
-`configs/serving/mind_production.yaml`. Cần đầy đủ manifest, model, mappings,
-features và indexes được khai báo trong bundle. Dataset, checkpoint và serving
-bundle không được lưu trong Git.
+---
 
-**Nếu máy đã có bundle hợp lệ thì chuyển sang bước 6.3.** Kiểm tra manifest:
+## 4. Chuẩn bị dữ liệu MIND Large & Giao thức chống rò rỉ
 
-```powershell
-Test-Path artifacts/serving/current/manifest.json
-```
-
-Nếu chưa có bundle, cần checkpoint Hybrid đã huấn luyện, mappings và content
-features tương ứng, sau đó chạy:
-
-```powershell
-python -m src.indexing.build_bundle `
-    --checkpoint artifacts/checkpoints/exp10_mind_hybrid_hybrid.pkl `
-    --users-mapping data/processed/mind_large/mappings/users `
-    --items-mapping data/processed/mind_large/mappings/items `
-    --output-dir artifacts/serving/current `
-    --model-version exp10-hybrid
-```
-
-Thêm `--overwrite` khi chủ động muốn xây lại bundle đang có. Bundle Hybrid chứa
-ranker, popularity fallback và các index collaborative, sequential, content
-tương ứng với những nhánh hiện có của model.
-
-#### 6.3. Chạy API và giao diện trực tiếp trên Windows
-
-**Terminal 1:**
-
-```powershell
-python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
-```
-
-Giữ terminal này chạy và chờ dòng `Application startup complete.`. Mở:
-
-| Địa chỉ | Chức năng |
-|---|---|
-| http://127.0.0.1:8000/ | Giao diện web, chọn người đọc mẫu và lấy gợi ý |
-| http://127.0.0.1:8000/docs | Swagger để thử API |
-| http://127.0.0.1:8000/health | Kiểm tra tiến trình hoạt động |
-| http://127.0.0.1:8000/ready | Kiểm tra bundle đã được nạp thành công |
-
-`/ready` cần trả HTTP 200 và phiên bản model trước khi chạy benchmark. Nếu trả
-503, xem lỗi nạp bundle trong terminal server. Dừng server bằng **Ctrl+C**.
-
-Với môi trường có Make, các lệnh tương đương là:
-
-```bash
-make build-serving-bundle MODEL_VERSION=exp10-hybrid
-make serve
-```
-
-Makefile mặc định đóng gói checkpoint Hybrid; có thể đổi model bằng biến
-`SERVING_CHECKPOINT`. Chỉ chạy bước build khi cần tạo hoặc cập nhật bundle.
-
-#### 6.3.1. Sử dụng giao diện web
-
-Tóm tắt nhanh (PowerShell, tại thư mục gốc dự án):
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
-# Chờ "Application startup complete." rồi mở http://127.0.0.1:8000/
-```
-
-Ngoài serving bundle (bước 6.2), giao diện cần dữ liệu đã xử lý trong
-`data/processed/mind_large/{dev,train}/news` và `.../impressions` để hiển thị
-tiêu đề, tóm tắt bài viết và lịch sử của các người đọc mẫu. Thiếu dữ liệu này
-thì gợi ý vẫn chạy nhưng bài viết chỉ hiện mã `N...`.
-
-Cách dùng:
-
-1. **Chọn người đọc** ở cột trái. Mỗi hồ sơ là lịch sử đọc thật từ MIND;
-   chọn *Người đọc mới* để xem gợi ý cho người chưa có lịch sử (cold start).
-   Nút *Tự nhập hồ sơ của bạn* cho phép nhập mã người đọc và/hoặc danh sách mã
-   bài đã đọc (`N98178, N88753, ...`).
-2. **Xem bảng tin**: mỗi thẻ bài có chuyên mục, thứ hạng và lý do được gợi ý.
-   Lọc theo chuyên mục bằng các nút phía trên danh sách; bấm vào thẻ để đọc
-   tóm tắt và mở bài gốc.
-3. **Thay đổi sở thích**: bấm *Đánh dấu đã đọc* để thêm bài vào lịch sử (hoặc
-   bấm `×` ở cột trái để bỏ bớt), rồi bấm *Cập nhật ngay* để thấy gợi ý thay
-   đổi. Đổi *Số bài* hoặc công tắc *Ẩn bài đã đọc* sẽ tự lấy lại gợi ý.
-
-Nút *Hướng dẫn* ở góc trên mở lại phần giải thích các bước; *Thông số kỹ thuật*
-ở chân trang hiển thị phiên bản model, chiến lược, độ trễ và JSON phản hồi của
-lượt gợi ý gần nhất.
-
-Khi chỉnh sửa giao diện (`src/serving/static/`), file được phục vụ trực tiếp
-nên chỉ cần tải lại trang bằng **Ctrl+F5**; dùng `make serve-dev` (thêm
-`--reload`) nếu sửa cả code Python.
-
-#### 6.4. Chạy HTTP benchmark
-
-**Terminal 2:** mở terminal mới trong khi Terminal 1 vẫn chạy server:
-
-```powershell
-cd D:\RecSys\recsys-hust
-.\.venv\Scripts\Activate.ps1
-
-Invoke-RestMethod http://127.0.0.1:8000/ready
-```
-
-Tạo bộ request từ dữ liệu Dev đã xử lý; bước này cần
-`data/processed/mind_large/dev/impressions/`:
-
-```powershell
-python -m src.serving.benchmark_payloads
-```
-
-Lệnh tạo mặc định 2.000 payload tại
-`data/processed/mind_large/benchmark/serving_payloads.jsonl`, gồm user ID và
-history thật. Cấu hình benchmark hiện tại đọc file này để chạy cả retrieval và
-ranker cho các request có user được mapping.
-
-Để đo thêm RAM/CPU của server chạy trực tiếp trên Windows, lấy PID từ log
-**Terminal 1**, ví dụ:
+Dataset và checkpoint không được lưu trong Git. Tải `MINDlarge_train.zip`, `MINDlarge_dev.zip`, `MINDlarge_test.zip` từ Microsoft MIND và giải nén vào:
 
 ```text
-Started server process [12345]
+data/raw/mind_large/
+├── MINDlarge_train/{behaviors.tsv, news.tsv, entity_embedding.vec}
+├── MINDlarge_dev/{behaviors.tsv, news.tsv}
+└── MINDlarge_test/{behaviors.tsv, news.tsv}
 ```
 
-Nhập PID thực tế rồi chạy benchmark trong Terminal 2:
+**Bước 1 — Chuyển đổi TSV → Parquet, tạo Feature Store & Temporal Split (0% rò rỉ):**
 
-```powershell
-$servingProcessId = [int](Read-Host "Nhap PID tu dong Started server process")
-python -m src.serving.benchmark --config configs/benchmark/serving.yaml --server-pid $servingProcessId
+```bash
+# Chạy giống nhau trên Linux/macOS và Windows PowerShell
+python -m src.ingest.mind --split all
+python -m src.features.prepare_mind --split all
+python -m src.features.temporal_split             # Sub-Train (09-13/11) / Temporal Val (14/11)
+python -m src.features.news_content               # Feature store TF-IDF + Category + Entity
+python -m src.features.entity_coverage            # Thống kê độ phủ Wikidata entities
+python -m src.models.cog_news.data                # item_first_seen.npy (nhân quả, không nhãn)
 ```
 
-PID thay đổi mỗi lần khởi động lại server. Nếu `Get-NetTCPConnection -LocalPort
-8000 -State Listen` không tìm thấy listener dù `/ready` trả 200, dùng PID từ log
-như trên. Biến PID rỗng sẽ gây lỗi `--server-pid: expected one argument`.
+*(Tùy chọn tối ưu tải feature: `python -m src.features.feature_store_tools convert ...` và `benchmark ...`; khám phá dữ liệu: `python -m src.analysis.mind_eda --split all`.)*
 
-Nếu chỉ cần latency, throughput và fallback, chạy không truyền PID:
+---
 
-```powershell
-python -m src.serving.benchmark --config configs/benchmark/serving.yaml
+## 5. Huấn luyện, Đánh giá, Phân tích & Xuất file nộp MIND Test
+
+### 5.1. Huấn luyện các nhánh nền, CoG-News & CA-Gate
+```bash
+# 1. Các nhánh nền trên Sub-Train (09–13/11)
+python -m src.train --config configs/experiment/temporal/exp04t_mind_bpr_subtrain.yaml
+python -m src.train --config configs/experiment/temporal/exp05t_mind_content_subtrain.yaml
+python -m src.train --config configs/experiment/exp05b_mind_content_pop.yaml
+
+# 2. CoG-News (CPU pipeline check, sau đó chạy GPU trên Kaggle T4)
+python -m src.models.cog_news.train --config configs/experiment/exp13s_mind_cog_news_cpu.yaml
+python -m src.models.cog_news.train --config configs/experiment/exp13_mind_cog_news.yaml
+# Hoặc đẩy trực tiếp lên Kaggle GPU (cần KAGGLE_API_TOKEN trong .env):
+python scripts/kaggle/push_cognews.py --mode full --download
+
+# 3. Huấn luyện CA-Gate (5 nhánh) trên Temporal Val (14/11)
+python -m src.train --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml
 ```
 
-Theo `configs/benchmark/serving.yaml`, benchmark chạy concurrency **1, 5, 10, 20**,
-mỗi mức **30 giây**, sau bước warmup. Kết quả gồm p50/p95/p99 latency, RPS,
-error rate và fallback rate tại **`reports/benchmarks/serving.json`**. Chạy lại
-sẽ ghi đè file này. Các trường tài nguyên là `null` khi không truyền PID; số đo
-GPU phụ thuộc khả năng đọc `nvidia-smi`.
+### 5.2. Đánh giá đa lát cắt, Paired Bootstrap, UA-P3 & Error Analysis
+```bash
+# So sánh ghép cặp có kiểm định thống kê trên Full Dev (376,471 impressions)
+python -m src.evaluation.compare_models \
+  --model content_pop_exp05b=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl \
+  --model cagate_cognews_exp14t3=artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl \
+  --reference content_pop_exp05b \
+  --output reports/metrics/compare_fulldev_cagate_cognews_vs_content.json
 
-Với Make, dùng `make benchmark-serving SERVER_PID=<pid>`; target này tự tạo
-payloads nếu file chưa tồn tại.
+# Đánh giá Full Dev đầy đủ 10 lát cắt + Beyond-Accuracy (Coverage/Gini)
+python -m src.evaluate --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml
 
-Đánh giá candidate recall trên Dev bằng:
+# Phân tích tổng hợp (Error Analysis + Trọng số CA-Gate theo lát cắt + UA-P3 Pareto trên CA-Gate)
+python scripts/run_exp14t3_analyses.py --sample-size 20000
 
-```powershell
-python -m src.indexing.evaluate_retrieval --config configs/serving/mind_production.yaml
+# Tổng hợp báo cáo đa model & xuất bảng/biểu đồ báo cáo cuối
+python -m src.evaluation.final_report --profile all
+python scripts/generate_final_report_assets.py
 ```
 
-#### 6.5. Chạy bằng Docker
+### 5.3. Xuất & kiểm định Full MIND Test (`prediction.zip`)
+```bash
+# Chạy streaming 2,370,727 impressions (hỗ trợ --resume nếu bị ngắt điện/tắt máy)
+python -m src.submission \
+  --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml \
+  --split test --require-raw --resume
 
-Chạy trực tiếp bằng `.venv` ở bước 6.3 không cần Docker. Nếu muốn chạy container,
-mở **Docker Desktop** và chờ engine sẵn sàng. Dừng server Windows bằng Ctrl+C
-để giải phóng cổng 8000, rồi chạy tại thư mục gốc dự án:
+# Chỉ kiểm định lại file đã xuất
+python -m src.submission \
+  --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml \
+  --split test --require-raw --validate-only
+```
 
-```powershell
+---
+
+## 6. Phục vụ trực tuyến (Online Serving), Web UI, Benchmark & Demo
+
+### 6.1. Đóng gói Serving Bundle (`CA-Gate + CoG-News + FAISS 130K + UA-P3`)
+```bash
+# Linux/macOS (Make)
+make build-serving-bundle MODEL_VERSION=v1.0.0-cagate-cognews
+
+# Hoặc lệnh Python trực tiếp (chạy được trên cả Windows PowerShell)
+python -m src.indexing.build_bundle \
+  --checkpoint artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl \
+  --users-mapping data/processed/mind_large/mappings/users \
+  --items-mapping data/processed/mind_large/mappings/items \
+  --output-dir artifacts/serving/current \
+  --model-version v1.0.0-cagate-cognews \
+  --news-paths data/processed/mind_large/train/news data/processed/mind_large/dev/news data/processed/mind_large/test/news \
+  --train-interactions data/processed/mind_large/train/positive_interactions \
+  --overwrite
+```
+
+### 6.2. Chạy API, Giao diện Web & Kiểm thử Demo
+```bash
+# Khởi chạy server
+python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
+# Mở trình duyệt: http://127.0.0.1:8000/ (Web UI) | http://127.0.0.1:8000/docs (Swagger)
+
+# (Terminal 2) Xác minh tự động 4 kịch bản Demo bảo vệ
+python scripts/verify_demo.py --base-url http://127.0.0.1:8000
+
+# Đánh giá truy hồi FAISS 130K & Benchmark tải HTTP (C=1, 5, 10, 20)
+python -m src.indexing.evaluate_retrieval --config configs/serving/mind_production.yaml --sample-size 2000
+python -m src.serving.benchmark_payloads
+python -m src.serving.benchmark --config configs/benchmark/serving.yaml --server-pid <SERVER_PID>
+```
+
+**Chạy qua Docker:**
+```bash
 docker compose up --build
 ```
 
-Docker Compose mount thư mục `artifacts/` trên máy vào container; vẫn cần bundle
-đã chuẩn bị ở bước 6.2. Mở http://localhost:8000/ và kiểm tra
-http://localhost:8000/ready sau khi container khởi động.
+---
 
-Benchmark HTTP từ Windows vẫn dùng lệnh ở bước 6.4 **không truyền
-`--server-pid`**. PID Python trong container không phải PID của tiến trình server
-Windows; phần đo tài nguyên bằng `psutil` của benchmark cần chạy trong cùng môi
-trường với server.
-
-Dừng container bằng Ctrl+C trong terminal chạy Compose, hoặc:
-
-```powershell
-docker compose down
-```
-
-## CoG-News roadmap: temporal protocol, audit fixes and new algorithms
-
-Architecture overview (Vietnamese, with references): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-Status, numbers and what still needs a GPU: [reports/cog_news_progress.md](reports/cog_news_progress.md).
+## 7. Kiểm thử tự động & Đóng gói mã nguồn nộp bài
 
 ```bash
-# 1. Sub-Train (09-13/11) / Temporal Val (14/11); Dev (15/11) stays the offline test
-python -m src.features.temporal_split
+# Kiểm tra chất lượng mã & chạy toàn bộ unit + integration tests
+ruff check src tests scripts
+MPLBACKEND=Agg pytest tests -q
 
-# 2. Branches trained on Sub-Train only
-python -m src.train --config configs/experiment/temporal/exp04t_mind_bpr_subtrain.yaml
-python -m src.train --config configs/experiment/temporal/exp05t_mind_content_subtrain.yaml
-
-# 3. Gates trained on Temporal Val (old hybrid with real training, then CA-Gate)
-python -m src.train --config configs/experiment/temporal/exp10t_mind_hybrid_gate.yaml
-python -m src.train --config configs/experiment/temporal/exp14t_mind_cagate.yaml
-
-# 4. Paired significance test between any models on identical Dev impressions
-python -m src.evaluation.compare_models \
-  --model content=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl \
-  --model cagate=artifacts/checkpoints/exp14t_mind_cagate_ca_gate.pkl \
-  --reference content --sample-size 50000
-
-# 5. Static P3 vs UA-P3 Pareto (select on Val, report on Dev)
-python -m src.reranking.evaluate_uap3 \
-  --checkpoint artifacts/checkpoints/exp05t_mind_content_subtrain_content_based.pkl \
-  --impressions data/processed/mind_large/temporal/val/impressions \
-  --train-interactions data/processed/mind_large/temporal/subtrain/positive_interactions
-
-# 6. CoG-News: CPU pipeline check, then the GPU run
-python -m src.models.cog_news.data            # item_first_seen.npy (PP-Rec recency, label-free)
-python -m src.models.cog_news.train --config configs/experiment/exp13s_mind_cog_news_cpu.yaml
-python -m src.models.cog_news.train --config configs/experiment/exp13_mind_cog_news.yaml
-# ... or on a Kaggle T4 (needs KAGGLE_API_TOKEN in .env and the private data dataset):
-python scripts/kaggle/push_cognews.py --mode smoke      # ~10 min environment check
-python scripts/kaggle/push_cognews.py --mode full       # time-budgeted full run
-python scripts/kaggle/push_cognews.py --mode full --download   # outputs -> artifacts/kaggle/full
-
-# 7. Error analysis and the clean source ZIP
-python -m src.analysis.error_analysis --checkpoint artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl
+# Đóng gói ZIP mã nguồn sạch (loại bỏ dataset, checkpoint .pkl/.faiss/.parquet, .venv)
 python scripts/package_source.py --output dist/recsys-hust-source.zip
 ```
 
-Serving: requests accept `"diversify": true` (online P3/UA-P3 when the bundle was built with
-`--news-paths/--train-interactions`); unknown users that send a history are ranked
-(`cold_user: true`, not degraded). `configs/serving/*.yaml` may set `request_deadline_ms`,
-`rank_max_inflight` and `reranking.method: ua_p3`.
+*(Windows PowerShell: đặt `$env:MPLBACKEND = "Agg"` trước khi chạy `python -m pytest tests -q`.)*
 
-## Matrix Factorization
+---
 
-Phần Matrix Factorization nằm trong một package riêng:
+## 8. Bảng kê khai các gói phần mềm & tài nguyên sử dụng
 
-```text
-src/models/matrix_factorization/
-├── __init__.py
-├── model.py       # Kiến trúc mô hình
-├── data.py        # Đọc và xáo trộn pointwise train data
-├── train.py       # Huấn luyện, checkpoint, resume, chọn best epoch
-└── evaluate.py    # Đánh giá warm-start trên MIND dev
-```
+| Nhóm | Gói / Tài nguyên | Mục đích sử dụng |
+|---|---|---|
+| **Học sâu & NLP** | `torch ≥ 2.1`, `transformers` (`microsoft/deberta-v3-base`) | Cài đặt BPR, SASRec, CoG-News (PLM + RGAT + MI-CASRec + PP-Rec) và CA-Gate |
+| **Truy hồi Vector** | `faiss-cpu ≥ 1.7.4` | Chỉ mục ANN chính xác (`IndexIDMap2(IndexFlatIP)`) cho 130K bài báo |
+| **Xử lý dữ liệu & ML** | `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` | Nạp Parquet, TF-IDF thưa CSR, TruncatedSVD, thống kê Bootstrap |
+| **Serving & UI** | `fastapi`, `uvicorn`, `pydantic v2`, `httpx`, `psutil`, `pyyaml`, `threadpoolctl`, `Docker` | API 5 tầng, Circuit Breaker, Web UI, benchmark tải & đo tài nguyên |
+| **Trực quan & Báo cáo** | `matplotlib`, `weasyprint`, `python-pptx` | Vẽ biểu đồ phân tích, xuất Báo cáo PDF & Slide PPTX |
+| **Kiểm thử & Linting** | `pytest`, `pytest-cov`, `ruff` | Unit/Integration tests và chuẩn hóa phong cách mã |
+| **Dữ liệu** | Microsoft MIND Large (ACL 2020) & Wikidata `entity_embedding.vec` | Tập dữ liệu tin tức & vector thực thể chuẩn nghiên cứu |
 
-Train mới 3 epoch:
+---
 
-```bash
-python -m src.models.matrix_factorization.train --epochs 3
-```
+## 9. Nhóm thực hiện (IT 4613 — HUST)
 
-Chạy tiếp 3 epoch từ một checkpoint:
-
-```bash
-python -m src.models.matrix_factorization.train \
-  --resume artifacts/checkpoints/matrix_factorization/epoch_003.pt \
-  --epochs 3
-```
-
-Đánh giá checkpoint tốt nhất trên toàn bộ dev:
-
-```bash
-python -m src.models.matrix_factorization.evaluate
-```
-
-Checkpoint được tách riêng theo model:
-
-```text
-artifacts/checkpoints/matrix_factorization/
-├── epoch_001.pt
-├── epoch_002.pt
-├── epoch_003.pt
-├── best.pt
-└── history.csv
-```
-
-Đánh giá hiện tại là warm-start: bỏ qua user mới và item chưa xuất hiện trong train. Các chỉ số được tính theo từng impression gồm MRR, HitRate@5, HitRate@10, Recall@5, Recall@10, NDCG@5 và NDCG@10. MIND test chính thức không có labels nên không thể tính trực tiếp các chỉ số ranking trên máy.
-
-## BPR
-
-Phần BPR nằm trong một package riêng và dùng trực tiếp pointwise train data đã được sampling khi chuẩn bị MIND:
-
-```text
-src/models/bpr/
-├── __init__.py
-├── model.py       # Kiến trúc BPR-MF
-├── data.py        # Gom impression và tạo (user, positive, negative)
-├── train.py       # Huấn luyện, checkpoint, resume, chọn best epoch
-└── evaluate.py    # Đánh giá warm-start trên MIND dev
-```
-
-BPR không sampling thêm negative từ toàn bộ catalog. Trong mỗi impression, các negative đã có trong `train/pointwise` được dùng đúng một lần và được phân đều cho các positive.
-
-Train mới 3 epoch:
-
-```bash
-python -m src.models.bpr.train --epochs 3
-```
-
-Chạy tiếp 3 epoch từ một checkpoint:
-
-```bash
-python -m src.models.bpr.train \
-  --resume artifacts/checkpoints/bpr/epoch_003.pt \
-  --epochs 3
-```
-
-Đánh giá checkpoint tốt nhất trên toàn bộ dev:
-
-```bash
-python -m src.models.bpr.evaluate
-```
-
-Checkpoint BPR được lưu riêng:
-
-```text
-artifacts/checkpoints/bpr/
-├── epoch_001.pt
-├── epoch_002.pt
-├── epoch_003.pt
-├── best.pt
-└── history.csv
-```
-
-BPR dùng cùng cách đánh giá warm-start và cùng các hàm metric với Matrix Factorization: MRR, HitRate@5, HitRate@10, Recall@5, Recall@10, NDCG@5 và NDCG@10. `best.pt` được chọn theo NDCG@10 trên dev.
+* **Hoàng Tấn Phúc** — PLM News Encoder (`DeBERTa-v3`), `MI-CASRec`, huấn luyện GPU Kaggle & tối ưu suy luận.
+* **Nguyễn Quang Kiên** — Đồ thị dị thể `RGAT`, `CA-Gate` Meta-Ranker, Serving Bundle 5 tầng, Benchmark & Demo.
+* **Nguyễn Trung Hiếu** — Giao thức Temporal Split, `UA-P3`, Evaluation Rigor & Bootstrap CI, Error Analysis, Data Minimization & Full Test Submission.

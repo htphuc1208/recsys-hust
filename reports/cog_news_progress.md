@@ -1,4 +1,4 @@
-# Tiến độ triển khai ROADMAP (nhánh `feat/cog-news-full`) — 07/12/2026
+# Tiến độ triển khai ROADMAP (nhánh `feat/cog-news-full`) — 08/12/2026
 
 Máy local: 8 CPU, 7.6 GB RAM, **không GPU**. Mọi thứ chạy được trên CPU đã được code,
 kiểm thử và chạy thật trên MIND Large; các bước cần GPU được đóng gói sẵn (config + notebook).
@@ -360,6 +360,112 @@ Dev, chỉ mất ~0.03 điểm NDCG@10 overall. Bài học chung thì lớn hơn
 tín hiệu với mọi mô hình. Hướng sửa: một tín hiệu popularity "tươi", không cần nhãn, tính nhân quả
 từ log impression (giống `item_first_seen`), thêm làm nhánh hoặc feature của gate và chọn trên Val.
 
+### Full Test — 2,370,727 impressions (08/12/2026)
+
+File nộp của exp14t3: `reports/submissions/mind_large/test/exp14t3_mind_cagate_cognews/prediction.zip`
+(107.6 MB; `prediction.txt` bên trong 291.3 MB, sha256 `f74b1629…cec45ef4c`), kèm
+`submission_manifest.json`. Git bỏ qua thư mục này.
+
+* Bước kiểm tra cuối của runner đọc lại toàn bộ file: đủ 2,370,727 impressions và 93,115,001 ứng
+  viên, đúng thứ tự impression và số ứng viên so với `behaviors.tsv` gốc, zip hợp lệ →
+  `submission_ready: true`; không có ứng viên lạ (`unknown_candidates: 0`).
+* Chưa có điểm: nhãn Test không công khai, muốn có điểm phải nộp lên leaderboard MIND. Số gần nhất
+  để tham khảo là Full Dev ở trên, nhưng Test còn cách Sub-Train xa hơn Dev (đoạn "Ảnh hưởng lên
+  Test").
+* Tổng ~7.6 h CPU lúc máy thức (82–98 impressions/s), RAM đỉnh 3.0 GB, khớp ước tính 6–10 h.
+* Bị ngắt một lần và chạy tiếp được:
+  - Lượt đầu bắt đầu 15:30 07/12. Máy suspend 17:51 → 20:15 (tiến trình chỉ dừng tạm), rồi bị tắt
+    nguồn lúc 20:18. Lúc đó trên đĩa có 849,290 dòng nguyên vẹn; tắt không sạch để lại 670 byte NUL ở
+    cuối `prediction.txt.part`, và runner khi ấy chưa có cách chạy tiếp.
+  - Đã thêm `--resume`. Runner giữ các dòng hợp lệ của `prediction.txt.part` (dừng ở dòng cụt hoặc
+    có NUL), cắt phần đuôi hỏng, so từng dòng giữ lại với input (impression id, số ứng viên) rồi
+    chạy tiếp. File được fsync mỗi 50,000 impressions, nên mất điện chỉ mất tối đa 50K dòng. Có unit
+    test cho đuôi NUL, file đã đủ dòng, file không khớp input, và trường hợp không dùng `--resume`.
+  - Lượt tiếp chạy 20:32 07/12 → 09:49 08/12: giữ 849,290 dòng, tính 1,521,437 dòng còn lại. Máy
+    lại suspend 23:56 → 08:04 nhưng tiến trình chạy tiếp bình thường sau đó.
+* Mối nối giữa hai lượt: 849,290 dòng đầu của file nộp trùng từng byte với file của lượt đầu. Chạy
+  lại impressions 849,001–849,600 (290 dòng của lượt đầu, 310 dòng của lượt tiếp) bằng một tiến
+  trình mới cũng cho kết quả trùng từng byte → mô hình tất định, file ghép từ hai lượt giống hệt chạy
+  một mạch.
+
+## 4d. Popularity "tươi" từ lượt hiển thị (12/12/2026)
+
+Mục tiêu: thay popularity theo click Sub-Train (cũ dần, xem §4c Full Dev) bằng một tín hiệu không
+dùng nhãn, tính nhân quả từ log impression, nên tươi như nhau trên Val, Dev và Test.
+
+**Tín hiệu.** `src/features/exposure.py` đếm số lần mỗi bài được hiển thị làm ứng viên trong các
+impression **trước** khung 10 phút chứa impression đang xét, giảm dần theo chu kỳ bán rã h:
+E_h(i, t) = Σ 2^(−(t − cuối khung)/h). Chỉ đọc log impression (train, Dev, Test), không đọc nhãn, và
+một impression không bao giờ đếm chính nó. Dựng một lần cho mọi split: 2 phút 43 giây CPU, RAM 2 GB,
+3.72 triệu cặp (bài, khung 10 phút); 6 unit test so với cách tính vét cạn.
+
+**Từng tín hiệu riêng lẻ trên toàn bộ Temporal Val** (431,517 impressions; AUC kiểu MIND; NDCG@10
+phá hoà ngẫu nhiên; mọi lựa chọn ở đây làm trên Val):
+
+| Tín hiệu (không dùng nhãn, trừ dòng cuối) | AUC | AUC không lịch sử | NDCG@10 | NDCG@10 không lịch sử |
+|---|---:|---:|---:|---:|
+| log1p(click Sub-Train) — nhánh popularity của exp14t3 | 0.5332 | 0.5392 | 0.2847 | 0.2895 |
+| + lượt hiển thị, h = 6 h | 0.4556 | 0.4576 | 0.2395 | 0.2426 |
+| **− lượt hiển thị, h = 6 h** (chọn) | **0.5444** | **0.5424** | **0.2948** | **0.2932** |
+| − lượt hiển thị, h = 1 / 3 / 24 h / không giảm | 0.5411 / 0.5438 / 0.5431 / 0.5417 | 0.5395 / 0.5423 / 0.5401 / 0.5384 | 0.2930 / 0.2936 / 0.2941 / 0.2929 | 0.2928 / 0.2929 / 0.2922 / 0.2911 |
+| Độ mới (−tuổi bài theo `item_first_seen`) | 0.5401 | 0.5324 | 0.2780 | 0.2753 |
+| − lượt hiển thị h = 6 h + độ mới (cộng z-score) | 0.5465 | 0.5410 | 0.2931 | 0.2917 |
+| Tham chiếu **dùng nhãn**: CTR tươi, h = 6 h | 0.6525 | 0.6464 | 0.3628 | 0.3552 |
+
+* Ngược với kỳ vọng "hiển thị nhiều = phổ biến": bài càng được hiển thị nhiều càng **ít** được click
+  trong một impression (AUC 0.456 < 0.5). Cách hiểu khả dĩ: MSN hiển thị tin lớn cho mọi người, còn
+  tin ngách chỉ cho người được nhắm tới, nên bài ít lượt hiển thị có tỉ lệ click cao hơn. Gate chỉ
+  trộn các nhánh với trọng số dương (softplus · z), nên nhánh mới chấm **−log1p(E_6h)**
+  (`ExposurePrior` trong `src/models/hybrid/ca_gate.py`).
+* Tín hiệu mới hơn popularity theo click Sub-Train ngay trên Val (+1.1 điểm AUC, +1.0 NDCG@10), nơi
+  click Sub-Train mới cũ 1 ngày; theo cách dựng, nó không cũ đi trên Dev/Test. Ghép thêm độ mới
+  không giúp NDCG@10, và CoG-News đã có độ mới (PP-Rec), nên chỉ thêm một nhánh.
+* CTR tươi (cần nhãn của chính giai đoạn đó) mạnh hơn hẳn, ngang mô hình đầy đủ, nhưng Test không có
+  nhãn nên đây chỉ là trần tham khảo. Cột lịch sử cũng không thay được nhãn: lịch sử của mỗi user cố
+  định trong cả split (0 lần thay đổi trên 3.3 triệu impression lặp lại của cùng user).
+
+## 4e. Nâng cấp Serving Bundle v1.0, Phân tích Chuyên sâu & Hồ sơ IT 4613 (12–13/12/2026)
+
+* **Tối ưu suy luận CPU CoG-News (>12× nhanh hơn, sai số < 2e-6):** Nhân tử hóa tích vô hướng
+  `cand_hist`/`query_hist` trong `_poly_score` (tránh cấp phát tensor 4D `[B,N,K,D]`) + cắt
+  padding lịch sử động theo độ dài thực tế; trả đồng thời `score` và `branch_weights` trong 1 lượt
+  `explain` trên `RecommendationPipeline`. Độ trễ `cog_news` 100 ứng viên (1 thread) giảm từ
+  149.2 ms → **12.25 ms** (`encode_history` 41.1 ms → **6.09 ms**); có test hồi quy
+  `test_factored_poly_score_matches_materialized_interests`.
+* **Serving Bundle `v1.0.0-cagate-cognews` (`artifacts/serving/current/`):** Đóng gói trực tiếp
+  `exp14t3_mind_cagate_cognews_ca_gate.pkl` kèm 3 chỉ mục FAISS (`sequential` CoG-News 130,379 × 256d,
+  `content` SVD 130,379 × 64d, `collaborative` BPR 19,089 × 65d) và `rerank_metadata.npz` (UA-P3);
+  có integration test `test_cagate_cognews_bundle_serves_explains_and_diversifies`.
+* **Đánh giá truy hồi 130K (`reports/metrics/retrieval_dev.json`, 2,000 Dev impressions):**
+  `Recall@500 = 2.73%`, `Recall@800 = 4.50%`, `HitRate@800 = 6.80%`; `sequential` (CoG-News) dẫn
+  đầu số lượt trúng dương (**56** lượt > collaborative 53 > content 40 > popular 29); `popularity_fill_rate = 5.8%`.
+* **Xác minh 4 kịch bản Demo live (`scripts/verify_demo.py` → `reports/benchmarks/demo_verification.json` — 4/4 PASSED):**
+  Warm User (`46.7 ms`, đủ `branch_weights` & provenance), Session Cold User (`71.9–105.5 ms`, thích
+  nghi ngay khi đổi lịch sử), bật `UA-P3` (`65.5 ms`, số chuyên mục Top-10 tăng **4 → 7**), Pure
+  Cold User (`2.3 ms`, `COLD_USER` fallback, HTTP 200).
+* **HTTP Load Benchmark (`reports/benchmarks/serving.json`):** 0% lỗi HTTP trên 1,914 requests
+  (C=1: p50 129.3 ms, fallback 3.4%; C=5: 14.0 RPS; C=20: 26.7 RPS với Circuit Breaker & Admission Control).
+* **Phân tích chuyên sâu `exp14t3` (Dev 20K cùng mẫu, `scripts/run_exp14t3_analyses.py`):**
+  - *Trọng số CA-Gate (`reports/tables/cagate_weights_by_slice.csv`, `reports/figures/cagate_weights_by_slice.png`):*
+    `overall`: CoG-News 38.9%, SASRec 21.2%, Pop 20.4%, Content 15.1%, BPR 4.3%; trên `catalog_cold_item`
+    BPR = **0.0%**, SASRec = **0.0%** (Hard Masking), CoG-News vọt lên **56.3%**; trên `empty_history`
+    SASRec = **0.0%**, Popularity tăng lên **49.4%**.
+  - *Error Analysis (`reports/tables/error_analysis_exp14t3.{csv,json,md}`):* tỷ lệ lỗi 25.36%;
+    nguyên nhân có lift cao nhất: `many_candidates` (3.04×), `topic_shift` (2.27×), `empty_history`
+    (1.79×), `no_entity_click` (1.26×); `cold_click` có lift **0.45×** (ít lỗi hơn >2× so với bài ấm),
+    kèm 6 Case Studies tiêu đề thực tế từ MIND Dev.
+  - *UA-P3 trên nền CA-Gate (`reports/reranking/uap3_cagate_dev.{json,md,png}`):* `ua_p3_0.80_0.15_0.05_cal0.05`
+    nâng `Diversity@10` 0.7670 → **0.8679**, giảm `C_KL@10` 1.4667 → **1.1758** (tốt hơn P3 tĩnh 1.3037)
+    và giữ `NDCG@10 = 0.3979` (> Content+pop gốc 0.3935).
+* **Full Dev 376K cho `ID-SASRec` (`reports/metrics/exp05_mind_sasrec_dev.json`):** `NDCG@10 = 0.3106`
+  (CI `[0.3096, 0.3117]`), `Recall@10 = 0.5555`, `MRR@10 = 0.2511`, `AUC = 0.5372`, `MRR = 0.2364`,
+  `catalog_cold_item = 0.2617` (sụp đổ dưới mức Random `0.2872` trên bài mới, trong khi `head_item = 0.4203`),
+  `Coverage@10 = 0.0284`, `Gini@10 = 0.9989`.
+* **Hồ sơ nộp đồ án IT 4613:** Tổng hợp bảng/biểu đồ tiếng Việt (`reports/tables/final_report/`,
+  `reports/figures/final_report/`), Báo cáo PDF (`reports/IT4613_BaoCao_RecSys_HUST.pdf`),
+  Slide bảo vệ 18 trang (`reports/IT4613_Presentation_RecSys_HUST.pptx`) và gói mã nguồn sạch
+  (`dist/recsys-hust-source.zip`).
+
 ## 5. Cần tài nguyên (điểm dừng)
 
 | Việc | Vì sao cần | Lệnh / file |
@@ -369,9 +475,10 @@ từ log impression (giống `item_first_seen`), thêm làm nhánh hoặc featur
 | ID-SASRec trên toàn bộ click | ~1.6 h/epoch CPU | `configs/experiment/exp05c_mind_sasrec_full.yaml`, `temporal/exp05t_mind_sasrec_subtrain.yaml` |
 | CA-Gate có nhánh CoG-News, nhánh 6 ngày (exp14c) | CPU; CoG-News 6 ngày cần thêm một lần GPU ~11 h | `configs/experiment/exp14c_mind_cagate_cognews.yaml` (cách dựng ở đầu file) |
 | Full Dev 376K cho mô hình chính (CA-Gate + CoG-News exp14t3) | **Đã xong** (§4c, 1 h 31 phút CPU): so ghép cặp với Content+pop, 5 chỉ số × 7 nhóm. Coverage/Gini (`src.evaluate`, ~1.5 h nữa) chưa chạy | `python -m src.evaluation.compare_models --model content_pop_exp05b=artifacts/checkpoints/exp05b_mind_content_pop_content_based.pkl --model cagate_cognews_exp14t3=artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl --reference content_pop_exp05b --output reports/metrics/compare_fulldev_cagate_cognews_vs_content.json` |
-| Full Test 2.37M (`prediction.zip`) | exp14t3: smoke 2,000 impressions 31 s (gồm nạp model, RAM 3.0 GB) → ước tính ~6–10 h CPU | `python -m src.submission --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml --split test --require-raw`; recency PP-Rec dùng `item_first_seen` quét cả log Test (nhân quả, không nhãn) |
+| Full Test 2.37M (`prediction.zip`) | **Đã xong** (§4c, mục Full Test): `submission_ready: true`, ~7.6 h CPU (ước tính trước đó 6–10 h); bị tắt máy giữa chừng một lần, chạy tiếp bằng `--resume` | `python -m src.submission --config configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml --split test --require-raw` (thêm `--resume` nếu bị ngắt); recency PP-Rec dùng `item_first_seen` quét cả log Test (nhân quả, không nhãn) |
 
 Phần lớn số trong file này là trên 20K impressions Dev đầu tiên (cùng mẫu cho mọi model, CI
 bootstrap ghép cặp theo user), đủ để chọn hướng. Bảng chính của báo cáo cuối (exp14t3 so với
 Content+pop) đã có trên Full Dev 376,471 impressions (§4c, mục Full Dev). Các model khác vẫn
-chỉ có số Dev 20K.
+chỉ có số Dev 20K. File nộp Test của exp14t3 đã xuất đủ (§4c, mục Full Test); chưa có điểm Test vì
+nhãn Test không công khai.

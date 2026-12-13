@@ -220,3 +220,151 @@ def test_hybrid_bundle_serves_all_retrieval_sources(tmp_path):
     assert payload["degraded"] is False
     assert payload["strategy"] == "hybrid"
     assert {item["news_id"] for item in payload["recommendations"]}.isdisjoint({"N0", "N1"})
+
+
+def test_cagate_cognews_bundle_serves_explains_and_diversifies(tmp_path):
+    import json
+
+    import numpy as np
+    from fastapi.testclient import TestClient
+
+    from src.models.bpr.recommender import BPRRecommender
+    from src.models.cog_news.recommender import CoGNewsRecommender
+    from src.models.cog_news.user_encoder import MICASRecUserEncoder
+    from src.models.content_based import ContentBasedRecommender
+    from src.models.hybrid.ca_gate import CAGateHybrid
+    from src.serving.app import create_app
+    from src.serving.config import RerankServingConfig
+    from tests.unit.test_content_based import create_features
+
+    train_df = pd.DataFrame(
+        {
+            "user_idx": [0, 0, 0, 1, 1, 1, 2, 2, 2],
+            "item_idx": [0, 1, 2, 1, 2, 3, 0, 2, 3],
+            "label": [1] * 9,
+            "timestamp": pd.date_range("2026-01-01", periods=9, freq="h"),
+        }
+    )
+    content = ContentBasedRecommender(
+        feature_dir=str(create_features(tmp_path)),
+        feature_weights={"title": 0.7, "category": 0.15, "subcategory": 0.15},
+    )
+    content.fit(train_df)
+    bpr = BPRRecommender(embedding_dim=8, epochs=1, batch_size=4, seed=42, device="cpu")
+    bpr.fit(train_df)
+
+    rng = np.random.default_rng(42)
+    news_table = rng.normal(0.0, 0.2, size=(5, 16)).astype(np.float32)
+    user_encoder = MICASRecUserEncoder(
+        dim=16,
+        max_len=8,
+        layers=1,
+        heads=2,
+        num_interests=4,
+        num_users=3,
+        num_categories=4,
+    )
+    cog = CoGNewsRecommender(
+        news_table=news_table,
+        user_encoder=user_encoder,
+        max_history=8,
+        num_known_users=3,
+        item_category=np.array([1, 2, 3, 1, 2], dtype=np.int64),
+    )
+
+    gate = CAGateHybrid(include_popularity_prior=True, hidden_dim=16, seed=42, device="cpu")
+    gate.add_branch("content", content)
+    gate.add_branch("cf", bpr)
+    gate.add_branch("cog_news", cog)
+    gate.fit(train_df)
+    gate.gate_trained = True
+
+    checkpoint = tmp_path / "cagate_cognews.pkl"
+    gate.save(checkpoint)
+
+    users, items = _write_mappings(tmp_path, num_users=3, num_items=5)
+    news_dir = tmp_path / "source" / "news"
+    news_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table(
+            {
+                "item_idx": list(range(5)),
+                "news_id": [f"N{i}" for i in range(5)],
+                "category": ["sports", "news", "finance", "tech", "lifestyle"],
+            }
+        ),
+        news_dir / "part.parquet",
+    )
+    interactions_dir = tmp_path / "source" / "interactions"
+    interactions_dir.mkdir(parents=True)
+    pq.write_table(
+        pa.table({"user_idx": [0, 0, 1, 2], "item_idx": [0, 1, 2, 3]}),
+        interactions_dir / "part.parquet",
+    )
+
+    bundle = tmp_path / "cagate_bundle"
+    build_serving_bundle(
+        checkpoint=checkpoint,
+        users_mapping=users,
+        items_mapping=items,
+        output_dir=bundle,
+        model_version="cagate-cognews-v1",
+        news_paths=[news_dir],
+        train_interactions=interactions_dir,
+    )
+
+    manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["model_type"] == "CAGateHybrid"
+    assert manifest["retrieval_sources"] == ["popular", "collaborative", "sequential", "content"]
+    assert "rerank_metadata" in manifest["artifacts"]
+    # CoG-News covers ALL 5 catalog items, including cold item 4.
+    seq_meta = json.loads((bundle / "indexes" / "sequential.meta.json").read_text("utf-8"))
+    assert seq_meta["num_items"] == 5
+    assert seq_meta["dimension"] == 16
+
+    sources = {
+        source: {"limit": 5, "timeout_ms": 5_000}
+        for source in ("collaborative", "sequential", "content", "popular")
+    }
+    config = ServingConfig(
+        bundle_dir=bundle,
+        retrieval=RetrievalConfig.model_validate(
+            {"min_candidates": 1, "target_candidates": 5, "max_candidates": 5, "sources": sources}
+        ),
+        rank_timeout_ms=5_000,
+        reranking=RerankServingConfig(
+            enabled=True,
+            default_on=False,
+            method="ua_p3",
+            relevance=0.80,
+            diversity=0.15,
+            long_tail=0.05,
+            calibration=0.05,
+            pool_size=5,
+        ),
+    )
+    resources = ServingResources.load(config)
+    try:
+        client = TestClient(create_app(RecommendationPipeline(resources)))
+        with client:
+            resp = client.post(
+                "/recommend",
+                json={
+                    "user_id": "UNKNOWN_SESSION_USER",
+                    "history_news_ids": ["N0"],
+                    "top_k": 3,
+                    "diversify": True,
+                    "explain": True,
+                },
+            )
+    finally:
+        resources.close()
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["degraded"] is False
+    assert body["cold_user"] is True
+    assert body["diversified"] is True
+    assert body["branch_weights"] is not None
+    assert set(body["branch_weights"]) == {"content", "cf", "cog_news", "popularity"}
+    assert abs(sum(body["branch_weights"].values()) - 1.0) < 1e-2

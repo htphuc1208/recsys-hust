@@ -31,7 +31,11 @@ def _get_news_dataset() -> ds.Dataset | None:
         return _COMBINED_NEWS_DATASET
 
     datasets = []
-    for rel_path in ("data/processed/mind_large/dev/news", "data/processed/mind_large/train/news"):
+    for rel_path in (
+        "data/processed/mind_large/dev/news",
+        "data/processed/mind_large/train/news",
+        "data/processed/mind_large/test/news",
+    ):
         path = Path(rel_path)
         if path.exists():
             datasets.append(ds.dataset(str(path), format="parquet"))

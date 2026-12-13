@@ -54,6 +54,7 @@ class RecommendationPipeline:
         # Unknown users are still ranked from the history they send (session cold start);
         # only a request with neither identity nor history skips the model.
         can_rank = user_idx is not None or bool(history)
+        cached_explain: dict[str, np.ndarray] | None = None
         if self.resources.ranker is not None and can_rank and len(retrieval):
             # Retrieval output is already sorted by fused score; rerank only its head.
             item_ids = retrieval.item_ids[: max(rerank_limit, request.top_k)]
@@ -64,8 +65,14 @@ class RecommendationPipeline:
                 ranker_overloaded = True
             else:
                 assert self.resources.ranker_executor is not None
-                ranker_scores, ranker_timed_out, ranker_failed = self._run_ranker(
-                    user_idx, item_ids, history, query.context, rank_timeout_s, slots
+                ranker_scores, cached_explain, ranker_timed_out, ranker_failed = self._run_ranker(
+                    user_idx,
+                    item_ids,
+                    history,
+                    query.context,
+                    rank_timeout_s,
+                    slots,
+                    want_explain=request.explain,
                 )
                 if ranker_scores is not None:
                     scores[: len(item_ids)] = ranker_scores
@@ -82,7 +89,14 @@ class RecommendationPipeline:
         branch_weights = None
         ranker_succeeded = not (ranker_failed or ranker_timed_out or ranker_overloaded)
         if request.explain and ranker_succeeded and can_rank and len(top_positions):
-            branch_weights = self._explain(user_idx, retrieval.item_ids[top_positions], history)
+            if cached_explain is not None:
+                branch_weights = {
+                    key[2:]: round(float(np.mean(value[top_positions])), 4)
+                    for key, value in cached_explain.items()
+                    if key.startswith("w_")
+                }
+            else:
+                branch_weights = self._explain(user_idx, retrieval.item_ids[top_positions], history)
         recommendations: list[RecommendedItem] = []
         for position, candidate in zip(top_positions, ranked, strict=True):
             news_id = mappings.idx_to_news.get(candidate.item_idx)
@@ -154,36 +168,52 @@ class RecommendationPipeline:
         context: dict,
         timeout_s: float,
         slots,
-    ) -> tuple[np.ndarray | None, bool, bool]:
-        """Return (scores or None, timed_out, failed); never leaks an admission slot."""
+        *,
+        want_explain: bool = False,
+    ) -> tuple[np.ndarray | None, dict[str, np.ndarray] | None, bool, bool]:
+        """Return (scores or None, explain or None, timed_out, failed); never leaks a slot."""
         assert self.resources.ranker is not None and self.resources.ranker_executor is not None
-        try:
-            future = self.resources.ranker_executor.submit(
-                self.resources.ranker.predict,
+        ranker = self.resources.ranker
+        use_combined_explain = want_explain and hasattr(ranker, "explain") and hasattr(ranker, "gate")
+
+        def _score() -> tuple[np.ndarray, dict[str, np.ndarray] | None]:
+            if use_combined_explain:
+                output = ranker.explain(
+                    user_idx if user_idx is not None else -1,
+                    item_ids,
+                    list(history),
+                    context=context,
+                )
+                return np.asarray(output["score"], dtype=np.float64), output
+            raw = ranker.predict(
                 np.array([user_idx if user_idx is not None else -1], dtype=np.int64),
                 item_ids,
                 history_item_idxs=list(history),
                 context=context,
             )
+            return np.asarray(raw, dtype=np.float64), None
+
+        try:
+            future = self.resources.ranker_executor.submit(_score)
         except Exception:  # noqa: BLE001 - e.g. executor shut down: fall back, free the slot
             if slots is not None:
                 slots.release()
-            return None, False, True
+            return None, None, False, True
         if slots is not None:
             # Released when the task really ends (or is cancelled while queued), even if
             # this request already moved on to the fallback.
             future.add_done_callback(lambda _future: slots.release())
         try:
-            ranker_scores = np.asarray(future.result(timeout=timeout_s), dtype=np.float64)
+            ranker_scores, explain_output = future.result(timeout=timeout_s)
             if len(ranker_scores) != len(item_ids) or not np.isfinite(ranker_scores).all():
                 raise ValueError("ranker returned invalid scores")
-            return ranker_scores, False, False
+            return ranker_scores, explain_output, False, False
         except TimeoutError:
             # Drop it if still queued so an overloaded pool doesn't build a backlog.
             future.cancel()
-            return None, True, False
+            return None, None, True, False
         except Exception:  # noqa: BLE001 - fused retrieval score is the safe fallback
-            return None, False, True
+            return None, None, False, True
 
     def _select_top(
         self,

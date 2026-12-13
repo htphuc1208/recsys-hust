@@ -238,8 +238,18 @@ class ServingResources:
         ranker_path = cls._artifact_path(root, manifest, "ranker", required=False)
         ranker = BaseRecommender.load(ranker_path) if ranker_path is not None else None
         branches = model_branches(ranker)
-        if branches.sequential is not None:
-            _cache_history_encoding(branches.sequential)
+        cached_ids: set[int] = set()
+        for candidate in (
+            branches.sequential,
+            *getattr(ranker, "branches", {}).values(),
+        ):
+            if (
+                candidate is not None
+                and id(candidate) not in cached_ids
+                and callable(getattr(candidate, "encode_history", None))
+            ):
+                _cache_history_encoding(candidate)
+                cached_ids.add(id(candidate))
         features_manifest = cls._artifact_path(
             root, manifest, "content_feature:manifest.json", required=False
         )

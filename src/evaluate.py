@@ -614,13 +614,20 @@ def evaluate(config_path: str | Path, sample_size: int | None = None) -> dict[st
     logger.info(f"Starting evaluation on {dev_path} (top_k={k_list}, sample_size={sample_size})...")
     if reranking_pipeline is None:
         train_click_counts = None
-        train_path_value = dataset_cfg.get("train_interactions")
+        train_path_value = dataset_cfg.get("train_positive_interactions") or dataset_cfg.get(
+            "train_interactions"
+        )
         if train_path_value and catalog_items:
+            resolved_train = Path(train_path_value)
+            if resolved_train.name == "impressions":
+                sibling = resolved_train.parent / "positive_interactions"
+                if sibling.exists():
+                    resolved_train = sibling
             logger.info(
-                f"Loading train click counts for Head/Long-tail slices from: {train_path_value}"
+                f"Loading train click counts for Head/Long-tail slices from: {resolved_train}"
             )
             train_click_counts = load_train_click_counts(
-                train_path_value,
+                resolved_train,
                 len(catalog_items),
             )
 

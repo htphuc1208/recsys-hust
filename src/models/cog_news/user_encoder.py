@@ -134,23 +134,30 @@ class MICASRecUserEncoder(nn.Module):
         base: torch.Tensor,
         category_bias: torch.Tensor | None,
     ) -> torch.Tensor:
-        if category_bias is None:
-            pattern = "bnd,bkd->bnk"  # interests shared by every candidate
-            interests = base
-        else:
-            logits = self._poly_logits(states).unsqueeze(1) + category_bias.unsqueeze(2)
-            hidden = ~valid[:, None, None, :]
-            logits = logits.masked_fill(hidden, torch.finfo(logits.dtype).min)
-            alpha = torch.softmax(logits, dim=-1).masked_fill(hidden, 0.0)
-            interests = torch.einsum("bnkl,bld->bnkd", alpha, states)  # [B, N, K, D]
-            pattern = "bnd,bnkd->bnk"
-        scores = torch.einsum(pattern, candidates, interests)
         query_layer = getattr(self, "interest_query", None)
-        if query_layer is None:  # checkpoints trained before the MINER-weighted aggregation
+        if category_bias is None:
+            scores = torch.einsum("bnd,bkd->bnk", candidates, base)
+            if query_layer is None:  # checkpoints trained before the MINER-weighted aggregation
+                pick = torch.softmax(scores / self.temperature.clamp_min(0.05), dim=-1)
+            else:
+                query = F.gelu(query_layer(candidates))
+                pick = torch.softmax(torch.einsum("bnd,bkd->bnk", query, base), dim=-1)
+            return (pick * scores).sum(-1)
+
+        logits = self._poly_logits(states).unsqueeze(1) + category_bias.unsqueeze(2)
+        hidden = ~valid[:, None, None, :]
+        logits = logits.masked_fill(hidden, torch.finfo(logits.dtype).min)
+        alpha = torch.softmax(logits, dim=-1).masked_fill(hidden, 0.0)
+        # Factor out the D dot product before weighting by alpha: algebraically identical to
+        # materializing interests [B, N, K, D] = alpha @ states, with ~10x fewer flops on CPU.
+        cand_hist = torch.einsum("bnd,bld->bnl", candidates, states)
+        scores = torch.einsum("bnkl,bnl->bnk", alpha, cand_hist)
+        if query_layer is None:
             pick = torch.softmax(scores / self.temperature.clamp_min(0.05), dim=-1)
         else:
             query = F.gelu(query_layer(candidates))
-            pick = torch.softmax(torch.einsum(pattern, query, interests), dim=-1)
+            query_hist = torch.einsum("bnd,bld->bnl", query, states)
+            pick = torch.softmax(torch.einsum("bnkl,bnl->bnk", alpha, query_hist), dim=-1)
         return (pick * scores).sum(-1)
 
     def forward(

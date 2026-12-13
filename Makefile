@@ -3,11 +3,11 @@
 	train-mf evaluate-mf train-bpr evaluate-bpr train-baselines train-proposed \
 	build-serving-bundle evaluate evaluate-retrieval benchmark-payloads benchmark-serving
 
-PROPOSED_CONFIG ?= configs/experiment/exp10_mind_hybrid.yaml
+PROPOSED_CONFIG ?= configs/experiment/temporal/exp14t3_mind_cagate_cognews.yaml
 SERVING_CONFIG ?= configs/serving/mind_production.yaml
-SERVING_CHECKPOINT ?= artifacts/checkpoints/exp10_mind_hybrid_hybrid.pkl
+SERVING_CHECKPOINT ?= artifacts/checkpoints/exp14t3_mind_cagate_cognews_ca_gate.pkl
 SERVING_BUNDLE ?= artifacts/serving/current
-MODEL_VERSION ?= dev
+MODEL_VERSION ?= v1.0.0-cagate-cognews
 CONTENT_DIM ?= 64
 GIT_COMMIT ?= unknown
 

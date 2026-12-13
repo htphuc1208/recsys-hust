@@ -15,7 +15,6 @@ import pandas as pd
 import torch
 
 from src.models.base import BaseRecommender
-from src.models.cog_news.data import pad_history
 from src.models.cog_news.popularity import candidate_recency
 from src.models.cog_news.user_encoder import MICASRecUserEncoder
 
@@ -80,7 +79,10 @@ class CoGNewsRecommender(BaseRecommender):
 
     def _history_tensor(self, history: Any) -> torch.Tensor:
         items = np.asarray(history if history is not None else [], dtype=np.int64)
-        return torch.from_numpy(pad_history(items, self.max_history, self.num_items)).unsqueeze(0)
+        valid = items[(items >= 0) & (items < self.num_items)][-self.max_history :]
+        if valid.size == 0:
+            return torch.full((1, 1), -1, dtype=torch.long)
+        return torch.from_numpy(np.ascontiguousarray(valid, dtype=np.int64)).unsqueeze(0)
 
     def _user_tensor(self, user_ids: np.ndarray | None) -> torch.Tensor | None:
         if user_ids is None or np.asarray(user_ids).size == 0:

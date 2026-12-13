@@ -318,3 +318,35 @@ def test_default_lr_schedule_is_step_based_like_the_selected_kaggle_run():
     from src.models.cog_news.train import DEFAULTS
 
     assert DEFAULTS["train"]["lr_schedule"] == "steps"
+
+
+def test_factored_poly_score_matches_materialized_interests():
+    torch.manual_seed(7)
+    encoder = MICASRecUserEncoder(
+        dim=16, max_len=6, layers=1, heads=2, num_interests=4, num_categories=5
+    ).eval()
+    encoder.category_lambda.data.fill_(0.5)
+    history = torch.randn(2, 6, 16)
+    mask = torch.tensor([[1, 1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 0]], dtype=torch.bool)
+    candidates = torch.randn(2, 5, 16)
+    hist_cats = torch.tensor([[1, 2, 3, 0, 0, 0], [2, 1, 4, 3, 2, 0]])
+    cand_cats = torch.tensor([[1, 2, 3, 4, 0], [4, 2, 1, 3, 5]])
+
+    with torch.no_grad():
+        states, _, _ = encoder.encode_history(history, mask)
+        base = encoder.base_interests(states, mask)
+        cat_bias = encoder._category_bias(hist_cats, cand_cats)
+        factored = encoder._poly_score(states, mask, candidates, base, cat_bias)
+
+        # Naive materialized 4D interests [B, N, K, D] reference
+        logits = encoder._poly_logits(states).unsqueeze(1) + cat_bias.unsqueeze(2)
+        hidden = ~mask[:, None, None, :]
+        alpha = torch.softmax(logits.masked_fill(hidden, torch.finfo(logits.dtype).min), dim=-1)
+        alpha = alpha.masked_fill(hidden, 0.0)
+        interests = torch.einsum("bnkl,bld->bnkd", alpha, states)
+        scores = torch.einsum("bnd,bnkd->bnk", candidates, interests)
+        query = torch.nn.functional.gelu(encoder.interest_query(candidates))
+        pick = torch.softmax(torch.einsum("bnd,bnkd->bnk", query, interests), dim=-1)
+        naive = (pick * scores).sum(-1)
+
+    assert torch.allclose(factored, naive, atol=1e-5, rtol=1e-5)
