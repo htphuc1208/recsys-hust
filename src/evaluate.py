@@ -118,33 +118,55 @@ def evaluate_impressions(
     read_cols = required_cols + [
         col for col in ("timestamp", "is_known_user") if col in dataset.schema.names
     ]
+    use_batch_predict = callable(getattr(model, "predict_batch", None))
+
     for batch in dataset.to_batches(columns=read_cols):
         pydict = batch.to_pydict()
         num_rows = len(pydict["impression_id"])
+        timestamps = pydict.get("timestamp")
+        known_user_col = pydict.get("is_known_user")
 
+        valid_rows: list[int] = []
         for i in range(num_rows):
             labels = pydict["labels"][i]
             if labels is None or sum(labels) == 0:
                 continue
+            valid_rows.append(i)
+            if sample_size and (total_evaluated + len(valid_rows)) >= sample_size:
+                break
 
+        precomputed_scores: list[np.ndarray] | None = None
+        if use_batch_predict and valid_rows:
+            batch_histories = [
+                (pydict["history_item_idxs"][i] or []) if use_impression_history else None
+                for i in valid_rows
+            ]
+            batch_candidates = [
+                [int(item) for item in pydict["candidate_item_idxs"][i]] for i in valid_rows
+            ]
+            precomputed_scores = model.predict_batch(batch_histories, batch_candidates)
+
+        for pos, i in enumerate(valid_rows):
+            labels = pydict["labels"][i]
             candidates = [int(item) for item in pydict["candidate_item_idxs"][i]]
             user_idx = int(pydict["user_idx"][i])
-            known_user_col = pydict.get("is_known_user")
             is_known_user = bool(known_user_col[i]) if known_user_col is not None else (user_idx >= 0)
             history = pydict["history_item_idxs"][i] or []
             candidate_train_mask = pydict["candidate_seen_in_train_mask"][i]
 
-            model_history = history if use_impression_history else None
-            timestamps = pydict.get("timestamp")
-            scores = np.asarray(
-                model.predict(
-                    np.array([user_idx]),
-                    np.array(candidates),
-                    history_item_idxs=model_history,
-                    **_time_kwargs(timestamps[i] if timestamps else None),
-                ),
-                dtype=np.float64,
-            ).reshape(-1)
+            if precomputed_scores is not None:
+                scores = np.asarray(precomputed_scores[pos], dtype=np.float64).reshape(-1)
+            else:
+                model_history = history if use_impression_history else None
+                scores = np.asarray(
+                    model.predict(
+                        np.array([user_idx]),
+                        np.array(candidates),
+                        history_item_idxs=model_history,
+                        **_time_kwargs(timestamps[i] if timestamps else None),
+                    ),
+                    dtype=np.float64,
+                ).reshape(-1)
             if scores.size != len(candidates):
                 raise ValueError("Mô hình trả về số score không khớp số candidate.")
 

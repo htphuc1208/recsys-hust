@@ -137,6 +137,101 @@ class PLMMINERRecommender(BaseRecommender):
             scores[~valid] = scores[valid].min() - 1.0
         return scores
 
+    def predict_batch(
+        self,
+        histories: list[Any],
+        candidate_lists: list[list[int] | np.ndarray],
+        *,
+        batch_size: int = 256,
+        device: str | torch.device | None = None,
+    ) -> list[np.ndarray]:
+        """Exact batched scoring over multiple impressions (uses CUDA automatically when available)."""
+        if not self.is_fitted or self.news_table is None or self.user_encoder is None:
+            raise RuntimeError("PLMMINERRecommender is not trained.")
+        if len(histories) != len(candidate_lists):
+            raise ValueError("histories and candidate_lists must have the same length.")
+        if not histories:
+            return []
+
+        if device is None:
+            target = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        else:
+            target = torch.device(device)
+
+        results: list[np.ndarray] = [
+            np.zeros(len(cands), dtype=np.float64) for cands in candidate_lists
+        ]
+        needs_model: list[tuple[int, np.ndarray, np.ndarray, np.ndarray]] = []
+        content_prior_is_none = getattr(self.user_encoder, "content_prior", None) is None
+
+        for idx, (hist_raw, cand_raw) in enumerate(zip(histories, candidate_lists, strict=True)):
+            cands = np.asarray(cand_raw, dtype=np.int64).reshape(-1)
+            if cands.size == 0:
+                continue
+            valid_c = (cands >= 0) & (cands < self.num_items)
+            if not valid_c.any():
+                continue
+            hist_arr = np.asarray(hist_raw if hist_raw is not None else [], dtype=np.int64)
+            valid_h = hist_arr[(hist_arr >= 0) & (hist_arr < self.num_items)][-self.max_history :]
+            if valid_h.size == 0 and content_prior_is_none and self.item_scores:
+                scores = results[idx]
+                scores[valid_c] = [self.item_scores.get(int(i), 0.0) for i in cands[valid_c]]
+                if (~valid_c).any():
+                    scores[~valid_c] = scores[valid_c].min() - 1.0
+                continue
+            needs_model.append((idx, valid_h, cands[valid_c], valid_c))
+
+        if not needs_model:
+            return results
+
+        orig_device = next(self.user_encoder.parameters()).device
+        table_t = torch.from_numpy(self.news_table).to(target)
+        cat_t = (
+            torch.from_numpy(self.item_category).to(target)
+            if self.item_category is not None
+            else None
+        )
+        self.user_encoder.to(target).eval()
+        try:
+            with torch.no_grad():
+                for start in range(0, len(needs_model), batch_size):
+                    chunk = needs_model[start : start + batch_size]
+                    bsz = len(chunk)
+                    max_h = max(1, max(item[1].size for item in chunk))
+                    max_c = max(item[2].size for item in chunk)
+
+                    hist_ids = torch.full((bsz, max_h), -1, dtype=torch.long)
+                    cand_ids = torch.zeros((bsz, max_c), dtype=torch.long)
+                    for row_i, (_, vh, vc, _) in enumerate(chunk):
+                        if vh.size > 0:
+                            hist_ids[row_i, : vh.size] = torch.from_numpy(vh)
+                        cand_ids[row_i, : vc.size] = torch.from_numpy(vc)
+
+                    hist_ids = hist_ids.to(target)
+                    cand_ids = cand_ids.to(target)
+                    mask = hist_ids >= 0
+                    hist_emb = table_t[hist_ids.clamp_min(0)] * mask.unsqueeze(-1).float()
+                    cand_emb = table_t[cand_ids]
+                    extra: dict[str, torch.Tensor] = {}
+                    if cat_t is not None:
+                        h_cat = cat_t[hist_ids.clamp_min(0)]
+                        extra["history_categories"] = torch.where(
+                            mask, h_cat, torch.zeros_like(h_cat)
+                        )
+                        extra["candidate_categories"] = cat_t[cand_ids]
+
+                    output, _ = self.user_encoder(hist_emb, mask, cand_emb, **extra)
+                    out_np = output.float().cpu().numpy()
+                    for row_i, (orig_idx, _, vc, valid_c) in enumerate(chunk):
+                        scores = results[orig_idx]
+                        scores[valid_c] = out_np[row_i, : vc.size].astype(np.float64)
+                        if (~valid_c).any():
+                            scores[~valid_c] = scores[valid_c].min() - 1.0
+        finally:
+            self.user_encoder.to(orig_device).eval()
+
+        return results
+
     def encode_history(self, history_item_idxs: Any) -> np.ndarray:
         """Single query vector for FAISS ANN retrieval: mean of the user encoder's interests."""
         assert self.news_table is not None and self.user_encoder is not None

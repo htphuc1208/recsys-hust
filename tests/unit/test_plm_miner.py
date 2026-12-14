@@ -493,6 +493,14 @@ def test_miner_v2_recency_caum_and_sota_user_encoders():
     assert len(matched) == 3 and all(item in {0, 1, 2, 3} for item in matched)
     assert rec.explain_top_history([], [4, 5]) == [None, None]
 
+    # Exact equivalence between predict() and predict_batch() across mixed history/candidate lengths
+    hists = [[0, 1, 2], [], [3, 4, 5, 6, 7]]
+    cands_list = [[4, 5, 6], [1, 2, 99], [0, 8, 9, 2]]
+    batched = rec.predict_batch(hists, cands_list, batch_size=2, device="cpu")
+    for h, c, b_scores in zip(hists, cands_list, batched, strict=True):
+        s_scores = rec.predict(np.array([0]), np.array(c), history_item_idxs=h)
+        assert np.allclose(b_scores, s_scores, atol=1e-5)
+
     # SOTA baseline user encoders (MeanPool + NRMS) forward and backward
     for baseline_enc in (
         MeanPoolUserEncoder(dim=16, content_prior=True),
