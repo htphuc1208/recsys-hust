@@ -186,10 +186,10 @@ class PyTorchRecommenderBase(BaseRecommender):
 
     @classmethod
     def load(cls, path: Any) -> "PyTorchRecommenderBase":
-        """Deserialize model from disk."""
-        file_path = Path(path)
-        with open(file_path, "rb") as f:
-            model = pickle.load(f)
+        """Deserialize model from disk (delegates to portable CPU/Windows-safe loader)."""
+        model = super().load(path)
+        if not isinstance(model, PyTorchRecommenderBase):
+            return model  # type: ignore[return-value]
         return model
 
     @abstractmethod

@@ -25,27 +25,64 @@ Kiến trúc trên nhánh `main` được tinh gọn thành một pipeline duy n
 
 ---
 
-## 2. Kết quả Baseline trên Full Dev (`376,471` impressions)
+## 2. Kết quả thực nghiệm trên Full Dev (`376,471` impressions)
 
-Giao thức hai giai đoạn dùng **Temporal Val (14/11)** để chọn cấu hình trước khi huấn luyện lại trên **Full Train (09–14/11)**. Bảng lấy số liệu đã đo trên **Full Dev (15/11)** từ các tệp `reports/metrics/*_dev.json`.
+Giao thức hai giai đoạn (**Option B**) dùng **Temporal Val (14/11)** để chọn siêu tham số và bước tối ưu trước khi refit trên **Full Train (09–14/11)** (không nhìn Dev trong suốt quá trình huấn luyện). Số liệu dưới đây đo trực tiếp trên **Full Dev (15/11)** từ `reports/metrics/*_dev.json`:
 
-| Thí nghiệm | Mô hình | Dữ liệu huấn luyện | NDCG@10 | Recall@10 | MRR@10 | Catalog-Cold NDCG@10 |
-|---|---|---|---:|---:|---:|---:|
-| `exp00` | Random | — | 0.2872 | 0.5243 | 0.2269 | — |
-| `exp02` | ItemKNN | Full Train (`3.38M` clicks) | 0.2907 | 0.5269 | 0.2314 | — |
-| `exp03` | Matrix Factorization (BCE) | Full Train *(giới hạn `500K` mẫu)* | 0.2929 | 0.5354 | 0.2337 | — |
-| `exp01` | Popularity | Full Train (`3.38M` clicks) | 0.3079 | 0.5557 | 0.2439 | — |
-| `exp05` | ID-SASRec (50K) | Full Train *(giới hạn `50K` mẫu)* | 0.3106 | 0.5555 | 0.2511 | 0.2617 |
-| `exp05c` | ID-SASRec (Full) | Full Train (`3.38M` clicks — GPU Cloud) | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* | *(chạy GPU Cloud)* |
-| `exp04` | BPR-MF | Full Train (`16.15M` pointwise) | 0.3572 | 0.6152 | 0.2947 | 0.2934 |
-| `exp05` | Content-Based | Full Train (`b4`, trọng số chọn trên Temporal Val) | 0.39365 | 0.63705 | 0.33915 | 0.51241 |
-| `exp05b` | Content + Popularity | Full Train (`b4` + số lượt nhấp) | **0.39417** | **0.63807** | **0.33949** | 0.50952 |
-| `exp06` refit | PLM-MINER v2 (BGE-base + Recency + CAUM) | Full Train, khóa ngân sách từ Temporal Val | Chưa có | — | — | — |
-| `exp07` | PLM-MINER + UA-P3 | Checkpoint refit và cấu hình UA-P3 | Chưa có | — | — | — |
+| Thí nghiệm | Mô hình | Dữ liệu huấn luyện | NDCG@10 | Recall@10 | MRR@10 | AUC | MRR | Catalog-Cold NDCG@10 |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `exp00` | Random | — | 0.2872 | 0.5243 | 0.2269 | — | — | — |
+| `exp02` | ItemKNN | Full Train (`3.38M` clicks) | 0.2907 | 0.5269 | 0.2314 | — | — | — |
+| `exp03` | Matrix Factorization (BCE) | Full Train *(giới hạn `500K` mẫu)* | 0.2929 | 0.5354 | 0.2337 | — | — | — |
+| `exp01` | Popularity | Full Train (`3.38M` clicks) | 0.3079 | 0.5557 | 0.2439 | — | — | — |
+| `exp05` | ID-SASRec (50K) | Full Train *(giới hạn `50K` mẫu)* | 0.3106 | 0.5555 | 0.2511 | — | — | 0.2617 |
+| `exp04` | BPR-MF | Full Train (`16.15M` pointwise) | 0.3572 | 0.6152 | 0.2947 | — | — | 0.2934 |
+| `exp05` | Content-Based | Full Train (`b4`, trọng số chọn trên Temporal Val) | 0.39365 | 0.63705 | 0.33915 | — | — | **0.51241** |
+| `exp05b` | Content + Popularity | Full Train (`b4` + số lượt nhấp) | 0.39417 | 0.63807 | 0.33949 | — | — | 0.50952 |
+| `exp05c` | ID-SASRec (Full) | Full Train (`3.38M` clicks — GPU L40S) | 0.39504 | 0.64928 | 0.33752 | 0.64001 | 0.30422 | 0.27899 |
+| `exp06` stage 1 | PLM-MINER v2 (Sub-Train) | Sub-Train (`2.71M` clicks, best step `35,000`) | 0.43117 | 0.68962 | 0.37299 | 0.68366 | 0.33409 | 0.46093 |
+| **`exp06` refit** | **PLM-MINER v2 (BGE-base + Recency + CAUM)** | **Full Train (`3.38M` clicks, khóa `43,658` bước)** | **0.44167** | **0.70590** | **0.38136** | **0.69728** | **0.34100** | 0.45832 |
 
-Lần dò trọng số Content-Based ban đầu dùng 5.000 lượt Dev. Số liệu trong bảng đến từ lần chạy sau khi chọn lại trọng số trên Temporal Val với `b4_subtrain` và huấn luyện lại bằng `b4`. Trọng số đang dùng là `title=0.55`, `abstract=0.30`, `category=0`, `subcategory=0.10` và `title_entity=0.05`.
+- **Kiểm định thống kê Paired Bootstrap (`20,000` Dev impressions, `1,000` resamples gom cụm theo user — [compare_plm_miner_vs_content.json](reports/metrics/compare_plm_miner_vs_content.json)):** `PLM-MINER v2 Refit` vượt `Content + Pop` (`exp05b`) có ý nghĩa thống kê (`p < 0.001`) ở **Overall** (`+0.04618` NDCG@10 / `+11.64%`, 95% CI `[+0.04226, +0.05019]`; `+0.07001` AUC), **Cold User** (`+0.05004` / `+12.67%`), **Empty History** (`+0.03459` / `+10.90%`, `p = 0.004`) và **Impression có bài lạnh** (`+0.04873` / `+13.65%`). Trên `Warm User`, `PLM-MINER v2 Refit` đạt `AUC = 0.70958`, còn trên `Catalog-Cold Item` vượt `ID-SASRec Full` **`+0.17933`** (`0.45832` vs `0.27899`).
+- **Tái xếp hạng có trách nhiệm `UA-P3` (chọn trên Temporal Val [uap3_plm_miner_val.json](reports/reranking/uap3_plm_miner_val.json) → báo cáo trên Dev [uap3_plm_miner_dev.json](reports/reranking/uap3_plm_miner_dev.json)):**
+  - `UA-P3 (0.80 / 0.15 / 0.05, cal=0.05)` (cấu hình phục vụ mặc định khi bật `diversify: true`): tăng `Category Diversity@10` từ **`0.8274 → 0.8979`** (`+7.05%`), tăng `Long-Tail@10` từ **`0.5774 → 0.5928`**, giảm sai lệch hiệu chuẩn $C_{\text{KL}}@10$ từ **`1.5721 → 1.2902`** (`-17.9%`) với `NDCG@10 = 0.4315`.
+  - Biến thể thuần hiệu chuẩn `Calibrated-only (cal=0.10)` thậm chí **cải thiện đồng thời cả độ chính xác lẫn hiệu chuẩn**: `NDCG@10 = 0.4428 → 0.4443` (`+0.0015`, 95% CI `[+0.0005, +0.0025]`) và $C_{\text{KL}}@10 = 1.5721 → 1.3653$.
+- **Truy hồi FAISS & Xác minh Demo trực tuyến ([retrieval_dev.json](reports/metrics/retrieval_dev.json), [demo_verification.json](reports/benchmarks/demo_verification.json)):**
+  - Truy hồi lọc chặt theo timestamp trên Dev (`0` bài Test tương lai lọt vào, loại bỏ đúng `26,228` bài Test): độ trễ **`p50 = 41.5 ms`**, **`p95 = 56.8 ms`**, **`p99 = 58.4 ms`**, nguồn `sequential` tìm trúng nhiều hơn `popular` (`158` vs `111`).
+  - Xác minh 4 kịch bản demo trực tuyến (`scripts/verify_demo.py`): **4/4 đạt (`ok = true`)**, độ trễ `42–73 ms` (warm & session-cold thích nghi tức thì với `0` bài trùng khi đổi lịch sử), `0.7 ms` (pure cold fallback `COLD_USER`).
+- **Biến thể kiểm tra CPU `exp06s`:** dùng `FeatureNewsEncoder` đạt `NDCG@10 = 0.36386` trên mẫu Temporal Val (`2,000` lượt hiển thị, [exp06s_mind_plm_miner_cpu_training.json](reports/metrics/exp06s_mind_plm_miner_cpu_training.json)).
 
-Biến thể kiểm tra CPU `exp06s` dùng `FeatureNewsEncoder` và đạt NDCG@10 `0.36386` trên mẫu Temporal Val tối đa 2.000 lượt hiển thị. [Kết quả kiểm tra CPU](reports/metrics/exp06s_mind_plm_miner_cpu_training.json)
+---
+
+## 2.5. Chạy nhanh Demo Web UI & API (dành cho người clone repo — không cần tải MIND 5 GB)
+
+Kho mã nguồn đã tích hợp sẵn checkpoint **`PLM-MINER v2 Refit`** (chia làm 3 phần `<= 45 MiB` tại `artifacts/release/` để phù hợp giới hạn tệp của GitHub) cùng trọng số delta encoder (`28 MB`) và metadata gọn nhẹ của toàn bộ `130,379` bài báo + `10` hồ sơ độc giả mẫu. Chỉ cần **4 lệnh** để chạy ngay Web UI & API hoàn chỉnh trên CPU:
+
+**Linux / macOS:**
+```bash
+git clone https://github.com/htphuc1208/recsys-hust.git
+cd recsys-hust
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[serving]"
+python scripts/setup_demo.py
+python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
+```
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/htphuc1208/recsys-hust.git
+cd recsys-hust
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[serving]"
+python scripts/setup_demo.py
+python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
+```
+
+Sau khi server khởi động (~5 giây), mở trình duyệt tại **http://127.0.0.1:8000/** (Web UI tương tác) hoặc **http://127.0.0.1:8000/docs** (Swagger API), hoặc chạy kiểm định tự động 4 kịch bản demo:
+```bash
+python scripts/verify_demo.py --base-url http://127.0.0.1:8000
+```
 
 ---
 
@@ -74,10 +111,15 @@ recsys-hust/
 │   └── serving/mind_production.yaml           # Cấu hình Online Serving (1 FAISS index + Popular + UA-P3)
 ├── docs/
 │   └── ARCHITECTURE.md                        # Thiết kế kỹ thuật chi tiết & tài liệu tham khảo
+├── artifacts/
+│   └── release/                               # Checkpoint Refit chia nhỏ (<=45 MiB) & metadata demo tự chứa
 ├── scripts/
+│   ├── setup_demo.py                          # Khôi phục checkpoint Refit & dựng FAISS bundle 1 lệnh cho demo
 │   ├── gpu/pack_for_gpu.py                    # Đóng gói các thư mục Parquet xử lý sẵn để tải lên GPU
 │   ├── gpu/benchmark_gpu_batch.py             # Đo VRAM đỉnh & clicks/s trên batch MIND thật trước khi train
-│   ├── gpu/run_cloud_gpu.sh                   # Script train GPU Option B + Full Dev eval một lệnh
+│   ├── gpu/run_cloud_gpu.sh                   # Script train GPU Option B + Full Dev eval + auto-resume 1 lệnh
+│   ├── gpu/sync_progress.sh                   # Đồng bộ tiến độ & checkpoint an toàn về máy local qua rsync
+│   ├── gpu/handoff_to_gpu.sh                  # Chuyển tiếp tiến độ sang máy GPU mới khi hết budget
 │   ├── run_plm_miner_analyses.py              # Chạy trọn bộ phân tích sau train & build serving bundle
 │   ├── verify_demo.py                         # Xác minh tự động 4 kịch bản demo API trực tuyến
 │   ├── extract_thesis_eda.py                  # Trích xuất thống kê EDA mở rộng cho MIND Large

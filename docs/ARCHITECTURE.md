@@ -57,7 +57,8 @@ flowchart LR
 | `src/serving/` | `app.py` (FastAPI), `resources.py`, `pipeline.py` (2 tầng + Circuit Breaker), `reranking.py`, `benchmark.py`, `static/` (Web UI) |
 | `src/submission/` | Sinh và xác thực `prediction.txt` / `prediction.zip` dạng streaming, hỗ trợ `--resume` và đối chiếu `behaviors.tsv` gốc |
 | `configs/experiment/` | Mỗi thí nghiệm khai báo trong một file YAML (`exp00`..`exp07`) |
-| `scripts/gpu/` | `pack_for_gpu.py` (đóng gói Parquet), `benchmark_gpu_batch.py` (đo VRAM/throughput theo batch thật) và `run_cloud_gpu.sh` (train GPU Option B + eval Full Dev 1 lệnh) |
+| `scripts/gpu/` | `pack_for_gpu.py` (đóng gói Parquet), `benchmark_gpu_batch.py` (đo VRAM/throughput theo batch thật), `run_cloud_gpu.sh` (train GPU Option B + Full Dev eval + `--resume` tự động), `sync_progress.sh` & `handoff_to_gpu.sh` (đồng bộ và chuyển tiếp tiến độ giữa các máy GPU) |
+| `scripts/setup_demo.py` | Khôi phục checkpoint `PLM-MINER v2 Refit` từ `artifacts/release/` (`<=45 MiB/part`) và dựng FAISS serving bundle tự chứa cho demo mà không cần tải dữ liệu MIND gốc |
 
 ---
 
@@ -114,10 +115,12 @@ Các mô hình nền đều kế thừa `BaseRecommender` ([src/models/base.py](
 | `exp01` | **Popularity** | Xếp hạng theo tần suất click ở Train | Ổn cho user rỗng lịch sử; mù với bài mới & không cá nhân hóa | 0.3079 | — | `src/models/baselines/popularity.py` |
 | `exp02` | **ItemKNN** | Độ tương đồng đồng-click giữa các bài | Thưa mạnh trên tin tức có vòng đời ngắn | 0.2907 | — | `src/models/baselines/itemknn.py` |
 | `exp03` | **MF (BCE)** | Phân rã ma trận pointwise loss | Phụ thuộc hoàn toàn vào ID | 0.2929 | — | `src/models/matrix_factorization/` |
-| `exp05` | **ID-SASRec** [5] | Transformer tự chú ý trên chuỗi ID click | Bắt được thứ tự đọc; bài chưa thấy ở Train bị mask điểm 0 | 0.3106 | 0.2617 | `src/models/sequential/` |
+| `exp05` | **ID-SASRec (50K)** [5] | Transformer tự chú ý trên chuỗi ID click (50K mẫu) | Bắt được thứ tự đọc; bài chưa thấy ở Train bị mask điểm 0 | 0.3106 | 0.2617 | `src/models/sequential/` |
+| `exp05c` | **ID-SASRec (Full)** [5] | Transformer tự chú ý streaming toàn bộ `3.38M` clicks Train (GPU L40S) | Mạnh trên bài ấm (`head_item = 0.4909`); suy sụp mạnh trên bài lạnh (`0.2790`) | 0.3950 | 0.2790 | `src/models/sequential/` |
 | `exp04` | **BPR-MF** [4] | Phân rã ma trận học xếp hạng cặp streaming | Tốt trên bài/user ấm; hoàn toàn mù với bài mới | 0.3572 | 0.2934 | `src/models/bpr/` |
 | `exp05` | **Content-Based** | Cosine hồ sơ user (trung bình lịch sử) với trọng số chọn trên Temporal Val (`b4_subtrain`): TF-IDF tiêu đề (`0.55`) + tóm tắt (`0.30`) + chuyên mục con (`0.10`) + title entity (`0.05`), refit trên Full Train (`b4`) | Chấm tốt mọi bài mới; nhưng biểu diễn túi từ nông và gộp lịch sử thành 1 vector đơn làm nhoè đa sở thích | 0.3936 | 0.5124 | `src/models/content_based/` |
 | `exp05b` | **Content-Based + Pop** | `exp05` + popularity fallback cho user rỗng lịch sử (chọn trên Temporal Val) | Cải thiện user rỗng lịch sử (`+0.0020` Cold-User NDCG@10) | 0.3942 | 0.5095 | `src/models/content_based/` |
+| `exp06` refit | **PLM-MINER v2 (Chính)** | `BGE-base-en-v1.5` (fine-tune 2 lớp) + `MINER` 16 sở thích + `Recency` + `CAUM` (Option B Refit Full Train, `43,658` bước trên GPU L40S) | Dẫn đầu tuyệt đối mọi nhóm chính (`AUC = 0.6973`, `Warm User AUC = 0.7096`, `+0.0462` NDCG@10 vs `exp05b`, `p < 0.001`) và vượt `ID-SASRec Full` `+0.1793` trên bài lạnh | **0.4417** | 0.4583 | `src/models/plm_miner/` |
 
 ---
 

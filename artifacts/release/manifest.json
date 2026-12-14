@@ -1,0 +1,62 @@
+{
+  "model_version": "v2.1.0-plm-miner-refit",
+  "checkpoint": {
+    "target": "artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl",
+    "size_bytes": 135912169,
+    "sha256": "e25640a79aa440c24bc6c2aa31ea3183e4253e3ab7d84bb427fa81b199606352",
+    "parts": [
+      {
+        "file": "exp06_mind_plm_miner_refit_plm_miner.pkl.part00",
+        "size_bytes": 47185920,
+        "sha256": "bd9a6b89117ba5e78621bcab70178b4d06897860a502c011790cdc6c756704fd"
+      },
+      {
+        "file": "exp06_mind_plm_miner_refit_plm_miner.pkl.part01",
+        "size_bytes": 47185920,
+        "sha256": "5b3670beeed8a8c302fd1d28c93419c323fee745006ea0e365dfb12d0e034706"
+      },
+      {
+        "file": "exp06_mind_plm_miner_refit_plm_miner.pkl.part02",
+        "size_bytes": 41540329,
+        "sha256": "0d29bb2afc8d3056bf2f9f53b13ea2db8f1180378fbf840e01760763497b4651"
+      }
+    ]
+  },
+  "news_encoder_trainable": {
+    "file": "exp06_refit_news_encoder_trainable.pt",
+    "target": "artifacts/plm_miner/exp06_refit_news_encoder_trainable.pt",
+    "size_bytes": 29163501,
+    "sha256": "1a237f4e5323bb1dc2de76f99a9c0750b13d7c7b627c8ca22b6bf4a1938ecd21"
+  },
+  "news_table": {
+    "target": "artifacts/plm_miner/exp06_refit_news_table.npy",
+    "sha256": "55dade8a17081cd0d028be203e3d19040efe82f580f53baabc0dca7eece16c21"
+  },
+  "demo_bundle_meta": {
+    "dir": "demo_bundle_meta",
+    "num_articles": 130379,
+    "num_personas": 10,
+    "files": {
+      "users.parquet": {
+        "size_bytes": 3709117,
+        "sha256": "41ffd8d6e9894328cb838b7107a5e2f6694774320c61808dcb20814d340a96b5"
+      },
+      "items.parquet": {
+        "size_bytes": 1018788,
+        "sha256": "6ce6b44ef9feba4eb7abafd07dccd363bbf7fc3e7d0ba5398775217340ca5a06"
+      },
+      "rerank_metadata.npz": {
+        "size_bytes": 171977,
+        "sha256": "82651670b35a39c890be0e6352841119fcca8d6fd4ffa53ea3fbf565f3ebb225"
+      },
+      "news_catalog.parquet": {
+        "size_bytes": 15074851,
+        "sha256": "5f0661e41a30dd3c31ea9019504ff331b080ef15351bc3842a752c54c8fb0098"
+      },
+      "demo_personas.json": {
+        "size_bytes": 5482,
+        "sha256": "25f9406dab5717a986befa1f77da8a3fe8f525506cffe3dce1e49468eb319756"
+      }
+    }
+  }
+}

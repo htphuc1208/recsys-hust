@@ -154,6 +154,7 @@ def build_serving_bundle(
     overwrite: bool = False,
     news_paths: list[str | Path] | None = None,
     train_interactions: str | Path | None = None,
+    rerank_metadata_path: str | Path | None = None,
 ) -> Path:
     root = Path(output_dir)
     manifest_path = root / "manifest.json"
@@ -246,6 +247,10 @@ def build_serving_bundle(
         click_counts = load_train_click_counts(train_interactions, len(categories))
         rerank_output = root / "rerank_metadata.npz"
         save_rerank_metadata(rerank_output, categories, click_counts)
+        add_artifact("rerank_metadata", rerank_output, required=False)
+    elif rerank_metadata_path is not None and Path(rerank_metadata_path).is_file():
+        rerank_output = root / "rerank_metadata.npz"
+        shutil.copy2(Path(rerank_metadata_path), rerank_output)
         add_artifact("rerank_metadata", rerank_output, required=False)
 
     extra_branches = list(getattr(model, "branches", {}).values())

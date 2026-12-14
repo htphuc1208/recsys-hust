@@ -1,5 +1,6 @@
 """Fast metadata and sample user provider for the RecSys serving UI."""
 
+import json
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -25,6 +26,25 @@ _DEMO_READERS = (
 )
 
 
+def _bundle_metadata_dirs() -> list[Path]:
+    """Candidate directories holding portable demo metadata (when full MIND data is absent)."""
+    dirs: list[Path] = []
+    try:
+        from src.serving.config import load_serving_config
+
+        cfg = load_serving_config()
+        dirs.append(Path(cfg.bundle_dir) / "metadata")
+    except Exception:
+        pass
+    for fallback in (
+        Path("artifacts/serving/current/metadata"),
+        Path("artifacts/release/demo_bundle_meta"),
+    ):
+        if fallback not in dirs:
+            dirs.append(fallback)
+    return dirs
+
+
 def _get_news_dataset() -> ds.Dataset | None:
     global _COMBINED_NEWS_DATASET
     if _COMBINED_NEWS_DATASET is not None:
@@ -39,6 +59,13 @@ def _get_news_dataset() -> ds.Dataset | None:
         path = Path(rel_path)
         if path.exists():
             datasets.append(ds.dataset(str(path), format="parquet"))
+
+    if not datasets:
+        for meta_dir in _bundle_metadata_dirs():
+            catalog = meta_dir / "news_catalog.parquet"
+            if catalog.is_file():
+                datasets.append(ds.dataset(str(catalog), format="parquet"))
+                break
 
     if datasets:
         _COMBINED_NEWS_DATASET = ds.dataset(datasets)
@@ -111,6 +138,19 @@ def _sample_histories() -> dict[str, list[str]]:
             history = list(row["history_news_ids"] or [])[-500:]
             if uid not in histories and history:
                 histories[uid] = history
+    if not histories:
+        for meta_dir in _bundle_metadata_dirs():
+            persona_file = meta_dir / "demo_personas.json"
+            if persona_file.is_file():
+                try:
+                    raw = json.loads(persona_file.read_text(encoding="utf-8"))
+                    if isinstance(raw, dict):
+                        for uid, hist in raw.items():
+                            if isinstance(hist, list) and hist:
+                                histories[str(uid)] = [str(x) for x in hist][-500:]
+                except Exception:
+                    pass
+                break
     return histories
 
 

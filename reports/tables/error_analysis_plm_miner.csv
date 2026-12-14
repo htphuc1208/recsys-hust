@@ -1,0 +1,9 @@
+cause,fail_rate,ok_rate,lift
+many_candidates,0.5333,0.1756,3.037
+topic_shift,0.279,0.1524,1.831
+empty_history,0.0413,0.0236,1.754
+no_entity_click,0.2417,0.164,1.474
+short_history,0.1524,0.1404,1.086
+popular_click,0.3539,0.4637,0.763
+cold_click,0.082,0.1337,0.613
+no_abstract_click,0.031,0.1082,0.286

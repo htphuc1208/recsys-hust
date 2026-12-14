@@ -98,6 +98,11 @@ logs/
 *.bin
 *.index
 
+# Tracked chunked Refit checkpoint & self-contained demo bundle metadata (all files <= 45 MiB)
+!artifacts/release/
+!artifacts/release/**
+!artifacts/release/*.pt
+
 # Archived v1 heavy artifacts & local submissions (keep archive docs/reports tracked)
 archive/**/artifacts/
 archive/**/reports/submissions/

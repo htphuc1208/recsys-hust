@@ -1,0 +1,168 @@
+{
+  "impressions_path": "data/processed/mind_large/dev/impressions",
+  "evaluated_impressions": 20000,
+  "failed_impressions": 4258,
+  "failure_rate": 0.2129,
+  "causes": [
+    {
+      "cause": "many_candidates",
+      "fail_rate": 0.5333,
+      "ok_rate": 0.1756,
+      "lift": 3.037
+    },
+    {
+      "cause": "topic_shift",
+      "fail_rate": 0.279,
+      "ok_rate": 0.1524,
+      "lift": 1.831
+    },
+    {
+      "cause": "empty_history",
+      "fail_rate": 0.0413,
+      "ok_rate": 0.0236,
+      "lift": 1.754
+    },
+    {
+      "cause": "no_entity_click",
+      "fail_rate": 0.2417,
+      "ok_rate": 0.164,
+      "lift": 1.474
+    },
+    {
+      "cause": "short_history",
+      "fail_rate": 0.1524,
+      "ok_rate": 0.1404,
+      "lift": 1.086
+    },
+    {
+      "cause": "popular_click",
+      "fail_rate": 0.3539,
+      "ok_rate": 0.4637,
+      "lift": 0.763
+    },
+    {
+      "cause": "cold_click",
+      "fail_rate": 0.082,
+      "ok_rate": 0.1337,
+      "lift": 0.613
+    },
+    {
+      "cause": "no_abstract_click",
+      "fail_rate": 0.031,
+      "ok_rate": 0.1082,
+      "lift": 0.286
+    }
+  ],
+  "case_studies": [
+    {
+      "impression_id": 6,
+      "causes": [
+        "short_history",
+        "topic_shift",
+        "no_entity_click",
+        "many_candidates"
+      ],
+      "recent_history": [
+        "[sports] MLB bans women who flashed their chests behind home plate during Game 5 of World Series",
+        "[sports] The Warriors' fall from glory, explained",
+        "[lifestyle] 50 secrets it's OK to keep from your partner",
+        "[lifestyle] Katie Holmes Talks About That Bra and Cardigan Moment"
+      ],
+      "clicked": [
+        "[finance] Supporting your adult children can ruin your retirement plans"
+      ],
+      "model_top3": [
+        "[sports] This was uglier than a brawl. And Myles Garrett deserves suspension for rest of year after helmet attack.",
+        "[tv] Survivor Contestants Missy Byrd and Elizabeth Beisel Apologize For Their Actions",
+        "[sports] Opinion: Colin Kaepernick is about to get what he deserves: a chance"
+      ]
+    },
+    {
+      "impression_id": 23,
+      "causes": [
+        "short_history",
+        "topic_shift",
+        "popular_click",
+        "many_candidates"
+      ],
+      "recent_history": [
+        "[foodanddrink] How To Open a Can Without a Can Opener",
+        "[foodanddrink] A Chef Shares the Secret Ingredient Your Mac and Cheese Is Missing",
+        "[tv] Teresa Giudice, daughters reunite with Joe in Italy: See the pic!"
+      ],
+      "clicked": [
+        "[health] 'Velvety' Appearance of Woman's Palms Was a Sign of Lung Cancer",
+        "[sports] Opinion: Colin Kaepernick is about to get what he deserves: a chance"
+      ],
+      "model_top3": [
+        "[foodanddrink] You can start cooking your pasta in cold water   Alton Brown has been doing it for years",
+        "[foodanddrink] The Real Reason McDonald's Keeps the Filet-O-Fish on Their Menu",
+        "[entertainment] The latest on Brad Pitt and Angelina Jolie's post-split relationship, plus more news"
+      ]
+    },
+    {
+      "impression_id": 72,
+      "causes": [
+        "short_history",
+        "topic_shift"
+      ],
+      "recent_history": [
+        "[tv] 'Wheel Of Fortune' Guest Delivers Hilarious, Off The Rails Introduction"
+      ],
+      "clicked": [
+        "[music] Camila Cabello Explains the Sweet Meaning Behind Her First Tattoo"
+      ],
+      "model_top3": [
+        "[foodanddrink] The Real Reason McDonald's Keeps the Filet-O-Fish on Their Menu",
+        "[movies] 13 Reasons Why's Christian Navarro Slams Disney for Casting 'the White Guy' in The Little Mermaid",
+        "[tv] Survivor Contestants Missy Byrd and Elizabeth Beisel Apologize For Their Actions"
+      ]
+    },
+    {
+      "impression_id": 127,
+      "causes": [
+        "topic_shift",
+        "many_candidates"
+      ],
+      "recent_history": [
+        "[lifestyle] Marijuana on the ballot, Macaulay Culkin comes for the entire city of Cleveland and a four-day work week on today's Lunch Break with Jay Crawford",
+        "[tv] Reality television star Kevin O'Leary and his wife were sued Wednesday for wrongful deaths in a boat crash in Canada's backwoods.",
+        "[news] LA firefighter banked $360,010 in overtime pay in one year, city audit finds",
+        "[health] What Are Ocular Migraines and How Are They Different from Regular Migraines?",
+        "[lifestyle] Is Miss USA Ready for Its First Woman In a Wheelchair?"
+      ],
+      "clicked": [
+        "[sports] Brady on Kaepernick workout: 'Pretty cool that he's getting that opportunity'"
+      ],
+      "model_top3": [
+        "[health] 'Velvety' Appearance of Woman's Palms Was a Sign of Lung Cancer",
+        "[health] 'Cryptic pregnancies' happen more often than you might think",
+        "[health] Types of cancer on the rise"
+      ]
+    },
+    {
+      "impression_id": 141,
+      "causes": [
+        "topic_shift",
+        "popular_click",
+        "many_candidates"
+      ],
+      "recent_history": [
+        "[news] Arrest made in Sunday shooting death at Jacksonville gas station",
+        "[finance] Eric Tse, 24, just became a billionaire overnight",
+        "[travel] World's first guitar-shaped hotel opened with a smash",
+        "[news] Nearly $400M worth of cocaine and marijuana intercepted by US Coast Guard",
+        "[news] A man dies in Hawaii after falling into a lava tube in his yard"
+      ],
+      "clicked": [
+        "[autos] 2021 Ford Mustang Mach-E: This Electric SUV is a Mustang Family Member"
+      ],
+      "model_top3": [
+        "[news] South Carolina teen gets life in prison for deadly elementary school shooting",
+        "[news] Judge agrees Alabama Islamic State recruit is not US citizen",
+        "[video] Man sets Guinness World Record for highest standing jump"
+      ]
+    }
+  ],
+  "checkpoint": "artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl"
+}
