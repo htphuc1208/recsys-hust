@@ -1,0 +1,17 @@
+extends: ../base.yaml
+experiment_name: S03
+paths:
+  semantic: data/processed/mind_large/features/neural_content/semantic/bert-base-uncased
+  output: artifacts/neural_content/S03
+semantic_encoder:
+  model_id: google-bert/bert-base-uncased
+  model_revision: 86b5e0934494bd15c9632b12f734a8a67f723594
+  text_mode: title_only
+  embedding_dim: 768
+model:
+  groups:
+  - title
+  user_encoder: mean_pooling
+  recency: none
+  transformer_layers: 0
+  ranking: cosine_similarity

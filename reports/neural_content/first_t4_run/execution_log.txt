@@ -1,0 +1,1019 @@
+NCB-V2 actual first T4 readiness execution
+GPU preflight: python -m src.models.neural_content.cli preflight --device cuda --output reports/neural_content/first_t4_run/t4_preflight.json
+Preflight passed; see t4_preflight.json.
+
+
+===== data_preparation =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "prepare", "--device", "cpu", "--resume"]
+train: 1,801,231 impressions
+validation: 431,517 impressions
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "prepare-budgets", "--config", "configs/experiment/neural_content/budgets/pilot_1.yaml", "--device", "cpu", "--modes", "tiny", "real_smoke", "benchmark", "pilot_1", "pilot_2", "--resume"]
+Budget index: 250,000 impressions
+Budget index: 500,000 impressions
+Budget index: 750,000 impressions
+Budget index: 1,000,000 impressions
+Budget index: 1,250,000 impressions
+Budget index: 1,500,000 impressions
+Budget index: 1,750,000 impressions
+Budget tiny/train: 128 fixed impressions
+Budget real_smoke/train: 1,000 fixed impressions
+Budget benchmark/train: 10,000 fixed impressions
+Budget pilot_1/train: 50,000 fixed impressions
+Budget pilot_2/train: 200,000 fixed impressions
+Budget index: 250,000 impressions
+Budget tiny/validation: 64 fixed impressions
+Budget real_smoke/validation: 500 fixed impressions
+Budget benchmark/validation: 2,000 fixed impressions
+Budget pilot_1/validation: 5,000 fixed impressions
+Budget pilot_2/validation: 20,000 fixed impressions
+
+
+===== tiny_gpu_smoke =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "gpu-smoke", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/tiny_gpu_actual.yaml", "--device", "cuda", "--seed", "0", "--output", "artifacts/neural_content/tiny_gpu_pre_gpu_revision"]
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796615244.739345   10658 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796615251.755691   10658 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Semantic extraction title: 40/256 pending items, 5.5 news/s, batch=4
+Semantic extraction title: 80/256 pending items, 10.1 news/s, batch=4
+Semantic extraction title: 120/256 pending items, 14.1 news/s, batch=4
+Semantic extraction title: 160/256 pending items, 17.5 news/s, batch=4
+Semantic extraction title: 200/256 pending items, 20.5 news/s, batch=4
+Semantic extraction title: 240/256 pending items, 23.1 news/s, batch=4
+Semantic extraction title: 256/256 pending items, 24.1 news/s, batch=4
+Semantic extraction abstract: 40/256 pending items, 62.5 news/s, batch=4
+Semantic extraction abstract: 80/256 pending items, 65.1 news/s, batch=4
+Semantic extraction abstract: 120/256 pending items, 65.3 news/s, batch=4
+Semantic extraction abstract: 160/256 pending items, 60.0 news/s, batch=4
+Semantic extraction abstract: 200/256 pending items, 58.5 news/s, batch=4
+Semantic extraction abstract: 240/256 pending items, 56.8 news/s, batch=4
+Semantic extraction abstract: 256/256 pending items, 56.6 news/s, batch=4
+epoch=1 step=1 impressions=4/20 (20.0%) loss=1.52196 skipped_amp=0
+epoch=1 step=1 impressions=4/20 (20.0%) loss=1.52196 skipped_amp=0
+epoch=1 step=2 impressions=8/20 (40.0%) loss=1.53577 skipped_amp=0
+epoch=1 step=2 impressions=8/20 (40.0%) loss=1.53577 skipped_amp=0
+epoch=1 step=3 impressions=12/20 (60.0%) loss=1.46405 skipped_amp=0
+epoch=1 step=3 impressions=12/20 (60.0%) loss=1.46405 skipped_amp=0
+epoch=1 step=4 impressions=16/20 (80.0%) loss=1.36487 skipped_amp=0
+epoch=1 step=4 impressions=16/20 (80.0%) loss=1.36487 skipped_amp=0
+epoch=1 step=5 impressions=20/20 (100.0%) loss=1.39869 skipped_amp=0
+epoch=1 step=5 impressions=20/20 (100.0%) loss=1.39869 skipped_amp=0
+epoch=1 step=5 impressions=20/20 (100.0%) loss=1.39869 skipped_amp=0
+Epoch 1: loss=1.39869, validation NDCG@10=0.6925290783992045
+
+
+===== semantic_benchmark =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "semantic-benchmark", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/semantic_benchmark_actual.yaml", "--device", "cuda", "--seed", "0", "--output", "/content/recsys-hust/reports/neural_content/first_t4_run/t4_semantic_benchmark.json"]
+`torch_dtype` is deprecated! Use `dtype` instead!
+Semantic benchmark length=64 mode=title_only batch=16 field=title 16/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 32/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 48/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 64/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 80/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 96/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 112/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 128/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 144/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 160/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 176/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 192/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 208/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 224/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 240/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 256/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 272/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 288/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 304/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 320/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 336/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 352/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 368/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 384/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 400/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 416/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 432/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 448/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 464/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 480/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 496/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 512/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 528/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 544/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 560/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 576/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 592/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 608/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 624/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 640/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 656/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 672/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 688/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 704/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 720/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 736/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 752/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 768/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 784/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 800/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 816/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 832/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 848/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 864/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 880/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 896/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 912/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 928/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 944/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 960/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 976/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 992/1000
+Semantic benchmark length=64 mode=title_only batch=16 field=title 1000/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 32/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 64/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 96/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 128/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 160/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 192/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 224/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 256/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 288/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 320/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 352/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 384/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 416/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 448/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 480/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 512/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 544/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 576/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 608/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 640/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 672/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 704/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 736/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 768/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 800/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 832/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 864/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 896/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 928/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 960/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 992/1000
+Semantic benchmark length=64 mode=title_only batch=32 field=title 1000/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 64/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 128/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 192/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 256/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 320/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 384/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 448/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 512/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 576/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 640/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 704/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 768/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 832/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 896/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 960/1000
+Semantic benchmark length=64 mode=title_only batch=64 field=title 1000/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 16/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 32/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 48/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 64/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 80/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 96/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 112/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 128/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 144/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 160/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 176/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 192/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 208/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 224/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 240/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 256/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 272/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 288/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 304/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 320/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 336/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 352/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 368/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 384/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 400/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 416/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 432/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 448/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 464/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 480/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 496/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 512/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 528/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 544/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 560/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 576/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 592/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 608/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 624/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 640/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 656/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 672/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 688/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 704/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 720/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 736/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 752/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 768/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 784/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 800/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 816/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 832/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 848/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 864/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 880/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 896/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 912/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 928/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 944/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 960/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 976/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 992/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=title 1000/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 16/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 32/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 48/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 64/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 80/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 96/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 112/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 128/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 144/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 160/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 176/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 192/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 208/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 224/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 240/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 256/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 272/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 288/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 304/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 320/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 336/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 352/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 368/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 384/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 400/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 416/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 432/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 448/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 464/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 480/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 496/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 512/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 528/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 544/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 560/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 576/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 592/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 608/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 624/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 640/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 656/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 672/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 688/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 704/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 720/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 736/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 752/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 768/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 784/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 800/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 816/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 832/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 848/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 864/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 880/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 896/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 912/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 928/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 944/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=16 field=abstract 946/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 32/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 64/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 96/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 128/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 160/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 192/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 224/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 256/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 288/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 320/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 352/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 384/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 416/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 448/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 480/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 512/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 544/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 576/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 608/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 640/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 672/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 704/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 736/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 768/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 800/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 832/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 864/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 896/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 928/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 960/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 992/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=title 1000/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 32/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 64/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 96/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 128/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 160/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 192/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 224/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 256/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 288/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 320/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 352/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 384/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 416/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 448/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 480/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 512/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 544/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 576/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 608/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 640/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 672/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 704/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 736/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 768/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 800/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 832/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 864/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 896/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 928/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=32 field=abstract 946/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 64/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 128/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 192/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 256/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 320/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 384/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 448/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 512/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 576/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 640/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 704/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 768/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 832/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 896/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 960/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=title 1000/1000
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 64/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 128/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 192/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 256/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 320/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 384/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 448/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 512/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 576/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 640/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 704/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 768/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 832/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 896/946
+Semantic benchmark length=64 mode=title_abstract_separate batch=64 field=abstract 946/946
+Semantic benchmark length=128 mode=title_only batch=16 field=title 16/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 32/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 48/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 64/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 80/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 96/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 112/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 128/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 144/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 160/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 176/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 192/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 208/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 224/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 240/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 256/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 272/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 288/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 304/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 320/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 336/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 352/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 368/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 384/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 400/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 416/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 432/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 448/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 464/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 480/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 496/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 512/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 528/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 544/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 560/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 576/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 592/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 608/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 624/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 640/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 656/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 672/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 688/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 704/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 720/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 736/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 752/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 768/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 784/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 800/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 816/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 832/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 848/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 864/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 880/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 896/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 912/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 928/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 944/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 960/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 976/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 992/1000
+Semantic benchmark length=128 mode=title_only batch=16 field=title 1000/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 32/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 64/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 96/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 128/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 160/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 192/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 224/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 256/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 288/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 320/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 352/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 384/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 416/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 448/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 480/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 512/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 544/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 576/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 608/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 640/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 672/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 704/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 736/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 768/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 800/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 832/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 864/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 896/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 928/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 960/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 992/1000
+Semantic benchmark length=128 mode=title_only batch=32 field=title 1000/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 64/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 128/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 192/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 256/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 320/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 384/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 448/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 512/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 576/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 640/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 704/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 768/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 832/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 896/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 960/1000
+Semantic benchmark length=128 mode=title_only batch=64 field=title 1000/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 16/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 32/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 48/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 64/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 80/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 96/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 112/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 128/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 144/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 160/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 176/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 192/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 208/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 224/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 240/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 256/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 272/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 288/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 304/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 320/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 336/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 352/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 368/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 384/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 400/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 416/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 432/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 448/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 464/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 480/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 496/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 512/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 528/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 544/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 560/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 576/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 592/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 608/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 624/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 640/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 656/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 672/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 688/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 704/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 720/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 736/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 752/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 768/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 784/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 800/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 816/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 832/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 848/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 864/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 880/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 896/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 912/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 928/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 944/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 960/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 976/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 992/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=title 1000/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 16/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 32/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 48/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 64/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 80/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 96/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 112/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 128/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 144/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 160/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 176/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 192/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 208/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 224/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 240/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 256/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 272/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 288/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 304/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 320/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 336/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 352/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 368/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 384/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 400/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 416/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 432/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 448/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 464/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 480/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 496/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 512/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 528/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 544/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 560/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 576/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 592/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 608/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 624/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 640/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 656/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 672/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 688/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 704/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 720/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 736/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 752/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 768/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 784/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 800/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 816/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 832/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 848/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 864/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 880/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 896/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 912/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 928/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 944/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=16 field=abstract 946/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 32/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 64/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 96/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 128/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 160/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 192/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 224/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 256/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 288/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 320/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 352/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 384/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 416/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 448/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 480/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 512/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 544/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 576/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 608/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 640/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 672/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 704/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 736/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 768/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 800/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 832/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 864/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 896/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 928/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 960/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 992/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=title 1000/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 32/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 64/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 96/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 128/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 160/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 192/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 224/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 256/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 288/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 320/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 352/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 384/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 416/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 448/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 480/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 512/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 544/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 576/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 608/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 640/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 672/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 704/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 736/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 768/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 800/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 832/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 864/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 896/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 928/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=32 field=abstract 946/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 64/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 128/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 192/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 256/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 320/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 384/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 448/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 512/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 576/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 640/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 704/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 768/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 832/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 896/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 960/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=title 1000/1000
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 64/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 128/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 192/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 256/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 320/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 384/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 448/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 512/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 576/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 640/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 704/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 768/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 832/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 896/946
+Semantic benchmark length=128 mode=title_abstract_separate batch=64 field=abstract 946/946
+
+
+===== real_smoke_subset_extraction =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "extract", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/real_smoke_actual.yaml", "--subset-budget", "--device", "cuda", "--resume"]
+Required semantic subset: 13,159 original news indices (all candidates, bounded history)
+`torch_dtype` is deprecated! Use `dtype` instead!
+Semantic extraction title: 320/13,159 pending items, 111.2 news/s, batch=32
+Semantic extraction title: 640/13,159 pending items, 163.4 news/s, batch=32
+Semantic extraction title: 960/13,159 pending items, 195.1 news/s, batch=32
+Semantic extraction title: 1,280/13,159 pending items, 217.6 news/s, batch=32
+Semantic extraction title: 1,600/13,159 pending items, 234.3 news/s, batch=32
+Semantic extraction title: 1,920/13,159 pending items, 246.7 news/s, batch=32
+Semantic extraction title: 2,240/13,159 pending items, 256.0 news/s, batch=32
+Semantic extraction title: 2,560/13,159 pending items, 262.1 news/s, batch=32
+Semantic extraction title: 2,880/13,159 pending items, 269.5 news/s, batch=32
+Semantic extraction title: 3,200/13,159 pending items, 274.0 news/s, batch=32
+Semantic extraction title: 3,520/13,159 pending items, 277.4 news/s, batch=32
+Semantic extraction title: 3,840/13,159 pending items, 280.2 news/s, batch=32
+Semantic extraction title: 4,160/13,159 pending items, 283.1 news/s, batch=32
+Semantic extraction title: 4,480/13,159 pending items, 286.7 news/s, batch=32
+Semantic extraction title: 4,800/13,159 pending items, 289.6 news/s, batch=32
+Semantic extraction title: 5,120/13,159 pending items, 292.4 news/s, batch=32
+Semantic extraction title: 5,440/13,159 pending items, 293.0 news/s, batch=32
+Semantic extraction title: 5,760/13,159 pending items, 294.4 news/s, batch=32
+Semantic extraction title: 6,080/13,159 pending items, 296.6 news/s, batch=32
+Semantic extraction title: 6,400/13,159 pending items, 297.1 news/s, batch=32
+Semantic extraction title: 6,720/13,159 pending items, 298.9 news/s, batch=32
+Semantic extraction title: 7,040/13,159 pending items, 300.6 news/s, batch=32
+Semantic extraction title: 7,360/13,159 pending items, 301.7 news/s, batch=32
+Semantic extraction title: 7,680/13,159 pending items, 301.7 news/s, batch=32
+Semantic extraction title: 8,000/13,159 pending items, 301.7 news/s, batch=32
+Semantic extraction title: 8,320/13,159 pending items, 302.3 news/s, batch=32
+Semantic extraction title: 8,640/13,159 pending items, 304.2 news/s, batch=32
+Semantic extraction title: 8,960/13,159 pending items, 305.2 news/s, batch=32
+Semantic extraction title: 9,280/13,159 pending items, 306.9 news/s, batch=32
+Semantic extraction title: 9,600/13,159 pending items, 307.8 news/s, batch=32
+Semantic extraction title: 9,920/13,159 pending items, 308.2 news/s, batch=32
+Semantic extraction title: 10,240/13,159 pending items, 308.3 news/s, batch=32
+Semantic extraction title: 10,560/13,159 pending items, 308.5 news/s, batch=32
+Semantic extraction title: 10,880/13,159 pending items, 309.4 news/s, batch=32
+Semantic extraction title: 11,200/13,159 pending items, 309.0 news/s, batch=32
+Semantic extraction title: 11,520/13,159 pending items, 310.1 news/s, batch=32
+Semantic extraction title: 11,840/13,159 pending items, 310.4 news/s, batch=32
+Semantic extraction title: 12,160/13,159 pending items, 309.8 news/s, batch=32
+Semantic extraction title: 12,480/13,159 pending items, 310.0 news/s, batch=32
+Semantic extraction title: 12,800/13,159 pending items, 310.2 news/s, batch=32
+Semantic extraction title: 13,120/13,159 pending items, 310.5 news/s, batch=32
+Semantic extraction title: 13,159/13,159 pending items, 310.3 news/s, batch=32
+Semantic extraction abstract: 320/13,159 pending items, 98.9 news/s, batch=32
+Semantic extraction abstract: 640/13,159 pending items, 98.9 news/s, batch=32
+Semantic extraction abstract: 960/13,159 pending items, 101.0 news/s, batch=32
+Semantic extraction abstract: 1,280/13,159 pending items, 101.0 news/s, batch=32
+Semantic extraction abstract: 1,600/13,159 pending items, 99.5 news/s, batch=32
+Semantic extraction abstract: 1,920/13,159 pending items, 100.0 news/s, batch=32
+Semantic extraction abstract: 2,240/13,159 pending items, 100.9 news/s, batch=32
+Semantic extraction abstract: 2,560/13,159 pending items, 100.4 news/s, batch=32
+Semantic extraction abstract: 2,880/13,159 pending items, 99.9 news/s, batch=32
+Semantic extraction abstract: 3,200/13,159 pending items, 99.2 news/s, batch=32
+Semantic extraction abstract: 3,520/13,159 pending items, 99.3 news/s, batch=32
+Semantic extraction abstract: 3,840/13,159 pending items, 99.3 news/s, batch=32
+Semantic extraction abstract: 4,160/13,159 pending items, 99.1 news/s, batch=32
+Semantic extraction abstract: 4,480/13,159 pending items, 99.3 news/s, batch=32
+Semantic extraction abstract: 4,800/13,159 pending items, 99.3 news/s, batch=32
+Semantic extraction abstract: 5,120/13,159 pending items, 99.1 news/s, batch=32
+Semantic extraction abstract: 5,440/13,159 pending items, 99.3 news/s, batch=32
+Semantic extraction abstract: 5,760/13,159 pending items, 99.2 news/s, batch=32
+Semantic extraction abstract: 6,080/13,159 pending items, 98.9 news/s, batch=32
+Semantic extraction abstract: 6,400/13,159 pending items, 98.9 news/s, batch=32
+Semantic extraction abstract: 6,720/13,159 pending items, 98.8 news/s, batch=32
+Semantic extraction abstract: 7,040/13,159 pending items, 99.1 news/s, batch=32
+Semantic extraction abstract: 7,360/13,159 pending items, 99.2 news/s, batch=32
+Semantic extraction abstract: 7,680/13,159 pending items, 99.2 news/s, batch=32
+Semantic extraction abstract: 8,000/13,159 pending items, 99.0 news/s, batch=32
+Semantic extraction abstract: 8,320/13,159 pending items, 99.5 news/s, batch=32
+Semantic extraction abstract: 8,640/13,159 pending items, 99.9 news/s, batch=32
+Semantic extraction abstract: 8,960/13,159 pending items, 99.4 news/s, batch=32
+Semantic extraction abstract: 9,280/13,159 pending items, 99.4 news/s, batch=32
+Semantic extraction abstract: 9,600/13,159 pending items, 99.1 news/s, batch=32
+Semantic extraction abstract: 9,920/13,159 pending items, 98.8 news/s, batch=32
+Semantic extraction abstract: 10,240/13,159 pending items, 98.8 news/s, batch=32
+Semantic extraction abstract: 10,560/13,159 pending items, 98.7 news/s, batch=32
+Semantic extraction abstract: 10,880/13,159 pending items, 98.6 news/s, batch=32
+Semantic extraction abstract: 11,200/13,159 pending items, 98.3 news/s, batch=32
+Semantic extraction abstract: 11,520/13,159 pending items, 98.3 news/s, batch=32
+Semantic extraction abstract: 11,840/13,159 pending items, 98.2 news/s, batch=32
+Semantic extraction abstract: 12,160/13,159 pending items, 98.1 news/s, batch=32
+Semantic extraction abstract: 12,480/13,159 pending items, 98.1 news/s, batch=32
+Semantic extraction abstract: 12,800/13,159 pending items, 98.0 news/s, batch=32
+Semantic extraction abstract: 13,120/13,159 pending items, 97.9 news/s, batch=32
+Semantic extraction abstract: 13,159/13,159 pending items, 97.9 news/s, batch=32
+
+
+===== real_data_smoke =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "real-data-smoke", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/real_smoke_actual.yaml", "--device", "cuda", "--seed", "0", "--output", "/content/recsys-hust/reports/neural_content/first_t4_run/t4_real_smoke.json"]
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+Checkpoint sync: /content/recsys-hust/artifacts/neural_content/t4_real_smoke -> /content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke
+Checkpoint sync complete: 4 files verified
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+Checkpoint sync: /content/recsys-hust/artifacts/neural_content/t4_real_smoke -> /content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke
+Checkpoint sync complete: 6 files verified
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+Checkpoint sync: /content/recsys-hust/artifacts/neural_content/t4_real_smoke -> /content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke
+Checkpoint sync complete: 7 files verified
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+Checkpoint sync: /content/recsys-hust/artifacts/neural_content/t4_real_smoke -> /content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke
+Checkpoint sync complete: 7 files verified
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+Checkpoint sync: /content/recsys-hust/artifacts/neural_content/t4_real_smoke -> /content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke
+Checkpoint sync complete: 7 files verified
+
+
+===== t4_stress =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "stress-test", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/stress_actual.yaml", "--device", "cuda", "--seed", "0", "--output", "/content/recsys-hust/reports/neural_content/first_t4_run/t4_stress.json"]
+
+
+===== gpu_resume_verification =====
+
+
+COMMAND ["python", "-u", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/gpu_resume_verification.py"]
+Traceback (most recent call last):
+  File "/content/recsys-hust/reports/neural_content/first_t4_run/configs/gpu_resume_verification.py", line 11, in <module>
+    from src.features.neural_content_budgets import resolve_budget
+ModuleNotFoundError: No module named 'src'
+
+COMMAND ["python", "-u", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/gpu_resume_verification.py"]
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+epoch=1 step=1 impressions=4/1,000 (0.4%) loss=2.98641 skipped_amp=0
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+epoch=1 step=2 impressions=8/1,000 (0.8%) loss=3.05478 skipped_amp=0
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+epoch=1 step=3 impressions=12/1,000 (1.2%) loss=2.62247 skipped_amp=0
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+epoch=1 step=4 impressions=16/1,000 (1.6%) loss=2.49355 skipped_amp=0
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+epoch=1 step=5 impressions=20/1,000 (2.0%) loss=2.59837 skipped_amp=0
+{
+  "device": "cuda",
+  "gpu_name": "Tesla T4",
+  "precision": "fp16",
+  "seed": 0,
+  "continuous_steps": 5,
+  "interrupted_at_step": 2,
+  "resumed_steps": 5,
+  "processed_impressions": 20,
+  "comparisons": {
+    "global_step": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "processed_impressions": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "sampler_state": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "model_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "optimizer_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "scheduler_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "scaler_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "random_states": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "optimizer_attempts": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "skipped_amp_updates": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "loss_statistics": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    }
+  },
+  "bitwise_equal": true,
+  "maximum_parameter_absolute_difference": 0.0,
+  "resume_protocol": {
+    "version": "optimizer-boundary-v2",
+    "device_type": "cuda",
+    "amp": true,
+    "precision": "fp16",
+    "torch_version": "2.14.1+cu130",
+    "deterministic_algorithms": true,
+    "accelerator": {
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ],
+      "cuda_runtime": "13.0"
+    },
+    "cuda_math": {
+      "matmul_tf32": false,
+      "cudnn_tf32": false,
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false
+    }
+  },
+  "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+  "excluded_runtime_fields": [
+    "wall-clock timings",
+    "progress throughput/timestamps",
+    "running_statistics.session_start_samples"
+  ],
+  "scope": "real-smoke dataset; separate continuous/interrupted/resumed Trainer instances; deterministic CUDA protocol",
+  "default_nondeterministic_cuda_protocol_verified": false
+}
+
+
+===== C00_pilot_1 =====
+
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "prepare-lexical", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/C00_prepare_actual.yaml", "--device", "cpu", "--resume"]
+
+COMMAND ["python", "-u", "-m", "src.models.neural_content.cli", "classical", "--config", "/content/recsys-hust/reports/neural_content/first_t4_run/configs/C00_pilot_1_actual.yaml", "--variant", "C00", "--device", "cpu", "--output", "/content/recsys-hust/reports/neural_content/first_t4_run/C00_pilot_1_validation.json"]
+Validation: 1,002/5,000 impressions (20.0%), 212.0 impressions/s
+Validation: 2,004/5,000 impressions (40.1%), 224.1 impressions/s
+Validation: 3,006/5,000 impressions (60.1%), 240.7 impressions/s
+Validation: 4,013/5,000 impressions (80.3%), 236.4 impressions/s
+
+
+===== operational notes =====
+
+Initial 105 MiB single upload failed with Windows connection-aborted error 10053; 14 parts were uploaded, individually hashed, reassembled and SHA-256 verified.
+An earlier CLI WebSocket connection was lost; a later bounded retry succeeded without restarting the runtime.
+An unused project import in the initial data helper failed before preparation; it was removed.
+The standalone GPU resume helper initially could not import src; explicit project sys.path fixed it. Its failed attempt and full child traceback are retained.
+Tiny smoke emitted a torch_dtype deprecation warning and incidental TensorFlow CUDA warnings. All NCB execution used PyTorch CUDA; subsequent subprocesses disabled unused TF/Flax imports.
+README published-runtime examples differ from the actual observed Python 3.13.16 / PyTorch 2.14.1+cu130 runtime; existing CUDA PyTorch was retained.
+Windows CLI opened the Vietnamese finalization script with cp1252; invoking its Python with -X utf8 resolved decoding before any remote finalization code ran.

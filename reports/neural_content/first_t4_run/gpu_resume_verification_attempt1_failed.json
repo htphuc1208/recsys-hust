@@ -1,0 +1,24 @@
+{
+  "stage": "gpu_resume_verification",
+  "status": "failed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "/content/recsys-hust/reports/neural_content/first_t4_run/configs/gpu_resume_verification.py"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 2.881471440000041
+    }
+  ],
+  "started_unix": 1796615818.94577,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "traceback": "Traceback (most recent call last):\n  File \"/tmp/ipykernel_1378/994677814.py\", line 67, in run_stage\n    raise RuntimeError(f'{name}: command exited {code}')\nRuntimeError: gpu_resume_verification: command exited 1\n",
+  "finished_unix": 1796615821.829373
+}

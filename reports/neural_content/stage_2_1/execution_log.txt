@@ -1,0 +1,38 @@
+START S04/seed_1
+COMPLETED S04/seed_1
+START S04/seed_2
+COMPLETED S04/seed_2
+START S06/seed_1
+COMPLETED S06/seed_1
+START S06/seed_2
+COMPLETED S06/seed_2
+Metric contributions verified: C00
+Metric contributions verified: C07
+Metric contributions verified: S04_raw
+Metric contributions verified: S04_seed_0
+Metric contributions verified: S04_seed_1
+Metric contributions verified: S04_seed_2
+Metric contributions verified: S06_seed_0
+Metric contributions verified: S06_seed_1
+Metric contributions verified: S06_seed_2
+Paired comparisons completed: S04_seed_0 vs C00
+Paired comparisons completed: S04_seed_0 vs C07
+Paired comparisons completed: S04_seed_0 vs S04_raw
+Paired comparisons completed: S06_seed_0 vs C00
+Paired comparisons completed: S06_seed_0 vs C07
+Paired comparisons completed: S06_seed_0 vs S04_seed_0
+Paired comparisons completed: S04_seed_1 vs C00
+Paired comparisons completed: S04_seed_1 vs C07
+Paired comparisons completed: S04_seed_1 vs S04_raw
+Paired comparisons completed: S06_seed_1 vs C00
+Paired comparisons completed: S06_seed_1 vs C07
+Paired comparisons completed: S06_seed_1 vs S04_seed_1
+Paired comparisons completed: S04_seed_2 vs C00
+Paired comparisons completed: S04_seed_2 vs C07
+Paired comparisons completed: S04_seed_2 vs S04_raw
+Paired comparisons completed: S06_seed_2 vs C00
+Paired comparisons completed: S06_seed_2 vs C07
+Paired comparisons completed: S06_seed_2 vs S04_seed_2
+STAGE_2_1_ANALYSIS_COMPLETED
+14 Stage 2.1 figures saved
+STAGE_2_1_REPORT_AND_VERIFICATION_COMPLETED

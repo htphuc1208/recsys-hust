@@ -1,0 +1,12 @@
+extends: ../base.yaml
+experiment_name: without_recency
+paths:
+  output: artifacts/neural_content/without_recency
+model:
+  recency: none
+  time_context: true
+  candidate_history_attention: true
+lexical:
+  enabled: true
+loss:
+  lambda_div: 0.01

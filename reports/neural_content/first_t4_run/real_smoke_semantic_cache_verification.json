@@ -1,0 +1,52 @@
+{
+  "title": {
+    "model_id": "Qwen/Qwen3-Embedding-0.6B",
+    "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "pooling_method": "last_token",
+    "normalization": true,
+    "text_mode": "title",
+    "embedding_dim": 1024,
+    "dtype": "float16",
+    "max_length": 128,
+    "catalog_size": 130379,
+    "item_mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+    "text_hash": "cfe6aa92361eec6f3e59d9492b042b07c30446521f70451a3622d3f91a65e9c9",
+    "preprocessing_hash": "5f8b6af562a8a3077bfa0fa48d386c3214a5e731c8a188f1414b8cb2aa971247",
+    "identity_hash": "a34674d144ee75ff95c2793d0737c4e3972a6144300402a9f4440ba47be4190f",
+    "completed_count": 13159,
+    "created_at": "2026-12-07T03:51:24.163235+00:00",
+    "complete": false,
+    "actual_batch_size": 32,
+    "checksums": {
+      "embeddings.npy": "674ecd2d06c9ddf0e484001fc005cb0da42f8bddd2288537dd5ad1e3d3ae59f0",
+      "mask.npy": "d708a105b8f0583bc70ac66912da59ca3763e515743106750f5cfa6ea89e3275",
+      "completed_items.npy": "d708a105b8f0583bc70ac66912da59ca3763e515743106750f5cfa6ea89e3275"
+    },
+    "frozen_encoder_parameters": 595776512
+  },
+  "abstract": {
+    "model_id": "Qwen/Qwen3-Embedding-0.6B",
+    "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "pooling_method": "last_token",
+    "normalization": true,
+    "text_mode": "abstract",
+    "embedding_dim": 1024,
+    "dtype": "float16",
+    "max_length": 128,
+    "catalog_size": 130379,
+    "item_mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+    "text_hash": "13bf68e850954fd54704a505e3acac00e8c8416533bffbece936e8cdc7ebd462",
+    "preprocessing_hash": "5f8b6af562a8a3077bfa0fa48d386c3214a5e731c8a188f1414b8cb2aa971247",
+    "identity_hash": "40f12e66a01e23f53946fad9b81a07ee429c2d61d982377934d3de5fb5b4f80e",
+    "completed_count": 13159,
+    "created_at": "2026-12-07T03:52:16.893101+00:00",
+    "complete": false,
+    "actual_batch_size": 32,
+    "checksums": {
+      "embeddings.npy": "68dcf2ddf4c6b7bc9487332bbf1c79b98455fea4ef96ba4c9b13279f43a29d65",
+      "mask.npy": "ac02ffe6bda05aeac40f60bfe8c51dcf4b32c126d7866bbeabb461133e0c4d00",
+      "completed_items.npy": "d708a105b8f0583bc70ac66912da59ca3763e515743106750f5cfa6ea89e3275"
+    },
+    "frozen_encoder_parameters": 595776512
+  }
+}

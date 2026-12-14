@@ -1,0 +1,16 @@
+{
+  "case": "B03",
+  "batch_size": 64,
+  "gradient_accumulation_steps": 1,
+  "nominal_effective_batch_size": 64,
+  "actual_impressions_per_optimizer_update": 64.0,
+  "max_batch_tokens": 200000,
+  "candidate_chunk_size": 32,
+  "learning_rate": 0.0003,
+  "history_length": 50,
+  "negative_samples": 20,
+  "precision": "fp16",
+  "deterministic": true,
+  "selection_reason": "Repeated finite B02/B03 trials; retains nominal effective batch 64; no learning-rate scaling.",
+  "measurements_reference": "throughput_benchmark.json"
+}

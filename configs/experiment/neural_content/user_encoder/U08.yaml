@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U08
+paths:
+  output: artifacts/neural_content/U08
+model:
+  user_encoder: multi_interest_attention
+  recency: learnable_position_embedding
+  matching: learnable_interest_attention
+  candidate_history_attention: false

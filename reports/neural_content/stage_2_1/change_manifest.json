@@ -1,0 +1,20 @@
+{
+  "core_training_architecture_modified": false,
+  "new_orchestration_analysis_and_monitor_files": {
+    "scripts/neural_content/watch_stage_2_1.py": "9f4ed0a1c2a3aa4046104cbc57e12e573e4705a9bdfedf7abd9539c2505af4b6",
+    "scripts/neural_content/watch_stage_2.py": "c2bf6fdec1c3228e2fb6da103fd57149ddb13473b90c78fb43adb28508d90197",
+    "scripts/neural_content/stage_2_1/figures.py": "d2730ec06eb9a9759037104543e4e117bff5c9bcfa69322bfb8fe6813a3cedfc",
+    "scripts/neural_content/stage_2_1/driver.py": "bf41584712ede0d696592e18a0942cabca8d77a292e3b22ea28072c8a253d693",
+    "scripts/neural_content/stage_2_1/common.py": "cf7b12b592e250ed040f9bbf2ad525136dd11b55c8e4afeebb68a441ce19724e",
+    "scripts/neural_content/stage_2_1/analyze.py": "6cfcd24feb4244a814075a617358fb3069992e7f513b1a3cafa5bfdde94dfccf",
+    "scripts/neural_content/stage_2_1/start.py": "5dc98bc9f6d828f589e0ce10643c10dc863b4a49a337df2fa521f94ceaa5dc22",
+    "scripts/neural_content/stage_2_1/finalize.py": "9dbdfc220f51c9f098242514dfcab07079dec903cd4a314ec18738a5e840236b",
+    "scripts/neural_content/stage_2_1/package.py": "5f7f4e958f8a0944a4d0d2536717041f817d8336780c87beca227b3fb40c2d1f",
+    "scripts/neural_content/stage_2_1/analysis_utils.py": "6b40b7cbabba49cab6125b384262f35892ff7c32af0ad2f6b354fd418623847e",
+    "scripts/neural_content/stage_2_1/prepare.py": "e68d428a817add72db92c36310e96c7e67661fb45d7516ad9ed988af112225af",
+    "scripts/neural_content/stage_2_1/run_seed.py": "c53735b9cd69834ef0e17814d6dc3ffcb5b08f6ca21146f654ac0cfdedf98cb2",
+    "tests/unit/neural_content/test_stage_2_1_protocol.py": "5d4deecc058f2101e37c5bc7f9c3c6ea813fbfc59aa5a42e224d08610a9268d9",
+    "tests/unit/neural_content/test_stage_2_1_analysis.py": "cb3fb8f08340e138a83f18eb89c9eb25a9a48477fbfa3aaa9480a014424375f0"
+  },
+  "stage_2_unchanged": true
+}

@@ -1,0 +1,9 @@
+{
+  "items": 13159,
+  "sha256_digest": "f58e4f7ec051ef97e839fde59fb41dd0d0948897aff2afbee22f718a7ec78746",
+  "split_identities": {
+    "train": "e00417bc392a73c4968c6ebb9225a6259873aaa1465fd56e4eb8c8ac7a3c8758",
+    "validation": "e878731c211052f9ad06cb5ae4475ee3398dc4a06627688d83c8910e194115c5"
+  },
+  "history_limit": 50
+}

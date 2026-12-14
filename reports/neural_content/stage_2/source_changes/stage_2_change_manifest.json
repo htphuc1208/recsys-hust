@@ -1,0 +1,60 @@
+{
+  "files": {
+    "src/models/neural_content/utils.py": {
+      "before": "44c89d76e8e0e15834e8b2ec9752832c186285ec3858cf4bd15b19f3fbd07a7d",
+      "after": "44c89d76e8e0e15834e8b2ec9752832c186285ec3858cf4bd15b19f3fbd07a7d"
+    },
+    "src/models/neural_content/cli.py": {
+      "before": "cbc0f4621bde8d41f7c48d4fe9a036ef9273b6835f4f3d2462c775eb33549f14",
+      "after": "cbc0f4621bde8d41f7c48d4fe9a036ef9273b6835f4f3d2462c775eb33549f14"
+    },
+    "src/models/neural_content/trainer.py": {
+      "before": "f5bf01bb516c87628a50c31053fb79e2a7504b949f6151b6c71e5811ba24bf35",
+      "after": "c510491b6b719615b6c7cc46ff655ab2ec4d67a89ef6c4c714ec3ea215b69052"
+    },
+    "src/models/neural_content/user_encoder.py": {
+      "before": "19c51db98ebbfbd211d8aeb1545c779b1e937abb9f9ab992541e6809cd063cb5",
+      "after": "74e7f5356107a6b322045c9d9db7cd0c463cea659c5575c9cd4c0ca105040ba0"
+    },
+    "src/features/semantic_embeddings.py": {
+      "before": "9f79269b155109fff5f2ab3b99a5695408a99916e40ae7a44e4bb29e64f7e477",
+      "after": "7a06db466a573f679ee6a3b3f9584ab158c86fe31491d5233a380877aa0b1804"
+    },
+    "tests/unit/neural_content/test_stage_2.py": {
+      "before": "53e2b694af91ca831561ee0856ae466ba580392f5b2b848ce3eab000cef19e14",
+      "after": "127c708238a1a1164d3579840777bfd93a7b697f605351b87db06f3d802641d1"
+    },
+    "src/models/neural_content/model.py": {
+      "before": "f32593098538f43ba8da1b9fd87e6b974f8412ad7cb1705eceb2b64288cefc86",
+      "after": "8f2689ab750475f9464a3fc8ef87b6468beb56523abde75380f3710a58d84a3a"
+    },
+    "src/features/lexical_matching.py": {
+      "before": "84918b7d7a395b15f08fff956e29de0c5baddc9a60373d0017327180687f1b13",
+      "after": "81858b958edae6e1ce3dbbc588886658497218e5f482c3959127d8796e823b0b"
+    },
+    "src/models/neural_content/classical_experiment.py": {
+      "before": "f31cb85f94be9d73c89f33244c81a10588342060bd4cb2122fde7255e3c7936f",
+      "after": "15c0cd4a5c5a9a1be52eae75a9b9afbf1b8bbd8375d3b80c018105852415c761"
+    },
+    "tests/unit/neural_content/test_stage_2_lexical.py": {
+      "before": null,
+      "after": "200512bc5e242d2800a5adc11ca990ce62047b40acbb8c8b0f1cca0b62ca1bce"
+    },
+    "src/models/neural_content/comparison.py": {
+      "before": "3b1c50f1c43a2f5095ea18938ae45a594b0f110e97440d926458729b44b10b0d",
+      "after": "1c1b6ff04a92e63edd470884165b23da017c4ce3a74e86019b2e8db1a7cdf838"
+    },
+    "scripts/neural_content/watch_stage_2.py": {
+      "before": null,
+      "after": "c2bf6fdec1c3228e2fb6da103fd57149ddb13473b90c78fb43adb28508d90197"
+    },
+    "tests/unit/neural_content/test_stage_2_monitor.py": {
+      "before": null,
+      "after": "69cee53e37b0ddf1bf54abffffa7ce5afa0025d083e935527bcded31c2278438"
+    },
+    "README_NCB_V2_COLAB.md": {
+      "before": "8788345b879aa844f31ca4b72ef7baa6908afc6256ea75e2dde074c6d25df3e8",
+      "after": "c8e1ead00404ef27959c9eaf24c88e106d9a1b6237d0f5c955f5f682ee26df84"
+    }
+  }
+}

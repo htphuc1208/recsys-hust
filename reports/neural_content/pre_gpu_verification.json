@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-06",
+  "phase": "pre_gpu",
+  "tests": {
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0,
+    "ncb_v2": 74,
+    "baseline_regression": 48,
+    "new_pre_gpu_tests": 34,
+    "lightgbm_warnings": 3
+  },
+  "fp16_cpu_checks_passed": true,
+  "fp16_gpu_stability_verified": false,
+  "c00_internal_baseline_implemented": true,
+  "c00_synthetic_parity_passed": true,
+  "c00_real_evaluation_executed": false,
+  "original_official_dev_reference": 0.39147,
+  "reproduced_internal_ndcg": null,
+  "neural_mind_ndcg": null,
+  "fixed_budget_datasets_prepared": true,
+  "budgets": {
+    "tiny": {
+      "train": 128,
+      "validation": 64,
+      "sampling_seed": 42,
+      "manifest_path": "data/splits/neural_content/budgets/seed_42/tiny/manifest.json",
+      "manifest_sha256": "277dc73a5201d49d97141cd0d21392a5ae874a98ba976b9d7e532c2f1626563f",
+      "selections": {
+        "train": "becc5eab98b871b9ac29bb6f48bad7e0de09c3298e45f578e4699bfc14a31b47",
+        "validation": "2f0b7c1101f5264a1dd5f6305518d53fb542f7ae7c46bdf256f62c0948001d74"
+      }
+    },
+    "real_smoke": {
+      "train": 1000,
+      "validation": 500,
+      "sampling_seed": 42,
+      "manifest_path": "data/splits/neural_content/budgets/seed_42/real_smoke/manifest.json",
+      "manifest_sha256": "529661a6425129433d9032d252ce1396d0401cdeaab3939f1f0be6d7bb7a29fb",
+      "selections": {
+        "train": "fa8ecc0baf61672bf37ca6221ed03894cd31223d60b820078725162c305c088a",
+        "validation": "50ecfea4963cbf96265c7c61b6f745a3f8d3e2a492a64ed871b1be4e858c064a"
+      }
+    },
+    "benchmark": {
+      "train": 10000,
+      "validation": 2000,
+      "sampling_seed": 42,
+      "manifest_path": "data/splits/neural_content/budgets/seed_42/benchmark/manifest.json",
+      "manifest_sha256": "fde5d5ca64c6564b4101e66609d3bd8bbc2d33903d484e5a39b06e519b51b2f6",
+      "selections": {
+        "train": "98c8f6f4a47cc1d5824bdef940d5839d71dd545ea61799a5d63157997c742222",
+        "validation": "b1ce3321f1e5f1cfd5cd8ea626ac6f36b384331ab6ceafcd37a1acb00e9136f1"
+      }
+    },
+    "pilot_1": {
+      "train": 50000,
+      "validation": 5000,
+      "sampling_seed": 42,
+      "manifest_path": "data/splits/neural_content/budgets/seed_42/pilot_1/manifest.json",
+      "manifest_sha256": "6b49d81806d0df00d49aab4c8c356e388a72d2280b0fc9ca7175f2dc16e02367",
+      "selections": {
+        "train": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+        "validation": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2"
+      }
+    },
+    "pilot_2": {
+      "train": 200000,
+      "validation": 20000,
+      "sampling_seed": 42,
+      "manifest_path": "data/splits/neural_content/budgets/seed_42/pilot_2/manifest.json",
+      "manifest_sha256": "dce7ad03351ca1cae5bcec916fb5bd825e0dc8526571d1c969e35b8d883630d9",
+      "selections": {
+        "train": "1368cb49f06973d6603a27f7973b14774ac18372876a901d397ac704ce5f3319",
+        "validation": "92c2ebd6a5b59d053a0620c6bf399e9c49edecc059cb23dc73ec21085decc74f"
+      }
+    }
+  },
+  "mid_epoch_checkpoint_implemented": true,
+  "exact_mid_epoch_resume_cpu_verified": true,
+  "exact_mid_epoch_resume_gpu_verified": false,
+  "step_retention_and_sync_verified_cpu": true,
+  "active_feature_gathering_implemented": true,
+  "lookup_dedup_optional": true,
+  "lookup_dedup_default": false,
+  "pinned_nonblocking_transfer_prepared": true,
+  "pinned_cuda_transfer_benchmarked": false,
+  "asynchronous_prefetch_enabled": false,
+  "evaluation_single_inference_pass": true,
+  "auc_sklearn_parity_verified": true,
+  "project_slice_metric_parity_verified": true,
+  "full_cache_identity_validation": true,
+  "required_real_smoke_news": 13159,
+  "required_subset_encoded": false,
+  "semantic_benchmark_prepared": true,
+  "semantic_benchmark_real_encoder_executed": false,
+  "real_data_smoke_prepared": true,
+  "t4_stress_test_prepared": true,
+  "gpu_smoke_executed": false,
+  "gpu_training_executed": false,
+  "full_semantic_extraction_executed": false,
+  "pretrained_weights_downloaded": false,
+  "full_training_executed": false,
+  "full_lightgbm_training_executed": false,
+  "new_mind_evaluation_executed": false,
+  "colab_dependency_constraints_reviewed": true,
+  "colab_linux_runtime_executed": false,
+  "deferred": [
+    "fine-tuning/LoRA",
+    "Qwen 4B",
+    "neural stacking",
+    "async prefetch",
+    "neural representation dedup",
+    "T4 VRAM/throughput validation"
+  ],
+  "source_zip_path": "artifacts/neural_content/handover/ncb_v2_pre_gpu_source.zip",
+  "source_zip_restore_verified": true,
+  "lint_passed": true,
+  "baseline_source_metrics_unchanged": true,
+  "commit_created": false,
+  "pushed": false,
+  "source_zip_linux_payload_checks_passed": true
+}

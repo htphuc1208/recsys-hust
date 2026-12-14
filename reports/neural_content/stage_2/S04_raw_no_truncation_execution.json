@@ -1,0 +1,35 @@
+{
+  "stage": "S04_raw_no_truncation",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "evaluate",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/S04_no_truncation_raw_actual.yaml",
+        "--split",
+        "validation",
+        "--device",
+        "cuda",
+        "--seed",
+        "0",
+        "--output",
+        "/content/recsys-hust/reports/neural_content/stage_2/S04_raw/no_truncation_validation.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 29.718924704000074
+    }
+  ],
+  "started_unix": 1796631099.6612823,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796631129.3808024
+}

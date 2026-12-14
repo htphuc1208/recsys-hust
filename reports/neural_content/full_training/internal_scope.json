@@ -1,0 +1,21 @@
+{
+  "scope": "internal",
+  "mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+  "train_indices_hash": "0946b6b7db45291949230d7c5700cca9da6547e7720ab460772fac8d523e5177",
+  "groups": [
+    "title",
+    "abstract",
+    "category",
+    "subcategory",
+    "title_entities",
+    "abstract_entities"
+  ],
+  "ngram_range": [
+    1,
+    2
+  ],
+  "metadata": "/content/recsys-hust/data/processed/mind_large/features/neural_content/full_training/internal/metadata",
+  "train_click_counts": "/content/recsys-hust/data/splits/neural_content/train_click_counts.npy",
+  "catalog_cold_definition": "absent from scope train_item_indices; OfficialTrain uses first_seen_split=train",
+  "zero_click_definition": "zero positive candidate labels in this training scope; statistics never ranking inputs"
+}

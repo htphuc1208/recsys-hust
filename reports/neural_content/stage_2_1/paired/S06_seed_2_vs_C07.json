@@ -1,0 +1,19 @@
+{
+  "baseline_ndcg": 0.36987765183668053,
+  "new_model_ndcg": 0.37564435012403896,
+  "absolute_delta": 0.005766698287358429,
+  "relative_improvement_percent": 1.559082647660128,
+  "paired_user_ci": {
+    "delta_ndcg_at_10": {
+      "mean": 0.005767,
+      "ci": [
+        -0.003022,
+        0.014964
+      ]
+    }
+  },
+  "number_of_paired_users": 4971,
+  "number_of_paired_impressions": 5000,
+  "bootstrap_unit": "user",
+  "seed_variability": "separate; not estimated by this CI"
+}

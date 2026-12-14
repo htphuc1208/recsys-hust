@@ -1,0 +1,12 @@
+extends: ../base.yaml
+experiment_name: N02
+paths:
+  output: artifacts/neural_content/N02
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  entity_metadata: false
+  entity_pooling: mean
+  fusion: weighted_sum

@@ -1,0 +1,7 @@
+extends: ../base.yaml
+experiment_name: F05
+paths:
+  output: artifacts/neural_content/F05
+status: deferred
+reason: Requires frozen validation review and raw-token training; cached features
+  cannot fine-tune PLM.

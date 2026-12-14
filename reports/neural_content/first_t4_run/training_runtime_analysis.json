@@ -1,0 +1,39 @@
+{
+  "observed_progress_impressions_per_second": 2.4236234287622804,
+  "model_compute_impressions_per_second": 16.9715432719934,
+  "pipeline_excluding_checkpoint_impressions_per_second": 13.07840375141046,
+  "samples": 20,
+  "successful_optimizer_steps": 5,
+  "phase_seconds": {
+    "dataset_reading": 0.2855557120001322,
+    "feature_gathering": 0.05612232399971617,
+    "cpu_to_device": 0.009117362000779394,
+    "forward": 0.7288396400003876,
+    "backward": 0.26426188100003856,
+    "optimizer_step": 0.18534169300028225,
+    "validation": 0.0,
+    "checkpoint_sync": 6.743672143999902
+  },
+  "validation_evaluation_wall_seconds": 4.432788972999788,
+  "validation_impressions_per_second": 112.79575873040814,
+  "validation_timing_note": "Trainer validation phase is zero because validation ran separately after the 5-update cap; use the evaluation result wall time. Evaluation includes metric/bootstrap work.",
+  "forecasts_are_low_confidence": true,
+  "forecast_note": "Only 5 updates / 20 impressions; cold start included. These per-epoch component extrapolations exclude validation, checkpoint writes/sync, additional epochs, drift and interruptions; they are not measured pilot/full runs.",
+  "per_epoch_extrapolations": {
+    "pilot_1": {
+      "impressions": 50000,
+      "model_compute_minutes": 49.101800583362845,
+      "pipeline_excluding_checkpoint_minutes": 63.718275500055675
+    },
+    "pilot_2": {
+      "impressions": 200000,
+      "model_compute_minutes": 196.40720233345138,
+      "pipeline_excluding_checkpoint_minutes": 254.8731020002227
+    },
+    "full": {
+      "impressions": 1801231,
+      "model_compute_minutes": 1768.8737073314248,
+      "pipeline_excluding_checkpoint_minutes": 2295.426661944816
+    }
+  }
+}

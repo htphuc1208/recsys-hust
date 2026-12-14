@@ -1,0 +1,33 @@
+{
+  "stage": "stage2_colab_cpu_checks",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/unit/neural_content",
+        "tests/integration/test_neural_content_pipeline.py",
+        "tests/integration/test_neural_content_pre_gpu.py",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "--basetemp",
+        "/content/stage2_pytest",
+        "--junitxml",
+        "/content/recsys-hust/reports/neural_content/stage_2/stage_2_colab_cpu_tests.xml"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 25.63207599299949
+    }
+  ],
+  "started_unix": 1796619552.1269112,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796619577.760405
+}

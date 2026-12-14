@@ -1,0 +1,14 @@
+extends: ../base.yaml
+experiment_name: R05
+paths:
+  output: artifacts/neural_content/R05
+model:
+  ranking: learned_mlp
+loss:
+  listwise_weight: 1.0
+  lambda_rank: 0.0
+lexical:
+  enabled: false
+status: deferred
+reason: R05 uses classical C07 command; R07 needs separate temporal neural holdout
+  exports before stacking.

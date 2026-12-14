@@ -1,0 +1,10 @@
+extends: ../../news_encoder/N08.yaml
+experiment_name: N08_benchmark
+paths:
+  output: artifacts/neural_content/N08_benchmark
+experiment_budget:
+  mode: benchmark
+  max_train_impressions: 10000
+  max_validation_impressions: 2000
+  max_optimizer_steps: null
+  sampling_seed: 42

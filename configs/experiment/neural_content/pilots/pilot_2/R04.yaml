@@ -1,0 +1,10 @@
+extends: ../../ranking/R04.yaml
+experiment_name: R04_pilot_2
+paths:
+  output: artifacts/neural_content/R04_pilot_2
+experiment_budget:
+  mode: pilot_2
+  max_train_impressions: 200000
+  max_validation_impressions: 20000
+  max_optimizer_steps: null
+  sampling_seed: 42

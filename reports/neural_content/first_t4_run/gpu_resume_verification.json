@@ -1,0 +1,134 @@
+{
+  "device": "cuda",
+  "gpu_name": "Tesla T4",
+  "precision": "fp16",
+  "seed": 0,
+  "continuous_steps": 5,
+  "interrupted_at_step": 2,
+  "resumed_steps": 5,
+  "processed_impressions": 20,
+  "comparisons": {
+    "global_step": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "processed_impressions": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "sampler_state": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "model_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "optimizer_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "scheduler_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "scaler_state_dict": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "random_states": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "optimizer_attempts": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "skipped_amp_updates": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    },
+    "loss_statistics": {
+      "bitwise_equal": true,
+      "max_abs_difference": 0.0,
+      "different_entries": 0,
+      "examples": []
+    }
+  },
+  "bitwise_equal": true,
+  "maximum_parameter_absolute_difference": 0.0,
+  "resume_protocol": {
+    "version": "optimizer-boundary-v2",
+    "device_type": "cuda",
+    "amp": true,
+    "precision": "fp16",
+    "torch_version": "2.14.1+cu130",
+    "deterministic_algorithms": true,
+    "accelerator": {
+      "name": "Tesla T4",
+      "capability": [
+        7,
+        5
+      ],
+      "cuda_runtime": "13.0"
+    },
+    "cuda_math": {
+      "matmul_tf32": false,
+      "cudnn_tf32": false,
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false
+    }
+  },
+  "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+  "excluded_runtime_fields": [
+    "wall-clock timings",
+    "progress throughput/timestamps",
+    "running_statistics.session_start_samples"
+  ],
+  "scope": "real-smoke dataset; separate continuous/interrupted/resumed Trainer instances; deterministic CUDA protocol",
+  "default_nondeterministic_cuda_protocol_verified": false,
+  "raw_tensor_bytes_equal": {
+    "model_state_dict": true,
+    "optimizer_state_dict": true,
+    "scheduler_state_dict": true,
+    "scaler_state_dict": true,
+    "random_states": true
+  },
+  "dataset_cursor": {
+    "continuous": 275,
+    "resumed": 275
+  },
+  "iterator_yielded": {
+    "continuous": 20,
+    "resumed": 20
+  },
+  "additional_checkpoint_fields_equal": {
+    "epoch": true,
+    "best_validation_metric": true,
+    "early_stopping_state": true,
+    "sampling_state": true,
+    "config_hash": true,
+    "dataset_manifest_hash": true,
+    "feature_store_manifest_hash": true
+  }
+}

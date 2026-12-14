@@ -1,0 +1,23 @@
+{
+  "status": "completed",
+  "best_epoch": 2,
+  "best_global_step": 1564,
+  "checkpoint_best_validation_ndcg10": 0.37622159849092546,
+  "final_export_ndcg10": 0.37622159849092546,
+  "training_seed": 0,
+  "sampling_seed": 42,
+  "validation_impressions": 5000,
+  "history_length": 50,
+  "groups": [
+    "title",
+    "abstract"
+  ],
+  "user_encoder": "mean_pooling",
+  "transformer_layers": 0,
+  "candidate_history_attention": false,
+  "empty_history_policy": "learned_content_prior",
+  "initialization": "fresh seed 0, no real-smoke or other pilot weights",
+  "resumed_existing_stage2_checkpoint": false,
+  "semantic_manifests_unchanged": true,
+  "effective_batch_nominal": 64
+}

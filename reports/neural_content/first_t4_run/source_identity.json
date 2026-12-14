@@ -1,0 +1,13 @@
+{
+  "branch": "hieu/content-base",
+  "commit": "2e761e6708c42ea8c381a848515ec2dc723ef856",
+  "source_zip_sha256": "236c1c860b6c99de2aa67f8fe988bcc3156866b0fab5061cba70fc7084eea4ae",
+  "source_zip_manifest_verified": true,
+  "implementation_source_changes": [],
+  "supporting_execution_helpers": [
+    "Explicit project sys.path for the standalone resume helper",
+    "USE_TF=0 and USE_FLAX=0 for subsequent PyTorch-only subprocesses"
+  ],
+  "commit_created": false,
+  "pushed": false
+}

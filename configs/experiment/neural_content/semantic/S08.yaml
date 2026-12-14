@@ -1,0 +1,19 @@
+extends: ../base.yaml
+experiment_name: S08
+paths:
+  semantic: data/processed/mind_large/features/neural_content/semantic/Qwen3-Embedding-4B
+  output: artifacts/neural_content/S08
+semantic_encoder:
+  model_id: Qwen/Qwen3-Embedding-4B
+  model_revision: 5cf2132abc99cad020ac570b19d031efec650f2b
+  text_mode: title_abstract_joint
+  embedding_dim: 2560
+model:
+  groups:
+  - title
+  user_encoder: mean_pooling
+  recency: none
+  transformer_layers: 0
+  ranking: cosine_similarity
+status: deferred
+reason: Qwen 4B awaits 0.6B pilot results and T4 VRAM review.

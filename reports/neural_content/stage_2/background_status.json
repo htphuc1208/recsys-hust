@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "pid": 5481,
+  "started_unix": 1796631029.3889887,
+  "completed": [
+    "D_raw",
+    "S04_run",
+    "S06_run",
+    "C01_run",
+    "C06_run",
+    "C07_run",
+    "G_analysis"
+  ],
+  "failed": [],
+  "current_stage": null,
+  "scope": "Stage 2 only; no Pilot 2 or full training",
+  "finished_unix": 1796632517.5687351
+}

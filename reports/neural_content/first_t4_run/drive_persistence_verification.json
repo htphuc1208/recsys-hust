@@ -1,0 +1,45 @@
+{
+  "prepared_splits_and_budgets": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/prepared_data/splits/neural_content",
+    "files": 477,
+    "bytes": 809660300,
+    "checksums_verified": true
+  },
+  "metadata": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/prepared_data/processed/mind_large/features/neural_content/metadata",
+    "files": 13,
+    "bytes": 183197683,
+    "checksums_verified": true
+  },
+  "mappings": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/prepared_data/processed/mind_large/mappings",
+    "files": 86,
+    "bytes": 6745704,
+    "checksums_verified": true
+  },
+  "pinned_hf_snapshot": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/hf-cache/hub/models--Qwen--Qwen3-Embedding-0.6B/snapshots/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "files": 6,
+    "bytes": 1207469240,
+    "checksums_verified": true,
+    "authentication_tokens_copied": false
+  },
+  "checkpoints_tiny_gpu": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/tiny_gpu",
+    "files": 12,
+    "checksums_verified": true
+  },
+  "checkpoints_real_smoke": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/checkpoints/real_smoke",
+    "files": 7,
+    "checksums_verified": true
+  },
+  "partial_semantic_cache": {
+    "path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/first_t4_run/semantic/qwen3_0_6b_partial",
+    "files": 8,
+    "checksums_verified": true,
+    "encoded_catalog_items_per_field": 13159,
+    "full_catalog_size": 130379,
+    "complete_catalog": false
+  }
+}

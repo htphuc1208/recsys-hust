@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U02
+paths:
+  output: artifacts/neural_content/U02
+model:
+  user_encoder: recency_weighted_pooling
+  recency: none
+  matching: mean_interest_score
+  candidate_history_attention: false

@@ -1,0 +1,33 @@
+{
+  "stage": "compare_C01_vs_C00",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "compare",
+        "--device",
+        "cpu",
+        "--baseline-predictions",
+        "/content/recsys-hust/reports/neural_content/stage_2/C00/validation.predictions.jsonl",
+        "--new-predictions",
+        "/content/recsys-hust/reports/neural_content/stage_2/C01/validation.predictions.jsonl",
+        "--output",
+        "/content/recsys-hust/reports/neural_content/stage_2/paired/C01_vs_C00.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.7250819700002467
+    }
+  ],
+  "started_unix": 1796632444.5531118,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796632448.2790525
+}

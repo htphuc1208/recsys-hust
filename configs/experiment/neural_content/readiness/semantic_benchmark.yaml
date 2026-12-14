@@ -1,0 +1,17 @@
+extends: ../base.yaml
+experiment_name: semantic_benchmark
+paths:
+  output: artifacts/neural_content/semantic_benchmark
+semantic_benchmark:
+  num_news: 1000
+  batch_sizes:
+  - 16
+  - 32
+  - 64
+  max_lengths:
+  - 64
+  - 128
+  text_modes:
+  - title_only
+  - title_abstract_separate
+  consistency_atol: 0.01

@@ -1,0 +1,31 @@
+{
+  "archive_sha256": "b664bddc226d30f2ac05c68e8b7d94a5f7b1977096476f2a8b5c647dc191fd40",
+  "upload_verified": true,
+  "raw_files": {
+    "data/raw/mind_large/MINDlarge_train/news.tsv": {
+      "bytes": 84881998,
+      "sha256": "8d16f3e4df6ac8d8943c5f29e9155d0daf73047f1e41d37133013fe0e19953e9"
+    },
+    "data/raw/mind_large/MINDlarge_train/entity_embedding.vec": {
+      "bytes": 40305151,
+      "sha256": "58c2e488cbe254dd504e8341f4dcdebcc1ea85eff3c931f214d91b42370799a3"
+    },
+    "data/raw/mind_large/MINDlarge_dev/news.tsv": {
+      "bytes": 59055351,
+      "sha256": "03ba5f02160672500bf5f1af6dd18e8f99830a845b08ca9fd9fbbc9bdd72baff"
+    },
+    "data/raw/mind_large/MINDlarge_dev/entity_embedding.vec": {
+      "bytes": 31958202,
+      "sha256": "be95f988abc4c086ad7bea3d3beb022bcda5f03f2eef4404c0b31de9e64fa8bc"
+    },
+    "data/raw/mind_large/MINDlarge_test/news.tsv": {
+      "bytes": 101266125,
+      "sha256": "50c4dec24a9f8ddb2e2283d4fcaf86b1622b14109b6597df6f862232017553aa"
+    },
+    "data/raw/mind_large/MINDlarge_test/entity_embedding.vec": {
+      "bytes": 44912338,
+      "sha256": "b527f77aa2064e7ec6c2a8eac853e68dbc24092ff1608f63a0d95cf5a15c1abb"
+    }
+  },
+  "partial_upload_reassembled": true
+}

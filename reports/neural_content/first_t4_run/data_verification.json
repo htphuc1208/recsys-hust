@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "official_train": 2232748,
+    "internal_train": 1801231,
+    "internal_validation": 431517,
+    "official_dev": 376471,
+    "official_test": 2370727,
+    "catalog": 130379
+  },
+  "budget_checksums_verified": true,
+  "same_selected_impressions_as_local_pre_gpu": {
+    "tiny": true,
+    "real_smoke": true,
+    "benchmark": true,
+    "pilot_1": true,
+    "pilot_2": true
+  },
+  "split_integrity": {
+    "source_hash": "50d9aa52758feda2e6caed2ab6ce840a6631e6095301a23502806d29cb215187",
+    "disjoint": true,
+    "duplicate_impressions": 0,
+    "chronological": true,
+    "official_dev_untouched": true,
+    "observed_dates": {
+      "2019-11-09": 192552,
+      "2019-11-10": 212343,
+      "2019-11-11": 464467,
+      "2019-11-12": 478375,
+      "2019-11-13": 453494,
+      "2019-11-14": 431517
+    },
+    "reason": "Six observed days: first five train, last validation.",
+    "train_fit_items": 97165,
+    "train_fit_users": 654870,
+    "artifact_hashes": {
+      "train_item_indices.npy": "5360658978904e9624c4f1d126b85b813f3a9f678ff49a8038d89030d0f2d692",
+      "train_click_counts.npy": "05dacfcdf9d5ca6b6b09ae2abe1425ee3b4ae5ed9f964ca087b60bf772133b62",
+      "train_user_indices.npy": "ff792502a8063390e728ff6c94252a5df0f2cd68ba024e31edeaf37a8b3632a8"
+    }
+  },
+  "official_test_usage": "Parquet footer row count only; no labels/evaluation/model selection"
+}

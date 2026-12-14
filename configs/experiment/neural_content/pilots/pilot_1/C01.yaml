@@ -1,0 +1,10 @@
+extends: ../../classical/C01.yaml
+experiment_name: C01_pilot_1
+paths:
+  output: artifacts/neural_content/C01_pilot_1
+experiment_budget:
+  mode: pilot_1
+  max_train_impressions: 50000
+  max_validation_impressions: 5000
+  max_optimizer_steps: null
+  sampling_seed: 42

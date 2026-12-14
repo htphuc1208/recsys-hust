@@ -1,0 +1,15 @@
+extends: ../base.yaml
+experiment_name: N08
+paths:
+  output: artifacts/neural_content/N08
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  - title_entities
+  - abstract_entities
+  entity_metadata: true
+  entity_pooling: attention
+  fusion: attention_fusion

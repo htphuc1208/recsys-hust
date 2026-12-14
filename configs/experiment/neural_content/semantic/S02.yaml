@@ -1,0 +1,17 @@
+extends: ../base.yaml
+experiment_name: S02
+paths:
+  semantic: data/processed/mind_large/features/neural_content/semantic/bge-large-en-v1_5
+  output: artifacts/neural_content/S02
+semantic_encoder:
+  model_id: BAAI/bge-large-en-v1.5
+  model_revision: d4aa6901d3a41ba39fb536a557fa166f842b0e09
+  text_mode: title_only
+  embedding_dim: 1024
+model:
+  groups:
+  - title
+  user_encoder: mean_pooling
+  recency: none
+  transformer_layers: 0
+  ranking: cosine_similarity

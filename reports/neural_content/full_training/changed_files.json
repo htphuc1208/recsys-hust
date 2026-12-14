@@ -1,0 +1,577 @@
+[
+  {
+    "path": "scripts/neural_content/full_training/analysis.py",
+    "before_sha256": null,
+    "after_sha256": "d242861cb7b0701cb7abe71a24d368beedf55e2741fa9ae5525339b71c0516dc"
+  },
+  {
+    "path": "scripts/neural_content/full_training/audit.py",
+    "before_sha256": null,
+    "after_sha256": "1709ea7e7f91f76ad89ee0d397273886ff9b8545cc3a66f9ebc5c0fc4fff3c82"
+  },
+  {
+    "path": "scripts/neural_content/full_training/classical.py",
+    "before_sha256": null,
+    "after_sha256": "a95ef04032fd52fe89c2b3adec5dc265e8ab74ed7a90f4cd7678d80ce5bab164"
+  },
+  {
+    "path": "scripts/neural_content/full_training/common.py",
+    "before_sha256": null,
+    "after_sha256": "c6515e91ce85dc892aaf50453db587f7b29e244e8413e20ec5841f219305f21c"
+  },
+  {
+    "path": "scripts/neural_content/full_training/deploy.py",
+    "before_sha256": null,
+    "after_sha256": "7e293a54115599fa334b233c36fda85eea2402df904dc8e5094632af8c7f23eb"
+  },
+  {
+    "path": "scripts/neural_content/full_training/driver.py",
+    "before_sha256": null,
+    "after_sha256": "752a1c772e4d715babbd96acbdcac7b226778dd8c97a7c438a2994d55e3205b0"
+  },
+  {
+    "path": "scripts/neural_content/full_training/neural.py",
+    "before_sha256": null,
+    "after_sha256": "b125500779a5624bc8a79d6fbd0f1fa2eebd31173d186c3856789f5dbf9baff4"
+  },
+  {
+    "path": "scripts/neural_content/full_training/package.py",
+    "before_sha256": null,
+    "after_sha256": "661f8d669c28a0355c6c86f007e05da6a44715d63e3e1e403735b8645de6b5a2"
+  },
+  {
+    "path": "scripts/neural_content/full_training/phase.py",
+    "before_sha256": null,
+    "after_sha256": "5fd2f879c96ee7234e76928f42e646e797d209ae0f3bea3254d0b69c72f67def"
+  },
+  {
+    "path": "scripts/neural_content/full_training/prepare.py",
+    "before_sha256": null,
+    "after_sha256": "90bd9845207b06ac7954318558e66aab0269eb8f831a90c20eccb856d9e0d5d0"
+  },
+  {
+    "path": "scripts/neural_content/full_training/restore.py",
+    "before_sha256": null,
+    "after_sha256": "3ae767704f3e5cee380b01ef9c8ce989e70f0ad76285d4530cf0f504c3f516e7"
+  },
+  {
+    "path": "scripts/neural_content/full_training/start.py",
+    "before_sha256": null,
+    "after_sha256": "31f0e9c4bc96af5e796ce8177823b9bfcc8db3c5fa1459567e8dbd416a1a8a62"
+  },
+  {
+    "path": "scripts/neural_content/watch_full_training.py",
+    "before_sha256": null,
+    "after_sha256": "7b83dab6a404bcfe0ef778e4e066ad75da8fd33dd8a5d59765a4f06c8a6215d5"
+  },
+  {
+    "path": "src/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/analysis/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "b9dd49d2c5473a5ec29f7987ba7fac9c9827bfd71f193f1e72a19668d2826733"
+  },
+  {
+    "path": "src/analysis/mind_eda.py",
+    "before_sha256": null,
+    "after_sha256": "03d039ffc5b6824f449674c41080e2e5cfbc6a3550a1320902d49f5573a0c91f"
+  },
+  {
+    "path": "src/common/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/common/logger.py",
+    "before_sha256": null,
+    "after_sha256": "06a36211b09b1eb1a4468e7aa7581798760e38660da69460b5c0bce890c2bf02"
+  },
+  {
+    "path": "src/common/seed.py",
+    "before_sha256": null,
+    "after_sha256": "12b73c6fdef0a51a92eec061ace106ad7cabd5af7bbdb1a01929b79cffd88404"
+  },
+  {
+    "path": "src/evaluate.py",
+    "before_sha256": null,
+    "after_sha256": "789ab125295df6283f37081dd641cd4de01ff6e69df7275b4f2577ffcd855cdd"
+  },
+  {
+    "path": "src/evaluation/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/evaluation/beyond_accuracy.py",
+    "before_sha256": null,
+    "after_sha256": "9ea0ae39ae9bc24df014dc8d43ff91a58aa6bcfcbaef6ec2555332dd94bf1815"
+  },
+  {
+    "path": "src/evaluation/bootstrap.py",
+    "before_sha256": null,
+    "after_sha256": "e9710d417d4304c443603ff95096a275a11e339810d1b4e141ffd74235f8660c"
+  },
+  {
+    "path": "src/evaluation/build_final_report.py",
+    "before_sha256": null,
+    "after_sha256": "1ae71237f3246bd5196dd610693c03be639763f9b5c6e0f271318ffcff474ff0"
+  },
+  {
+    "path": "src/evaluation/data_minimization.py",
+    "before_sha256": null,
+    "after_sha256": "2cefc003997e01a08c7a943d38c5855fced1b52c9727d70e066adac99a1c445b"
+  },
+  {
+    "path": "src/evaluation/final_report.py",
+    "before_sha256": null,
+    "after_sha256": "31033541731f0c9372734ce8b5fb64dcab348aa5f6a3f7e58d219864a7b2a889"
+  },
+  {
+    "path": "src/evaluation/item_slices.py",
+    "before_sha256": null,
+    "after_sha256": "3b19c26a05eede3233365cbf6706dcec5ecd603059cb27d5629dedac7bc3360b"
+  },
+  {
+    "path": "src/evaluation/neural_content_predictions.py",
+    "before_sha256": null,
+    "after_sha256": "c32e24298bd3f1e0121cdbb3587caa0fc4f2edb33c9a40830b7b8d6d2e027afe"
+  },
+  {
+    "path": "src/evaluation/p3_evaluation.py",
+    "before_sha256": null,
+    "after_sha256": "24711402e7afb3b77d2b3ae83547ef8a01a56700cbc24fb60e4bf7ec4d71cc6a"
+  },
+  {
+    "path": "src/evaluation/ranking_metrics.py",
+    "before_sha256": null,
+    "after_sha256": "0d5e3dfd6f8877f190335b396383db8e1d28ee4b8290e514c913647681510034"
+  },
+  {
+    "path": "src/evaluation/run_all.py",
+    "before_sha256": null,
+    "after_sha256": "655ddf5f79d7d3fa42919f68ff82fd27334508bd664d992c3897f147dc6d209b"
+  },
+  {
+    "path": "src/experiments/run_ablation.py",
+    "before_sha256": null,
+    "after_sha256": "b8461d56349793ef6b14f72ee851a3d12b48be807a5be0110788afbea43616f9"
+  },
+  {
+    "path": "src/features/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/features/check_b4_data.py",
+    "before_sha256": null,
+    "after_sha256": "c0d4058495548a09c35fbc83fe0dab230d4c02d84249dea39b6181144e36a468"
+  },
+  {
+    "path": "src/features/entity_coverage.py",
+    "before_sha256": null,
+    "after_sha256": "7d1ae3933017bcd8674fc3a9cd73d83d2b8167e8a6801a49577ed8a4823cf878"
+  },
+  {
+    "path": "src/features/feature_store_tools.py",
+    "before_sha256": null,
+    "after_sha256": "56be1b349dc8eb21b256b8b7f9ee624ebd76737eec373d7dc61a5fcd27ecc723"
+  },
+  {
+    "path": "src/features/neural_content_lexical_cache.py",
+    "before_sha256": null,
+    "after_sha256": "488b4ffb994ff4d1ef71b339553ce2d674e108987e3c836f89f9932918af1c51"
+  },
+  {
+    "path": "src/features/news_content.py",
+    "before_sha256": null,
+    "after_sha256": "eae732db668a06cdbf0716e9d98b8226364dafae8c05cc4147d3586279389b64"
+  },
+  {
+    "path": "src/features/prepare_mind.py",
+    "before_sha256": null,
+    "after_sha256": "0cf5d68173af7db6407c23f4e064e153d232e45126dcdf509accb70a1661a637"
+  },
+  {
+    "path": "src/indexing/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/indexing/branches.py",
+    "before_sha256": null,
+    "after_sha256": "b1649f9392bbd680c017c0d5545e5acff0b35834db9eda3201c747d4eef9ade2"
+  },
+  {
+    "path": "src/indexing/build_bundle.py",
+    "before_sha256": null,
+    "after_sha256": "d341a06ec20bd029ed260221554585ada84faa6813b89ecf4ed819ac291717a4"
+  },
+  {
+    "path": "src/indexing/build_index.py",
+    "before_sha256": null,
+    "after_sha256": "18998fca04bf92344864379c9447b87c21143aeeb93130163709d0adc91e096e"
+  },
+  {
+    "path": "src/indexing/evaluate_retrieval.py",
+    "before_sha256": null,
+    "after_sha256": "7eccb12c19de9a7800bc51e75dea56030015d82d3f620abfb99a3c38205fb7ab"
+  },
+  {
+    "path": "src/indexing/faiss_index.py",
+    "before_sha256": null,
+    "after_sha256": "9911d9b01bb8928d00047581e05e78ae0167bcd1e816f0bdf65d93d93ab74dfa"
+  },
+  {
+    "path": "src/indexing/multi_source.py",
+    "before_sha256": null,
+    "after_sha256": "426ec7dd36b9ad4a79e100a266933e7275d0f93ea9de60fc4bcc721f9773a8f2"
+  },
+  {
+    "path": "src/indexing/retrievers.py",
+    "before_sha256": null,
+    "after_sha256": "d9f29994f7755f9152a7c4ada6826e4873a86dc773a07aea5b7393378eb1cb4a"
+  },
+  {
+    "path": "src/indexing/types.py",
+    "before_sha256": null,
+    "after_sha256": "7a1f825574382dddbf11f9702e35d0009f562f20fb8618017c4fe45c743dd897"
+  },
+  {
+    "path": "src/ingest/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/ingest/mind.py",
+    "before_sha256": null,
+    "after_sha256": "4bf7086f148c1740351414b7817296fd2d1e03edb9fab6c35bc0ec549b126795"
+  },
+  {
+    "path": "src/models/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/models/base.py",
+    "before_sha256": null,
+    "after_sha256": "19cb4d648fc23fa5665d65988c5404d480077f6f936d9d28bc4ca2636fb16c92"
+  },
+  {
+    "path": "src/models/baselines/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/models/baselines/itemknn.py",
+    "before_sha256": null,
+    "after_sha256": "1fb489b0e5e6e2ada158cebe3e0e3642db830103d2b8a4c641fd2e61e3add5dd"
+  },
+  {
+    "path": "src/models/baselines/popularity.py",
+    "before_sha256": null,
+    "after_sha256": "fa7078d07cdbb8d7f6efa2de842cc134925c7c52016b6258787d608354489530"
+  },
+  {
+    "path": "src/models/baselines/random.py",
+    "before_sha256": null,
+    "after_sha256": "5ba2957b5c0bd926ea73bba2a2f2cff172443bbb50316ef5a102753bc7230b67"
+  },
+  {
+    "path": "src/models/bpr/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "b0caa83712e1ccd7bd5935535e8d6eb90f5dbc9ef835735d439f946f5d1da8e6"
+  },
+  {
+    "path": "src/models/bpr/data.py",
+    "before_sha256": null,
+    "after_sha256": "bc056f4e820634eb60c0df5a7953d8d71ea5f10bf0e5011ad39f5c1039d2bc86"
+  },
+  {
+    "path": "src/models/bpr/evaluate.py",
+    "before_sha256": null,
+    "after_sha256": "48c02cf35e420ff14b2bb9bfef9cbc50b7d8a6d4066f04c742a29bfbc3d383e6"
+  },
+  {
+    "path": "src/models/bpr/model.py",
+    "before_sha256": null,
+    "after_sha256": "ebd97e5525ee0d1f5cb18479ae52b3e26628d3498d14c81d7d43b9491cfb70af"
+  },
+  {
+    "path": "src/models/bpr/recommender.py",
+    "before_sha256": null,
+    "after_sha256": "2dee0ba4c9cc6bde0d067a9f24867ce55d736bbcf2b7488c8380af9267ae8f19"
+  },
+  {
+    "path": "src/models/bpr/train.py",
+    "before_sha256": null,
+    "after_sha256": "4644e5a1d7dfa798c7796869cf3404cf7dea45888f6fee866b900a4c8949b3e5"
+  },
+  {
+    "path": "src/models/content_based/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "979a3346ef30bb2ea5f0cfe48f87d07a81cd6631cdb4b7cb54b89c19670a7918"
+  },
+  {
+    "path": "src/models/content_based/recommender.py",
+    "before_sha256": null,
+    "after_sha256": "646b7b257c78b6d2832099c0b20d33848cc41717c59a9d164933a0c9bb53e76e"
+  },
+  {
+    "path": "src/models/content_based/weight_sweep.py",
+    "before_sha256": null,
+    "after_sha256": "8f4753e82bbff115f6d5cbed3b61b98ecace966d7f5efb92b5ce0ad773d1eb0f"
+  },
+  {
+    "path": "src/models/hybrid/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "9369bab7bc081badde52a1f05a3c0b1d59c8c51fb67a21b5e7665714a70acc50"
+  },
+  {
+    "path": "src/models/hybrid/gating.py",
+    "before_sha256": null,
+    "after_sha256": "1e6a537ec0bc7c8b4dc62a8ba41072c56162c78533e27216d88e2a719058e699"
+  },
+  {
+    "path": "src/models/hybrid/recommender.py",
+    "before_sha256": null,
+    "after_sha256": "871d6cd808534b1d7adafc890579456ad73a8767ee4e068f55d879968f226fc9"
+  },
+  {
+    "path": "src/models/hybrid/train.py",
+    "before_sha256": null,
+    "after_sha256": "5011274721b243cd8b0b4e575abce5539863cf4abb5048f94ee1aeb7b10e5f93"
+  },
+  {
+    "path": "src/models/matrix_factorization/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "764e10c3d71003e57732b7852adecf22fedad1253e0765445a0de392d98f3a7d"
+  },
+  {
+    "path": "src/models/matrix_factorization/evaluate.py",
+    "before_sha256": null,
+    "after_sha256": "c129364101bbc403eeabe0700423378e8b8b8535422d13eb7014668e3f8d3c80"
+  },
+  {
+    "path": "src/models/matrix_factorization/model.py",
+    "before_sha256": null,
+    "after_sha256": "0e47af30f9659295ed6c2f32e0ac0736aa9799b518b57e71cf28375433ce8f49"
+  },
+  {
+    "path": "src/models/matrix_factorization/recommender.py",
+    "before_sha256": null,
+    "after_sha256": "e64ac3552200006701d2470c0570283173380a996092b3fd8371da802612f23c"
+  },
+  {
+    "path": "src/models/matrix_factorization/train.py",
+    "before_sha256": null,
+    "after_sha256": "daf7b9d2be9bf14cfc4d6e55390f77180dbc29d37e198414138e8ce0a3eb63a6"
+  },
+  {
+    "path": "src/models/neural_content/checkpoint.py",
+    "before_sha256": "e76538df34250b6480d5a7f836b4553fb5558b6cadc63b7988be9f0f7077c6ba",
+    "after_sha256": "4e2928af7697808af67ed6d774aa4b9ac82dbd5381a2a507b625465bc0e489a0"
+  },
+  {
+    "path": "src/models/neural_content/cli.py",
+    "before_sha256": "cbc0f4621bde8d41f7c48d4fe9a036ef9273b6835f4f3d2462c775eb33549f14",
+    "after_sha256": "7b5112230b69e63e75363d97f306e3771de79f34c3bd2cf92eb819e31115ed2d"
+  },
+  {
+    "path": "src/models/neural_content/collator.py",
+    "before_sha256": "b29458176df3ed283492d284842b5da80ccf0d6f9f63058fdc3ad3a44ec45063",
+    "after_sha256": "da495b2e6e61bf5e1fea19f0ca19e8fbb4cacf90888354282ec39999a31c9958"
+  },
+  {
+    "path": "src/models/neural_content/dataset.py",
+    "before_sha256": "370ebb2492c114d4597ce7b269e5645ed936b41236897d8f187ed3e36242f3aa",
+    "after_sha256": "9c63ea879fe81027137fbb78486ad9f20a507dca4b60d1f007fe6f5f6d92f7d5"
+  },
+  {
+    "path": "src/models/neural_content/evaluation.py",
+    "before_sha256": "c7960ec1c9f220feac5e01b33fa0b18b4df8ebc3ab3ef22dae7cf4deb6d56eed",
+    "after_sha256": "71aa7373a6a2d8cfd71dc48bddbe3aa8f775d099fcc60c1761c2da971328f093"
+  },
+  {
+    "path": "src/models/neural_content/losses.py",
+    "before_sha256": "4b79306c9025445c9b4e35d1d8fce78bc74f2ebeb8e1419efb4f27cfcf8e0e44",
+    "after_sha256": "e2027eac9d7892f15c0b78404c72b0b349843923ee57e966b79312f35f5de6e6"
+  },
+  {
+    "path": "src/models/neural_content/model.py",
+    "before_sha256": "8f2689ab750475f9464a3fc8ef87b6468beb56523abde75380f3710a58d84a3a",
+    "after_sha256": "81d45afe360f56a83c8d8fe7faa6958c804136a52e6d410ec0874a77550acde9"
+  },
+  {
+    "path": "src/models/neural_content/news_encoder.py",
+    "before_sha256": "eb6d4c3f31272165c785eb95d02fbc4be4c30209e413a4be9f0c0bb008b13519",
+    "after_sha256": "a0e017f88a661f4a5103c3d94c8cd1797ac2d952d2df33e54bdda54f256250e2"
+  },
+  {
+    "path": "src/models/neural_content/project_metrics.py",
+    "before_sha256": "f39da50235bd526f181fa930dc29fadcea3691a1ce981b4805cfcfae8a8d3435",
+    "after_sha256": "53f92fd398cd57371a6cdade546142e6e2ad4ee2837843fc4fb8018d8c4256bc"
+  },
+  {
+    "path": "src/models/neural_content/recommender.py",
+    "before_sha256": "a428994336e909abe01a9827fd8cb48537f57cd2585d7029064c6d9b6b6f6912",
+    "after_sha256": "34aba0d577b152a5d3fe0658f040a971cccb5287d4e76bbfc0850aa02e7ce095"
+  },
+  {
+    "path": "src/models/neural_content/trainer.py",
+    "before_sha256": "c510491b6b719615b6c7cc46ff655ab2ec4d67a89ef6c4c714ec3ea215b69052",
+    "after_sha256": "d99d139342c4e2f0844320592a9d2c418932a1229903cc21acaa110c9f1523b3"
+  },
+  {
+    "path": "src/models/neural_content/utils.py",
+    "before_sha256": "44c89d76e8e0e15834e8b2ec9752832c186285ec3858cf4bd15b19f3fbd07a7d",
+    "after_sha256": "1738fb7048dc7efa7063b4b5522536a036a4d5162a87f154694ab7897c760394"
+  },
+  {
+    "path": "src/models/pytorch_base.py",
+    "before_sha256": null,
+    "after_sha256": "eb1c039e7775b5512f535c5ee9efa630ef481a5398cab7aa460b18aa379c9d9f"
+  },
+  {
+    "path": "src/models/sequential/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "8b63e1720e4f3c946334750f218083de5916111f35ce13422338609b1215d5bc"
+  },
+  {
+    "path": "src/models/sequential/model.py",
+    "before_sha256": null,
+    "after_sha256": "870a69203b14f9df18c7b2f5430a556acd8482aaed3910b4154eccd122b6ef91"
+  },
+  {
+    "path": "src/models/sequential/recommender.py",
+    "before_sha256": null,
+    "after_sha256": "aee2af7cc0fc3530b154f26c51434e0065eff178f13cddd5183ce25a671cd35d"
+  },
+  {
+    "path": "src/models/sequential/train.py",
+    "before_sha256": null,
+    "after_sha256": "5d0c99226496a1038103b1207b172d0809e410a4ab13e7fed13f9bc58cfd5595"
+  },
+  {
+    "path": "src/reranking/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "9c2bb6753324ae1b40d48eb3c703f4fc5e9ea33c3c1775f32090882dd31f6bc7"
+  },
+  {
+    "path": "src/reranking/pipeline.py",
+    "before_sha256": null,
+    "after_sha256": "69facb92bcfbc6cfa0a23a98230f7ae947b34c617c23cb5d0c150cdf8f9161df"
+  },
+  {
+    "path": "src/reranking/popularity_diversity.py",
+    "before_sha256": null,
+    "after_sha256": "31bc0d47fada451f6f74f5deb2682f1b87b8749344807aea692498e2fbac4636"
+  },
+  {
+    "path": "src/reranking/run_pipeline.py",
+    "before_sha256": null,
+    "after_sha256": "f957574a62375241fb27c97f96f86fec6981fa6337d5bfccefcb7f8623118f21"
+  },
+  {
+    "path": "src/serving/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "src/serving/app.py",
+    "before_sha256": null,
+    "after_sha256": "d57138e562f051aa20fa4c8456e674d24c24b296924d21be387a971c579f4a32"
+  },
+  {
+    "path": "src/serving/artifacts.py",
+    "before_sha256": null,
+    "after_sha256": "4dfe87b0e3e488832860fabca0cbcff5eda225e4b310536a21e03f88a4522b77"
+  },
+  {
+    "path": "src/serving/benchmark.py",
+    "before_sha256": null,
+    "after_sha256": "eef0cf644fcf2cb5bf118be20bda2e164dbd6b8119057431b1cbee76b1485044"
+  },
+  {
+    "path": "src/serving/benchmark_payloads.py",
+    "before_sha256": null,
+    "after_sha256": "63de576a254a375137307df79181a085fdfba5940257df8917f5b56e61d4a1bc"
+  },
+  {
+    "path": "src/serving/config.py",
+    "before_sha256": null,
+    "after_sha256": "161a1fd9c36e2a43686d3889ae8eca173607e5c6aafcbcd87e2dbb7034fba307"
+  },
+  {
+    "path": "src/serving/metadata.py",
+    "before_sha256": null,
+    "after_sha256": "8a2dcf0a6791076fc300b7eeb613e86503d8e16ae8cd55df49b7f6d43bbd40ed"
+  },
+  {
+    "path": "src/serving/pipeline.py",
+    "before_sha256": null,
+    "after_sha256": "b2c696e354b10f0c9b59b1f863822ce0cf647d498c79c78f51d60094204f88c8"
+  },
+  {
+    "path": "src/serving/reasons.py",
+    "before_sha256": null,
+    "after_sha256": "042007bb4ea98135f48a21b2daf937fd0a90e141500f5587e346ad5c0c26a8d5"
+  },
+  {
+    "path": "src/serving/resources.py",
+    "before_sha256": null,
+    "after_sha256": "a071d92fa54a237d73620fe2724054ce340c5d4fb298165cafc09b9e17b0e8c0"
+  },
+  {
+    "path": "src/serving/schemas.py",
+    "before_sha256": null,
+    "after_sha256": "3c4c821bf83014a6411015b999ed14d9592fdc136d42b90387e839c0eb7c7c60"
+  },
+  {
+    "path": "src/submission/__init__.py",
+    "before_sha256": null,
+    "after_sha256": "d5e3118dd35805b076b74a0a37c56e8be1998c36d026c36cd443a12519303f7d"
+  },
+  {
+    "path": "src/submission/__main__.py",
+    "before_sha256": null,
+    "after_sha256": "3b948ea0907e9e555b458a0d4dbb3575de1ee7b305a17e3b9255357bdc1ff6f1"
+  },
+  {
+    "path": "src/submission/inference.py",
+    "before_sha256": null,
+    "after_sha256": "6a160f7de7e5d5b37b02f168839351c1444d7b2675d5883994fb64e251f700f5"
+  },
+  {
+    "path": "src/submission/io.py",
+    "before_sha256": null,
+    "after_sha256": "7155a66af25e7f4da91eb01bae88769b8bc048d4b11c72f65d5dd9d8d2c682e6"
+  },
+  {
+    "path": "src/submission/ranking.py",
+    "before_sha256": null,
+    "after_sha256": "85a9ef45749c922bac78618f7338a73853b2cd466476122ab1469e551790dbe1"
+  },
+  {
+    "path": "src/submission/runner.py",
+    "before_sha256": null,
+    "after_sha256": "0b5de60893297a7567ab9db3de7ab4aacc6bf9c083958912a7a451ed5807ccff"
+  },
+  {
+    "path": "src/submission/validate.py",
+    "before_sha256": null,
+    "after_sha256": "56a582ee0505f5ca81965be377943ba3ebc6cd6d88215f21ca1554fcf0ff1d8b"
+  },
+  {
+    "path": "src/train.py",
+    "before_sha256": null,
+    "after_sha256": "fa487848ed8000f461cf23d617228f9a4242667d662a08f987a387093a79ca17"
+  },
+  {
+    "path": "tests/unit/neural_content/test_full_training.py",
+    "before_sha256": null,
+    "after_sha256": "a2619817f079095d85062920e03685e63d33dacccf03e9805d762d2e9994bab5"
+  }
+]

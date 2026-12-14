@@ -1,0 +1,51 @@
+{
+  "stage": "C07_pilot_1",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "prepare-lexical",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/C07_actual.yaml",
+        "--device",
+        "cpu",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 17.79589964800016
+    },
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "classical",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/C07_actual.yaml",
+        "--variant",
+        "C07",
+        "--device",
+        "cpu",
+        "--seed",
+        "0",
+        "--output",
+        "/content/recsys-hust/reports/neural_content/stage_2/C07/validation.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 602.2167267110003
+    }
+  ],
+  "started_unix": 1796631810.204809,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796632430.2188182
+}

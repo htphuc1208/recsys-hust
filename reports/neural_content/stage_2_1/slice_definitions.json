@@ -1,0 +1,97 @@
+{
+  "source": "Unchanged Stage 2 ProjectAccumulator, history slices, and existing budget stratum() candidate bins",
+  "history": "raw length: empty=0, short=1..5, medium=6..50, long>50",
+  "cold_user": "raw history<=5 or unknown user_idx",
+  "candidate_count": "Existing Stage 2 budget thresholds [5,20,50,100,200]; c0..c5 from stratum(), not newly tuned thresholds",
+  "item_slices": "Full candidate ranking retained; restricted relevant sets from existing helpers",
+  "zero_click": "Zero internal-train clicks; may appear in catalog/training candidates",
+  "counts": {
+    "overall": {
+      "impressions": 5000,
+      "users": 4971
+    },
+    "cold_item": {
+      "impressions": 0,
+      "users": 0
+    },
+    "warm_item": {
+      "impressions": 5000,
+      "users": 4971
+    },
+    "cold_user": {
+      "impressions": 834,
+      "users": 830
+    },
+    "warm_user": {
+      "impressions": 4166,
+      "users": 4141
+    },
+    "head_item": {
+      "impressions": 1559,
+      "users": 1554
+    },
+    "long_tail_item": {
+      "impressions": 2426,
+      "users": 2423
+    },
+    "zero_click_item": {
+      "impressions": 2227,
+      "users": 2222
+    },
+    "catalog_cold_item": {
+      "impressions": 0,
+      "users": 0
+    },
+    "catalog_warm_item": {
+      "impressions": 5000,
+      "users": 4971
+    },
+    "empty_history": {
+      "impressions": 131,
+      "users": 130
+    },
+    "short_history": {
+      "impressions": 703,
+      "users": 700
+    },
+    "medium_history": {
+      "impressions": 3134,
+      "users": 3121
+    },
+    "long_history": {
+      "impressions": 1032,
+      "users": 1020
+    },
+    "candidate_count_c0": {
+      "impressions": 510,
+      "users": 509
+    },
+    "candidate_count_c1": {
+      "impressions": 1534,
+      "users": 1532
+    },
+    "candidate_count_c2": {
+      "impressions": 1571,
+      "users": 1569
+    },
+    "candidate_count_c3": {
+      "impressions": 924,
+      "users": 924
+    },
+    "candidate_count_c4": {
+      "impressions": 423,
+      "users": 423
+    },
+    "candidate_count_c5": {
+      "impressions": 38,
+      "users": 38
+    }
+  },
+  "empty_slices": "N/A, not a zero-valued metric",
+  "columns": [
+    "ndcg_at_10",
+    "recall_at_10",
+    "mrr_at_10"
+  ],
+  "mean_performance": "Arithmetic mean of per-impression metric contributions across trained seeds, not mean scores and not a 15000-row sample"
+}

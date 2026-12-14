@@ -1,0 +1,100 @@
+{
+  "S04": {
+    "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+    "trainable_parameters": 972893,
+    "groups": [
+      "title"
+    ],
+    "semantic": {
+      "title": {
+        "model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "pooling_method": "last_token",
+        "normalization": true,
+        "text_mode": "title",
+        "embedding_dim": 1024,
+        "dtype": "float16",
+        "max_length": 128,
+        "catalog_size": 130379,
+        "item_mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+        "text_hash": "cfe6aa92361eec6f3e59d9492b042b07c30446521f70451a3622d3f91a65e9c9",
+        "preprocessing_hash": "5f8b6af562a8a3077bfa0fa48d386c3214a5e731c8a188f1414b8cb2aa971247",
+        "identity_hash": "a34674d144ee75ff95c2793d0737c4e3972a6144300402a9f4440ba47be4190f",
+        "completed_count": 130379,
+        "created_at": "2026-12-07T03:51:24.163235+00:00",
+        "complete": true,
+        "actual_batch_size": 32,
+        "frozen_encoder_parameters": 595776512,
+        "checksums": {
+          "embeddings.npy": "0b06666472ad8eb46ac76027c005cc826fd4e4062c6da5d7cdb7a16c70cbbf17",
+          "mask.npy": "22107d8dededd7328d5de66f55e17e53fb4996aa62fc9766b65182bd6271316c",
+          "completed_items.npy": "22107d8dededd7328d5de66f55e17e53fb4996aa62fc9766b65182bd6271316c"
+        }
+      }
+    },
+    "cache_complete_and_checksums_verified": true,
+    "qwen_loaded_into_gpu": false
+  },
+  "S06": {
+    "feature_store_manifest_hash": "079f03af8af787ffebb5ced4513580433bdaf55d18afbccd82a49e2773682224",
+    "trainable_parameters": 1038430,
+    "groups": [
+      "title",
+      "abstract"
+    ],
+    "semantic": {
+      "title": {
+        "model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "pooling_method": "last_token",
+        "normalization": true,
+        "text_mode": "title",
+        "embedding_dim": 1024,
+        "dtype": "float16",
+        "max_length": 128,
+        "catalog_size": 130379,
+        "item_mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+        "text_hash": "cfe6aa92361eec6f3e59d9492b042b07c30446521f70451a3622d3f91a65e9c9",
+        "preprocessing_hash": "5f8b6af562a8a3077bfa0fa48d386c3214a5e731c8a188f1414b8cb2aa971247",
+        "identity_hash": "a34674d144ee75ff95c2793d0737c4e3972a6144300402a9f4440ba47be4190f",
+        "completed_count": 130379,
+        "created_at": "2026-12-07T03:51:24.163235+00:00",
+        "complete": true,
+        "actual_batch_size": 32,
+        "frozen_encoder_parameters": 595776512,
+        "checksums": {
+          "embeddings.npy": "0b06666472ad8eb46ac76027c005cc826fd4e4062c6da5d7cdb7a16c70cbbf17",
+          "mask.npy": "22107d8dededd7328d5de66f55e17e53fb4996aa62fc9766b65182bd6271316c",
+          "completed_items.npy": "22107d8dededd7328d5de66f55e17e53fb4996aa62fc9766b65182bd6271316c"
+        }
+      },
+      "abstract": {
+        "model_id": "Qwen/Qwen3-Embedding-0.6B",
+        "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+        "pooling_method": "last_token",
+        "normalization": true,
+        "text_mode": "abstract",
+        "embedding_dim": 1024,
+        "dtype": "float16",
+        "max_length": 128,
+        "catalog_size": 130379,
+        "item_mapping_hash": "84e109608005a3ecaa459a71216b285a644b296615c0546fc8954f922d467230",
+        "text_hash": "13bf68e850954fd54704a505e3acac00e8c8416533bffbece936e8cdc7ebd462",
+        "preprocessing_hash": "5f8b6af562a8a3077bfa0fa48d386c3214a5e731c8a188f1414b8cb2aa971247",
+        "identity_hash": "40f12e66a01e23f53946fad9b81a07ee429c2d61d982377934d3de5fb5b4f80e",
+        "completed_count": 130379,
+        "created_at": "2026-12-07T03:52:16.893101+00:00",
+        "complete": true,
+        "actual_batch_size": 32,
+        "frozen_encoder_parameters": 595776512,
+        "checksums": {
+          "embeddings.npy": "ed16b69f3c896a6d281f06242351a9656848033c041b766318399d3e41c3df1b",
+          "mask.npy": "dda38997868fe530faa45d93a8b0594be88d375572381f60342550915c5ca95f",
+          "completed_items.npy": "22107d8dededd7328d5de66f55e17e53fb4996aa62fc9766b65182bd6271316c"
+        }
+      }
+    },
+    "cache_complete_and_checksums_verified": true,
+    "qwen_loaded_into_gpu": false
+  }
+}

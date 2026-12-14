@@ -1,0 +1,939 @@
+{
+  "status": "passed",
+  "checks": {
+    "stage_2_preserved": {
+      "status": "passed",
+      "evidence": "stage_2_inventory_before.json: all original report/artifact byte hashes checked again",
+      "observed": {
+        "files": 212,
+        "changed": []
+      }
+    },
+    "original_stage_2_archive_preserved": {
+      "status": "passed",
+      "evidence": "Original Stage 2 Drive ZIP SHA256 compared with the repository snapshot",
+      "observed": {
+        "sha256": "ea52d746733163218f3d9da598cdb1af66dce1e26bbe5aa12a38e483115a222a"
+      }
+    },
+    "architecture_optimizer_scheduler_loss_dataset_evaluation_unchanged": {
+      "status": "passed",
+      "evidence": "source_identity_verified.json; includes model, trainer, CLI, dataset, budgets, metrics, bootstrap and feature store",
+      "observed": {
+        "files_checked": 48,
+        "changed": []
+      }
+    },
+    "six_unique_results": {
+      "status": "passed",
+      "evidence": "multi_seed_metrics.csv",
+      "observed": {
+        "rows": 6,
+        "model_seed_pairs": [
+          [
+            "S04",
+            0
+          ],
+          [
+            "S04",
+            1
+          ],
+          [
+            "S04",
+            2
+          ],
+          [
+            "S06",
+            0
+          ],
+          [
+            "S06",
+            1
+          ],
+          [
+            "S06",
+            2
+          ]
+        ]
+      }
+    },
+    "exactly_four_new_training_runs": {
+      "status": "passed",
+      "evidence": "run_status.json and execution_logs for each authorized model/seed",
+      "observed": [
+        "S04/seed_1",
+        "S04/seed_2",
+        "S06/seed_1",
+        "S06/seed_2"
+      ]
+    },
+    "fresh_initialization_no_seed_warm_start": {
+      "status": "passed",
+      "evidence": "Each run asserts empty checkpoint directory before its first train command; train argv contains neither --checkpoint nor --resume",
+      "observed": {
+        "fresh_runs": 4,
+        "resumed_runs": 0
+      }
+    },
+    "S04_seed_0_reused": {
+      "status": "passed",
+      "evidence": "dataset_identity_verification.json; original seed-0 checkpoint/summary/config/predictions validated before reuse",
+      "observed": {
+        "reused": true,
+        "source": "/content/recsys-hust/reports/neural_content/stage_2/S04",
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "74be9fb46a1241e992da9d279096c7ca30412e9830522c32f8efed783fc40c2c",
+          "file_sha256": "d38b5cb886d6a1f1a664ea1455c4b0804c6ddcf24b3b6986b5b640ee3fa2a777",
+          "finite_scores": true
+        },
+        "checkpoint_path": "/content/recsys-hust/artifacts/neural_content/stage_2/S04_pilot_1/best.pt",
+        "checkpoint_sha256": "b5424dbf32a9f1ab7ce21f246b0ee680a943f2861b8255d381e4af5b4eaa3dc3",
+        "best_epoch": 1,
+        "global_step": 782,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+        "trainable_parameters": 972893,
+        "seed": 0
+      }
+    },
+    "S06_seed_0_reused": {
+      "status": "passed",
+      "evidence": "dataset_identity_verification.json; original seed-0 checkpoint/summary/config/predictions validated before reuse",
+      "observed": {
+        "reused": true,
+        "source": "/content/recsys-hust/reports/neural_content/stage_2/S06",
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "4f37d4e41967ee9f693ff31f0d3b1754994d26295659729c7f0b5056d97b2fe9",
+          "file_sha256": "a050377fbf965741e108219e62128f743d692c2112f83f2183b3ddbcb416261a",
+          "finite_scores": true
+        },
+        "checkpoint_path": "/content/recsys-hust/artifacts/neural_content/stage_2/S06_pilot_1/best.pt",
+        "checkpoint_sha256": "33644d5caf5df630a8ba82272511b64dbd899c27dfbfd3d30b7c0afc4fd1710b",
+        "best_epoch": 2,
+        "global_step": 1564,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "079f03af8af787ffebb5ced4513580433bdaf55d18afbccd82a49e2773682224",
+        "trainable_parameters": 1038430,
+        "seed": 0
+      }
+    },
+    "S04_1_same_hyperparameters": {
+      "status": "passed",
+      "evidence": "config_diff.json; recursive comparison against exact Stage 2 actual YAML",
+      "observed": [
+        {
+          "field": "experiment_name",
+          "before": "S04_pilot_1",
+          "after": "S04_pilot_1_seed_1_stage_2_1"
+        },
+        {
+          "field": "paths.drive_output",
+          "before": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2/checkpoints/S04",
+          "after": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S04/seed_1"
+        },
+        {
+          "field": "paths.output",
+          "before": "artifacts/neural_content/stage_2/S04_pilot_1",
+          "after": "artifacts/neural_content/stage_2_1/S04/seed_1"
+        },
+        {
+          "field": "seed",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    "S04_1_same_raw_impressions_users_candidates_labels_history": {
+      "status": "passed",
+      "evidence": "dataset_identity.json: raw full candidate lists and labels hashed before negative sampling; same train/validation IDs and raw history",
+      "observed": {
+        "train": {
+          "rows": 50000,
+          "canonical_sha256": {
+            "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+            "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+            "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+            "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+          },
+          "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 21065340,
+              "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+            }
+          ]
+        },
+        "validation": {
+          "rows": 5000,
+          "canonical_sha256": {
+            "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+            "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+            "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+            "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+          },
+          "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 3247259,
+              "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+            }
+          ]
+        }
+      }
+    },
+    "S04_1_best_checkpoint_identity": {
+      "status": "passed",
+      "evidence": "checkpoint_metadata.json validated against loaded best.pt and final evaluation",
+      "observed": {
+        "seed": 1,
+        "model": "S04",
+        "best_epoch": 2,
+        "best_global_step": 1564,
+        "best_validation_metric": 0.3720648045738078,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+        "parameter_count": 972893,
+        "best_checkpoint_used": true,
+        "best_checkpoint_sha256": "a5c0239e79b6a3d9d53a21613f7b1bf49f7217cbfc2d35c395abeea776b684d5",
+        "last_checkpoint_sha256": "98bb989fb4ed81a072dd5fda556c753bdb126d11301b305186d3612a992a7973",
+        "drive_checkpoint_path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S04/seed_1",
+        "checkpoint_files": {
+          "step_000002750.pt": "db15ca566817b0f37c2f2c873511b5ef78d7421529e5f15df4353234c2df2b75",
+          "last.pt": "98bb989fb4ed81a072dd5fda556c753bdb126d11301b305186d3612a992a7973",
+          "epoch_001.pt": "a1780e0743623999411fb33317ac762a0d9e86150442fc473f1d9ddffe7f961e",
+          "epoch_002.pt": "26cb20101716c2fb025c3fb5aa55d0377369057ebae0e5a7a2915821b897815e",
+          "step_000003000.pt": "3e2d3de4789f28d3bd16a60c244d9e5afc7328e1ef776cd3e68376af12f648bf",
+          "best.pt": "a5c0239e79b6a3d9d53a21613f7b1bf49f7217cbfc2d35c395abeea776b684d5",
+          "step_000002500.pt": "c0e92f18fbe5b9a7c6f3bac93efe41c9cbc47e4c9146530728e2d9ec08bfc523",
+          "epoch_004.pt": "3b57e0a8fab2f6e4c0c5d7fee170c6c6cadc81111dc7d1dd82a56d7b556b1f6d",
+          "epoch_003.pt": "497d73c7fe898b74dca9083554cdcf2af9c817f8e02df91ec6bf86516d67bbe3"
+        },
+        "retained_step_checkpoints": 3,
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "c1e5e506f5f4e6d677484cbceb6e97d90934ef05b75e60ab6f736b4890cd40f8",
+          "file_sha256": "ce246586f45aac0ba7240c3b04f5cfa900d98034d40ec1b738aa87d0c9255fe1",
+          "finite_scores": true
+        }
+      }
+    },
+    "S04_1_checkpoint_drive_sync": {
+      "status": "passed",
+      "evidence": "Checkpoint persistence_manifest.json and actual Drive checkpoint SHA256 hashes",
+      "observed": {
+        "checkpoint_files": [
+          "step_000002750.pt",
+          "last.pt",
+          "epoch_001.pt",
+          "epoch_002.pt",
+          "step_000003000.pt",
+          "best.pt",
+          "step_000002500.pt",
+          "epoch_004.pt",
+          "epoch_003.pt"
+        ],
+        "retained_step_checkpoints": 3
+      }
+    },
+    "S04_2_same_hyperparameters": {
+      "status": "passed",
+      "evidence": "config_diff.json; recursive comparison against exact Stage 2 actual YAML",
+      "observed": [
+        {
+          "field": "experiment_name",
+          "before": "S04_pilot_1",
+          "after": "S04_pilot_1_seed_2_stage_2_1"
+        },
+        {
+          "field": "paths.drive_output",
+          "before": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2/checkpoints/S04",
+          "after": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S04/seed_2"
+        },
+        {
+          "field": "paths.output",
+          "before": "artifacts/neural_content/stage_2/S04_pilot_1",
+          "after": "artifacts/neural_content/stage_2_1/S04/seed_2"
+        },
+        {
+          "field": "seed",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    "S04_2_same_raw_impressions_users_candidates_labels_history": {
+      "status": "passed",
+      "evidence": "dataset_identity.json: raw full candidate lists and labels hashed before negative sampling; same train/validation IDs and raw history",
+      "observed": {
+        "train": {
+          "rows": 50000,
+          "canonical_sha256": {
+            "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+            "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+            "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+            "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+          },
+          "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 21065340,
+              "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+            }
+          ]
+        },
+        "validation": {
+          "rows": 5000,
+          "canonical_sha256": {
+            "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+            "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+            "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+            "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+          },
+          "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 3247259,
+              "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+            }
+          ]
+        }
+      }
+    },
+    "S04_2_best_checkpoint_identity": {
+      "status": "passed",
+      "evidence": "checkpoint_metadata.json validated against loaded best.pt and final evaluation",
+      "observed": {
+        "seed": 2,
+        "model": "S04",
+        "best_epoch": 1,
+        "best_global_step": 782,
+        "best_validation_metric": 0.3716221967056155,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+        "parameter_count": 972893,
+        "best_checkpoint_used": true,
+        "best_checkpoint_sha256": "c31b89d585416f31a1192f5f71bf1dab605ad58dfaf8583c923a8e511d9bb85d",
+        "last_checkpoint_sha256": "aa8f61205916d74afaac79beb9d176681202cf67b75ff2b8601ffa7b3e778a26",
+        "drive_checkpoint_path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S04/seed_2",
+        "checkpoint_files": {
+          "last.pt": "aa8f61205916d74afaac79beb9d176681202cf67b75ff2b8601ffa7b3e778a26",
+          "epoch_001.pt": "816402f19eae36e11ada9d4cbbcfd6d186c65a275ea51b02ccf0682a2946583a",
+          "epoch_002.pt": "5c0f3feccbc89cf8175e217b6641683096b1d1e534d68b3f95a142c7d304bdf7",
+          "step_000002000.pt": "7981efd765cb83bf8f84ca53c00196d2f24b2497a35ff827e5355ff282505c74",
+          "best.pt": "c31b89d585416f31a1192f5f71bf1dab605ad58dfaf8583c923a8e511d9bb85d",
+          "step_000002250.pt": "1b811da50ebac7acad5d191b59eaf1d32ef4804905ebf61a90b095f6d905b621",
+          "epoch_003.pt": "96da73438b01457d112d8aaf89ff73723cf80136503acc5783a9e982416265e2",
+          "step_000001750.pt": "577c7bac66bcf146c66c40dda0e46dd627e11ea9be907fb86430778841b0dce3"
+        },
+        "retained_step_checkpoints": 3,
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "d40308d5fd52a1c212ede40712aabfb2867f00564da9dce8960dbe284004bfe1",
+          "file_sha256": "c135de2091b55f34068045f103e3ce00e292b3dfff9eb5c2be924a21916699ef",
+          "finite_scores": true
+        }
+      }
+    },
+    "S04_2_checkpoint_drive_sync": {
+      "status": "passed",
+      "evidence": "Checkpoint persistence_manifest.json and actual Drive checkpoint SHA256 hashes",
+      "observed": {
+        "checkpoint_files": [
+          "last.pt",
+          "epoch_001.pt",
+          "epoch_002.pt",
+          "step_000002000.pt",
+          "best.pt",
+          "step_000002250.pt",
+          "epoch_003.pt",
+          "step_000001750.pt"
+        ],
+        "retained_step_checkpoints": 3
+      }
+    },
+    "S06_1_same_hyperparameters": {
+      "status": "passed",
+      "evidence": "config_diff.json; recursive comparison against exact Stage 2 actual YAML",
+      "observed": [
+        {
+          "field": "experiment_name",
+          "before": "S06_pilot_1",
+          "after": "S06_pilot_1_seed_1_stage_2_1"
+        },
+        {
+          "field": "paths.drive_output",
+          "before": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2/checkpoints/S06",
+          "after": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S06/seed_1"
+        },
+        {
+          "field": "paths.output",
+          "before": "artifacts/neural_content/stage_2/S06_pilot_1",
+          "after": "artifacts/neural_content/stage_2_1/S06/seed_1"
+        },
+        {
+          "field": "seed",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    "S06_1_same_raw_impressions_users_candidates_labels_history": {
+      "status": "passed",
+      "evidence": "dataset_identity.json: raw full candidate lists and labels hashed before negative sampling; same train/validation IDs and raw history",
+      "observed": {
+        "train": {
+          "rows": 50000,
+          "canonical_sha256": {
+            "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+            "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+            "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+            "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+          },
+          "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 21065340,
+              "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+            }
+          ]
+        },
+        "validation": {
+          "rows": 5000,
+          "canonical_sha256": {
+            "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+            "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+            "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+            "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+          },
+          "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 3247259,
+              "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+            }
+          ]
+        }
+      }
+    },
+    "S06_1_best_checkpoint_identity": {
+      "status": "passed",
+      "evidence": "checkpoint_metadata.json validated against loaded best.pt and final evaluation",
+      "observed": {
+        "seed": 1,
+        "model": "S06",
+        "best_epoch": 2,
+        "best_global_step": 1564,
+        "best_validation_metric": 0.372075717456832,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "079f03af8af787ffebb5ced4513580433bdaf55d18afbccd82a49e2773682224",
+        "parameter_count": 1038430,
+        "best_checkpoint_used": true,
+        "best_checkpoint_sha256": "18a7f19f56bcb7c4a4720e64aea0eeb455e1e1049de78ef89521849dd8cff8b9",
+        "last_checkpoint_sha256": "94fca67702052c583dde8caa4b2a57cfeae4b6bbf572966993610c5c2381bb11",
+        "drive_checkpoint_path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S06/seed_1",
+        "checkpoint_files": {
+          "step_000002750.pt": "611d4b271c702a6ccbe60057878bb32e8b8752690af99d1ca757731bef58f42a",
+          "last.pt": "94fca67702052c583dde8caa4b2a57cfeae4b6bbf572966993610c5c2381bb11",
+          "epoch_001.pt": "da38fe32d0e84c55f3c43812e3da08ae5b2def21d578dbea3f238ae80e1440e1",
+          "epoch_002.pt": "fc0c10404bad45d0e416f7b724b4dc9f648f508193986be262c17cee59292d14",
+          "step_000003000.pt": "b17d0c5b0f15faabecbcafdb47b8589091d98485cde77b97d0d3e258618ef4d1",
+          "best.pt": "18a7f19f56bcb7c4a4720e64aea0eeb455e1e1049de78ef89521849dd8cff8b9",
+          "step_000002500.pt": "b1e0af252a3f007e2431d325c55272ce32f7d075a55bcd854205993aad706729",
+          "epoch_004.pt": "84f0556069c79f932a9f86b70c2299d38406408125cef3ae0c16fa23a65d19ed",
+          "epoch_003.pt": "2c345d6c126fe3726c8e8fbd9483fc3dc3888aaaa18b669741e1ee605e41a9f9"
+        },
+        "retained_step_checkpoints": 3,
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "4ad12bb7002a2e03dac6f44f47ae8a3a7d4f5d9fdb1b46c0c617707633b35f1b",
+          "file_sha256": "5b94a8efb9ddef5fad742879efef78af8533decc2e0df16df3076007a0f6266f",
+          "finite_scores": true
+        }
+      }
+    },
+    "S06_1_checkpoint_drive_sync": {
+      "status": "passed",
+      "evidence": "Checkpoint persistence_manifest.json and actual Drive checkpoint SHA256 hashes",
+      "observed": {
+        "checkpoint_files": [
+          "step_000002750.pt",
+          "last.pt",
+          "epoch_001.pt",
+          "epoch_002.pt",
+          "step_000003000.pt",
+          "best.pt",
+          "step_000002500.pt",
+          "epoch_004.pt",
+          "epoch_003.pt"
+        ],
+        "retained_step_checkpoints": 3
+      }
+    },
+    "S06_2_same_hyperparameters": {
+      "status": "passed",
+      "evidence": "config_diff.json; recursive comparison against exact Stage 2 actual YAML",
+      "observed": [
+        {
+          "field": "experiment_name",
+          "before": "S06_pilot_1",
+          "after": "S06_pilot_1_seed_2_stage_2_1"
+        },
+        {
+          "field": "paths.drive_output",
+          "before": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2/checkpoints/S06",
+          "after": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S06/seed_2"
+        },
+        {
+          "field": "paths.output",
+          "before": "artifacts/neural_content/stage_2/S06_pilot_1",
+          "after": "artifacts/neural_content/stage_2_1/S06/seed_2"
+        },
+        {
+          "field": "seed",
+          "before": 0,
+          "after": 2
+        }
+      ]
+    },
+    "S06_2_same_raw_impressions_users_candidates_labels_history": {
+      "status": "passed",
+      "evidence": "dataset_identity.json: raw full candidate lists and labels hashed before negative sampling; same train/validation IDs and raw history",
+      "observed": {
+        "train": {
+          "rows": 50000,
+          "canonical_sha256": {
+            "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+            "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+            "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+            "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+          },
+          "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 21065340,
+              "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+            }
+          ]
+        },
+        "validation": {
+          "rows": 5000,
+          "canonical_sha256": {
+            "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+            "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+            "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+            "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+          },
+          "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+          "files": [
+            {
+              "name": "part-00000.parquet",
+              "size": 3247259,
+              "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+            }
+          ]
+        }
+      }
+    },
+    "S06_2_best_checkpoint_identity": {
+      "status": "passed",
+      "evidence": "checkpoint_metadata.json validated against loaded best.pt and final evaluation",
+      "observed": {
+        "seed": 2,
+        "model": "S06",
+        "best_epoch": 2,
+        "best_global_step": 1564,
+        "best_validation_metric": 0.37564435012403896,
+        "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+        "feature_store_manifest_hash": "079f03af8af787ffebb5ced4513580433bdaf55d18afbccd82a49e2773682224",
+        "parameter_count": 1038430,
+        "best_checkpoint_used": true,
+        "best_checkpoint_sha256": "9fc6719a26bee661e0b58d2950b6ecb5ceda0eb7067782c2eec989df4384e38e",
+        "last_checkpoint_sha256": "1a65248ac1cd420a983fa2cf90d66795238feb455b578ed39952888fefc02180",
+        "drive_checkpoint_path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S06/seed_2",
+        "checkpoint_files": {
+          "step_000002750.pt": "78e8a103f342870e3213fe22dcedcfd66d1803baf461ec9c1d6c1e32d4de16ae",
+          "last.pt": "1a65248ac1cd420a983fa2cf90d66795238feb455b578ed39952888fefc02180",
+          "epoch_001.pt": "b16e4cccb02691b1744591146171d43eaffa540ddc3eb1003dab9ef8bf467892",
+          "epoch_002.pt": "dcda1fe2f3dbceb4ec9e96205e68d73e8af9d2bc51724866f2e1a70620b4ac76",
+          "step_000003000.pt": "bf328ccf42b3d576b4007a25309331534690972718799497f025a44d6bb2aa42",
+          "best.pt": "9fc6719a26bee661e0b58d2950b6ecb5ceda0eb7067782c2eec989df4384e38e",
+          "step_000002500.pt": "bd702a262f4b71d4a80ed32ba62ff1749a69df19d21686b78986c90c5657f259",
+          "epoch_004.pt": "311e31ab86352b1d7e0439157537e729686ec32b6e4ee203f292d04d1d5fb3d0",
+          "epoch_003.pt": "68e58b3a9ac97117f300ed619cf5666003ae6dc455f854076d81921de51ded14"
+        },
+        "retained_step_checkpoints": 3,
+        "predictions": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "32b854cf1659907ab6d746fe6e112b4ed75c1a0593f6d9b24772e90a4256f3d2",
+          "file_sha256": "1f9f2dabdc02af742fd120547bae64bc33c7b89bb47e69db46a6dc97d404adad",
+          "finite_scores": true
+        }
+      }
+    },
+    "S06_2_checkpoint_drive_sync": {
+      "status": "passed",
+      "evidence": "Checkpoint persistence_manifest.json and actual Drive checkpoint SHA256 hashes",
+      "observed": {
+        "checkpoint_files": [
+          "step_000002750.pt",
+          "last.pt",
+          "epoch_001.pt",
+          "epoch_002.pt",
+          "step_000003000.pt",
+          "best.pt",
+          "step_000002500.pt",
+          "epoch_004.pt",
+          "epoch_003.pt"
+        ],
+        "retained_step_checkpoints": 3
+      }
+    },
+    "sampling_seed_42_and_no_resampling": {
+      "status": "passed",
+      "evidence": "dataset_identity_verification.json and per-run identity reports",
+      "observed": {
+        "sampling_seed": 42,
+        "train": 50000,
+        "validation": 5000
+      }
+    },
+    "all_candidates_labels_users_alignment_and_finite_predictions": {
+      "status": "passed",
+      "evidence": "prediction_alignment_verification.json plus direct raw validation join in analyze.py",
+      "observed": {
+        "C00": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "11fc2b3a2a4dd52bb3bb546c6de85a9f22829f2c07446aaea474f976a0863619",
+          "file_sha256": "08c7c470bd0725d22aca2caa8525c40497225c705af9101237b4a99aa83e1f15",
+          "finite_scores": true
+        },
+        "C07": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "b43f61e3a3730cdabc8508f4097e3d91819809bcdf08c48bc19f59539c90f20a",
+          "file_sha256": "f9b9cba3fd6d5736affc7463fdc3cac3c3dbe07b464d9485f2aebe56d7a4fa7e",
+          "finite_scores": true
+        },
+        "S04_raw": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "cd39eeb3c8aea58556646733d40c9dbb3a659959cf6dacbcd93bd82f8ac408a3",
+          "file_sha256": "b0a169438b95c1251e7834f25be3175e3c22000d7086107f95d5942e023e43d3",
+          "finite_scores": true
+        },
+        "S04_seed_0": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "74be9fb46a1241e992da9d279096c7ca30412e9830522c32f8efed783fc40c2c",
+          "file_sha256": "d38b5cb886d6a1f1a664ea1455c4b0804c6ddcf24b3b6986b5b640ee3fa2a777",
+          "finite_scores": true
+        },
+        "S04_seed_1": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "c1e5e506f5f4e6d677484cbceb6e97d90934ef05b75e60ab6f736b4890cd40f8",
+          "file_sha256": "ce246586f45aac0ba7240c3b04f5cfa900d98034d40ec1b738aa87d0c9255fe1",
+          "finite_scores": true
+        },
+        "S04_seed_2": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "d40308d5fd52a1c212ede40712aabfb2867f00564da9dce8960dbe284004bfe1",
+          "file_sha256": "c135de2091b55f34068045f103e3ce00e292b3dfff9eb5c2be924a21916699ef",
+          "finite_scores": true
+        },
+        "S06_seed_0": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "4f37d4e41967ee9f693ff31f0d3b1754994d26295659729c7f0b5056d97b2fe9",
+          "file_sha256": "a050377fbf965741e108219e62128f743d692c2112f83f2183b3ddbcb416261a",
+          "finite_scores": true
+        },
+        "S06_seed_1": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "4ad12bb7002a2e03dac6f44f47ae8a3a7d4f5d9fdb1b46c0c617707633b35f1b",
+          "file_sha256": "5b94a8efb9ddef5fad742879efef78af8533decc2e0df16df3076007a0f6266f",
+          "finite_scores": true
+        },
+        "S06_seed_2": {
+          "impressions": 5000,
+          "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+          "scores_sha256": "32b854cf1659907ab6d746fe6e112b4ed75c1a0593f6d9b24772e90a4256f3d2",
+          "file_sha256": "1f9f2dabdc02af742fd120547bae64bc33c7b89bb47e69db46a6dc97d404adad",
+          "finite_scores": true
+        }
+      }
+    },
+    "metrics_finite": {
+      "status": "passed",
+      "evidence": "multi_seed_metrics.csv; no missing or substituted results",
+      "observed": {
+        "rows": 6
+      }
+    },
+    "frozen_qwen_cache_identity_checksums_unchanged": {
+      "status": "passed",
+      "evidence": "feature_store_verification.json and final full embedding/mask/bitmap SHA256 checks",
+      "observed": {
+        "title": {
+          "embeddings.npy": true,
+          "mask.npy": true,
+          "completed_items.npy": true
+        },
+        "abstract": {
+          "embeddings.npy": true,
+          "mask.npy": true,
+          "completed_items.npy": true
+        }
+      }
+    },
+    "no_embedding_extraction_or_qwen_gpu_load": {
+      "status": "passed",
+      "evidence": "Audited CLI command list and unchanged build_components code; frozen vectors read from mmap",
+      "observed": [
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "train",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_1.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "1"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "evaluate",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_1.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "1",
+          "--checkpoint",
+          "/content/recsys-hust/artifacts/neural_content/stage_2_1/S04/seed_1/best.pt",
+          "--split",
+          "validation",
+          "--output",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/S04/seed_1/validation.json"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "train",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_2.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "2"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "evaluate",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_2.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "2",
+          "--checkpoint",
+          "/content/recsys-hust/artifacts/neural_content/stage_2_1/S04/seed_2/best.pt",
+          "--split",
+          "validation",
+          "--output",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/S04/seed_2/validation.json"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "train",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_1.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "1"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "evaluate",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_1.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "1",
+          "--checkpoint",
+          "/content/recsys-hust/artifacts/neural_content/stage_2_1/S06/seed_1/best.pt",
+          "--split",
+          "validation",
+          "--output",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/S06/seed_1/validation.json"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "train",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_2.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "2"
+        ],
+        [
+          "/usr/bin/python3",
+          "-u",
+          "-m",
+          "src.models.neural_content.cli",
+          "evaluate",
+          "--config",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_2.yaml",
+          "--device",
+          "cuda",
+          "--seed",
+          "2",
+          "--checkpoint",
+          "/content/recsys-hust/artifacts/neural_content/stage_2_1/S06/seed_2/best.pt",
+          "--split",
+          "validation",
+          "--output",
+          "/content/recsys-hust/reports/neural_content/stage_2_1/S06/seed_2/validation.json"
+        ]
+      ]
+    },
+    "no_official_dev_test_pilot_2_or_full_training": {
+      "status": "passed",
+      "evidence": "Only pilot_1 configs and --split validation evaluation commands",
+      "observed": {
+        "official_dev": false,
+        "official_test": false,
+        "pilot_2": false,
+        "full_training": false
+      }
+    },
+    "no_train_validation_leakage": {
+      "status": "passed",
+      "evidence": "Raw train/validation ID sets explicitly checked disjoint; frozen feature store and source scope match Stage 2",
+      "observed": {
+        "train_impressions": 50000,
+        "validation_impressions": 5000,
+        "selection_protocol": "Fixed Stage 2 internal validation early stopping, no Official Dev/Test"
+      }
+    },
+    "bootstrap_and_seed_uncertainty_separated": {
+      "status": "passed",
+      "evidence": "analysis_verification.json; existing compare_predictions() and user-bootstrap implementation; three aligned metric arrays averaged per impression",
+      "observed": {
+        "status": "completed",
+        "model_seed_results": 6,
+        "fresh_training_results": 4,
+        "reused_seed_0_results": 2,
+        "per_seed_comparisons": 18,
+        "aggregate_comparisons": 5,
+        "all_prediction_alignment_verified": true,
+        "mean_metric_contributions_not_ensembled_scores": true,
+        "validation_users": 4971,
+        "validation_impressions": 5000,
+        "bootstrap_repetitions": 1000,
+        "bootstrap_seed": 0,
+        "confidence_level": 0.95,
+        "unit": "user",
+        "no_rounding_before_seed_statistics": true,
+        "sample_std_ddof": 1,
+        "slice_counts": {
+          "overall": 5000,
+          "cold_item": 0,
+          "warm_item": 5000,
+          "cold_user": 834,
+          "warm_user": 4166,
+          "head_item": 1559,
+          "long_tail_item": 2426,
+          "zero_click_item": 2227,
+          "catalog_cold_item": 0,
+          "catalog_warm_item": 5000,
+          "empty_history": 131,
+          "short_history": 703,
+          "medium_history": 3134,
+          "long_history": 1032,
+          "candidate_count_c0": 510,
+          "candidate_count_c1": 1534,
+          "candidate_count_c2": 1571,
+          "candidate_count_c3": 924,
+          "candidate_count_c4": 423,
+          "candidate_count_c5": 38
+        }
+      }
+    },
+    "related_unit_tests_passed": {
+      "status": "passed",
+      "evidence": "JUnit XML reports: preflight NCB/pipeline tests plus new multi-seed statistics/protocol/monitor tests",
+      "observed": {
+        "stage_2_1_analysis_tests.xml": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0
+        },
+        "stage_2_1_local_tests.xml": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0
+        },
+        "stage_2_1_analysis_colab_tests.xml": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0
+        },
+        "stage_2_1_colab_tests.xml": {
+          "tests": 104,
+          "failures": 0,
+          "errors": 0
+        }
+      }
+    }
+  },
+  "artifact_integrity_evidence": "handover/ncb_v2_stage_2_1_results.manifest.json is published after CRC and Drive SHA256 verification",
+  "protocol_deviations": [],
+  "limitations": [
+    "Only three training seeds, no strong inference about all possible training randomness",
+    "User CIs conditional on the observed trained models; not intervals covering all training seeds",
+    "Candidate-count slices reuse existing Stage 2 budget bins; catalog-cold empty slices remain N/A"
+  ],
+  "final_execution_status": "completed"
+}

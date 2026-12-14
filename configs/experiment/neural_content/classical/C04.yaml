@@ -1,0 +1,11 @@
+extends: ../base.yaml
+experiment_name: C04
+paths:
+  lexical: data/processed/mind_large/features/neural_content/lexical.pkl
+  output: artifacts/neural_content/C04
+classical:
+  variant: C04
+lexical:
+  ngram_range:
+  - 1
+  - 2

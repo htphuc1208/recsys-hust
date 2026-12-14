@@ -1,0 +1,16 @@
+extends: ../base.yaml
+experiment_name: without_entities
+paths:
+  output: artifacts/neural_content/without_entities
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  time_context: true
+  candidate_history_attention: true
+lexical:
+  enabled: true
+loss:
+  lambda_div: 0.01

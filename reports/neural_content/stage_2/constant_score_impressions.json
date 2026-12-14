@@ -1,0 +1,42 @@
+{
+  "C00": {
+    "constant_score_impressions": 204,
+    "impressions": 5000,
+    "ratio": 0.0408
+  },
+  "C01": {
+    "constant_score_impressions": 138,
+    "impressions": 5000,
+    "ratio": 0.0276
+  },
+  "C06": {
+    "constant_score_impressions": 132,
+    "impressions": 5000,
+    "ratio": 0.0264
+  },
+  "C07": {
+    "constant_score_impressions": 4,
+    "impressions": 5000,
+    "ratio": 0.0008
+  },
+  "S04_raw": {
+    "constant_score_impressions": 131,
+    "impressions": 5000,
+    "ratio": 0.0262
+  },
+  "S04": {
+    "constant_score_impressions": 0,
+    "impressions": 5000,
+    "ratio": 0.0
+  },
+  "S06": {
+    "constant_score_impressions": 0,
+    "impressions": 5000,
+    "ratio": 0.0
+  },
+  "S04_raw_no_truncation": {
+    "constant_score_impressions": 131,
+    "impressions": 5000,
+    "ratio": 0.0262
+  }
+}

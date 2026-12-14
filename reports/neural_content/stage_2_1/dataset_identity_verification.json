@@ -1,0 +1,85 @@
+{
+  "stage_2_reference": {
+    "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+    "sampling_seed": 42,
+    "splits": {
+      "train": {
+        "rows": 50000,
+        "canonical_sha256": {
+          "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+          "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+          "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+          "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+        },
+        "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+        "files": [
+          {
+            "name": "part-00000.parquet",
+            "size": 21065340,
+            "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+          }
+        ]
+      },
+      "validation": {
+        "rows": 5000,
+        "canonical_sha256": {
+          "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+          "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+          "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+          "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+        },
+        "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+        "files": [
+          {
+            "name": "part-00000.parquet",
+            "size": 3247259,
+            "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+          }
+        ]
+      }
+    },
+    "train_validation_disjoint": true
+  },
+  "sampling_seed": 42,
+  "seed_0_reuse": {
+    "S04": {
+      "reused": true,
+      "source": "/content/recsys-hust/reports/neural_content/stage_2/S04",
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "74be9fb46a1241e992da9d279096c7ca30412e9830522c32f8efed783fc40c2c",
+        "file_sha256": "d38b5cb886d6a1f1a664ea1455c4b0804c6ddcf24b3b6986b5b640ee3fa2a777",
+        "finite_scores": true
+      },
+      "checkpoint_path": "/content/recsys-hust/artifacts/neural_content/stage_2/S04_pilot_1/best.pt",
+      "checkpoint_sha256": "b5424dbf32a9f1ab7ce21f246b0ee680a943f2861b8255d381e4af5b4eaa3dc3",
+      "best_epoch": 1,
+      "global_step": 782,
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+      "trainable_parameters": 972893,
+      "seed": 0
+    },
+    "S06": {
+      "reused": true,
+      "source": "/content/recsys-hust/reports/neural_content/stage_2/S06",
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "4f37d4e41967ee9f693ff31f0d3b1754994d26295659729c7f0b5056d97b2fe9",
+        "file_sha256": "a050377fbf965741e108219e62128f743d692c2112f83f2183b3ddbcb416261a",
+        "finite_scores": true
+      },
+      "checkpoint_path": "/content/recsys-hust/artifacts/neural_content/stage_2/S06_pilot_1/best.pt",
+      "checkpoint_sha256": "33644d5caf5df630a8ba82272511b64dbd899c27dfbfd3d30b7c0afc4fd1710b",
+      "best_epoch": 2,
+      "global_step": 1564,
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "feature_store_manifest_hash": "079f03af8af787ffebb5ced4513580433bdaf55d18afbccd82a49e2773682224",
+      "trainable_parameters": 1038430,
+      "seed": 0
+    }
+  },
+  "training_randomness": "Training seed controls initialization, shuffle, negative sampling and dropout; dataset subset stays fixed."
+}

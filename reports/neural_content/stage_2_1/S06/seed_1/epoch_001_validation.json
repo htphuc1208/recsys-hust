@@ -1,0 +1,243 @@
+{
+  "project_metrics": {
+    "NDCG@5": 0.31055422265832705,
+    "Recall@5": 0.4422655722055719,
+    "HitRate@5": 0.5156,
+    "MRR@5": 0.2906433333333341,
+    "NDCG@10": 0.3711625436730703,
+    "Recall@10": 0.6152776928626932,
+    "HitRate@10": 0.6974,
+    "MRR@10": 0.3149511111111101,
+    "NDCG@20": 0.42077952211168296,
+    "Recall@20": 0.7888407203907201,
+    "HitRate@20": 0.8554,
+    "MRR@20": 0.32616762025298174
+  },
+  "official_mind": {
+    "MRR": 0.28763531559048144,
+    "NDCG@5": 0.31055422265832705,
+    "NDCG@10": 0.3711625436730703,
+    "NDCG@20": 0.42077952211168296,
+    "AUC": 0.6518082943804229
+  },
+  "counts": {
+    "all_labeled": 5000,
+    "official_MRR": 5000,
+    "official_NDCG@5": 5000,
+    "official_NDCG@10": 5000,
+    "official_NDCG@20": 5000,
+    "official_AUC": 5000,
+    "project_evaluated": 5000
+  },
+  "project_existing_evaluator": {
+    "total_evaluated_impressions": 5000,
+    "slices": {
+      "overall": {
+        "count": 5000,
+        "pct": 100.0,
+        "metrics": {
+          "NDCG@5": 0.31055,
+          "Recall@5": 0.44227,
+          "HitRate@5": 0.5156,
+          "MRR@5": 0.29064,
+          "NDCG@10": 0.37116,
+          "Recall@10": 0.61528,
+          "HitRate@10": 0.6974,
+          "MRR@10": 0.31495,
+          "NDCG@20": 0.42078,
+          "Recall@20": 0.78884,
+          "HitRate@20": 0.8554,
+          "MRR@20": 0.32617
+        }
+      },
+      "cold_item": {
+        "count": 0,
+        "pct": 0.0,
+        "metrics": {
+          "NDCG@5": 0.0,
+          "Recall@5": 0.0,
+          "HitRate@5": 0.0,
+          "MRR@5": 0.0,
+          "NDCG@10": 0.0,
+          "Recall@10": 0.0,
+          "HitRate@10": 0.0,
+          "MRR@10": 0.0,
+          "NDCG@20": 0.0,
+          "Recall@20": 0.0,
+          "HitRate@20": 0.0,
+          "MRR@20": 0.0
+        }
+      },
+      "warm_item": {
+        "count": 5000,
+        "pct": 100.0,
+        "metrics": {
+          "NDCG@5": 0.31055,
+          "Recall@5": 0.44227,
+          "HitRate@5": 0.5156,
+          "MRR@5": 0.29064,
+          "NDCG@10": 0.37116,
+          "Recall@10": 0.61528,
+          "HitRate@10": 0.6974,
+          "MRR@10": 0.31495,
+          "NDCG@20": 0.42078,
+          "Recall@20": 0.78884,
+          "HitRate@20": 0.8554,
+          "MRR@20": 0.32617
+        }
+      },
+      "cold_user": {
+        "count": 834,
+        "pct": 16.68,
+        "metrics": {
+          "NDCG@5": 0.31779,
+          "Recall@5": 0.46817,
+          "HitRate@5": 0.50719,
+          "MRR@5": 0.28449,
+          "NDCG@10": 0.37081,
+          "Recall@10": 0.6243,
+          "HitRate@10": 0.67506,
+          "MRR@10": 0.3067,
+          "NDCG@20": 0.41631,
+          "Recall@20": 0.78796,
+          "HitRate@20": 0.83213,
+          "MRR@20": 0.3178
+        }
+      },
+      "warm_user": {
+        "count": 4166,
+        "pct": 83.32,
+        "metrics": {
+          "NDCG@5": 0.30911,
+          "Recall@5": 0.43708,
+          "HitRate@5": 0.51728,
+          "MRR@5": 0.29187,
+          "NDCG@10": 0.37123,
+          "Recall@10": 0.61347,
+          "HitRate@10": 0.70187,
+          "MRR@10": 0.3166,
+          "NDCG@20": 0.42167,
+          "Recall@20": 0.78902,
+          "HitRate@20": 0.86006,
+          "MRR@20": 0.32784
+        }
+      },
+      "head_item": {
+        "count": 0,
+        "pct": 0.0,
+        "metrics": {
+          "NDCG@5": 0.0,
+          "Recall@5": 0.0,
+          "HitRate@5": 0.0,
+          "MRR@5": 0.0,
+          "NDCG@10": 0.0,
+          "Recall@10": 0.0,
+          "HitRate@10": 0.0,
+          "MRR@10": 0.0,
+          "NDCG@20": 0.0,
+          "Recall@20": 0.0,
+          "HitRate@20": 0.0,
+          "MRR@20": 0.0
+        }
+      },
+      "long_tail_item": {
+        "count": 0,
+        "pct": 0.0,
+        "metrics": {
+          "NDCG@5": 0.0,
+          "Recall@5": 0.0,
+          "HitRate@5": 0.0,
+          "MRR@5": 0.0,
+          "NDCG@10": 0.0,
+          "Recall@10": 0.0,
+          "HitRate@10": 0.0,
+          "MRR@10": 0.0,
+          "NDCG@20": 0.0,
+          "Recall@20": 0.0,
+          "HitRate@20": 0.0,
+          "MRR@20": 0.0
+        }
+      },
+      "zero_click_item": {
+        "count": 0,
+        "pct": 0.0,
+        "metrics": {
+          "NDCG@5": 0.0,
+          "Recall@5": 0.0,
+          "HitRate@5": 0.0,
+          "MRR@5": 0.0,
+          "NDCG@10": 0.0,
+          "Recall@10": 0.0,
+          "HitRate@10": 0.0,
+          "MRR@10": 0.0,
+          "NDCG@20": 0.0,
+          "Recall@20": 0.0,
+          "HitRate@20": 0.0,
+          "MRR@20": 0.0
+        }
+      },
+      "catalog_cold_item": {
+        "count": 0,
+        "pct": 0.0,
+        "metrics": {
+          "NDCG@5": 0.0,
+          "Recall@5": 0.0,
+          "HitRate@5": 0.0,
+          "MRR@5": 0.0,
+          "NDCG@10": 0.0,
+          "Recall@10": 0.0,
+          "HitRate@10": 0.0,
+          "MRR@10": 0.0,
+          "NDCG@20": 0.0,
+          "Recall@20": 0.0,
+          "HitRate@20": 0.0,
+          "MRR@20": 0.0
+        }
+      },
+      "catalog_warm_item": {
+        "count": 5000,
+        "pct": 100.0,
+        "metrics": {
+          "NDCG@5": 0.31055,
+          "Recall@5": 0.44227,
+          "HitRate@5": 0.5156,
+          "MRR@5": 0.29064,
+          "NDCG@10": 0.37116,
+          "Recall@10": 0.61528,
+          "HitRate@10": 0.6974,
+          "MRR@10": 0.31495,
+          "NDCG@20": 0.42078,
+          "Recall@20": 0.78884,
+          "HitRate@20": 0.8554,
+          "MRR@20": 0.32617
+        }
+      }
+    }
+  },
+  "scope": "pilot_1: fixed impressions/all candidates",
+  "history_slices": {
+    "medium_history": {
+      "ndcg_at_10": 0.378066647114319,
+      "impressions": 3134
+    },
+    "empty_history": {
+      "ndcg_at_10": 0.28087657126650645,
+      "impressions": 131
+    },
+    "long_history": {
+      "ndcg_at_10": 0.3504848648515554,
+      "impressions": 1032
+    },
+    "short_history": {
+      "ndcg_at_10": 0.387562780862504,
+      "impressions": 703
+    }
+  },
+  "protocol": "All candidates; project excludes no-positive rows, official reports them as zero; AUC requires both classes.",
+  "computational": {
+    "inference_seconds": 11.193124078000437,
+    "impressions_per_second": 446.70277234738535,
+    "trainable_parameters": 1038430,
+    "frozen_ranker_parameters": 0
+  }
+}

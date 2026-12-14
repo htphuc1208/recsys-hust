@@ -1,0 +1,23 @@
+{
+  "stage": "gpu_resume_verification",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "/content/recsys-hust/reports/neural_content/first_t4_run/configs/gpu_resume_verification.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 16.87993534499992
+    }
+  ],
+  "started_unix": 1796615852.42347,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796615869.3049903
+}

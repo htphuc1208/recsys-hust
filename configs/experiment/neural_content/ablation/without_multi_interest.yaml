@@ -1,0 +1,13 @@
+extends: ../base.yaml
+experiment_name: without_multi_interest
+paths:
+  output: artifacts/neural_content/without_multi_interest
+model:
+  user_encoder: self_attention
+  num_interests: 1
+  time_context: true
+  candidate_history_attention: true
+lexical:
+  enabled: true
+loss:
+  lambda_div: 0.01

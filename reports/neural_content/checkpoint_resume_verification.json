@@ -1,0 +1,58 @@
+{
+  "boundary": "optimizer",
+  "device": "cpu",
+  "gpu_verified": false,
+  "exact_model_state": true,
+  "exact_optimizer_state": true,
+  "exact_scheduler_state": true,
+  "loss_statistics_equal": true,
+  "processed_impressions": 64,
+  "epochs": 2,
+  "dropout": 0.2,
+  "gradient_accumulation_steps": 2,
+  "shuffle_buffer": 7,
+  "saved_iterator_fields": [
+    "raw_cursor",
+    "epoch",
+    "shuffle_buffer",
+    "negative_sampling_rng",
+    "pending",
+    "batch_size",
+    "max_tokens"
+  ],
+  "additional_state": [
+    "python/numpy/torch/cuda RNG",
+    "optimizer",
+    "scheduler",
+    "scaler",
+    "early_stopping",
+    "running_statistics",
+    "processed_impressions",
+    "optimizer_attempts",
+    "skipped_amp_updates",
+    "dataset/feature/config/protocol hashes"
+  ],
+  "parquet_row_group_cursor_tested": true,
+  "no_dropped_or_duplicate_rows": true,
+  "step_retention_tested": true,
+  "config_precision_device_guard_tested": true,
+  "cases": [
+    {
+      "name": "test_iterator_checkpoint_preserves_pending_row_and_rng",
+      "status": "passed"
+    },
+    {
+      "name": "test_mid_epoch_resume_matches_continuous",
+      "status": "passed"
+    },
+    {
+      "name": "test_periodic_checkpoint_retention_on_sync",
+      "status": "passed"
+    },
+    {
+      "name": "test_checkpoint_resume_exact_epoch_boundary",
+      "status": "passed"
+    }
+  ],
+  "old_checkpoint_protocol": "v1 checkpoints are rejected, not silently treated as full resume"
+}

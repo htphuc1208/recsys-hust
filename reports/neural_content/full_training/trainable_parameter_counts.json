@@ -1,0 +1,30 @@
+[
+  {
+    "model": "NCB-Full",
+    "total_parameters": 2360802,
+    "trainable_parameters": 1967070,
+    "frozen_ranker_parameters": 393732,
+    "PLM_in_ranker": false
+  },
+  {
+    "model": "H01",
+    "total_parameters": 1041630,
+    "trainable_parameters": 736898,
+    "frozen_ranker_parameters": 304732,
+    "PLM_in_ranker": false
+  },
+  {
+    "model": "S06",
+    "total_parameters": 1038430,
+    "trainable_parameters": 592130,
+    "frozen_ranker_parameters": 446300,
+    "PLM_in_ranker": false
+  },
+  {
+    "model": "S04",
+    "total_parameters": 972893,
+    "trainable_parameters": 263168,
+    "frozen_ranker_parameters": 709725,
+    "PLM_in_ranker": false
+  }
+]

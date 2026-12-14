@@ -1,0 +1,11 @@
+{
+  "candidate_rows": {
+    "train": 1836801,
+    "validation": 200745
+  },
+  "feature_count": 25,
+  "memmapped_feature_bytes": 203754600,
+  "estimated_additional_peak_bytes": 2092514824,
+  "available_ram_bytes": 10189033472,
+  "dataset_reduced": false
+}

@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U01
+paths:
+  output: artifacts/neural_content/U01
+model:
+  user_encoder: mean_pooling
+  recency: none
+  matching: mean_interest_score
+  candidate_history_attention: false

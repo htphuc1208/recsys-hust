@@ -1,0 +1,45 @@
+{
+  "stage": "A_full_semantic_extraction",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "extract",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/full_extraction_actual.yaml",
+        "--device",
+        "cuda",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1811.5076258729996
+    },
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "verify",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/full_extraction_actual.yaml",
+        "--device",
+        "cpu"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 12.710900408999805
+    }
+  ],
+  "started_unix": 1796617698.2471557,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796619522.468532
+}

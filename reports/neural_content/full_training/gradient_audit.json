@@ -1,0 +1,540 @@
+{
+  "device": "actual T4",
+  "real_impressions": 16,
+  "loss": {
+    "listwise_weight": 1.0,
+    "lambda_rank": 1.0,
+    "lambda_div": 0.01
+  },
+  "parameters": [
+    {
+      "name": "news.title.layers.weight",
+      "parameters": 262144,
+      "requires_grad": true,
+      "gradient_norm": 0.08513329923152924,
+      "finite": true
+    },
+    {
+      "name": "news.title.layers.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.04252839833498001,
+      "finite": true
+    },
+    {
+      "name": "news.title.norm.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0017750955885276198,
+      "finite": true
+    },
+    {
+      "name": "news.title.norm.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0010879497276619077,
+      "finite": true
+    },
+    {
+      "name": "news.abstract.layers.weight",
+      "parameters": 262144,
+      "requires_grad": true,
+      "gradient_norm": 0.6997931003570557,
+      "finite": true
+    },
+    {
+      "name": "news.abstract.layers.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.4728572964668274,
+      "finite": true
+    },
+    {
+      "name": "news.abstract.norm.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.023456143215298653,
+      "finite": true
+    },
+    {
+      "name": "news.abstract.norm.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.013130858540534973,
+      "finite": true
+    },
+    {
+      "name": "news.category.weight",
+      "parameters": 640,
+      "requires_grad": true,
+      "gradient_norm": 0.004772821441292763,
+      "finite": true
+    },
+    {
+      "name": "news.subcategory.weight",
+      "parameters": 18240,
+      "requires_grad": true,
+      "gradient_norm": 0.007274801842868328,
+      "finite": true
+    },
+    {
+      "name": "news.category_project.weight",
+      "parameters": 8192,
+      "requires_grad": true,
+      "gradient_norm": 0.04625169560313225,
+      "finite": true
+    },
+    {
+      "name": "news.category_project.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.006014312617480755,
+      "finite": true
+    },
+    {
+      "name": "news.subcategory_project.weight",
+      "parameters": 16384,
+      "requires_grad": true,
+      "gradient_norm": 0.09331540018320084,
+      "finite": true
+    },
+    {
+      "name": "news.subcategory_project.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.006817626766860485,
+      "finite": true
+    },
+    {
+      "name": "news.entity.types.weight",
+      "parameters": 384,
+      "requires_grad": true,
+      "gradient_norm": 0.002586920512840152,
+      "finite": true
+    },
+    {
+      "name": "news.entity.sources.weight",
+      "parameters": 24,
+      "requires_grad": true,
+      "gradient_norm": 0.0020746763329952955,
+      "finite": true
+    },
+    {
+      "name": "news.entity.project.0.weight",
+      "parameters": 16768,
+      "requires_grad": true,
+      "gradient_norm": 0.060659315437078476,
+      "finite": true
+    },
+    {
+      "name": "news.entity.project.0.bias",
+      "parameters": 128,
+      "requires_grad": true,
+      "gradient_norm": 0.013529697433114052,
+      "finite": true
+    },
+    {
+      "name": "news.entity.project.2.weight",
+      "parameters": 32768,
+      "requires_grad": true,
+      "gradient_norm": 0.06256474554538727,
+      "finite": true
+    },
+    {
+      "name": "news.entity.project.2.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.051800742745399475,
+      "finite": true
+    },
+    {
+      "name": "news.entity.attention.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0016785081243142486,
+      "finite": true
+    },
+    {
+      "name": "news.entity.attention.bias",
+      "parameters": 1,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "news.fusion.logits",
+      "parameters": 6,
+      "requires_grad": true,
+      "gradient_norm": 0.021681059151887894,
+      "finite": true
+    },
+    {
+      "name": "news.fusion.attention.0.weight",
+      "parameters": 65536,
+      "requires_grad": true,
+      "gradient_norm": 0.22330965101718903,
+      "finite": true
+    },
+    {
+      "name": "news.fusion.attention.0.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.004884088411927223,
+      "finite": true
+    },
+    {
+      "name": "news.fusion.attention.2.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.23337344825267792,
+      "finite": true
+    },
+    {
+      "name": "news.fusion.attention.2.bias",
+      "parameters": 1,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "news.fusion.concat.weight",
+      "parameters": 393216,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "news.fusion.concat.bias",
+      "parameters": 256,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "news.metadata_norms.category.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.004843791015446186,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.category.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0032763835042715073,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.subcategory.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.006950140465050936,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.subcategory.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.003538972232490778,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.title_entities.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.001860812888480723,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.title_entities.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.001770944450981915,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.abstract_entities.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0026759400498121977,
+      "finite": true
+    },
+    {
+      "name": "news.metadata_norms.abstract_entities.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.002910376526415348,
+      "finite": true
+    },
+    {
+      "name": "user.queries",
+      "parameters": 1024,
+      "requires_grad": true,
+      "gradient_norm": 0.001141041866503656,
+      "finite": true
+    },
+    {
+      "name": "user.prior",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0006428486085496843,
+      "finite": true
+    },
+    {
+      "name": "user.position.weight",
+      "parameters": 12800,
+      "requires_grad": true,
+      "gradient_norm": 0.0059922183863818645,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.self_attn.in_proj_weight",
+      "parameters": 196608,
+      "requires_grad": true,
+      "gradient_norm": 0.07402310520410538,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.self_attn.in_proj_bias",
+      "parameters": 768,
+      "requires_grad": true,
+      "gradient_norm": 0.0094930250197649,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.self_attn.out_proj.weight",
+      "parameters": 65536,
+      "requires_grad": true,
+      "gradient_norm": 0.08200497180223465,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.self_attn.out_proj.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.015025041997432709,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.linear1.weight",
+      "parameters": 131072,
+      "requires_grad": true,
+      "gradient_norm": 0.04630963131785393,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.linear1.bias",
+      "parameters": 512,
+      "requires_grad": true,
+      "gradient_norm": 0.004861962515860796,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.linear2.weight",
+      "parameters": 131072,
+      "requires_grad": true,
+      "gradient_norm": 0.09803380817174911,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.linear2.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.014650438912212849,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.norm1.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0038939493242651224,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.norm1.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.007103434298187494,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.norm2.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0017903498373925686,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.0.norm2.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.002759456168860197,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.self_attn.in_proj_weight",
+      "parameters": 196608,
+      "requires_grad": true,
+      "gradient_norm": 0.07418104261159897,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.self_attn.in_proj_bias",
+      "parameters": 768,
+      "requires_grad": true,
+      "gradient_norm": 0.008350747637450695,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.self_attn.out_proj.weight",
+      "parameters": 65536,
+      "requires_grad": true,
+      "gradient_norm": 0.08940356969833374,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.self_attn.out_proj.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.01373172178864479,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.linear1.weight",
+      "parameters": 131072,
+      "requires_grad": true,
+      "gradient_norm": 0.051329605281353,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.linear1.bias",
+      "parameters": 512,
+      "requires_grad": true,
+      "gradient_norm": 0.004795009735971689,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.linear2.weight",
+      "parameters": 131072,
+      "requires_grad": true,
+      "gradient_norm": 0.09689550846815109,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.linear2.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.013729450292885303,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.norm1.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.003837919095531106,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.norm1.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0062617771327495575,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.norm2.weight",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.0020197625271975994,
+      "finite": true
+    },
+    {
+      "name": "user.transformer.layers.1.norm2.bias",
+      "parameters": 256,
+      "requires_grad": true,
+      "gradient_norm": 0.002658833982422948,
+      "finite": true
+    },
+    {
+      "name": "user.attention.weight",
+      "parameters": 256,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "user.attention.bias",
+      "parameters": 1,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    },
+    {
+      "name": "matcher.query.weight",
+      "parameters": 65536,
+      "requires_grad": true,
+      "gradient_norm": 1.825089566409588e-05,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.0.weight",
+      "parameters": 136320,
+      "requires_grad": true,
+      "gradient_norm": 0.9251999855041504,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.0.bias",
+      "parameters": 128,
+      "requires_grad": true,
+      "gradient_norm": 0.020327508449554443,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.3.weight",
+      "parameters": 8192,
+      "requires_grad": true,
+      "gradient_norm": 0.4235284626483917,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.3.bias",
+      "parameters": 64,
+      "requires_grad": true,
+      "gradient_norm": 0.03205030411481857,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.6.weight",
+      "parameters": 64,
+      "requires_grad": true,
+      "gradient_norm": 0.4090689420700073,
+      "finite": true
+    },
+    {
+      "name": "ranker.mlp.6.bias",
+      "parameters": 1,
+      "requires_grad": false,
+      "gradient_norm": null,
+      "finite": null
+    }
+  ],
+  "missing_active_gradients": [],
+  "chunk_score_max_abs_difference": 1.7881393432617188e-07,
+  "interest_shape": [
+    16,
+    4,
+    256
+  ],
+  "frozen_inactive_modules": [
+    "news.entity.attention.bias",
+    "news.fusion.attention.2.bias",
+    "news.fusion.concat.weight",
+    "news.fusion.concat.bias",
+    "user.attention.weight",
+    "user.attention.bias",
+    "ranker.mlp.6.bias"
+  ],
+  "entity_vectors_trainable": false,
+  "id_embeddings": false
+}

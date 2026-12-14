@@ -1,0 +1,23 @@
+{
+  "python": "3.13.16",
+  "pytorch": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "device": "cuda",
+  "disk_free_gb": 235.26048278808594,
+  "dependency_versions": {
+    "numpy": "2.4.6",
+    "pyarrow": "23.0.1",
+    "transformers": "4.57.6",
+    "sentence-transformers": "5.7.0",
+    "lightgbm": "4.6.0"
+  },
+  "available_ram_gb": 10.726722717285156,
+  "gpu_name": "Tesla T4",
+  "capability": [
+    7,
+    5
+  ],
+  "total_vram_gb": 14.56317138671875,
+  "fp16_supported": true,
+  "bf16_supported": true
+}

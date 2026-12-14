@@ -1,0 +1,18 @@
+stage,batch_size,history,candidates,chunk,max_length,text_mode,status,finite,peak_allocated_mib,reserved_mib,scope
+semantic_benchmark,16,,,,64,title_only,completed,True,1227.83837890625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,32,,,,64,title_only,completed,True,1301.576171875,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,64,,,,64,title_only,completed,True,1459.2041015625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,16,,,,64,title_abstract_separate,completed,True,1284.6650390625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,32,,,,64,title_abstract_separate,completed,True,1424.8056640625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,64,,,,64,title_abstract_separate,completed,True,1705.0869140625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,16,,,,128,title_only,completed,True,1228.96337890625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,32,,,,128,title_only,completed,True,1307.357421875,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,64,,,,128,title_only,completed,True,1459.2041015625,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,16,,,,128,title_abstract_separate,completed,True,1437.08740234375,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,32,,,,128,title_abstract_separate,completed,True,1729.61865234375,,"Qwen extraction, PyTorch allocator peak"
+semantic_benchmark,64,,,,128,title_abstract_separate,completed,True,2314.68115234375,,"Qwen extraction, PyTorch allocator peak"
+tiny_training,4,20,,,,,completed,True,30.39599609375,,"ranker training after Trainer reset, excludes Qwen loading"
+real_training,4,50,,,,,completed,True,76.65185546875,94.0,"ranker training, excludes later evaluation"
+stress,4,50,119,32,,,completed,True,108.86279296875,,full ranker forward/backward and full-candidate inference
+stress,8,100,185,16,,,completed,True,288.1953125,,full ranker forward/backward and full-candidate inference
+stress,16,150,300,64,,,completed,True,849.9609375,,full ranker forward/backward and full-candidate inference

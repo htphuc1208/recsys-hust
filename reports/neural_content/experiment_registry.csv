@@ -1,0 +1,70 @@
+experiment_id,parent_experiment,config_path,seed,status,checkpoint_path,feature_store_path,validation_metrics,runtime,peak_vram,notes
+C00,,configs/experiment/neural_content/classical/C00.yaml,0,prepared,,inherited,,,,Fair internal-training refit of exp05 method; no real MIND result yet.
+C01,C00,configs/experiment/neural_content/classical/C01.yaml,0,prepared,,inherited,,,,Run classical --variant C01
+C02,C00,configs/experiment/neural_content/classical/C02.yaml,0,prepared,,inherited,,,,Run classical --variant C02
+C03,C00,configs/experiment/neural_content/classical/C03.yaml,0,prepared,,inherited,,,,Run classical --variant C03
+C04,C00,configs/experiment/neural_content/classical/C04.yaml,0,prepared,,inherited,,,,Run classical --variant C04
+C05,C00,configs/experiment/neural_content/classical/C05.yaml,0,prepared,,inherited,,,,Run classical --variant C05
+C06,C00,configs/experiment/neural_content/classical/C06.yaml,0,prepared,,inherited,,,,Run classical --variant C06
+C07,C00,configs/experiment/neural_content/classical/C07.yaml,0,prepared,,inherited,,,,Run classical --variant C07
+S01,C06,configs/experiment/neural_content/semantic/S01.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/all-MiniLM-L6-v2,,,,Frozen encoder + projection.
+S01_raw,S01,configs/experiment/neural_content/semantic/S01_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/all-MiniLM-L6-v2,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S02,C06,configs/experiment/neural_content/semantic/S02.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/bge-large-en-v1_5,,,,Frozen encoder + projection.
+S02_raw,S02,configs/experiment/neural_content/semantic/S02_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/bge-large-en-v1_5,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S03,C06,configs/experiment/neural_content/semantic/S03.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/bert-base-uncased,,,,Frozen encoder + projection.
+S03_raw,S03,configs/experiment/neural_content/semantic/S03_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/bert-base-uncased,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S04,C06,configs/experiment/neural_content/semantic/S04.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Frozen encoder + projection.
+S04_raw,S04,configs/experiment/neural_content/semantic/S04_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S05,C06,configs/experiment/neural_content/semantic/S05.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Frozen encoder + projection.
+S05_raw,S05,configs/experiment/neural_content/semantic/S05_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S06,C06,configs/experiment/neural_content/semantic/S06.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Frozen encoder + projection.
+S06_raw,S06,configs/experiment/neural_content/semantic/S06_raw.yaml,0,prepared,,data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b,,,,Raw frozen cosine; no optimizer required; compare after preparing cache.
+S07,C06,configs/experiment/neural_content/semantic/S07.yaml,0,not_started,,data/processed/mind_large/features/neural_content/semantic/Qwen3-Embedding-4B,,,,Deferred pending Qwen 0.6B pilot results and T4 memory review.
+S07_raw,S07,configs/experiment/neural_content/semantic/S07_raw.yaml,0,not_started,,data/processed/mind_large/features/neural_content/semantic/Qwen3-Embedding-4B,,,,Deferred pending Qwen 0.6B pilot results and T4 memory review.
+S08,C06,configs/experiment/neural_content/semantic/S08.yaml,0,not_started,,data/processed/mind_large/features/neural_content/semantic/Qwen3-Embedding-4B,,,,Deferred pending Qwen 0.6B pilot results and T4 memory review.
+S08_raw,S08,configs/experiment/neural_content/semantic/S08_raw.yaml,0,not_started,,data/processed/mind_large/features/neural_content/semantic/Qwen3-Embedding-4B,,,,Deferred pending Qwen 0.6B pilot results and T4 memory review.
+N01,S06,configs/experiment/neural_content/news_encoder/N01.yaml,0,prepared,,inherited,,,,
+N02,N01,configs/experiment/neural_content/news_encoder/N02.yaml,0,prepared,,inherited,,,,
+N03,N02,configs/experiment/neural_content/news_encoder/N03.yaml,0,prepared,,inherited,,,,
+N04,N03,configs/experiment/neural_content/news_encoder/N04.yaml,0,prepared,,inherited,,,,
+N05,N04,configs/experiment/neural_content/news_encoder/N05.yaml,0,prepared,,inherited,,,,
+N06,N05,configs/experiment/neural_content/news_encoder/N06.yaml,0,prepared,,inherited,,,,
+N07,N06,configs/experiment/neural_content/news_encoder/N07.yaml,0,prepared,,inherited,,,,
+N08,N07,configs/experiment/neural_content/news_encoder/N08.yaml,0,prepared,,inherited,,,,
+U01,N08,configs/experiment/neural_content/user_encoder/U01.yaml,0,prepared,,inherited,,,,
+U02,U01,configs/experiment/neural_content/user_encoder/U02.yaml,0,prepared,,inherited,,,,
+U03,U02,configs/experiment/neural_content/user_encoder/U03.yaml,0,prepared,,inherited,,,,
+U04,U03,configs/experiment/neural_content/user_encoder/U04.yaml,0,prepared,,inherited,,,,
+U05,U04,configs/experiment/neural_content/user_encoder/U05.yaml,0,prepared,,inherited,,,,
+U06,U05,configs/experiment/neural_content/user_encoder/U06.yaml,0,prepared,,inherited,,,,
+U07,U06,configs/experiment/neural_content/user_encoder/U07.yaml,0,prepared,,inherited,,,,
+U08,U07,configs/experiment/neural_content/user_encoder/U08.yaml,0,prepared,,inherited,,,,
+U09,U08,configs/experiment/neural_content/user_encoder/U09.yaml,0,prepared,,inherited,,,,
+R01,U09,configs/experiment/neural_content/ranking/R01.yaml,0,prepared,,inherited,,,,
+R02,R01,configs/experiment/neural_content/ranking/R02.yaml,0,prepared,,inherited,,,,
+R03,R02,configs/experiment/neural_content/ranking/R03.yaml,0,prepared,,inherited,,,,
+R04,R03,configs/experiment/neural_content/ranking/R04.yaml,0,prepared,,inherited,,,,
+R05,R04,configs/experiment/neural_content/ranking/R05.yaml,0,not_started,,inherited,,,,C07 provides classical LambdaRank. Neural stacking deferred.
+R06,R05,configs/experiment/neural_content/ranking/R06.yaml,0,prepared,,inherited,,,,
+R07,R06,configs/experiment/neural_content/ranking/R07.yaml,0,not_started,,inherited,,,,C07 provides classical LambdaRank. Neural stacking deferred.
+full_model,R06,configs/experiment/neural_content/ablation/full_model.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_title,full_model,configs/experiment/neural_content/ablation/without_title.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_abstract,full_model,configs/experiment/neural_content/ablation/without_abstract.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_category,full_model,configs/experiment/neural_content/ablation/without_category.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_subcategory,full_model,configs/experiment/neural_content/ablation/without_subcategory.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_entities,full_model,configs/experiment/neural_content/ablation/without_entities.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_title_entities,full_model,configs/experiment/neural_content/ablation/without_title_entities.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_abstract_entities,full_model,configs/experiment/neural_content/ablation/without_abstract_entities.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_entity_metadata,full_model,configs/experiment/neural_content/ablation/without_entity_metadata.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_recency,full_model,configs/experiment/neural_content/ablation/without_recency.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_multi_interest,full_model,configs/experiment/neural_content/ablation/without_multi_interest.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_candidate_aware,full_model,configs/experiment/neural_content/ablation/without_candidate_aware.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_lexical_features,full_model,configs/experiment/neural_content/ablation/without_lexical_features.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_time_context,full_model,configs/experiment/neural_content/ablation/without_time_context.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_diversity_loss,full_model,configs/experiment/neural_content/ablation/without_diversity_loss.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+without_task_adaptive_projection,full_model,configs/experiment/neural_content/ablation/without_task_adaptive_projection.yaml,0,prepared,,inherited,,,,Retrain each architecture independently on internal train; no inference-only masking.
+F01,S06,configs/experiment/neural_content/finetuning/F01.yaml,0,not_started,,inherited,,,,F01 frozen projection already available as S06; F02-F05 are deferred designs. No fine-tuning executor.
+F02,S06,configs/experiment/neural_content/finetuning/F02.yaml,0,not_started,,inherited,,,,F01 frozen projection already available as S06; F02-F05 are deferred designs. No fine-tuning executor.
+F03,S06,configs/experiment/neural_content/finetuning/F03.yaml,0,not_started,,inherited,,,,F01 frozen projection already available as S06; F02-F05 are deferred designs. No fine-tuning executor.
+F04,S06,configs/experiment/neural_content/finetuning/F04.yaml,0,not_started,,inherited,,,,F01 frozen projection already available as S06; F02-F05 are deferred designs. No fine-tuning executor.
+F05,S06,configs/experiment/neural_content/finetuning/F05.yaml,0,not_started,,inherited,,,,F01 frozen projection already available as S06; F02-F05 are deferred designs. No fine-tuning executor.

@@ -1,0 +1,8 @@
+extends: ../base.yaml
+experiment_name: budget_benchmark
+experiment_budget:
+  mode: benchmark
+  max_train_impressions: 10000
+  max_validation_impressions: 2000
+  max_optimizer_steps: null
+  sampling_seed: 42

@@ -1,0 +1,10 @@
+extends: ../../user_encoder/U05.yaml
+experiment_name: U05_benchmark
+paths:
+  output: artifacts/neural_content/U05_benchmark
+experiment_budget:
+  mode: benchmark
+  max_train_impressions: 10000
+  max_validation_impressions: 2000
+  max_optimizer_steps: null
+  sampling_seed: 42

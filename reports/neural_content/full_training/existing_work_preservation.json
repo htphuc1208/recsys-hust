@@ -1,0 +1,80 @@
+{
+  "files_before": 593,
+  "unchanged": 581,
+  "changed": [
+    {
+      "path": "src/models/neural_content/checkpoint.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "e76538df34250b6480d5a7f836b4553fb5558b6cadc63b7988be9f0f7077c6ba",
+      "after_sha256": "4e2928af7697808af67ed6d774aa4b9ac82dbd5381a2a507b625465bc0e489a0"
+    },
+    {
+      "path": "src/models/neural_content/cli.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "cbc0f4621bde8d41f7c48d4fe9a036ef9273b6835f4f3d2462c775eb33549f14",
+      "after_sha256": "7b5112230b69e63e75363d97f306e3771de79f34c3bd2cf92eb819e31115ed2d"
+    },
+    {
+      "path": "src/models/neural_content/collator.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "b29458176df3ed283492d284842b5da80ccf0d6f9f63058fdc3ad3a44ec45063",
+      "after_sha256": "da495b2e6e61bf5e1fea19f0ca19e8fbb4cacf90888354282ec39999a31c9958"
+    },
+    {
+      "path": "src/models/neural_content/dataset.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "370ebb2492c114d4597ce7b269e5645ed936b41236897d8f187ed3e36242f3aa",
+      "after_sha256": "9c63ea879fe81027137fbb78486ad9f20a507dca4b60d1f007fe6f5f6d92f7d5"
+    },
+    {
+      "path": "src/models/neural_content/evaluation.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "c7960ec1c9f220feac5e01b33fa0b18b4df8ebc3ab3ef22dae7cf4deb6d56eed",
+      "after_sha256": "71aa7373a6a2d8cfd71dc48bddbe3aa8f775d099fcc60c1761c2da971328f093"
+    },
+    {
+      "path": "src/models/neural_content/losses.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "4b79306c9025445c9b4e35d1d8fce78bc74f2ebeb8e1419efb4f27cfcf8e0e44",
+      "after_sha256": "e2027eac9d7892f15c0b78404c72b0b349843923ee57e966b79312f35f5de6e6"
+    },
+    {
+      "path": "src/models/neural_content/model.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "8f2689ab750475f9464a3fc8ef87b6468beb56523abde75380f3710a58d84a3a",
+      "after_sha256": "81d45afe360f56a83c8d8fe7faa6958c804136a52e6d410ec0874a77550acde9"
+    },
+    {
+      "path": "src/models/neural_content/news_encoder.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "eb6d4c3f31272165c785eb95d02fbc4be4c30209e413a4be9f0c0bb008b13519",
+      "after_sha256": "a0e017f88a661f4a5103c3d94c8cd1797ac2d952d2df33e54bdda54f256250e2"
+    },
+    {
+      "path": "src/models/neural_content/project_metrics.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "f39da50235bd526f181fa930dc29fadcea3691a1ce981b4805cfcfae8a8d3435",
+      "after_sha256": "53f92fd398cd57371a6cdade546142e6e2ad4ee2837843fc4fb8018d8c4256bc"
+    },
+    {
+      "path": "src/models/neural_content/recommender.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "a428994336e909abe01a9827fd8cb48537f57cd2585d7029064c6d9b6b6f6912",
+      "after_sha256": "34aba0d577b152a5d3fe0658f040a971cccb5287d4e76bbfc0850aa02e7ce095"
+    },
+    {
+      "path": "src/models/neural_content/trainer.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "c510491b6b719615b6c7cc46ff655ab2ec4d67a89ef6c4c714ec3ea215b69052",
+      "after_sha256": "d99d139342c4e2f0844320592a9d2c418932a1229903cc21acaa110c9f1523b3"
+    },
+    {
+      "path": "src/models/neural_content/utils.py",
+      "authorized_implementation_change": true,
+      "before_sha256": "44c89d76e8e0e15834e8b2ec9752832c186285ec3858cf4bd15b19f3fbd07a7d",
+      "after_sha256": "1738fb7048dc7efa7063b4b5522536a036a4d5162a87f154694ab7897c760394"
+    }
+  ],
+  "missing": [],
+  "unexpected_changes": []
+}

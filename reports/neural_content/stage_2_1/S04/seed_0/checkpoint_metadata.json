@@ -1,0 +1,19 @@
+{
+  "reused": true,
+  "source": "/content/recsys-hust/reports/neural_content/stage_2/S04",
+  "predictions": {
+    "impressions": 5000,
+    "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+    "scores_sha256": "74be9fb46a1241e992da9d279096c7ca30412e9830522c32f8efed783fc40c2c",
+    "file_sha256": "d38b5cb886d6a1f1a664ea1455c4b0804c6ddcf24b3b6986b5b640ee3fa2a777",
+    "finite_scores": true
+  },
+  "checkpoint_path": "/content/recsys-hust/artifacts/neural_content/stage_2/S04_pilot_1/best.pt",
+  "checkpoint_sha256": "b5424dbf32a9f1ab7ce21f246b0ee680a943f2861b8255d381e4af5b4eaa3dc3",
+  "best_epoch": 1,
+  "global_step": 782,
+  "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+  "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+  "trainable_parameters": 972893,
+  "seed": 0
+}

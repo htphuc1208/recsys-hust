@@ -1,0 +1,17 @@
+extends: base.yaml
+experiment_name: ncb_v2_tiny_gpu
+tiny:
+  num_news: 256
+  num_train_impressions: 128
+  num_validation_impressions: 64
+  max_optimizer_steps: 5
+model:
+  max_history_length: 20
+  hidden_dim: 64
+  transformer_layers: 1
+  feedforward_dim: 128
+training:
+  epochs: 1
+  batch_size: 4
+  gradient_accumulation_steps: 1
+  negative_samples: 4

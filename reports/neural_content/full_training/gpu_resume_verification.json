@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "model": "NCB-Full",
+  "optimizer_steps": 4,
+  "checkpoint_at_step": 2,
+  "max_abs_state_difference": 0.0,
+  "real_rows": true,
+  "gpu": "Tesla T4",
+  "skipped_amp_updates": 0,
+  "checkpoint_local_write_seconds": 0.14541324900005748,
+  "checkpoint_drive_copy_and_verify_seconds": 0.2801592519999758,
+  "checkpoint_sha256": "a63bfce0021f07582f03b8f479333beccae65a9cc622870b1b4208227ae8cb43"
+}

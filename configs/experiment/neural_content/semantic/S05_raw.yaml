@@ -1,0 +1,21 @@
+extends: ../base.yaml
+experiment_name: S05_raw
+paths:
+  semantic: data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b
+  output: artifacts/neural_content/S05_raw
+semantic_encoder:
+  model_id: Qwen/Qwen3-Embedding-0.6B
+  model_revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+  text_mode: title_abstract_joint
+  embedding_dim: 1024
+model:
+  groups:
+  - title
+  user_encoder: mean_pooling
+  recency: none
+  transformer_layers: 0
+  ranking: cosine_similarity
+  projection: none
+  fusion: weighted_sum
+  hidden_dim: 1024
+  empty_history: baseline_zero_score

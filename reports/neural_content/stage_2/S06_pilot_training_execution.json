@@ -1,0 +1,31 @@
+{
+  "stage": "S06_pilot_training",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "train",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/S06_actual.yaml",
+        "--device",
+        "cuda",
+        "--seed",
+        "0"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 249.92881898199994
+    }
+  ],
+  "started_unix": 1796631316.8086088,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796631566.7382333
+}

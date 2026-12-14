@@ -1,0 +1,41 @@
+{
+  "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+  "sampling_seed": 42,
+  "splits": {
+    "train": {
+      "rows": 50000,
+      "canonical_sha256": {
+        "impression_ids": "5e7e6173a220b9680022472955c9ca0b03943d6dbe48c62ec98526623fcd2d6b",
+        "users_candidates_labels": "0d80fd38ba3607470bba7169c6b38b041adf2a5a0a95a824892ab483e5c8da96",
+        "history": "1c8f5d460da6c4eadcd15a2b2babd543d8e48ad9acc7a076291c31392b89eeab",
+        "full_rows": "ac9457afe7c093239d41d92e74e60b9e2ccf7214111baabafaae4d7f893da6b7"
+      },
+      "selection_hash": "52bdcc99f68d664f49ad0e905025ae1eae95ceece2b6942aba6734b730f8b053",
+      "files": [
+        {
+          "name": "part-00000.parquet",
+          "size": 21065340,
+          "sha256": "2f18efc1ba1a866fc35a662b99c28505d3f3fc2e246da6d39b7956b261b8967e"
+        }
+      ]
+    },
+    "validation": {
+      "rows": 5000,
+      "canonical_sha256": {
+        "impression_ids": "e6fe97da173600d0e48c83aebe02ab7571e85d33fb0fec29e74023ddd5fac788",
+        "users_candidates_labels": "1e9481c08f936e16a5a5fe7c9fc9c52f0e34fba256fe06c96dd7e41da9aac16e",
+        "history": "e3e4fd9dd9919efda8461ff086c66cfaa11852cd42b3489347835d6ad47aed21",
+        "full_rows": "c15590aab13917c178fe017ebce16c345efff4ec680dbd90c81ce1df930aebd1"
+      },
+      "selection_hash": "ec0f4394b83aab3e27ac8dd805ba653ecf9baf3eb2de973cebe3a784365a78f2",
+      "files": [
+        {
+          "name": "part-00000.parquet",
+          "size": 3247259,
+          "sha256": "1416520dc35232890772a3b8287fd9f8b2eaefbe6923132757e5e206e560fade"
+        }
+      ]
+    }
+  },
+  "train_validation_disjoint": true
+}

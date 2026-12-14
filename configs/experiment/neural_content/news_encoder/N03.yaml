@@ -1,0 +1,13 @@
+extends: ../base.yaml
+experiment_name: N03
+paths:
+  output: artifacts/neural_content/N03
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  entity_metadata: false
+  entity_pooling: mean
+  fusion: weighted_sum

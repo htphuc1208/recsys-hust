@@ -1,0 +1,32 @@
+{
+  "device": "cuda",
+  "fields": {
+    "title": {
+      "previously_completed_items": 13159,
+      "newly_completed_items": 117220,
+      "newly_encoded_nonempty_items": 117220,
+      "completed_items": 130379,
+      "wall_seconds": 419.82996776800064,
+      "actual_batch_size": 32,
+      "complete": true,
+      "newly_completed_news_per_second": 279.20827239463796,
+      "newly_encoded_nonempty_news_per_second": 279.20827239463796
+    },
+    "abstract": {
+      "previously_completed_items": 13159,
+      "newly_completed_items": 117220,
+      "newly_encoded_nonempty_items": 110502,
+      "completed_items": 130379,
+      "wall_seconds": 1356.7397411909997,
+      "actual_batch_size": 32,
+      "complete": true,
+      "newly_completed_news_per_second": 86.39829470691237,
+      "newly_encoded_nonempty_news_per_second": 81.44671866322497
+    }
+  },
+  "wall_seconds": 1784.5549152110007,
+  "peak_allocated_vram_mib": 1753.49365234375,
+  "peak_reserved_vram_mib": 2008.0,
+  "subset_extraction": false,
+  "cache_size_bytes": 534556871
+}

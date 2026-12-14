@@ -1,0 +1,22 @@
+{
+  "gpu_executed": true,
+  "model_id": "Qwen/Qwen3-Embedding-0.6B",
+  "semantic_dimension": 1024,
+  "news": 256,
+  "prepared_train_impressions": 128,
+  "trained_impressions": 20,
+  "validation_impressions": 64,
+  "optimizer_steps": 5,
+  "checkpoint_resume_loaded": true,
+  "precision": "fp16",
+  "finite_parameters": true,
+  "peak_gpu_memory_mb": 30.39599609375,
+  "note": "Five update limit; epoch-boundary resume state loaded, CPU tests verify continued trajectory.",
+  "model_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "optimizer_attempts": 5,
+  "skipped_amp_updates": 0,
+  "actual_processed_impressions": 20,
+  "peak_gpu_memory_scope": "ranker training since Trainer reset; not encoder loading peak",
+  "synthetic_metrics_are_not_mind_results": true,
+  "finite_fp16_cached_embeddings": true
+}

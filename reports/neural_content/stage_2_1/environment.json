@@ -1,0 +1,23 @@
+{
+  "gpu": "Tesla T4",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "torch_version": "2.14.1+cu130",
+  "vram_mib": 14912.6875,
+  "available_ram_mib": 10630.07421875,
+  "disk_free_gib": 228.03971481323242,
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "pyarrow": "23.0.1",
+    "scikit-learn": "1.6.1",
+    "transformers": "4.57.6",
+    "sentence-transformers": "5.7.0",
+    "lightgbm": "4.6.0"
+  },
+  "cublas_workspace_config": ":4096:8",
+  "deterministic_algorithms": true,
+  "tf32": false,
+  "cudnn_deterministic": true,
+  "cudnn_benchmark": false
+}

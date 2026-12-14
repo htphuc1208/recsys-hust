@@ -1,0 +1,32 @@
+{
+  "seed": 2,
+  "model": "S04",
+  "best_epoch": 1,
+  "best_global_step": 782,
+  "best_validation_metric": 0.3716221967056155,
+  "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+  "feature_store_manifest_hash": "bb9f8a775c24215c620e2607918a4f565c4ea083f2787850fabc0f3156dd9142",
+  "parameter_count": 972893,
+  "best_checkpoint_used": true,
+  "best_checkpoint_sha256": "c31b89d585416f31a1192f5f71bf1dab605ad58dfaf8583c923a8e511d9bb85d",
+  "last_checkpoint_sha256": "aa8f61205916d74afaac79beb9d176681202cf67b75ff2b8601ffa7b3e778a26",
+  "drive_checkpoint_path": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2_1/checkpoints/S04/seed_2",
+  "checkpoint_files": {
+    "last.pt": "aa8f61205916d74afaac79beb9d176681202cf67b75ff2b8601ffa7b3e778a26",
+    "epoch_001.pt": "816402f19eae36e11ada9d4cbbcfd6d186c65a275ea51b02ccf0682a2946583a",
+    "epoch_002.pt": "5c0f3feccbc89cf8175e217b6641683096b1d1e534d68b3f95a142c7d304bdf7",
+    "step_000002000.pt": "7981efd765cb83bf8f84ca53c00196d2f24b2497a35ff827e5355ff282505c74",
+    "best.pt": "c31b89d585416f31a1192f5f71bf1dab605ad58dfaf8583c923a8e511d9bb85d",
+    "step_000002250.pt": "1b811da50ebac7acad5d191b59eaf1d32ef4804905ebf61a90b095f6d905b621",
+    "epoch_003.pt": "96da73438b01457d112d8aaf89ff73723cf80136503acc5783a9e982416265e2",
+    "step_000001750.pt": "577c7bac66bcf146c66c40dda0e46dd627e11ea9be907fb86430778841b0dce3"
+  },
+  "retained_step_checkpoints": 3,
+  "predictions": {
+    "impressions": 5000,
+    "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+    "scores_sha256": "d40308d5fd52a1c212ede40712aabfb2867f00564da9dce8960dbe284004bfe1",
+    "file_sha256": "c135de2091b55f34068045f103e3ce00e292b3dfff9eb5c2be924a21916699ef",
+    "finite_scores": true
+  }
+}

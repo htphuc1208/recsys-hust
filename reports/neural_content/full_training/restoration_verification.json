@@ -1,0 +1,26 @@
+{
+  "status": "verified",
+  "restored": {
+    "prepared_splits_and_budgets": {
+      "files": 477,
+      "checksums_verified": true
+    },
+    "metadata": {
+      "files": 13,
+      "checksums_verified": true
+    },
+    "mappings": {
+      "files": 86,
+      "checksums_verified": true
+    }
+  },
+  "official_counts": {
+    "train": 2232748,
+    "dev": 376471
+  },
+  "semantic_cache_checksums_verified": true,
+  "semantic_extraction_rerun": false,
+  "qwen_weights_downloaded": false,
+  "original_processed_archive": "/content/drive/MyDrive/recsys/recsys-hust-main.zip",
+  "source_archive_sha256": "00e583b2f942623079355c3a952300f896f96c682da1afbc137414e36835428b"
+}

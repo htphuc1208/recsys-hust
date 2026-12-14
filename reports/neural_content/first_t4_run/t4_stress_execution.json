@@ -1,0 +1,33 @@
+{
+  "stage": "t4_stress",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "stress-test",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/first_t4_run/configs/stress_actual.yaml",
+        "--device",
+        "cuda",
+        "--seed",
+        "0",
+        "--output",
+        "/content/recsys-hust/reports/neural_content/first_t4_run/t4_stress.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 10.740314134000073
+    }
+  ],
+  "started_unix": 1796615762.9323428,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796615773.6742258
+}

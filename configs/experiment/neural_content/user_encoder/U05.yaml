@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U05
+paths:
+  output: artifacts/neural_content/U05
+model:
+  user_encoder: multi_interest_attention
+  recency: none
+  matching: mean_interest_score
+  candidate_history_attention: false

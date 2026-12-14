@@ -1,0 +1,14 @@
+extends: ../base.yaml
+experiment_name: N04
+paths:
+  output: artifacts/neural_content/N04
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  - title_entities
+  entity_metadata: false
+  entity_pooling: mean
+  fusion: weighted_sum

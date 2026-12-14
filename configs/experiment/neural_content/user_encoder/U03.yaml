@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U03
+paths:
+  output: artifacts/neural_content/U03
+model:
+  user_encoder: additive_attention
+  recency: none
+  matching: mean_interest_score
+  candidate_history_attention: false

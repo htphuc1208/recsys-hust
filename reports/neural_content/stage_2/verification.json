@@ -1,0 +1,56 @@
+{
+  "models_completed": [
+    "C00",
+    "C01",
+    "C06",
+    "C07",
+    "S04_raw",
+    "S04",
+    "S06"
+  ],
+  "all_seven_models_completed": true,
+  "all_nine_required_pairs_completed": true,
+  "semantic_array_checksums_unchanged_after_experiments": true,
+  "full_neural_training_run": false,
+  "pilot_2_run": false,
+  "official_dev_evaluated": false,
+  "training_seed": 0,
+  "sampling_seed": 42,
+  "source_base_commit": "2e761e6708c42ea8c381a848515ec2dc723ef856",
+  "background_state_at_packaging": {
+    "status": "running",
+    "pid": 5481,
+    "started_unix": 1796631029.3889887,
+    "completed": [
+      "D_raw",
+      "S04_run",
+      "S06_run",
+      "C01_run",
+      "C06_run",
+      "C07_run",
+      "G_analysis"
+    ],
+    "failed": [],
+    "current_stage": "report_and_package",
+    "scope": "Stage 2 only; no Pilot 2 or full training"
+  },
+  "final_background_status": {
+    "status": "completed",
+    "pid": 5481,
+    "started_unix": 1796631029.3889887,
+    "completed": [
+      "D_raw",
+      "S04_run",
+      "S06_run",
+      "C01_run",
+      "C06_run",
+      "C07_run",
+      "G_analysis"
+    ],
+    "failed": [],
+    "current_stage": null,
+    "scope": "Stage 2 only; no Pilot 2 or full training",
+    "finished_unix": 1796632517.5687351
+  },
+  "archive_revision": "Final process status and file-API monitor fix, no experiment rerun"
+}

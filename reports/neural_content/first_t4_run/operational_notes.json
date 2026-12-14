@@ -1,0 +1,18 @@
+{
+  "issues_and_resolutions": [
+    "Initial 105 MiB single upload failed with Windows connection-aborted error 10053; 14 parts were uploaded, individually hashed, reassembled and SHA-256 verified.",
+    "An earlier CLI WebSocket connection was lost; a later bounded retry succeeded without restarting the runtime.",
+    "An unused project import in the initial data helper failed before preparation; it was removed.",
+    "The standalone GPU resume helper initially could not import src; explicit project sys.path fixed it. Its failed attempt and full child traceback are retained.",
+    "Tiny smoke emitted a torch_dtype deprecation warning and incidental TensorFlow CUDA warnings. All NCB execution used PyTorch CUDA; subsequent subprocesses disabled unused TF/Flax imports.",
+    "README published-runtime examples differ from the actual observed Python 3.13.16 / PyTorch 2.14.1+cu130 runtime; existing CUDA PyTorch was retained.",
+    "Windows CLI opened the Vietnamese finalization script with cp1252; invoking its Python with -X utf8 resolved decoding before any remote finalization code ran."
+  ],
+  "implementation_source_modified": false,
+  "cpu_test_suite_reexecuted": false,
+  "prior_cpu_test_reference": {
+    "passed": 122,
+    "ncb_v2": 74,
+    "regression": 48
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "restore_platform": "Windows CPU",
+  "cli_help_passed": true,
+  "cpu_smoke_passed": true,
+  "cpu_model_weights_equal_original": true,
+  "optimizer_steps": 4,
+  "archive_crc_valid": true,
+  "relative_paths_checked": true,
+  "shell_lf_and_unix_mode_checked": true,
+  "linux_gpu_execution_performed": false,
+  "dataset_included": false,
+  "pretrained_weights_included": false
+}

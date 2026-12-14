@@ -1,0 +1,11 @@
+extends: ../base.yaml
+experiment_name: without_time_context
+paths:
+  output: artifacts/neural_content/without_time_context
+model:
+  time_context: false
+  candidate_history_attention: true
+lexical:
+  enabled: true
+loss:
+  lambda_div: 0.01

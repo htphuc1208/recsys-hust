@@ -1,0 +1,15 @@
+{
+  "scripts/neural_content/stage_2_1/common.py": "cf7b12b592e250ed040f9bbf2ad525136dd11b55c8e4afeebb68a441ce19724e",
+  "scripts/neural_content/stage_2_1/driver.py": "bf41584712ede0d696592e18a0942cabca8d77a292e3b22ea28072c8a253d693",
+  "scripts/neural_content/stage_2_1/prepare.py": "e68d428a817add72db92c36310e96c7e67661fb45d7516ad9ed988af112225af",
+  "scripts/neural_content/stage_2_1/run_seed.py": "c53735b9cd69834ef0e17814d6dc3ffcb5b08f6ca21146f654ac0cfdedf98cb2",
+  "scripts/neural_content/stage_2_1/start.py": "5dc98bc9f6d828f589e0ce10643c10dc863b4a49a337df2fa521f94ceaa5dc22",
+  "tests/unit/neural_content/test_stage_2_1_protocol.py": "5d4deecc058f2101e37c5bc7f9c3c6ea813fbfc59aa5a42e224d08610a9268d9",
+  "tests/unit/neural_content/test_stage_2_monitor.py": "69cee53e37b0ddf1bf54abffffa7ce5afa0025d083e935527bcded31c2278438",
+  "scripts/neural_content/watch_stage_2.py": "c2bf6fdec1c3228e2fb6da103fd57149ddb13473b90c78fb43adb28508d90197",
+  "scripts/neural_content/watch_stage_2_1.py": "345f72348dfc8c53415f24ef96eb2828ddc318e7ef99f7ca5b093d19114f8458",
+  "reports/neural_content/stage_2_1/repository_status.json": "3ef667e7c2185fcc3f4083c7f51ab589a6037b6f25ecd23f48ee724f4e956c8f",
+  "reports/neural_content/stage_2_1/source_identity_expected.json": "b61d92dc64feddd22a703daf46852e45228116bf71e523ad6e860dec8ba95056",
+  "reports/neural_content/stage_2_1/stage_2_1_local_tests.xml": "3c410f4a9fda1115c4db3d1d54048768aed670e7160278543473f3c0a7655534",
+  "reports/neural_content/stage_2_1/tracked_changes_before.patch": "6d20fa8ed398eab89ed91081c7b5e679e2b85d1fcd3a3aae8f6145e4b217b747"
+}

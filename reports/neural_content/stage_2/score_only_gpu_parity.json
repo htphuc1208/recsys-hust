@@ -1,0 +1,8 @@
+{
+  "device": "cuda",
+  "precision": "fp16",
+  "scores_equal": true,
+  "gradients_equal": true,
+  "dropout_rng_equal": true,
+  "optimizer_updates": 0
+}

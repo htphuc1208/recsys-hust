@@ -1,0 +1,2075 @@
+[
+  {
+    "path": "src/evaluate.py",
+    "sha256": "789ab125295df6283f37081dd641cd4de01ff6e69df7275b4f2577ffcd855cdd",
+    "bytes": 26205,
+    "definitions": [
+      "evaluate_impressions",
+      "format_markdown_table",
+      "format_p3_markdown_table",
+      "evaluate",
+      "main"
+    ]
+  },
+  {
+    "path": "src/train.py",
+    "sha256": "fa487848ed8000f461cf23d617228f9a4242667d662a08f987a387093a79ca17",
+    "bytes": 5275,
+    "definitions": [
+      "load_interactions",
+      "count_interaction_rows",
+      "_supports_streaming_fit",
+      "train",
+      "main"
+    ]
+  },
+  {
+    "path": "src/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/analysis/mind_eda.py",
+    "sha256": "03d039ffc5b6824f449674c41080e2e5cfbc6a3550a1320902d49f5573a0c91f",
+    "bytes": 16417,
+    "definitions": [
+      "_load_parquet",
+      "Reservoir",
+      "_distribution",
+      "_parquet_files",
+      "_iter_batches",
+      "_analyze_news",
+      "_analyze_behaviors",
+      "analyze_split",
+      "_write_outputs",
+      "_save_plots",
+      "build_parser",
+      "main",
+      "__post_init__",
+      "add_many"
+    ]
+  },
+  {
+    "path": "src/analysis/__init__.py",
+    "sha256": "b9dd49d2c5473a5ec29f7987ba7fac9c9827bfd71f193f1e72a19668d2826733",
+    "bytes": 38,
+    "definitions": []
+  },
+  {
+    "path": "src/common/logger.py",
+    "sha256": "06a36211b09b1eb1a4468e7aa7581798760e38660da69460b5c0bce890c2bf02",
+    "bytes": 625,
+    "definitions": [
+      "setup_logger"
+    ]
+  },
+  {
+    "path": "src/common/seed.py",
+    "sha256": "12b73c6fdef0a51a92eec061ace106ad7cabd5af7bbdb1a01929b79cffd88404",
+    "bytes": 485,
+    "definitions": [
+      "set_seed"
+    ]
+  },
+  {
+    "path": "src/common/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/evaluation/beyond_accuracy.py",
+    "sha256": "9ea0ae39ae9bc24df014dc8d43ff91a58aa6bcfcbaef6ec2555332dd94bf1815",
+    "bytes": 2569,
+    "definitions": [
+      "catalog_coverage",
+      "gini_index",
+      "novelty_at_k",
+      "gini_from_exposure_counts"
+    ]
+  },
+  {
+    "path": "src/evaluation/bootstrap.py",
+    "sha256": "e9710d417d4304c443603ff95096a275a11e339810d1b4e141ffd74235f8660c",
+    "bytes": 8694,
+    "definitions": [
+      "BootstrapSettings",
+      "_aggregate_clusters",
+      "_percentile_interval",
+      "bootstrap_confidence_intervals",
+      "paired_bootstrap_comparison",
+      "__post_init__"
+    ]
+  },
+  {
+    "path": "src/evaluation/build_final_report.py",
+    "sha256": "1ae71237f3246bd5196dd610693c03be639763f9b5c6e0f271318ffcff474ff0",
+    "bytes": 49369,
+    "definitions": [
+      "ReportPaths",
+      "ReportInputs",
+      "_read_json",
+      "_read_yaml",
+      "_read_csv",
+      "_single_slices",
+      "_p3_slices",
+      "_metric_from_slice",
+      "_beyond_metric",
+      "_p3_beyond_metric",
+      "_bootstrap_ci",
+      "_paired_delta_ci",
+      "_validate_full_dev_results",
+      "_validate_data_minimization",
+      "load_inputs",
+      "_relative_delta",
+      "build_baseline_table",
+      "build_p3_table",
+      "build_slice_table",
+      "build_data_minimization_table",
+      "_save_dataframe",
+      "_save_figure",
+      "plot_baseline_accuracy",
+      "plot_catalog_cold_start",
+      "plot_p3_tradeoff",
+      "plot_item_slices",
+      "_ordered_dm_rows",
+      "plot_dm_ndcg_vs_retained",
+      "plot_dm_ndcg_vs_storage",
+      "plot_dm_ndcg_vs_train_time",
+      "_format_float",
+      "_format_pct",
+      "_weights_from_config",
+      "_markdown_table_from_dataframe",
+      "build_model_card",
+      "build_datasheet",
+      "_p3_summary_values",
+      "build_final_summary",
+      "write_reports",
+      "parse_args",
+      "main",
+      "dm_line"
+    ]
+  },
+  {
+    "path": "src/evaluation/data_minimization.py",
+    "sha256": "2cefc003997e01a08c7a943d38c5855fced1b52c9727d70e066adac99a1c445b",
+    "bytes": 37270,
+    "definitions": [
+      "WindowSpec",
+      "DatasetPaths",
+      "ExperimentLayout",
+      "load_yaml",
+      "save_yaml",
+      "save_json",
+      "resolve_project_path",
+      "to_project_relative",
+      "build_layout",
+      "parse_windows",
+      "dataset_timestamp_bounds",
+      "resolve_cutoff_timestamp",
+      "build_time_filter",
+      "parquet_storage_bytes",
+      "clear_directory",
+      "list_parquet_files",
+      "write_normalized_parquet_dataset",
+      "write_filtered_parquet_dataset",
+      "prepare_retention_datasets",
+      "deep_copy_config",
+      "build_model_config",
+      "expected_checkpoint_path",
+      "expected_metrics_path",
+      "run_command",
+      "load_overall_metrics",
+      "run_one_model_window",
+      "build_summary",
+      "plot_metric_tradeoff",
+      "create_figures",
+      "validate_requested_names",
+      "run_experiment",
+      "build_parser",
+      "main"
+    ]
+  },
+  {
+    "path": "src/evaluation/final_report.py",
+    "sha256": "31033541731f0c9372734ce8b5fb64dcab348aa5f6a3f7e58d219864a7b2a889",
+    "bytes": 21483,
+    "definitions": [
+      "choose_model_ids",
+      "_num",
+      "_fmt",
+      "_csv",
+      "build_p3_tradeoff_rows",
+      "_summary_text",
+      "plot_figures",
+      "build_final_report",
+      "main"
+    ]
+  },
+  {
+    "path": "src/evaluation/item_slices.py",
+    "sha256": "3b19c26a05eede3233365cbf6706dcec5ecd603059cb27d5629dedac7bc3360b",
+    "bytes": 3817,
+    "definitions": [
+      "ItemPopularityGroups",
+      "build_item_popularity_groups",
+      "split_relevant_items_by_popularity",
+      "split_relevant_items_by_catalog_status"
+    ]
+  },
+  {
+    "path": "src/evaluation/p3_evaluation.py",
+    "sha256": "24711402e7afb3b77d2b3ae83547ef8a01a56700cbc24fb60e4bf7ec4d71cc6a",
+    "bytes": 19612,
+    "definitions": [
+      "ExposureAccumulator",
+      "_empty_slice_store",
+      "_ranking_metrics",
+      "_append_metrics",
+      "_aggregate_slices",
+      "evaluate_p3_impressions",
+      "create",
+      "update",
+      "finalize"
+    ]
+  },
+  {
+    "path": "src/evaluation/ranking_metrics.py",
+    "sha256": "0d5e3dfd6f8877f190335b396383db8e1d28ee4b8290e514c913647681510034",
+    "bytes": 2544,
+    "definitions": [
+      "hit_rate_at_k",
+      "recall_at_k",
+      "mrr_at_k",
+      "ndcg_at_k",
+      "compute_ranking_metrics"
+    ]
+  },
+  {
+    "path": "src/evaluation/run_all.py",
+    "sha256": "655ddf5f79d7d3fa42919f68ff82fd27334508bd664d992c3897f147dc6d209b",
+    "bytes": 19262,
+    "definitions": [
+      "_read_json",
+      "_read_config",
+      "_checkpoint_from_config",
+      "evaluate_configs",
+      "_metric_ci",
+      "collect_reports",
+      "_save_csv",
+      "write_reports",
+      "collect_p3_delta_rows",
+      "write_p3_delta_report",
+      "main"
+    ]
+  },
+  {
+    "path": "src/evaluation/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/experiments/run_ablation.py",
+    "sha256": "b8461d56349793ef6b14f72ee851a3d12b48be807a5be0110788afbea43616f9",
+    "bytes": 4346,
+    "definitions": [
+      "run_ablation_study",
+      "main"
+    ]
+  },
+  {
+    "path": "src/features/check_b4_data.py",
+    "sha256": "c0d4058495548a09c35fbc83fe0dab230d4c02d84249dea39b6181144e36a468",
+    "bytes": 5568,
+    "definitions": [
+      "load_dataset",
+      "load_item_mapping",
+      "inspect_news",
+      "inspect_impressions",
+      "main"
+    ]
+  },
+  {
+    "path": "src/features/entity_coverage.py",
+    "sha256": "7d1ae3933017bcd8674fc3a9cd73d83d2b8167e8a6801a49577ed8a4823cf878",
+    "bytes": 13857,
+    "definitions": [
+      "ArticleEntities",
+      "CoverageCounts",
+      "ComplementarityCounts",
+      "load_entity_catalog",
+      "is_valid_mean_vector",
+      "analyze_coverage",
+      "save_report",
+      "main",
+      "add",
+      "to_row",
+      "add",
+      "to_row",
+      "percent",
+      "percent"
+    ]
+  },
+  {
+    "path": "src/features/entity_features.py",
+    "sha256": "f492ad7261b1d8089e1c5af8cdf2d8754c8042e5574e9138b7346b80ab040c42",
+    "bytes": 3536,
+    "definitions": [
+      "parse_entities",
+      "load_vectors",
+      "entity_arrays"
+    ]
+  },
+  {
+    "path": "src/features/feature_store_tools.py",
+    "sha256": "56be1b349dc8eb21b256b8b7f9ee624ebd76737eec373d7dc61a5fcd27ecc723",
+    "bytes": 7284,
+    "definitions": [
+      "convert_sparse_storage",
+      "benchmark_feature_loading",
+      "main"
+    ]
+  },
+  {
+    "path": "src/features/lexical_matching.py",
+    "sha256": "6391682de6e7ebbd742989700c3989a44615836f7b948cc7c489989c33c13f4f",
+    "bytes": 8801,
+    "definitions": [
+      "recency_weights",
+      "LexicalMatcher",
+      "__init__",
+      "features",
+      "score",
+      "enabled",
+      "entities"
+    ]
+  },
+  {
+    "path": "src/features/news_content.py",
+    "sha256": "eae732db668a06cdbf0716e9d98b8226364dafae8c05cc4147d3586279389b64",
+    "bytes": 19771,
+    "definitions": [
+      "NewsRecord",
+      "clean_text",
+      "iter_parquet_rows",
+      "load_item_mapping",
+      "load_news_catalog",
+      "get_train_records",
+      "build_text_feature",
+      "build_category_feature",
+      "load_train_entity_embeddings",
+      "build_entity_feature",
+      "build_title_entity_feature",
+      "prepare_output_directory",
+      "save_feature",
+      "build_features",
+      "main"
+    ]
+  },
+  {
+    "path": "src/features/prepare_mind.py",
+    "sha256": "0cf5d68173af7db6407c23f4e064e153d232e45126dcdf509accb70a1661a637",
+    "bytes": 20646,
+    "definitions": [
+      "_load_pyarrow",
+      "_parquet_files",
+      "_iter_batches",
+      "build_mappings",
+      "_schemas",
+      "_write_mapping",
+      "_write_item_mapping",
+      "_prepare_news",
+      "_sample_positions",
+      "_interaction_row",
+      "_prepare_behaviors",
+      "prepare_dataset",
+      "build_parser",
+      "main"
+    ]
+  },
+  {
+    "path": "src/features/semantic_embeddings.py",
+    "sha256": "0764708b911ed46038c93e682b46b7c0a394e2bfe65107b44adc97137619fe4e",
+    "bytes": 11127,
+    "definitions": [
+      "FrozenSemanticEncoder",
+      "SemanticCache",
+      "text_fields",
+      "extract_catalog",
+      "__init__",
+      "encode",
+      "__init__",
+      "extract",
+      "verify"
+    ]
+  },
+  {
+    "path": "src/features/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/indexing/branches.py",
+    "sha256": "b1649f9392bbd680c017c0d5545e5acff0b35834db9eda3201c747d4eef9ade2",
+    "bytes": 2323,
+    "definitions": [
+      "ModelBranches",
+      "_is_collaborative",
+      "_is_sequential",
+      "_is_content",
+      "model_branches",
+      "observed_item_ids"
+    ]
+  },
+  {
+    "path": "src/indexing/build_bundle.py",
+    "sha256": "d341a06ec20bd029ed260221554585ada84faa6813b89ecf4ed819ac291717a4",
+    "bytes": 11829,
+    "definitions": [
+      "_PortablePickler",
+      "_write_mapping",
+      "_popular_items",
+      "_move_to_cpu",
+      "_save_ranker",
+      "_collaborative_vectors",
+      "_content_item_vectors",
+      "_content_feature_files",
+      "build_serving_bundle",
+      "parse_args",
+      "main",
+      "reducer_override",
+      "add_artifact",
+      "add_index"
+    ]
+  },
+  {
+    "path": "src/indexing/build_index.py",
+    "sha256": "18998fca04bf92344864379c9447b87c21143aeeb93130163709d0adc91e096e",
+    "bytes": 2510,
+    "definitions": [
+      "_load_vectors",
+      "build_index",
+      "parse_args",
+      "main"
+    ]
+  },
+  {
+    "path": "src/indexing/evaluate_retrieval.py",
+    "sha256": "7eccb12c19de9a7800bc51e75dea56030015d82d3f620abfb99a3c38205fb7ab",
+    "bytes": 5086,
+    "definitions": [
+      "evaluate_retrieval",
+      "main"
+    ]
+  },
+  {
+    "path": "src/indexing/faiss_index.py",
+    "sha256": "9911d9b01bb8928d00047581e05e78ae0167bcd1e816f0bdf65d93d93ab74dfa",
+    "bytes": 5820,
+    "definitions": [
+      "_import_faiss",
+      "FaissIndexMetadata",
+      "SearchResult",
+      "FaissVectorIndex",
+      "from_json",
+      "to_json",
+      "__init__",
+      "build",
+      "search",
+      "save",
+      "load"
+    ]
+  },
+  {
+    "path": "src/indexing/multi_source.py",
+    "sha256": "426ec7dd36b9ad4a79e100a266933e7275d0f93ea9de60fc4bcc721f9773a8f2",
+    "bytes": 5273,
+    "definitions": [
+      "_run_source",
+      "MultiSourceRetriever",
+      "__init__",
+      "close",
+      "retrieve",
+      "_fuse"
+    ]
+  },
+  {
+    "path": "src/indexing/retrievers.py",
+    "sha256": "d9f29994f7755f9152a7c4ada6826e4873a86dc773a07aea5b7393378eb1cb4a",
+    "bytes": 3068,
+    "definitions": [
+      "Retriever",
+      "PopularRetriever",
+      "VectorRetriever",
+      "CallableRetriever",
+      "retrieve",
+      "__init__",
+      "retrieve",
+      "__init__",
+      "retrieve",
+      "__init__",
+      "retrieve"
+    ]
+  },
+  {
+    "path": "src/indexing/types.py",
+    "sha256": "7a1f825574382dddbf11f9702e35d0009f562f20fb8618017c4fe45c743dd897",
+    "bytes": 5115,
+    "definitions": [
+      "RetrievalSource",
+      "RetrievalQuery",
+      "Candidate",
+      "SourceHits",
+      "RetrievalResult",
+      "__post_init__",
+      "__post_init__",
+      "add_source",
+      "build",
+      "__len__",
+      "candidate",
+      "candidates"
+    ]
+  },
+  {
+    "path": "src/indexing/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/ingest/mind.py",
+    "sha256": "4bf7086f148c1740351414b7817296fd2d1e03edb9fab6c35bc0ec549b126795",
+    "bytes": 13252,
+    "definitions": [
+      "parse_history",
+      "parse_entity_ids",
+      "parse_impressions",
+      "_load_pyarrow",
+      "ParquetPartWriter",
+      "_iter_tsv",
+      "_schemas",
+      "_process_news",
+      "_process_behaviors",
+      "process_split",
+      "build_parser",
+      "main",
+      "__post_init__",
+      "append",
+      "flush",
+      "close"
+    ]
+  },
+  {
+    "path": "src/ingest/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/models/base.py",
+    "sha256": "19cb4d648fc23fa5665d65988c5404d480077f6f936d9d28bc4ca2636fb16c92",
+    "bytes": 2190,
+    "definitions": [
+      "BaseRecommender",
+      "__init__",
+      "fit",
+      "predict",
+      "recommend",
+      "save",
+      "load",
+      "_PortableUnpickler",
+      "find_class"
+    ]
+  },
+  {
+    "path": "src/models/pytorch_base.py",
+    "sha256": "eb1c039e7775b5512f535c5ee9efa630ef481a5398cab7aa460b18aa379c9d9f",
+    "bytes": 7989,
+    "definitions": [
+      "PyTorchRecommenderBase",
+      "__init__",
+      "_sync_factors_to_numpy",
+      "predict",
+      "recommend",
+      "save",
+      "load",
+      "fit"
+    ]
+  },
+  {
+    "path": "src/models/registry.py",
+    "sha256": "df811389d79471219ac6403db80b9f63d65f3355370abe3071b1739d55abdd0c",
+    "bytes": 1889,
+    "definitions": [
+      "register_model",
+      "get_model",
+      "decorator"
+    ]
+  },
+  {
+    "path": "src/models/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/reranking/pipeline.py",
+    "sha256": "69facb92bcfbc6cfa0a23a98230f7ae947b34c617c23cb5d0c150cdf8f9161df",
+    "bytes": 7059,
+    "definitions": [
+      "load_item_catalog",
+      "load_train_click_counts",
+      "RerankingPipeline",
+      "__init__",
+      "from_config",
+      "rerank",
+      "score_and_rerank"
+    ]
+  },
+  {
+    "path": "src/reranking/popularity_diversity.py",
+    "sha256": "31bc0d47fada451f6f74f5deb2682f1b87b8749344807aea692498e2fbac4636",
+    "bytes": 6460,
+    "definitions": [
+      "RerankingWeights",
+      "PopularityDiversityReranker",
+      "__post_init__",
+      "__init__",
+      "_normalize_relevance",
+      "rerank"
+    ]
+  },
+  {
+    "path": "src/reranking/run_pipeline.py",
+    "sha256": "f957574a62375241fb27c97f96f86fec6981fa6337d5bfccefcb7f8623118f21",
+    "bytes": 3874,
+    "definitions": [
+      "run_preview",
+      "main"
+    ]
+  },
+  {
+    "path": "src/reranking/__init__.py",
+    "sha256": "9c2bb6753324ae1b40d48eb3c703f4fc5e9ea33c3c1775f32090882dd31f6bc7",
+    "bytes": 316,
+    "definitions": []
+  },
+  {
+    "path": "src/serving/app.py",
+    "sha256": "d57138e562f051aa20fa4c8456e674d24c24b296924d21be387a971c579f4a32",
+    "bytes": 5179,
+    "definitions": [
+      "create_app",
+      "index",
+      "health_check",
+      "readiness",
+      "sample_personas"
+    ]
+  },
+  {
+    "path": "src/serving/artifacts.py",
+    "sha256": "4dfe87b0e3e488832860fabca0cbcff5eda225e4b310536a21e03f88a4522b77",
+    "bytes": 2507,
+    "definitions": [
+      "sha256_file",
+      "restore_path",
+      "ArtifactSpec",
+      "ServingManifest",
+      "load",
+      "validate_files"
+    ]
+  },
+  {
+    "path": "src/serving/benchmark.py",
+    "sha256": "eef0cf644fcf2cb5bf118be20bda2e164dbd6b8119057431b1cbee76b1485044",
+    "bytes": 7894,
+    "definitions": [
+      "_gpu_memory_mb",
+      "_load_payloads",
+      "main"
+    ]
+  },
+  {
+    "path": "src/serving/benchmark_payloads.py",
+    "sha256": "63de576a254a375137307df79181a085fdfba5940257df8917f5b56e61d4a1bc",
+    "bytes": 2129,
+    "definitions": [
+      "build_payloads",
+      "main"
+    ]
+  },
+  {
+    "path": "src/serving/config.py",
+    "sha256": "161a1fd9c36e2a43686d3889ae8eca173607e5c6aafcbcd87e2dbb7034fba307",
+    "bytes": 2447,
+    "definitions": [
+      "SourceConfig",
+      "RetrievalConfig",
+      "ServingConfig",
+      "load_serving_config",
+      "validate_candidate_limits"
+    ]
+  },
+  {
+    "path": "src/serving/metadata.py",
+    "sha256": "8a2dcf0a6791076fc300b7eeb613e86503d8e16ae8cd55df49b7f6d43bbd40ed",
+    "bytes": 6340,
+    "definitions": [
+      "_get_news_dataset",
+      "get_news_metadata_batch",
+      "_sample_histories",
+      "get_sample_personas"
+    ]
+  },
+  {
+    "path": "src/serving/pipeline.py",
+    "sha256": "b2c696e354b10f0c9b59b1f863822ce0cf647d498c79c78f51d60094204f88c8",
+    "bytes": 5434,
+    "definitions": [
+      "RecommendationPipeline",
+      "__init__",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/serving/reasons.py",
+    "sha256": "042007bb4ea98135f48a21b2daf937fd0a90e141500f5587e346ad5c0c26a8d5",
+    "bytes": 1031,
+    "definitions": [
+      "reason_for"
+    ]
+  },
+  {
+    "path": "src/serving/resources.py",
+    "sha256": "a071d92fa54a237d73620fe2724054ce340c5d4fb298165cafc09b9e17b0e8c0",
+    "bytes": 11590,
+    "definitions": [
+      "_limit_intra_op_threads",
+      "IdMappings",
+      "_nonzero",
+      "_collaborative_encoder",
+      "_cache_history_encoding",
+      "_sequential_encoder",
+      "_content_encoder",
+      "ServingResources",
+      "load",
+      "encode",
+      "cached",
+      "encode",
+      "encode",
+      "__post_init__",
+      "_artifact_path",
+      "_load_index",
+      "_vector_retrievers",
+      "load",
+      "warm_up",
+      "close"
+    ]
+  },
+  {
+    "path": "src/serving/schemas.py",
+    "sha256": "3c4c821bf83014a6411015b999ed14d9592fdc136d42b90387e839c0eb7c7c60",
+    "bytes": 2075,
+    "definitions": [
+      "ReasonCode",
+      "FallbackReason",
+      "RequestContext",
+      "RecommendationRequest",
+      "RecommendedItem",
+      "RecommendationResponse",
+      "HealthResponse",
+      "ReadinessResponse"
+    ]
+  },
+  {
+    "path": "src/serving/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/submission/inference.py",
+    "sha256": "6a160f7de7e5d5b37b02f168839351c1444d7b2675d5883994fb64e251f700f5",
+    "bytes": 2959,
+    "definitions": [
+      "RankResult",
+      "infer_ranks"
+    ]
+  },
+  {
+    "path": "src/submission/io.py",
+    "sha256": "7155a66af25e7f4da91eb01bae88769b8bc048d4b11c72f65d5dd9d8d2c682e6",
+    "bytes": 3399,
+    "definitions": [
+      "iter_impressions",
+      "iter_original_behaviors",
+      "original_behavior_path",
+      "verify_original_row"
+    ]
+  },
+  {
+    "path": "src/submission/ranking.py",
+    "sha256": "85a9ef45749c922bac78618f7338a73853b2cd466476122ab1469e551790dbe1",
+    "bytes": 2314,
+    "definitions": [
+      "scores_to_ranks",
+      "positions_to_ranks",
+      "format_prediction_line",
+      "parse_prediction_line"
+    ]
+  },
+  {
+    "path": "src/submission/runner.py",
+    "sha256": "0b5de60893297a7567ab9db3de7ab4aacc6bf9c083958912a7a451ed5807ccff",
+    "bytes": 11488,
+    "definitions": [
+      "load_config",
+      "resolve_checkpoint",
+      "resolve_impressions",
+      "resolve_output_dir",
+      "resolve_original_behaviors",
+      "run_submission"
+    ]
+  },
+  {
+    "path": "src/submission/validate.py",
+    "sha256": "56a582ee0505f5ca81965be377943ba3ebc6cd6d88215f21ca1554fcf0ff1d8b",
+    "bytes": 6506,
+    "definitions": [
+      "validate_submission",
+      "validate_partial_submission"
+    ]
+  },
+  {
+    "path": "src/submission/__init__.py",
+    "sha256": "d5e3118dd35805b076b74a0a37c56e8be1998c36d026c36cd443a12519303f7d",
+    "bytes": 73,
+    "definitions": []
+  },
+  {
+    "path": "src/submission/__main__.py",
+    "sha256": "3b948ea0907e9e555b458a0d4dbb3575de1ee7b305a17e3b9255357bdc1ff6f1",
+    "bytes": 4059,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/baselines/itemknn.py",
+    "sha256": "1fb489b0e5e6e2ada158cebe3e0e3642db830103d2b8a4c641fd2e61e3add5dd",
+    "bytes": 6152,
+    "definitions": [
+      "ItemKNNRecommender",
+      "__init__",
+      "fit",
+      "predict",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/models/baselines/popularity.py",
+    "sha256": "fa7078d07cdbb8d7f6efa2de842cc134925c7c52016b6258787d608354489530",
+    "bytes": 3277,
+    "definitions": [
+      "PopularityRecommender",
+      "__init__",
+      "fit",
+      "predict",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/models/baselines/random.py",
+    "sha256": "5ba2957b5c0bd926ea73bba2a2f2cff172443bbb50316ef5a102753bc7230b67",
+    "bytes": 2570,
+    "definitions": [
+      "RandomRecommender",
+      "__init__",
+      "fit",
+      "predict",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/models/baselines/__init__.py",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "definitions": []
+  },
+  {
+    "path": "src/models/bpr/data.py",
+    "sha256": "bc056f4e820634eb60c0df5a7953d8d71ea5f10bf0e5011ad39f5c1039d2bc86",
+    "bytes": 10747,
+    "definitions": [
+      "BPRTrainingSummary",
+      "get_parquet_files",
+      "build_bpr_pairs",
+      "iter_impression_rows",
+      "_ensure_mask_size",
+      "_mark_mask",
+      "scan_bpr_training_data",
+      "convert_pairs_to_tensors",
+      "shuffle_pairs",
+      "yield_pair_batches",
+      "iter_bpr_batches",
+      "num_observed_users",
+      "num_observed_items"
+    ]
+  },
+  {
+    "path": "src/models/bpr/evaluate.py",
+    "sha256": "48c02cf35e420ff14b2bb9bfef9cbc50b7d8a6d4066f04c742a29bfbc3d383e6",
+    "bytes": 847,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/bpr/model.py",
+    "sha256": "ebd97e5525ee0d1f5cb18479ae52b3e26628d3498d14c81d7d43b9491cfb70af",
+    "bytes": 756,
+    "definitions": [
+      "BPR",
+      "__init__"
+    ]
+  },
+  {
+    "path": "src/models/bpr/recommender.py",
+    "sha256": "2dee0ba4c9cc6bde0d067a9f24867ce55d736bbcf2b7488c8380af9267ae8f19",
+    "bytes": 19288,
+    "definitions": [
+      "BPRRecommender",
+      "__init__",
+      "_initialize_model",
+      "_train_batches",
+      "fit_from_path",
+      "_build_dataframe_pairs",
+      "_iter_dataframe_batches",
+      "fit",
+      "_observed_item_mask_for",
+      "_replace_unobserved_users",
+      "predict",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/models/bpr/train.py",
+    "sha256": "4644e5a1d7dfa798c7796869cf3404cf7dea45888f6fee866b900a4c8949b3e5",
+    "bytes": 951,
+    "definitions": [
+      "calculate_bpr_loss",
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/bpr/__init__.py",
+    "sha256": "b0caa83712e1ccd7bd5935535e8d6eb90f5dbc9ef835735d439f946f5d1da8e6",
+    "bytes": 160,
+    "definitions": []
+  },
+  {
+    "path": "src/models/content_based/recommender.py",
+    "sha256": "646b7b257c78b6d2832099c0b20d33848cc41717c59a9d164933a0c9bb53e76e",
+    "bytes": 16325,
+    "definitions": [
+      "ContentBasedRecommender",
+      "__init__",
+      "_validate_weights",
+      "_ensure_features_loaded",
+      "fit",
+      "_get_train_history",
+      "_clean_history",
+      "_build_profiles",
+      "_score_candidates",
+      "_score_candidates_by_feature",
+      "_score_one_user",
+      "predict",
+      "recommend",
+      "__getstate__"
+    ]
+  },
+  {
+    "path": "src/models/content_based/weight_sweep.py",
+    "sha256": "8f4753e82bbff115f6d5cbed3b61b98ecace966d7f5efb92b5ce0ad773d1eb0f",
+    "bytes": 24324,
+    "definitions": [
+      "CachedContentImpression",
+      "SweepSettings",
+      "_validate_step",
+      "_normalize_weight_bounds",
+      "generate_weight_grid",
+      "_reservoir_add",
+      "sample_dev_rows",
+      "cache_feature_scores",
+      "combine_feature_scores",
+      "_empty_metric_lists",
+      "evaluate_cached_weights",
+      "_weight_columns",
+      "run_weight_sweep",
+      "parse_args",
+      "main",
+      "__post_init__",
+      "add_units"
+    ]
+  },
+  {
+    "path": "src/models/content_based/__init__.py",
+    "sha256": "979a3346ef30bb2ea5f0cfe48f87d07a81cd6631cdb4b7cb54b89c19670a7918",
+    "bytes": 170,
+    "definitions": []
+  },
+  {
+    "path": "src/models/hybrid/gating.py",
+    "sha256": "1e6a537ec0bc7c8b4dc62a8ba41072c56162c78533e27216d88e2a719058e699",
+    "bytes": 4024,
+    "definitions": [
+      "AdaptiveGatingNetwork",
+      "__init__",
+      "reset_parameters",
+      "forward"
+    ]
+  },
+  {
+    "path": "src/models/hybrid/recommender.py",
+    "sha256": "871d6cd808534b1d7adafc890579456ad73a8767ee4e068f55d879968f226fc9",
+    "bytes": 12783,
+    "definitions": [
+      "_standardize_scores",
+      "AdaptiveGatingHybrid",
+      "__init__",
+      "user_factors",
+      "_get_branch_mask",
+      "fit",
+      "predict",
+      "recommend",
+      "save",
+      "load"
+    ]
+  },
+  {
+    "path": "src/models/hybrid/train.py",
+    "sha256": "5011274721b243cd8b0b4e575abce5539863cf4abb5048f94ee1aeb7b10e5f93",
+    "bytes": 702,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/hybrid/__init__.py",
+    "sha256": "9369bab7bc081badde52a1f05a3c0b1d59c8c51fb67a21b5e7665714a70acc50",
+    "bytes": 260,
+    "definitions": []
+  },
+  {
+    "path": "src/models/matrix_factorization/evaluate.py",
+    "sha256": "c129364101bbc403eeabe0700423378e8b8b8535422d13eb7014668e3f8d3c80",
+    "bytes": 880,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/matrix_factorization/model.py",
+    "sha256": "0e47af30f9659295ed6c2f32e0ac0736aa9799b518b57e71cf28375433ce8f49",
+    "bytes": 2980,
+    "definitions": [
+      "MatrixFactorization",
+      "__init__",
+      "use_bias",
+      "use_item_bias",
+      "reset_parameters",
+      "forward"
+    ]
+  },
+  {
+    "path": "src/models/matrix_factorization/recommender.py",
+    "sha256": "e64ac3552200006701d2470c0570283173380a996092b3fd8371da802612f23c",
+    "bytes": 4773,
+    "definitions": [
+      "MatrixFactorizationRecommender",
+      "__init__",
+      "fit"
+    ]
+  },
+  {
+    "path": "src/models/matrix_factorization/train.py",
+    "sha256": "daf7b9d2be9bf14cfc4d6e55390f77180dbc29d37e198414138e8ce0a3eb63a6",
+    "bytes": 684,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/matrix_factorization/__init__.py",
+    "sha256": "764e10c3d71003e57732b7852adecf22fedad1253e0765445a0de392d98f3a7d",
+    "bytes": 275,
+    "definitions": []
+  },
+  {
+    "path": "src/models/sequential/model.py",
+    "sha256": "870a69203b14f9df18c7b2f5430a556acd8482aaed3910b4154eccd122b6ef91",
+    "bytes": 8524,
+    "definitions": [
+      "PointwiseFeedForward",
+      "SelfAttentionBlock",
+      "SASRec",
+      "__init__",
+      "forward",
+      "__init__",
+      "forward",
+      "__init__",
+      "reset_parameters",
+      "_generate_causal_mask",
+      "encode_sequence",
+      "forward",
+      "predict_candidates"
+    ]
+  },
+  {
+    "path": "src/models/sequential/recommender.py",
+    "sha256": "aee2af7cc0fc3530b154f26c51434e0065eff178f13cddd5183ce25a671cd35d",
+    "bytes": 14950,
+    "definitions": [
+      "SASRecRecommender",
+      "__init__",
+      "_pad_sequence",
+      "fit",
+      "encode_history",
+      "predict",
+      "recommend"
+    ]
+  },
+  {
+    "path": "src/models/sequential/train.py",
+    "sha256": "5d0c99226496a1038103b1207b172d0809e410a4ab13e7fed13f9bc58cfd5595",
+    "bytes": 682,
+    "definitions": [
+      "main"
+    ]
+  },
+  {
+    "path": "src/models/sequential/__init__.py",
+    "sha256": "8b63e1720e4f3c946334750f218083de5916111f35ce13422338609b1215d5bc",
+    "bytes": 209,
+    "definitions": []
+  },
+  {
+    "path": "configs/benchmark/serving.yaml",
+    "sha256": "02395078c49c8ad1ff1d8fd33b641cccb895cc203ed4b2916f6b931fd4d22ec0",
+    "bytes": 430
+  },
+  {
+    "path": "configs/experiment/data_minimization.yaml",
+    "sha256": "44ea2e1f76a9d03b2cfb31174927acb6e70630b3d6818779161a4e1db91b43da",
+    "bytes": 1406
+  },
+  {
+    "path": "configs/experiment/exp00_mind_random.yaml",
+    "sha256": "05a461a6ff85ded9908f159257e60312e40b25a243b939b7f3e60790e6a91628",
+    "bytes": 587
+  },
+  {
+    "path": "configs/experiment/exp01_mind_popularity.yaml",
+    "sha256": "bad091dabf5ae2ca6d71db04a9984d7c8ddcbcc9d551973fa25f36d765f5ac62",
+    "bytes": 605
+  },
+  {
+    "path": "configs/experiment/exp02_mind_itemknn.yaml",
+    "sha256": "6756ebc14eb189418eba3093bfd42791d0231b3a2a9d5fd69d28a8e165ed68cc",
+    "bytes": 620
+  },
+  {
+    "path": "configs/experiment/exp03_mind_mf.yaml",
+    "sha256": "b67b30b6ebfd839001ac845928087b37d6631c8dad8cfc4d9b52d541eca652c9",
+    "bytes": 767
+  },
+  {
+    "path": "configs/experiment/exp04_mind_bpr.yaml",
+    "sha256": "0eeebc78e8110cf4b541bc96167b2f35954e51ec362691ccd3e82db96f6f9ffa",
+    "bytes": 1087
+  },
+  {
+    "path": "configs/experiment/exp05_mind_content.yaml",
+    "sha256": "d9377cda8cad3626e372e3d8a343a884d78f9c7668fbb1c91a48d3b9f4612f6f",
+    "bytes": 1122
+  },
+  {
+    "path": "configs/experiment/exp05_mind_sasrec.yaml",
+    "sha256": "fbc74c66670e9fbc10a114d291276dc918985ff8768fc7ccef5ded03f369a410",
+    "bytes": 837
+  },
+  {
+    "path": "configs/experiment/exp06_mind_content_p3.yaml",
+    "sha256": "761c69fc7037c2e30d2819cdf2680a868c829eba310bd6f09806497987162a1a",
+    "bytes": 1327
+  },
+  {
+    "path": "configs/experiment/exp07_mind_bpr_p3.yaml",
+    "sha256": "11fc03308f020b153a94ef000df73b03233a74753cf89e017ebc04bc5298b290",
+    "bytes": 1163
+  },
+  {
+    "path": "configs/experiment/exp10_ablation_no_cf.yaml",
+    "sha256": "8f9adc49977835b7abdd666e4e6bdf018a9d1308129785662dad80a8dc9b6d91",
+    "bytes": 701
+  },
+  {
+    "path": "configs/experiment/exp10_ablation_no_content.yaml",
+    "sha256": "4505148dbc9c58261f8e11ad084167a58dd4341de8c589150bd7ed08a884594f",
+    "bytes": 711
+  },
+  {
+    "path": "configs/experiment/exp10_ablation_no_seq.yaml",
+    "sha256": "2acfeaa1a918056b06af2443065d3495a74076b814d332252d381a52642d1492",
+    "bytes": 703
+  },
+  {
+    "path": "configs/experiment/exp10_ablation_static.yaml",
+    "sha256": "70dd84e7c0cec705ebfa01a99da3d6d40274c7d5bfed45fdcb0adf6d62f52db9",
+    "bytes": 703
+  },
+  {
+    "path": "configs/experiment/exp10_mind_hybrid.yaml",
+    "sha256": "c4388f322476ea09841e518c9b72d57f4c94944f31f1a3911fe7ca5ac05f6b6b",
+    "bytes": 1017
+  },
+  {
+    "path": "configs/experiment/exp11_mind_content_baseline_new_features.yaml",
+    "sha256": "b8032dcca3ff2803690fc3eac4c76aebbe9b20ee143fad46cd84feca68eae63d",
+    "bytes": 1152
+  },
+  {
+    "path": "configs/experiment/exp12_mind_content_abstract_entity.yaml",
+    "sha256": "9d9ba891c0c46e10e2efc7b5092b27ee3dd1f849ef037196129e20c7278ce488",
+    "bytes": 1146
+  },
+  {
+    "path": "configs/model/sasrec.yaml",
+    "sha256": "9dccaf9019ed6bb8447afeb01f045cf88dac2e9036689318311e24392ba61d6e",
+    "bytes": 280
+  },
+  {
+    "path": "configs/serving/mind_production.yaml",
+    "sha256": "c86824d948351508ac12c53edecc50a9c4fd116be0b31ec4be0e9b055acd3793",
+    "bytes": 605
+  },
+  {
+    "path": "reports/datasheet.md",
+    "sha256": "cf4664074257d9920d4064c643d42855884d6d36b274153daf17cbaa059e209f",
+    "bytes": 3677
+  },
+  {
+    "path": "reports/final_summary.md",
+    "sha256": "d24e318af903cc8225c055d52d4ec08bc4e81d00c40a5c2c06185e45a6dfd23c",
+    "bytes": 23753
+  },
+  {
+    "path": "reports/model_card.md",
+    "sha256": "446fc20134d1e1ef97ec81d7af418313d71aa3028adacfcba459966bcd70d7fd",
+    "bytes": 4951
+  },
+  {
+    "path": "reports/benchmarks/news_feature_store.json",
+    "sha256": "c336408ad1f0dba2b3e834a54f6dac9e4841f2d1d15ede6be2ef6d3cca8c9abd",
+    "bytes": 865,
+    "keys": [
+      "checkpoint",
+      "repeats",
+      "measurement",
+      "results"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/serving.json",
+    "sha256": "770ac71d62614af557d969addbce5ae649e4f4921d1965006bb92a941ee00442",
+    "bytes": 2573,
+    "keys": [
+      "environment",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/metrics/ablation_study.json",
+    "sha256": "3ff02e9beb2b742af9b7752f4a7bc388a8af74c798dbd943541caa60ad71906d",
+    "bytes": 2076,
+    "keys": [
+      "Adaptive Gating (Full Proposed)",
+      "Static Fusion (No Gating Net)",
+      "Ablation: No CF Branch",
+      "Ablation: No Sequential Branch",
+      "Ablation: No Content Branch"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp00_mind_random_dev.json",
+    "sha256": "78631c48a7849aa7909449af74472609fb2c52e992911a07dc0326f666b80c00",
+    "bytes": 2551,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "beyond_accuracy"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp01_mind_popularity_dev.json",
+    "sha256": "d530b2734e28a9edd59d4139bcc4a6a172ae70b682bf2427bae4a711b1c2ab5c",
+    "bytes": 2549,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "beyond_accuracy"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp02_mind_itemknn_dev.json",
+    "sha256": "0b1798fb357a6a96e8774cc3a9e8eca99b443ead39a81fd470e67949b4687765",
+    "bytes": 2548,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "beyond_accuracy"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp03_mind_mf_dev.json",
+    "sha256": "4e01bad27673cc0e51525cc5c5b92bc521894ac7ecb10d708c9a393578498140",
+    "bytes": 2548,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "beyond_accuracy"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp04_mind_bpr_dev.json",
+    "sha256": "0fb252a2413bc32f92b87928004510c8530c021bac83064964bfe6efd69afab1",
+    "bytes": 11094,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp05_mind_content_dev.json",
+    "sha256": "21336ae6af3effea38aa5147859ec5764a63861af2eac02a3404350a00eaa22c",
+    "bytes": 11096,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp06_mind_content_p3_dev.json",
+    "sha256": "8923a0bec287aee445014a0ce28de58f6475d2023a40126bdb7865bf6a84678d",
+    "bytes": 28905,
+    "keys": [
+      "evaluation_mode",
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "item_popularity_definition",
+      "baseline",
+      "reranked",
+      "comparison"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp07_mind_bpr_p3_dev.json",
+    "sha256": "62189023ba3d51949215cba64ef4e848e64b76d38935f004f4e695692d81a3ae",
+    "bytes": 28869,
+    "keys": [
+      "evaluation_mode",
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "item_popularity_definition",
+      "baseline",
+      "reranked",
+      "comparison"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp10_mind_hybrid_dev.json",
+    "sha256": "2ba5166453069075aa88fa266a4081d7568b136a96975e420a9c8f2778b362ed",
+    "bytes": 5526,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp11_mind_content_baseline_new_features_dev.json",
+    "sha256": "d625228cf8c2f23183a10abada11cf25739df4991b707ea4565cb8fb72b16bd5",
+    "bytes": 5532,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp11_mind_content_baseline_new_features_sweep_candidate_dev.json",
+    "sha256": "598a14a777187d5d31d6abe75f5c40129311eccaa19838c52164cc9f93a89a9e",
+    "bytes": 5532,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/exp12_mind_content_abstract_entity_dev.json",
+    "sha256": "35c681585bf3ac399d5d49e1a6b2cd3339378638d32ae78a120a62064671df7f",
+    "bytes": 5528,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/metrics/news_entity_coverage.json",
+    "sha256": "2a3bed02fdf4f1fa79378b01e62a1e9567c671c16f4e7d7b54c2cdf3f0e6c8fe",
+    "bytes": 7225,
+    "keys": [
+      "metadata",
+      "rows",
+      "complementarity_rows"
+    ]
+  },
+  {
+    "path": "reports/mind_eda/summary.json",
+    "sha256": "933ba7d4b61deb758c359407abba9522a9d5512b3355187a233d5abdda02f1ce",
+    "bytes": 8076,
+    "keys": [
+      "splits"
+    ]
+  },
+  {
+    "path": "reports/tables/model_evaluation_manifest.json",
+    "sha256": "583ae0657e7808ce2d8795dfee492c1648f4cd97f670d55f525bc495b130dc76",
+    "bytes": 479,
+    "keys": [
+      "metrics_dir",
+      "reference_impressions",
+      "input_files",
+      "model_rows",
+      "slice_metric_rows",
+      "ci_available_rows",
+      "ci_not_recorded_rows",
+      "excluded_mismatched",
+      "methodology"
+    ]
+  },
+  {
+    "path": "reports/tables/task2_final/task2_report_manifest.json",
+    "sha256": "59d9569da27aaa87baa87d1a926bd810b366de8b6678fb8887873a58e5a31e49",
+    "bytes": 667,
+    "keys": [
+      "metrics_dir",
+      "reference_impressions",
+      "input_files",
+      "model_rows",
+      "slice_metric_rows",
+      "ci_available_rows",
+      "ci_not_recorded_rows",
+      "excluded_mismatched",
+      "methodology",
+      "profile",
+      "missing_requested_models",
+      "selected_models"
+    ]
+  },
+  {
+    "path": "reports/tables/task2_final/task2_summary.md",
+    "sha256": "180193e4e9447d7cda1ef3b20ba9ff372787dfac9e982dcbece1d31eb6e27c5c",
+    "bytes": 4500
+  },
+  {
+    "path": "reports/submissions/mind_large/test_samples/exp05_mind_content/first_5000/submission_manifest.json",
+    "sha256": "50f84cf6e31e224be7bb4715a84679285516afb09482649f825256770308de9b",
+    "bytes": 972,
+    "keys": [
+      "format",
+      "created_utc",
+      "experiment",
+      "model_name",
+      "split",
+      "model_checkpoint",
+      "config_path",
+      "impressions_path",
+      "raw_behaviors_path",
+      "reranking_enabled",
+      "unknown_candidates",
+      "p3_fallback_impressions",
+      "complete_dataset",
+      "sample_limit",
+      "submission_ready",
+      "validation"
+    ]
+  },
+  {
+    "path": "reports/submissions/mind_large/dev/exp05_mind_content/submission_manifest.json",
+    "sha256": "4a191c28587ec294ef8a1ee3faa3b721e28d6b0baf900cc3bb4fd958c7269495",
+    "bytes": 939,
+    "keys": [
+      "format",
+      "created_utc",
+      "experiment",
+      "model_name",
+      "split",
+      "model_checkpoint",
+      "config_path",
+      "impressions_path",
+      "raw_behaviors_path",
+      "reranking_enabled",
+      "unknown_candidates",
+      "p3_fallback_impressions",
+      "complete_dataset",
+      "submission_ready",
+      "validation"
+    ]
+  },
+  {
+    "path": "reports/reranking/weight_sweep/exp06_mind_content_p3/sweep_summary.json",
+    "sha256": "255d45d2360678e8c35cacfc7b5b732086e3be0f0e5d77bcf6cdfe48e6490fcd",
+    "bytes": 1149,
+    "keys": [
+      "config",
+      "experiment_name",
+      "dev_sample",
+      "sweep",
+      "baseline",
+      "outputs"
+    ]
+  },
+  {
+    "path": "reports/reranking/weight_sweep/exp07_mind_bpr_p3/sweep_summary.json",
+    "sha256": "75d5b9016b797da6c9f4b62b482d17d513eb08daa8a38eb5272a0d548b1bf86e",
+    "bytes": 1126,
+    "keys": [
+      "config",
+      "experiment_name",
+      "dev_sample",
+      "sweep",
+      "baseline",
+      "outputs"
+    ]
+  },
+  {
+    "path": "reports/reranking/weight_sweep/exp06_mind_content_p3/fine/sweep_summary.json",
+    "sha256": "305d6418a8893577e1b57b09f657e9672f9d55e58bdf7bcbb4234244753d4a0c",
+    "bytes": 1406,
+    "keys": [
+      "config",
+      "experiment_name",
+      "dev_sample",
+      "sweep",
+      "baseline",
+      "outputs"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_bpr_1d.yaml",
+    "sha256": "b9924567b277ea5b9178c1b16f5a49f67e97ef0c8b08861d61e588202aeae328",
+    "bytes": 1196
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_bpr_3d.yaml",
+    "sha256": "580222bdb8ba56c7dc92569bbd0b242114fc8245fc9850f23e4c22dce0edc9f0",
+    "bytes": 1196
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_bpr_5d.yaml",
+    "sha256": "d2cb800a6e2bd9708acc8012be323aa6844ccdce4e7891427e603fcf852b6962",
+    "bytes": 1196
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_bpr_all.yaml",
+    "sha256": "398c7c7c093193e7417d2ef8aafffeb3d3c62806a38b07f5c9ebc4a8ba472e98",
+    "bytes": 1198
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_content_1d.yaml",
+    "sha256": "348f29d43c33f37087e1b1819b0702d0737b8de5da1cf47afae232713addec1f",
+    "bytes": 1259
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_content_3d.yaml",
+    "sha256": "9c236044d48ef73724495592d2260898e7b104d7b428275f41c704dba91fba34",
+    "bytes": 1259
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_content_5d.yaml",
+    "sha256": "f5bf4207cb10240d6f3c67ce8dfdf2ba42ac54f3af4cc63c742e5e3ce80e388a",
+    "bytes": 1259
+  },
+  {
+    "path": "reports/data_minimization/generated_configs/dm_content_all.yaml",
+    "sha256": "3c9dc8b3d89b4c16ee939d8e023459f4ee95ca6d4bdf2bcd84689ba763ace983",
+    "bytes": 1261
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_bpr_1d_dev.json",
+    "sha256": "2b3d5535c5bc69ed80525bb04c7c8c77293cc144346a4cc0a97f325da419f1aa",
+    "bytes": 5534,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_bpr_3d_dev.json",
+    "sha256": "183b556c3abcee4d8e397347510543eaa6fe9f9ef5d1fed46f383ce4608b4777",
+    "bytes": 5531,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_bpr_5d_dev.json",
+    "sha256": "d7a515856a473c01f27356d90f71925deac084e95ee35dd6df7864b247230c82",
+    "bytes": 5529,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_bpr_all_dev.json",
+    "sha256": "a38d3bb6ea576f7ff7077c64dbbd9d4b6b9750885ab243eeef1865d709054fa3",
+    "bytes": 5531,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_content_1d_dev.json",
+    "sha256": "533cdcde0847eaec3a0345eb1572a587f85c882541d74ca331444493e200e8b7",
+    "bytes": 5524,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_content_3d_dev.json",
+    "sha256": "f3df49446b3074af3361c8d1cc0ebb064a460d53f3d56896d9c0187ce5c69b83",
+    "bytes": 5525,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_content_5d_dev.json",
+    "sha256": "83c9c9f2cb3f6886bd81880e0f353259188cc9fd71e7003965dca939a9b8dbb5",
+    "bytes": 5531,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/metrics/dm_content_all_dev.json",
+    "sha256": "ccbf5b5e842acea416f39db799569719187b46e83e17464481d09e92510b2f02",
+    "bytes": 5537,
+    "keys": [
+      "total_evaluated_impressions",
+      "eval_time_seconds",
+      "throughput_impressions_per_sec",
+      "slices",
+      "item_popularity_definition",
+      "beyond_accuracy",
+      "bootstrap"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/bpr_1d.json",
+    "sha256": "1db7c4fc45f61bf38cd45108e3784674f6da0b2ff589f7efa1ecbcfdfc9496c8",
+    "bytes": 472,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/bpr_3d.json",
+    "sha256": "5689b7218871e9d25be6d142c215bd07e87938ddc92b2f8f75b6a77007ccc2a5",
+    "bytes": 472,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/bpr_5d.json",
+    "sha256": "01c8e4286a571394477a5a5d377472d0bbd71573e9002736475da097f77ac399",
+    "bytes": 471,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/bpr_all.json",
+    "sha256": "3587e841bb305c399476f3cddcf8f90b6bec9264fed74e11fc7b26daa74a610e",
+    "bytes": 475,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/content_based_1d.json",
+    "sha256": "1d939fd54c1297af678b43ff8a5a367da85f1c9fe8ade79513e0ee3ab2a5bbb7",
+    "bytes": 504,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/content_based_3d.json",
+    "sha256": "00aacf2cc4253aa479a577118073b77aaff4125859514eee072b1a8eeb200822",
+    "bytes": 501,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/content_based_5d.json",
+    "sha256": "151599f8ca6e3d9919047fe7bd66bdca8b71080363991da7c0094d5f59f1a201",
+    "bytes": 504,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/data_minimization/run_metadata/content_based_all.json",
+    "sha256": "cd6a60ed3e5d7f98544e83a673244588885d8ca13d42a0e972f0a299b27d3a53",
+    "bytes": 506,
+    "keys": [
+      "model",
+      "window",
+      "config_path",
+      "checkpoint_path",
+      "metrics_path",
+      "train_wall_seconds",
+      "eval_wall_seconds",
+      "evaluation_sample_size",
+      "NDCG@10",
+      "Recall@10",
+      "MRR@10"
+    ]
+  },
+  {
+    "path": "reports/content_tuning/exp05_mind_content/weight_sweep_summary.json",
+    "sha256": "98d7ca18af10325cf8fbc29cfd2e0662f48e3cbd686e0b9efa4f8c2260965ebf",
+    "bytes": 2237,
+    "keys": [
+      "experiment_name",
+      "checkpoint",
+      "dev_impressions",
+      "eligible_dev_impressions",
+      "sample_size",
+      "seed",
+      "step",
+      "num_weight_configs",
+      "feature_order",
+      "current_weights",
+      "current_metrics",
+      "best_config"
+    ]
+  },
+  {
+    "path": "reports/content_tuning/exp11_mind_content_baseline_new_features/abstract_local_001/best_config_candidate.yaml",
+    "sha256": "e544a50cabab660499ba08e302b7d882f72029ebf87aa7f2c0dd304719189067",
+    "bytes": 1213
+  },
+  {
+    "path": "reports/content_tuning/exp11_mind_content_baseline_new_features/abstract_local_001/weight_sweep_summary.json",
+    "sha256": "5270a51376d007c29cb2a23b6d7785a4ca6e1a398ee689b27315f6135dfb4920",
+    "bytes": 2896,
+    "keys": [
+      "experiment_name",
+      "checkpoint",
+      "dev_impressions",
+      "eligible_dev_impressions",
+      "sample_size",
+      "seed",
+      "step",
+      "weight_bounds",
+      "output_tag",
+      "num_weight_configs",
+      "candidate_config",
+      "feature_order",
+      "include_abstract_entity",
+      "current_weights",
+      "current_metrics",
+      "best_config"
+    ]
+  },
+  {
+    "path": "reports/content_tuning/exp05_mind_content/fine/weight_sweep_summary.json",
+    "sha256": "20c50429aa57d120b6f5c9be26fc7fab0be63bfb8ea688975cb1413ab9b397fb",
+    "bytes": 2553,
+    "keys": [
+      "experiment_name",
+      "checkpoint",
+      "dev_impressions",
+      "eligible_dev_impressions",
+      "sample_size",
+      "seed",
+      "step",
+      "weight_bounds",
+      "output_tag",
+      "num_weight_configs",
+      "feature_order",
+      "current_weights",
+      "current_metrics",
+      "best_config"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/ablation.json",
+    "sha256": "685504377fc3fd378ecc6266c66360ab76ed471b1cb6a1147f07e2e771152def",
+    "bytes": 29025,
+    "keys": [
+      "environment",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/analysis.md",
+    "sha256": "95177ad43a7c9b2c90e40e2b8541bd7d9bad801112eeb72d4c3e36ef3428d827",
+    "bytes": 13523
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/direct.json",
+    "sha256": "d1cc3cd11373688c42e969d9321ef31e3899a1597620203f65ff1db5703c4aad",
+    "bytes": 23219,
+    "keys": [
+      "environment",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/faiss_only_clean.json",
+    "sha256": "3fce79252950464e9bc461ce9d24e86818aacaaf20a43897ab0d9e21d7cb6391",
+    "bytes": 1019,
+    "keys": [
+      "levels",
+      "sasrec_uncached_single_thread_ms",
+      "sasrec_cached_single_thread_ms"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/fusion.json",
+    "sha256": "3645b97b5c35c30ce402710d4b5230bfa7d2906850e62be545ce00b9ee5be234",
+    "bytes": 3196,
+    "keys": [
+      "environment",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/http_baseline.json",
+    "sha256": "3fedf69064a0f6e3c02eede77d7a5110a0ee008392e247b18572da84f729d33b",
+    "bytes": 1986,
+    "keys": [
+      "variant",
+      "server_pid",
+      "payload_count",
+      "duration_per_level_s",
+      "note",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/http_instrumented_baseline.json",
+    "sha256": "cb8f18717381f69b79655fd0215dfc893e6d500940a70bcd7c27b6e67402dac7",
+    "bytes": 4526,
+    "keys": [
+      "variant",
+      "server_pid",
+      "payload_count",
+      "duration_per_level_s",
+      "note",
+      "levels"
+    ]
+  },
+  {
+    "path": "reports/benchmarks/diagnosis/overhead.json",
+    "sha256": "bc8f7f33992d11ea440c69e53f61c33331bd7f1358a6b793351278108111229d",
+    "bytes": 18462,
+    "keys": [
+      "environment",
+      "levels"
+    ]
+  },
+  {
+    "path": "notebooks/benchmarks/run_data_minimization_colab_v2.ipynb",
+    "sha256": "701a8d001bfcf780f887667afeb5d0b7d9797b9850aa89410100652b3e9ae4a3",
+    "bytes": 14349,
+    "cell_count": 19
+  },
+  {
+    "path": "notebooks/benchmarks/train_bpr_for_p3_colab.ipynb",
+    "sha256": "f0ac8aabf91aa9eeb234ea725e56e064f56c9f95a2da90fc874f2c46c737b667",
+    "bytes": 28253,
+    "cell_count": 36
+  },
+  {
+    "path": "notebooks/benchmarks/train_bpr_google_colab.ipynb",
+    "sha256": "d4b1505b7ba64bdd8258b7ded634668e12a9239a4275202c87f16b8ccf5b850a",
+    "bytes": 25894,
+    "cell_count": 32
+  },
+  {
+    "path": "notebooks/benchmarks/train_mf_google_colab.ipynb",
+    "sha256": "37abda1c18beb656bd4863996e413080050f97689de3c6f95e8b8d2d8c4be9c7",
+    "bytes": 24484,
+    "cell_count": 30
+  }
+]

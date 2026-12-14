@@ -1,0 +1,31 @@
+extends: ../base.yaml
+experiment_name: t4_real_smoke
+paths:
+  output: artifacts/neural_content/t4_real_smoke
+experiment_budget:
+  mode: real_smoke
+  max_train_impressions: 1000
+  max_validation_impressions: 500
+  max_optimizer_steps: 5
+  sampling_seed: 42
+training:
+  batch_size: 4
+  gradient_accumulation_steps: 1
+  negative_samples: 20
+  epochs: 1
+model:
+  hidden_dim: 256
+  transformer_layers: 2
+  max_history_length: 50
+  num_interests: 4
+  candidate_history_attention: true
+feature_store:
+  required_items: data/splits/neural_content/budgets/seed_42/real_smoke/required_items.npy
+logging:
+  every_optimizer_steps: 1
+  validation_every_impressions: 100
+checkpoint:
+  save_every_optimizer_steps: 1
+  keep_last_step_checkpoints: 3
+benchmark:
+  synchronize_cuda: true

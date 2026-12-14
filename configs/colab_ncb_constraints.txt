@@ -1,0 +1,7 @@
+# Keep Colab's installed CUDA PyTorch when it satisfies the project extra.
+# API/revision compatibility reviewed; GPU execution remains unverified.
+torch>=2.3
+transformers==4.57.6
+sentence-transformers>=3,<6
+accelerate>=1,<2
+lightgbm>=4.5,<5

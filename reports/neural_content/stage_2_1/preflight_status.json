@@ -1,0 +1,25 @@
+{
+  "status": "verified",
+  "timestamp_unix": 1796634474.772691,
+  "runs_authorized": [
+    [
+      "S04",
+      1
+    ],
+    [
+      "S04",
+      2
+    ],
+    [
+      "S06",
+      1
+    ],
+    [
+      "S06",
+      2
+    ]
+  ],
+  "stage_2_unchanged": true,
+  "no_extraction": true,
+  "no_qwen_gpu_load": true
+}

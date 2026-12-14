@@ -1,0 +1,8 @@
+extends: ../base.yaml
+experiment_name: budget_real_smoke
+experiment_budget:
+  mode: real_smoke
+  max_train_impressions: 1000
+  max_validation_impressions: 500
+  max_optimizer_steps: 5
+  sampling_seed: 42

@@ -1,0 +1,15 @@
+extends: ../base.yaml
+experiment_name: N05
+paths:
+  output: artifacts/neural_content/N05
+model:
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  - title_entities
+  - abstract_entities
+  entity_metadata: false
+  entity_pooling: mean
+  fusion: weighted_sum

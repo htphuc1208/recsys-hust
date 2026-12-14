@@ -1,0 +1,12 @@
+extends: ../base.yaml
+experiment_name: without_candidate_aware
+paths:
+  output: artifacts/neural_content/without_candidate_aware
+model:
+  matching: mean_interest_score
+  candidate_history_attention: false
+  time_context: true
+lexical:
+  enabled: true
+loss:
+  lambda_div: 0.01

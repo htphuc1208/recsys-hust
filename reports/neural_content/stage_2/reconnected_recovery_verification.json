@@ -1,0 +1,15 @@
+{
+  "status": "verified",
+  "runtime_reused": false,
+  "source_base_commit": "2e761e6708c42ea8c381a848515ec2dc723ef856",
+  "prepared_artifacts": {
+    "prepared_splits_and_budgets": 477,
+    "metadata": 13,
+    "mappings": 86,
+    "pinned_hf_snapshot": 6
+  },
+  "full_semantic_checksums_verified": true,
+  "semantic_extraction_rerun": false,
+  "new_training_started": false,
+  "timestamp_unix": 1796631029.1542592
+}

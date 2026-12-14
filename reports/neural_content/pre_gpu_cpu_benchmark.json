@@ -1,0 +1,46 @@
+{
+  "device": "cpu",
+  "synthetic": true,
+  "measurements": [
+    {
+      "variant": "all_features",
+      "batch_size": 8,
+      "iterations": 30,
+      "median_collator_ms": 0.8759499996813247,
+      "median_impressions_per_second": 9132.941381255143,
+      "tensor_bytes": 279840
+    },
+    {
+      "variant": "title_only",
+      "batch_size": 8,
+      "iterations": 30,
+      "median_collator_ms": 0.28870000005554175,
+      "median_impressions_per_second": 27710.426042469397,
+      "tensor_bytes": 16080
+    },
+    {
+      "variant": "title_fp16_lookup_dedup",
+      "batch_size": 8,
+      "iterations": 30,
+      "median_collator_ms": 0.6094000000302913,
+      "median_impressions_per_second": 13127.666556616912,
+      "tensor_bytes": 8912
+    }
+  ],
+  "gpu_performance_verified": false,
+  "note": "Lookup-only deduplication reconstructs slots before the model; dropout semantics are unchanged.",
+  "pipeline_phase_timings": {
+    "seconds": {
+      "dataset_reading": 0.009971499997845967,
+      "feature_gathering": 0.008145900003000861,
+      "cpu_to_device": 0.0011478999967948766,
+      "forward": 0.11132350000116276,
+      "backward": 0.12900310000259196,
+      "optimizer_step": 0.04729439999937313,
+      "validation": 0.06767750000108208
+    },
+    "cuda_synchronized": false,
+    "timing_protocol": "CPU wall time; CUDA launches asynchronous",
+    "device": "cpu"
+  }
+}

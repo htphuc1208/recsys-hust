@@ -1,0 +1,10 @@
+{
+  "reported_error": "RuntimeError: Connection was lost.",
+  "affected_component": "Old polling command: colab exec kernel WebSocket initialization",
+  "background_experiments_failed": false,
+  "final_status": "completed",
+  "fix": "scripts/neural_content/watch_stage_2.py reads authenticated file API; retries transient read failures, bounds persistent failures, stops automatically on terminal status; Ctrl+C does not stop training",
+  "regression_tests_passed": 3,
+  "live_file_api_monitor_verified": true,
+  "experiments_rerun_for_monitor_fix": false
+}

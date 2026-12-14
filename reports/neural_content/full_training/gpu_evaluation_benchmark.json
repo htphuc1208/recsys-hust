@@ -1,0 +1,9 @@
+{
+  "impressions": 16,
+  "all_candidates": true,
+  "cpu_gpu_fp32_score_max_abs_difference": 2.384185791015625e-07,
+  "inference_seconds": 0.3194399630000362,
+  "impressions_per_second": 50.08747464400159,
+  "trainable_parameters": 1967070,
+  "frozen_ranker_parameters": 393732
+}

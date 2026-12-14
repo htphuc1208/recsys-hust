@@ -1,0 +1,39 @@
+{
+  "news_schema_errors": 0,
+  "behavior_schema_errors": 0,
+  "content_conflicts": 0,
+  "malformed_entity_json": 0,
+  "kg_triples_found": false,
+  "cross_split_overlap": {
+    "train_dev": 69399,
+    "train_test": 92680,
+    "dev_test": 70694
+  },
+  "metadata_never_referenced": 0,
+  "referenced_without_metadata": 0,
+  "history_order": "Official documentation: chronological; no click timestamps to verify individual ordering.",
+  "history_online_update_assumed": false,
+  "processed_content_validation": {
+    "train": {
+      "raw_rows": 101527,
+      "processed_unique_news": 101527,
+      "raw_missing_processed": 0,
+      "processed_missing_raw": 0,
+      "category_subcategory_title_abstract_mismatches": 0
+    },
+    "dev": {
+      "raw_rows": 72023,
+      "processed_unique_news": 72023,
+      "raw_missing_processed": 0,
+      "processed_missing_raw": 0,
+      "category_subcategory_title_abstract_mismatches": 0
+    },
+    "test": {
+      "raw_rows": 120961,
+      "processed_unique_news": 120961,
+      "raw_missing_processed": 0,
+      "processed_missing_raw": 0,
+      "category_subcategory_title_abstract_mismatches": 0
+    }
+  }
+}

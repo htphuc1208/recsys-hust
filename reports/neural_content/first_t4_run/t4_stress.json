@@ -1,0 +1,44 @@
+{
+  "device": "cuda",
+  "synthetic_impressions_using_real_content": true,
+  "measurements": [
+    {
+      "history": 50,
+      "candidates": 119,
+      "batch_size": 4,
+      "chunk": 32,
+      "status": "completed",
+      "finite": true,
+      "seconds": 1.1154617809997944,
+      "impressions_per_second": 3.5859588092877357,
+      "peak_vram_mb": 108.86279296875,
+      "full_candidate_evaluation": true
+    },
+    {
+      "history": 100,
+      "candidates": 185,
+      "batch_size": 8,
+      "chunk": 16,
+      "status": "completed",
+      "finite": true,
+      "seconds": 0.2708516319999035,
+      "impressions_per_second": 29.53646592759999,
+      "peak_vram_mb": 288.1953125,
+      "full_candidate_evaluation": true
+    },
+    {
+      "history": 150,
+      "candidates": 300,
+      "batch_size": 16,
+      "chunk": 64,
+      "status": "completed",
+      "finite": true,
+      "seconds": 0.41815637400031846,
+      "impressions_per_second": 38.26319768113307,
+      "peak_vram_mb": 849.9609375,
+      "full_candidate_evaluation": true
+    }
+  ],
+  "tested_cases": 3,
+  "cartesian_sweep": false
+}

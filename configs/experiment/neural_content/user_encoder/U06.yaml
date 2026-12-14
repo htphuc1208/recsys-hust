@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U06
+paths:
+  output: artifacts/neural_content/U06
+model:
+  user_encoder: additive_attention
+  recency: none
+  matching: learnable_interest_attention
+  candidate_history_attention: true

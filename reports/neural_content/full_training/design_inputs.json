@@ -1,0 +1,14 @@
+{
+  "README_NCB_V2.md": {
+    "sha256": "73552121f6cf37070d9f1fd43ff6516baccec93ef4dffd5faf39fae67d9970f0",
+    "bytes": 10655
+  },
+  "README_NCB_V2_COLAB.md": {
+    "sha256": "c8e1ead00404ef27959c9eaf24c88e106d9a1b6237d0f5c955f5f682ee26df84",
+    "bytes": 18628
+  },
+  "ROADMAP.md": {
+    "sha256": "d73905440fe0672e6f30a2ba4b415f0224568a91a560e4612ea6f695677e6058",
+    "bytes": 37786
+  }
+}

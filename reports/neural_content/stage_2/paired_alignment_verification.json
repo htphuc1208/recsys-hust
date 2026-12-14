@@ -1,0 +1,20 @@
+{
+  "identical_impression_candidate_label_user_alignment": true,
+  "impressions": 5000,
+  "models": [
+    "C00",
+    "C01",
+    "C06",
+    "C07",
+    "S04_raw",
+    "S04",
+    "S06",
+    "S04_raw_no_truncation"
+  ],
+  "bootstrap_resamples": 1000,
+  "confidence_level": 0.95,
+  "unit": "user",
+  "cold_user_definition": "raw history length <=5 or unknown user_idx, matching project evaluator",
+  "history_length_uses_raw_history": true,
+  "seed_variability_estimated": false
+}

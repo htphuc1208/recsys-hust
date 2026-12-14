@@ -1,0 +1,8 @@
+{
+  "status": "reconstructed_from_unchanged_worker_and_saved_measurement_settings",
+  "reason": "The original runtime ended after persisting measurements but before persisting resolved YAML files.",
+  "benchmark_rerun": false,
+  "cuda_initialized": false,
+  "optimizer_updates": 0,
+  "recovered_config_count": 15
+}

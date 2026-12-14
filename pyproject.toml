@@ -25,6 +25,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+neural-content = [
+    "torch>=2.3.0",
+    "transformers>=4.51.0,<5",
+    "sentence-transformers>=3.0,<6",
+    "accelerate>=1.0,<2",
+    "lightgbm>=4.5,<5",
+    "psutil>=5.9",
+]
 dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",

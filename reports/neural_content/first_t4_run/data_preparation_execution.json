@@ -1,0 +1,44 @@
+{
+  "stage": "data_preparation",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "prepare",
+        "--device",
+        "cpu",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 581.7227744579998
+    },
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "prepare-budgets",
+        "--config",
+        "configs/experiment/neural_content/budgets/pilot_1.yaml",
+        "--device",
+        "cpu",
+        "--modes",
+        "tiny",
+        "real_smoke",
+        "benchmark",
+        "pilot_1",
+        "pilot_2",
+        "--resume"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 58.838660810999954
+    }
+  ],
+  "started_unix": 1796614558.2169592,
+  "finished_unix": 1796615198.7845292
+}

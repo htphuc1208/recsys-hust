@@ -1,0 +1,16 @@
+{
+  "seconds": {
+    "dataset_reading": 61.45041795102861,
+    "feature_gathering": 68.4169122549747,
+    "cpu_to_device": 6.767896559999826,
+    "forward": 24.85668276897104,
+    "backward": 25.508554730021388,
+    "optimizer_step": 8.227465058977941,
+    "checkpoint_write": 2.639759755000341,
+    "checkpoint_sync": 10.296099447000415,
+    "validation": 42.741974141001265
+  },
+  "cuda_synchronized": true,
+  "timing_protocol": "synchronized wall time",
+  "device": "cuda"
+}

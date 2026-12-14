@@ -8,6 +8,7 @@ from src.models.bpr import BPRRecommender
 from src.models.content_based import ContentBasedRecommender
 from src.models.hybrid import AdaptiveGatingHybrid
 from src.models.matrix_factorization import MatrixFactorizationRecommender
+from src.models.neural_content.recommender import NeuralContentRecommender
 from src.models.sequential import SASRecRecommender
 
 MODEL_REGISTRY: dict[str, type[BaseRecommender]] = {
@@ -19,6 +20,8 @@ MODEL_REGISTRY: dict[str, type[BaseRecommender]] = {
     "matrix_factorization": MatrixFactorizationRecommender,
     "bpr": BPRRecommender,
     "content_based": ContentBasedRecommender,
+    "neural_content": NeuralContentRecommender,
+    "ncb_v2": NeuralContentRecommender,
     "sasrec": SASRecRecommender,
     "hybrid": AdaptiveGatingHybrid,
     "adaptive_hybrid": AdaptiveGatingHybrid,

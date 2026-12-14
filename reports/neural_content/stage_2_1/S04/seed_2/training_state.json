@@ -1,0 +1,18 @@
+{
+  "epoch": 3,
+  "global_step": 2346,
+  "optimizer_attempts": 2346,
+  "processed_impressions": 50000,
+  "processed_impressions_all_epochs": 150000,
+  "total_impressions": 50000,
+  "progress_percent": 100.0,
+  "running_loss": 2.3921014817474444,
+  "learning_rate": 0.0001963525491562421,
+  "impressions_per_second": 1270.3482548765671,
+  "gpu_memory_allocated": 73.3974609375,
+  "gpu_memory_reserved": 144.0,
+  "peak_gpu_memory": 131.3017578125,
+  "skipped_amp_updates": 0,
+  "budget": "pilot_1",
+  "resume_boundary": "optimizer"
+}

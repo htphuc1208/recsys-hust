@@ -1,0 +1,27 @@
+{
+  "stage": "tiny_gpu_smoke",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "gpu-smoke",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/first_t4_run/configs/tiny_gpu_actual.yaml",
+        "--device",
+        "cuda",
+        "--seed",
+        "0",
+        "--output",
+        "artifacts/neural_content/tiny_gpu_pre_gpu_revision"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 70.10906757799967
+    }
+  ],
+  "started_unix": 1796615222.9404461,
+  "finished_unix": 1796615293.0509531
+}

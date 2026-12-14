@@ -1,0 +1,37 @@
+{
+  "stage": "S06_best_validation",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "-m",
+        "src.models.neural_content.cli",
+        "evaluate",
+        "--config",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/S06_actual.yaml",
+        "--checkpoint",
+        "/content/recsys-hust/artifacts/neural_content/stage_2/S06_pilot_1/best.pt",
+        "--split",
+        "validation",
+        "--device",
+        "cuda",
+        "--seed",
+        "0",
+        "--output",
+        "/content/recsys-hust/reports/neural_content/stage_2/S06/validation.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 31.9167477269998
+    }
+  ],
+  "started_unix": 1796631566.7518604,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796631598.669368
+}

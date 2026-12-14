@@ -1,0 +1,23 @@
+{
+  "stage": "B_throughput_benchmark",
+  "status": "completed",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "-u",
+        "/content/recsys-hust/reports/neural_content/stage_2/configs/throughput_benchmark_worker.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 131.142521709
+    }
+  ],
+  "started_unix": 1796619577.7768888,
+  "runtime_environment": {
+    "HF_HOME": "/content/hf-cache",
+    "TOKENIZERS_PARALLELISM": "false",
+    "USE_TF": "0",
+    "USE_FLAX": "0"
+  },
+  "finished_unix": 1796619708.9213364
+}

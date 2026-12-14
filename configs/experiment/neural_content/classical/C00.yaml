@@ -1,0 +1,16 @@
+extends: ../base.yaml
+experiment_name: C00_internal
+paths:
+  output: artifacts/neural_content/C00_internal
+  lexical: data/processed/mind_large/features/neural_content/c00_internal.pkl
+classical:
+  variant: C00
+lexical:
+  enabled: false
+  ngram_range:
+  - 1
+  - 1
+model:
+  max_history_length: null
+evaluation:
+  original_official_dev_reference: 0.39147

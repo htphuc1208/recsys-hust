@@ -1,0 +1,12 @@
+{
+  "ncb_v2_stage_2_results.zip": {
+    "sha256": "ea52d746733163218f3d9da598cdb1af66dce1e26bbe5aa12a38e483115a222a",
+    "expected": "ea52d746733163218f3d9da598cdb1af66dce1e26bbe5aa12a38e483115a222a",
+    "preserved": true
+  },
+  "ncb_v2_stage_2_1_results.zip": {
+    "sha256": "39950a2520b4cadce620b187daeeda226f329763d9dfc7b527422940d40e2692",
+    "expected": "39950a2520b4cadce620b187daeeda226f329763d9dfc7b527422940d40e2692",
+    "preserved": true
+  }
+}

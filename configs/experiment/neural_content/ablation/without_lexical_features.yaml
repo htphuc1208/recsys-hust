@@ -1,0 +1,11 @@
+extends: ../base.yaml
+experiment_name: without_lexical_features
+paths:
+  output: artifacts/neural_content/without_lexical_features
+model:
+  time_context: true
+  candidate_history_attention: true
+lexical:
+  enabled: false
+loss:
+  lambda_div: 0.01

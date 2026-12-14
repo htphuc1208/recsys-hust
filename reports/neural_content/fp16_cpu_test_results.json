@@ -1,0 +1,56 @@
+{
+  "device": "cpu",
+  "gpu_tested": false,
+  "passed": 9,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "test_fp16_masking_reproducer",
+      "status": "passed"
+    },
+    {
+      "name": "test_fp16_autocast_sensitive_matmul",
+      "status": "passed"
+    },
+    {
+      "name": "test_fp16_cpu_model_backward[cosine_similarity-False]",
+      "status": "passed"
+    },
+    {
+      "name": "test_fp16_cpu_model_backward[cosine_similarity-True]",
+      "status": "passed"
+    },
+    {
+      "name": "test_fp16_cpu_model_backward[learned_mlp-False]",
+      "status": "passed"
+    },
+    {
+      "name": "test_fp16_cpu_model_backward[learned_mlp-True]",
+      "status": "passed"
+    },
+    {
+      "name": "test_gradient_clipping_keeps_amp_skip_possible",
+      "status": "passed"
+    },
+    {
+      "name": "test_cpu_gradscaler_skipped_updates_are_counted",
+      "status": "passed"
+    },
+    {
+      "name": "test_raw_cosine_empty_history_keeps_zero_fallback",
+      "status": "passed"
+    }
+  ],
+  "prior_half_masking_overflow_reproduced": true,
+  "fp32_sensitive_reductions_tested": true,
+  "learned_prior_nonzero": true,
+  "raw_prior_fallback_zero": true,
+  "dynamic_scaler_cpu_skip_test": {
+    "attempts": 2,
+    "successful_updates": 1,
+    "skipped_updates": 1,
+    "scale_before": 8.0,
+    "scale_after": 4.0
+  },
+  "statement": "CPU FP16/autocast checks are not GPU numerical-stability verification."
+}

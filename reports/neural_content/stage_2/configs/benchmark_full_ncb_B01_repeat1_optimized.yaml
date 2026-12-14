@@ -1,0 +1,116 @@
+experiment_name: ncb_v2
+seed: 0
+device:
+  type: cuda
+  precision: fp16
+  deterministic: true
+paths:
+  raw: data/raw/mind_large
+  processed: data/processed/mind_large
+  splits: data/splits/neural_content
+  budgets: data/splits/neural_content/budgets
+  audit: reports/neural_content/data_audit
+  metadata: data/processed/mind_large/features/neural_content/metadata
+  semantic: data/processed/mind_large/features/neural_content/semantic/qwen3_0_6b
+  lexical: data/processed/mind_large/features/neural_content/lexical.pkl
+  output: artifacts/neural_content/ncb_v2
+  drive_output: null
+semantic_encoder:
+  model_id: Qwen/Qwen3-Embedding-0.6B
+  model_revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+  frozen: true
+  embedding_dim: 1024
+  text_mode: title_abstract_separate
+  batch_size: 32
+  max_length: 128
+  normalize_embeddings: true
+  progress_every_batches: 10
+experiment_budget:
+  mode: benchmark
+  max_train_impressions: 10000
+  max_validation_impressions: 2000
+  max_optimizer_steps: null
+  sampling_seed: 42
+checkpoint:
+  save_every_optimizer_steps: 1000
+  sync_to_drive: true
+  keep_last_step_checkpoints: 3
+logging:
+  every_optimizer_steps: 100
+  validation_every_impressions: 1000
+feature_store:
+  deduplicate_lookup: false
+  pin_memory: true
+  non_blocking: true
+  prefetch_batches: 0
+entities:
+  max_title_entities: 10
+  max_abstract_entities: 20
+model:
+  hidden_dim: 256
+  max_history_length: 50
+  num_interests: 4
+  transformer_layers: 2
+  attention_heads: 4
+  feedforward_dim: 512
+  dropout: 0.1
+  candidate_chunk_size: 32
+  groups:
+  - title
+  - abstract
+  - category
+  - subcategory
+  - title_entities
+  - abstract_entities
+  projection: linear
+  shared_projection: false
+  entity_pooling: attention
+  entity_metadata: true
+  fusion: attention_fusion
+  user_encoder: multi_interest_attention
+  recency: learnable_position_embedding
+  matching: learnable_interest_attention
+  candidate_history_attention: true
+  empty_history: learned_content_prior
+  ranking: learned_mlp
+  time_context: false
+  semantic_dim: 1024
+  category_count: 20
+  subcategory_count: 285
+  type_count: 24
+  entity_dim: 100
+lexical:
+  enabled: false
+  ngram_range:
+  - 1
+  - 2
+  recency: exponential
+  decay: 0.1
+training:
+  epochs: 10
+  batch_size: 16
+  gradient_accumulation_steps: 4
+  negative_samples: 20
+  learning_rate: 0.0003
+  weight_decay: 1.0e-05
+  gradient_clip_norm: 1.0
+  early_stopping_patience: 3
+  max_batch_tokens: 50000
+  monitor: ndcg_at_10
+loss:
+  listwise_weight: 1.0
+  lambda_rank: 0.0
+  lambda_div: 0.0
+evaluation:
+  batch_size: 32
+  use_all_candidates: true
+  top_k:
+  - 5
+  - 10
+  - 20
+  configuration_locked: false
+  training_validation_budget: null
+classical: {}
+data_protocol:
+  train: 813a33364f6d879b07297aaf53f28e707b6496a2538db708491f4bd418732c16
+  validation: c3bf9d6397ba4f5e79a08cdbfac2593f47c53851f29c32d8a3bcf0df9b543aef

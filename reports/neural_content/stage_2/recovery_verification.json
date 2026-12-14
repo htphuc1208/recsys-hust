@@ -1,0 +1,59 @@
+{
+  "session_reused": true,
+  "source_zip_sha256": "236c1c860b6c99de2aa67f8fe988bcc3156866b0fab5061cba70fc7084eea4ae",
+  "verified_artifacts": {
+    "prepared_splits_and_budgets": {
+      "files_verified": 477,
+      "files_restored": 0
+    },
+    "metadata": {
+      "files_verified": 13,
+      "files_restored": 0
+    },
+    "mappings": {
+      "files_verified": 86,
+      "files_restored": 0
+    },
+    "pinned_hf_snapshot": {
+      "files_verified": 6,
+      "files_restored": 0
+    }
+  },
+  "partial_cache": {
+    "title": {
+      "previously_completed_items": 13159,
+      "required_subset_hash": "badad42dede9a57785bfb0f316eb3bc402b276b1e7d919dcde7b779fccbdeda3"
+    },
+    "abstract": {
+      "previously_completed_items": 13159,
+      "required_subset_hash": "f89b53e845b6fcfdd9b88220d9b271fc7a4cc91856307d15fe37ebd08e9dc9b8"
+    }
+  },
+  "source_changes": {
+    "src/models/neural_content/utils.py": {
+      "before": "e14774bd203c1bb9fd8a354969e69a926d86e2f025c701385c01277236abb2a0",
+      "after": "44c89d76e8e0e15834e8b2ec9752832c186285ec3858cf4bd15b19f3fbd07a7d"
+    },
+    "src/models/neural_content/cli.py": {
+      "before": "dc3b7f8bc3f3e7cfb4fa90aa707c48020d83231b0dcba6b6887835d1ac94f54b",
+      "after": "cbc0f4621bde8d41f7c48d4fe9a036ef9273b6835f4f3d2462c775eb33549f14"
+    },
+    "src/models/neural_content/trainer.py": {
+      "before": "995d30a3fd32888c6e44016e310461ffb620c715566fd6402baf95f68bd63f4c",
+      "after": "f5bf01bb516c87628a50c31053fb79e2a7504b949f6151b6c71e5811ba24bf35"
+    },
+    "src/models/neural_content/user_encoder.py": {
+      "before": "138a76d038ee978cfda78791d449a639caac69e2d67db64b2f276d48d4826d0e",
+      "after": "19c51db98ebbfbd211d8aeb1545c779b1e937abb9f9ab992541e6809cd063cb5"
+    },
+    "src/features/semantic_embeddings.py": {
+      "before": "16c4043141255763b84de073c1fba034b6cd71e1cd3c59733f2eff6b2ad77483",
+      "after": "9f79269b155109fff5f2ab3b99a5695408a99916e40ae7a44e4bb29e64f7e477"
+    },
+    "tests/unit/neural_content/test_stage_2.py": {
+      "before": null,
+      "after": "53e2b694af91ca831561ee0856ae466ba580392f5b2b848ce3eab000cef19e14"
+    }
+  },
+  "weights_downloaded_again": false
+}

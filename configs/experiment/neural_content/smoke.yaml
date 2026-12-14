@@ -1,0 +1,18 @@
+extends: base.yaml
+experiment_name: ncb_v2_cpu_smoke
+device:
+  type: cpu
+  precision: fp32
+model:
+  hidden_dim: 32
+  max_history_length: 10
+  num_interests: 4
+  transformer_layers: 1
+  feedforward_dim: 64
+  dropout: 0.0
+  candidate_chunk_size: 3
+training:
+  epochs: 2
+  batch_size: 8
+  gradient_accumulation_steps: 2
+  negative_samples: 4

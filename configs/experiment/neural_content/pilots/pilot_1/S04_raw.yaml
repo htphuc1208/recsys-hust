@@ -1,0 +1,10 @@
+extends: ../../semantic/S04_raw.yaml
+experiment_name: S04_pilot_1_raw
+paths:
+  output: artifacts/neural_content/S04_pilot_1_raw
+experiment_budget:
+  mode: pilot_1
+  max_train_impressions: 50000
+  max_validation_impressions: 5000
+  max_optimizer_steps: null
+  sampling_seed: 42

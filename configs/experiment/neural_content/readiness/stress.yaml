@@ -1,0 +1,18 @@
+extends: real_smoke.yaml
+experiment_name: t4_stress
+paths:
+  output: artifacts/neural_content/t4_stress
+stress_test:
+  cases:
+  - history: 50
+    candidates: 119
+    batch_size: 4
+    chunk: 32
+  - history: 100
+    candidates: 185
+    batch_size: 8
+    chunk: 16
+  - history: 150
+    candidates: 300
+    batch_size: 16
+    chunk: 64

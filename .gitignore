@@ -102,3 +102,8 @@ reports/submissions/
 
 # Local pytest basetemp directories
 tmp_pytest_*/
+
+# NCB-V2 local artifacts and isolated optional test dependency
+artifacts/neural_content/
+.tmp_ncb_*/
+.ncb_deps/

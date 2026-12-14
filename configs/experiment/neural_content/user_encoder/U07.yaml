@@ -1,0 +1,9 @@
+extends: ../base.yaml
+experiment_name: U07
+paths:
+  output: artifacts/neural_content/U07
+model:
+  user_encoder: multi_interest_attention
+  recency: none
+  matching: learnable_interest_attention
+  candidate_history_attention: false

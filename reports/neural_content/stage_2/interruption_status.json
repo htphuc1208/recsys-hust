@@ -1,0 +1,14 @@
+{
+  "status": "interrupted_before_background_launch",
+  "reason": "Colab CLI upload returned Session 'ncb-t4' not found; sessions returned No active sessions found on server.",
+  "client_date": "2026-12-07",
+  "completed": ["full_semantic_extraction", "full_semantic_verification_and_drive_sync", "95_colab_cpu_tests", "143_local_cpu_tests", "15_throughput_measurements", "score_gradient_dropout_rng_gpu_parity", "selected_B03_batch64_accumulation1"],
+  "not_started": ["S04_raw", "S04_pilot_1_training", "S06_pilot_1_training", "C01", "C06", "C07", "paired_analysis", "final_stage_2_results_zip"],
+  "drive_root": "/content/drive/MyDrive/RecSys-HUST/NCB_V2/stage_2",
+  "extraction_wall_seconds": 1784.5549152110007,
+  "semantic_completed_items_per_field": 130379,
+  "background_payload_local": "artifacts/neural_content/stage_2/stage_2_background.zip",
+  "background_payload_uploaded": false,
+  "background_process_started": false,
+  "recovery_requirement": "Reconnect a T4 runtime, mount Drive, restore the completed stage_2 semantic cache and prepared_data/HF cache from first_t4_run, verify checksums, restore stage_2 reports/configs, then deploy and launch the prepared sequential background payload. Do not rerun A_recover_and_extract.py: its initial partial-count assertion intentionally expects 13159 items, while extraction is now complete."
+}

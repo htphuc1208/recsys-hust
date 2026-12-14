@@ -1,0 +1,10 @@
+extends: ../../semantic/S04_raw.yaml
+experiment_name: S04_benchmark_raw
+paths:
+  output: artifacts/neural_content/S04_benchmark_raw
+experiment_budget:
+  mode: benchmark
+  max_train_impressions: 10000
+  max_validation_impressions: 2000
+  max_optimizer_steps: null
+  sampling_seed: 42

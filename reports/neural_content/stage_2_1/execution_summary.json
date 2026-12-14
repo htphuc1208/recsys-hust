@@ -1,0 +1,394 @@
+{
+  "status": "completed",
+  "new_training_runs": 4,
+  "reused_seed_0_runs": 2,
+  "all_model_seed_results": [
+    {
+      "model": "S04",
+      "seed": 0,
+      "status": "completed",
+      "ndcg_at_10": 0.3743539706387264
+    },
+    {
+      "model": "S04",
+      "seed": 1,
+      "status": "completed",
+      "ndcg_at_10": 0.3720648045738078
+    },
+    {
+      "model": "S04",
+      "seed": 2,
+      "status": "completed",
+      "ndcg_at_10": 0.3716221967056155
+    },
+    {
+      "model": "S06",
+      "seed": 0,
+      "status": "completed",
+      "ndcg_at_10": 0.37622159849092546
+    },
+    {
+      "model": "S06",
+      "seed": 1,
+      "status": "completed",
+      "ndcg_at_10": 0.372075717456832
+    },
+    {
+      "model": "S06",
+      "seed": 2,
+      "status": "completed",
+      "ndcg_at_10": 0.37564435012403896
+    }
+  ],
+  "runs": {
+    "S04/seed_1": {
+      "status": "completed",
+      "model": "S04",
+      "seed": 1,
+      "reused": false,
+      "resumed": false,
+      "fresh_initialization": true,
+      "started_unix": 1796634494.8578732,
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "train",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_1.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "1"
+          ],
+          "exit_code": 0,
+          "seconds": 211.61624230000052
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "evaluate",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_1.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "1",
+            "--checkpoint",
+            "/content/recsys-hust/artifacts/neural_content/stage_2_1/S04/seed_1/best.pt",
+            "--split",
+            "validation",
+            "--output",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/S04/seed_1/validation.json"
+          ],
+          "exit_code": 0,
+          "seconds": 27.45479911199982
+        }
+      ],
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "best_epoch": 2,
+      "ndcg10": 0.3720648045738078,
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "c1e5e506f5f4e6d677484cbceb6e97d90934ef05b75e60ab6f736b4890cd40f8",
+        "file_sha256": "ce246586f45aac0ba7240c3b04f5cfa900d98034d40ec1b738aa87d0c9255fe1",
+        "finite_scores": true
+      },
+      "finished_unix": 1796634736.8404217
+    },
+    "S04/seed_2": {
+      "status": "completed",
+      "model": "S04",
+      "seed": 2,
+      "reused": false,
+      "resumed": false,
+      "fresh_initialization": true,
+      "started_unix": 1796634757.0583217,
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "train",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_2.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "2"
+          ],
+          "exit_code": 0,
+          "seconds": 163.06313759600016
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "evaluate",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S04_seed_2.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "2",
+            "--checkpoint",
+            "/content/recsys-hust/artifacts/neural_content/stage_2_1/S04/seed_2/best.pt",
+            "--split",
+            "validation",
+            "--output",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/S04/seed_2/validation.json"
+          ],
+          "exit_code": 0,
+          "seconds": 27.79810855100004
+        }
+      ],
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "best_epoch": 1,
+      "ndcg10": 0.3716221967056155,
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "d40308d5fd52a1c212ede40712aabfb2867f00564da9dce8960dbe284004bfe1",
+        "file_sha256": "c135de2091b55f34068045f103e3ce00e292b3dfff9eb5c2be924a21916699ef",
+        "finite_scores": true
+      },
+      "finished_unix": 1796634949.8407755
+    },
+    "S06/seed_1": {
+      "status": "completed",
+      "model": "S06",
+      "seed": 1,
+      "reused": false,
+      "resumed": false,
+      "fresh_initialization": true,
+      "started_unix": 1796634973.6001902,
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "train",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_1.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "1"
+          ],
+          "exit_code": 0,
+          "seconds": 264.6967421829995
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "evaluate",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_1.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "1",
+            "--checkpoint",
+            "/content/recsys-hust/artifacts/neural_content/stage_2_1/S06/seed_1/best.pt",
+            "--split",
+            "validation",
+            "--output",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/S06/seed_1/validation.json"
+          ],
+          "exit_code": 0,
+          "seconds": 32.33389946800071
+        }
+      ],
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "best_epoch": 2,
+      "ndcg10": 0.372075717456832,
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "4ad12bb7002a2e03dac6f44f47ae8a3a7d4f5d9fdb1b46c0c617707633b35f1b",
+        "file_sha256": "5b94a8efb9ddef5fad742879efef78af8533decc2e0df16df3076007a0f6266f",
+        "finite_scores": true
+      },
+      "finished_unix": 1796635272.593007
+    },
+    "S06/seed_2": {
+      "status": "completed",
+      "model": "S06",
+      "seed": 2,
+      "reused": false,
+      "resumed": false,
+      "fresh_initialization": true,
+      "started_unix": 1796635294.270205,
+      "commands": [
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "train",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_2.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "2"
+          ],
+          "exit_code": 0,
+          "seconds": 259.7677049220001
+        },
+        {
+          "argv": [
+            "/usr/bin/python3",
+            "-u",
+            "-m",
+            "src.models.neural_content.cli",
+            "evaluate",
+            "--config",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/configs/S06_seed_2.yaml",
+            "--device",
+            "cuda",
+            "--seed",
+            "2",
+            "--checkpoint",
+            "/content/recsys-hust/artifacts/neural_content/stage_2_1/S06/seed_2/best.pt",
+            "--split",
+            "validation",
+            "--output",
+            "/content/recsys-hust/reports/neural_content/stage_2_1/S06/seed_2/validation.json"
+          ],
+          "exit_code": 0,
+          "seconds": 32.42168158200002
+        }
+      ],
+      "dataset_manifest_hash": "17c6659161ee956db93b76fabeb5a6646342481fdd093b32acd3b0e83737a9a3",
+      "best_epoch": 2,
+      "ndcg10": 0.37564435012403896,
+      "predictions": {
+        "impressions": 5000,
+        "alignment_sha256": "19a2dea00e669139136269a49113b3fa32050e80875988b09b38b2489255a854",
+        "scores_sha256": "32b854cf1659907ab6d746fe6e112b4ed75c1a0593f6d9b24772e90a4256f3d2",
+        "file_sha256": "1f9f2dabdc02af742fd120547bae64bc33c7b89bb47e69db46a6dc97d404adad",
+        "finite_scores": true
+      },
+      "finished_unix": 1796635588.459311
+    }
+  },
+  "analysis": {
+    "status": "completed",
+    "model_seed_results": 6,
+    "fresh_training_results": 4,
+    "reused_seed_0_results": 2,
+    "per_seed_comparisons": 18,
+    "aggregate_comparisons": 5,
+    "all_prediction_alignment_verified": true,
+    "mean_metric_contributions_not_ensembled_scores": true,
+    "validation_users": 4971,
+    "validation_impressions": 5000,
+    "bootstrap_repetitions": 1000,
+    "bootstrap_seed": 0,
+    "confidence_level": 0.95,
+    "unit": "user",
+    "no_rounding_before_seed_statistics": true,
+    "sample_std_ddof": 1,
+    "slice_counts": {
+      "overall": 5000,
+      "cold_item": 0,
+      "warm_item": 5000,
+      "cold_user": 834,
+      "warm_user": 4166,
+      "head_item": 1559,
+      "long_tail_item": 2426,
+      "zero_click_item": 2227,
+      "catalog_cold_item": 0,
+      "catalog_warm_item": 5000,
+      "empty_history": 131,
+      "short_history": 703,
+      "medium_history": 3134,
+      "long_history": 1032,
+      "candidate_count_c0": 510,
+      "candidate_count_c1": 1534,
+      "candidate_count_c2": 1571,
+      "candidate_count_c3": 924,
+      "candidate_count_c4": 423,
+      "candidate_count_c5": 38
+    }
+  },
+  "verification_passed": true,
+  "finished_analysis_unix": 1796635698.2519038,
+  "final_execution_state": {
+    "status": "completed",
+    "pid": 19758,
+    "started_unix": 1796634475.792879,
+    "completed": [
+      "S04/seed_1",
+      "S04/seed_2",
+      "S06/seed_1",
+      "S06/seed_2"
+    ],
+    "failed": [],
+    "current_stage": null,
+    "scope": "Stage 2.1 only; exactly four new seeds, no seed-0 retraining or extraction",
+    "model": "S06",
+    "seed": 2,
+    "checkpoint": {
+      "last_exists": true,
+      "best_exists": true,
+      "drive_manifest_exists": true
+    },
+    "gpu_observation": {
+      "utilization_percent": 0.0,
+      "driver_memory_used_mib": 0.0,
+      "total_memory_mib": 15360.0
+    },
+    "updated_unix": 1796635588.0227928,
+    "training": {
+      "epoch": 4,
+      "global_step": 3128,
+      "optimizer_attempts": 3128,
+      "processed_impressions": 50000,
+      "processed_impressions_all_epochs": 200000,
+      "total_impressions": 50000,
+      "progress_percent": 100.0,
+      "running_loss": 2.356158290372785,
+      "learning_rate": 0.00010364745084375788,
+      "impressions_per_second": 955.4363655194993,
+      "gpu_memory_allocated": 77.71435546875,
+      "gpu_memory_reserved": 202.0,
+      "peak_gpu_memory": 169.56494140625,
+      "skipped_amp_updates": 0,
+      "budget": "pilot_1",
+      "resume_boundary": "optimizer"
+    },
+    "validation": {
+      "epoch": "4",
+      "global_step": "3128",
+      "validation_ndcg_at_10": "0.37299507276903776",
+      "validation_ndcg_at_5": "0.3134270092594002",
+      "validation_ndcg_at_20": "0.4241862278776758",
+      "validation_recall_at_10": "0.6089311105561109",
+      "validation_mrr_at_10": "0.32033960317460247",
+      "validation_mrr": "0.29179342688003074",
+      "validation_auc": "0.6513157034259821",
+      "validation_scope": "pilot_1: fixed impressions/all candidates",
+      "validation_seconds": "10.980212278999716"
+    },
+    "finished_unix": 1796635698.3360314
+  }
+}
