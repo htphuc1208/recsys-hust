@@ -126,7 +126,7 @@ reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_200
 !reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/submission_manifest.json
 
 # Tracked Overleaf bundle for teammates
-!dist/IT4613_BaoCao_RecSys_HUST_Overleaf.zip
+!dist/he_goi_y___report.zip
 
 # Local pytest basetemp directories
 tmp_pytest_*/
@@ -141,5 +141,6 @@ reports/latex/*.fls
 reports/latex/*.lof
 reports/latex/*.lot
 reports/latex/*.out
+reports/latex/*.run.xml
 reports/latex/*.synctex.gz
 reports/latex/*.toc

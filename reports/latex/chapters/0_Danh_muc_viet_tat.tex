@@ -1,21 +1,24 @@
 \chapter*{Danh mục từ viết tắt và ký hiệu}
 \addcontentsline{toc}{chapter}{Danh mục từ viết tắt và ký hiệu}
 
-\noindent\begin{tabularx}{\textwidth}{@{}lY@{}}
+{\renewcommand{\arraystretch}{1.15}
+\noindent\begin{tabularx}{\textwidth}{@{}p{22mm}L@{}}
 \toprule
 \textbf{Ký hiệu} & \textbf{Diễn giải} \\
 \midrule
 API & Giao diện lập trình ứng dụng \\
 AUC & Diện tích dưới đường cong đặc trưng thu nhận \\
-BGE & Mô hình nhúng ngôn ngữ tiền huấn luyện BGE-base (\texttt{BAAI/bge-base-en-v1.5}) \\
+BGE & Mô hình nhúng ngôn ngữ tiền huấn luyện BGE-base (\code{BAAI/bge-base-en-v1.5}) \\
 BPR & Xếp hạng cá nhân hóa theo Bayes \\
 CAUM & Mô hình hóa người dùng theo bài ứng viên \\
 CI & Khoảng tin cậy thống kê \\
+CTR & Tỷ lệ nhấp trên tổng số lượt hiển thị ứng viên \\
 FAISS & Thư viện tìm kiếm lân cận vector dày đặc \\
 KL & Độ phân kỳ Kullback--Leibler \\
 MF & Phân rã ma trận \\
 MIND & Bộ dữ liệu gợi ý tin tức của Microsoft \\
 MINER & Mạng so khớp đa sở thích cho gợi ý tin tức \\
+MMR & Độ liên quan biên cực đại \\
 MRR & Thứ hạng nghịch đảo trung bình \\
 NDCG & Độ lợi tích lũy chiết khấu chuẩn hóa \\
 NRMS & Mô hình gợi ý tin tức dùng cơ chế tự chú ý đa đầu \\
@@ -27,9 +30,10 @@ SVD & Phân rã giá trị kỳ dị \\
 TF-IDF & Tần suất từ nhân nghịch đảo tần suất tài liệu \\
 UA-P3 & Bộ tái xếp hạng P3 thích ứng theo người dùng, tích hợp hiệu chuẩn phân bố chuyên mục \\
 $H_u$ & Chuỗi bài báo người dùng $u$ đã đọc trước thời điểm hiển thị \\
+$E_u, \widetilde{E}_u$ & Độ phân tán chuyên mục chuẩn hóa (Shannon entropy chuẩn hóa) gốc và sau làm mịn Bayesian \\
 $C$ & Tập bài ứng viên tại một lượt hiển thị hoặc bước xếp hạng \\
 $R$ & Tập bài được nhấp trong lượt hiển thị \\
 $K$ & Số lượng bài giữ lại khi tính chỉ số hoặc trả kết quả gợi ý \\
 $M$ & Số vector sở thích trong bộ mã hóa người dùng MINER \\
 \bottomrule
-\end{tabularx}
+\end{tabularx}}

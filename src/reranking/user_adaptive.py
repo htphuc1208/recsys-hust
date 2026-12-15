@@ -97,6 +97,7 @@ class UserAdaptiveReranker:
         if float(entropy_shrinkage) < 0.0:
             raise ValueError("entropy_shrinkage phải >= 0.")
         self.categories = [str(category or "") for category in categories]
+        self.train_click_counts = counts
         self.vocabulary = {
             name: index for index, name in enumerate(sorted({c for c in self.categories if c}))
         }

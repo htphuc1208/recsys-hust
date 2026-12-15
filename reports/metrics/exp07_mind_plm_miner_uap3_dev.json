@@ -1,0 +1,1082 @@
+{
+  "evaluation_mode": "paired_baseline_vs_p3",
+  "total_evaluated_impressions": 376471,
+  "eval_time_seconds": 1676.06,
+  "throughput_impressions_per_sec": 224.6,
+  "item_popularity_definition": {
+    "head_fraction_of_clicked_items": 0.2,
+    "head_items": 3461,
+    "long_tail_items": 13843,
+    "zero_click_items": 113075
+  },
+  "baseline": {
+    "slices": {
+      "overall": {
+        "count": 376471,
+        "pct": 100.0,
+        "metrics": {
+          "NDCG@5": 0.37877,
+          "NDCG@10": 0.44167,
+          "NDCG@20": 0.48403,
+          "Recall@5": 0.5279,
+          "Recall@10": 0.7059,
+          "Recall@20": 0.85185,
+          "HitRate@5": 0.60974,
+          "HitRate@10": 0.78403,
+          "HitRate@20": 0.90634,
+          "MRR@5": 0.35781,
+          "MRR@10": 0.38136,
+          "MRR@20": 0.39008
+        }
+      },
+      "cold_item": {
+        "count": 230384,
+        "pct": 61.2,
+        "metrics": {
+          "NDCG@5": 0.33652,
+          "NDCG@10": 0.40189,
+          "NDCG@20": 0.44867,
+          "Recall@5": 0.47517,
+          "Recall@10": 0.65992,
+          "Recall@20": 0.82064,
+          "HitRate@5": 0.56421,
+          "HitRate@10": 0.74917,
+          "HitRate@20": 0.88582,
+          "MRR@5": 0.32081,
+          "MRR@10": 0.34571,
+          "MRR@20": 0.35543
+        }
+      },
+      "warm_item": {
+        "count": 146087,
+        "pct": 38.8,
+        "metrics": {
+          "NDCG@5": 0.44539,
+          "NDCG@10": 0.50441,
+          "NDCG@20": 0.53979,
+          "Recall@5": 0.61106,
+          "Recall@10": 0.77842,
+          "Recall@20": 0.90105,
+          "HitRate@5": 0.68154,
+          "HitRate@10": 0.83901,
+          "HitRate@20": 0.93869,
+          "MRR@5": 0.41616,
+          "MRR@10": 0.43758,
+          "MRR@20": 0.44472
+        }
+      },
+      "cold_user": {
+        "count": 96685,
+        "pct": 25.68,
+        "metrics": {
+          "NDCG@5": 0.37872,
+          "NDCG@10": 0.43827,
+          "NDCG@20": 0.4776,
+          "Recall@5": 0.53633,
+          "Recall@10": 0.7083,
+          "Recall@20": 0.84858,
+          "HitRate@5": 0.5918,
+          "HitRate@10": 0.76313,
+          "HitRate@20": 0.88868,
+          "MRR@5": 0.34552,
+          "MRR@10": 0.36864,
+          "MRR@20": 0.37757
+        }
+      },
+      "warm_user": {
+        "count": 279786,
+        "pct": 74.32,
+        "metrics": {
+          "NDCG@5": 0.37879,
+          "NDCG@10": 0.44285,
+          "NDCG@20": 0.48625,
+          "Recall@5": 0.52499,
+          "Recall@10": 0.70508,
+          "Recall@20": 0.85297,
+          "HitRate@5": 0.61594,
+          "HitRate@10": 0.79125,
+          "HitRate@20": 0.91244,
+          "MRR@5": 0.36206,
+          "MRR@10": 0.38575,
+          "MRR@20": 0.3944
+        }
+      },
+      "head_item": {
+        "count": 165359,
+        "pct": 43.92,
+        "metrics": {
+          "NDCG@5": 0.43288,
+          "NDCG@10": 0.48563,
+          "NDCG@20": 0.52151,
+          "Recall@5": 0.57967,
+          "Recall@10": 0.73331,
+          "Recall@20": 0.86405,
+          "HitRate@5": 0.63153,
+          "HitRate@10": 0.78046,
+          "HitRate@20": 0.89671,
+          "MRR@5": 0.40442,
+          "MRR@10": 0.42444,
+          "MRR@20": 0.43266
+        }
+      },
+      "long_tail_item": {
+        "count": 158659,
+        "pct": 42.14,
+        "metrics": {
+          "NDCG@5": 0.24876,
+          "NDCG@10": 0.31822,
+          "NDCG@20": 0.36869,
+          "Recall@5": 0.39764,
+          "Recall@10": 0.60383,
+          "Recall@20": 0.79178,
+          "HitRate@5": 0.43027,
+          "HitRate@10": 0.64268,
+          "HitRate@20": 0.82394,
+          "MRR@5": 0.2092,
+          "MRR@10": 0.23766,
+          "MRR@20": 0.25046
+        }
+      },
+      "zero_click_item": {
+        "count": 138487,
+        "pct": 36.79,
+        "metrics": {
+          "NDCG@5": 0.31815,
+          "NDCG@10": 0.3784,
+          "NDCG@20": 0.42001,
+          "Recall@5": 0.47168,
+          "Recall@10": 0.65025,
+          "Recall@20": 0.8051,
+          "HitRate@5": 0.50224,
+          "HitRate@10": 0.68359,
+          "HitRate@20": 0.83338,
+          "MRR@5": 0.27685,
+          "MRR@10": 0.30117,
+          "MRR@20": 0.31173
+        }
+      },
+      "catalog_cold_item": {
+        "count": 46547,
+        "pct": 12.36,
+        "metrics": {
+          "NDCG@5": 0.40243,
+          "NDCG@10": 0.45832,
+          "NDCG@20": 0.4931,
+          "Recall@5": 0.57541,
+          "Recall@10": 0.74384,
+          "Recall@20": 0.8772,
+          "HitRate@5": 0.5879,
+          "HitRate@10": 0.75644,
+          "HitRate@20": 0.8868,
+          "MRR@5": 0.349,
+          "MRR@10": 0.37182,
+          "MRR@20": 0.38101
+        }
+      },
+      "catalog_warm_item": {
+        "count": 348829,
+        "pct": 92.66,
+        "metrics": {
+          "NDCG@5": 0.36409,
+          "NDCG@10": 0.42768,
+          "NDCG@20": 0.47113,
+          "Recall@5": 0.51174,
+          "Recall@10": 0.69282,
+          "Recall@20": 0.84388,
+          "HitRate@5": 0.59106,
+          "HitRate@10": 0.76992,
+          "HitRate@20": 0.89874,
+          "MRR@5": 0.34301,
+          "MRR@10": 0.36713,
+          "MRR@20": 0.37631
+        }
+      }
+    },
+    "beyond_accuracy": {
+      "catalog_coverage@10": 0.03488,
+      "gini_index@10": 0.99851,
+      "category_diversity@10": 0.8285,
+      "category_coverage@10": 0.61983,
+      "long_tail_exposure@10": 0.57783,
+      "clicked_long_tail_exposure@10": 0.26043,
+      "zero_click_exposure@10": 0.3174,
+      "total_catalog_items": 130379,
+      "category_miscalibration_kl@10": 1.57394,
+      "impressions_with_history": 365201
+    }
+  },
+  "reranked": {
+    "slices": {
+      "overall": {
+        "count": 376471,
+        "pct": 100.0,
+        "metrics": {
+          "NDCG@5": 0.36686,
+          "NDCG@10": 0.42975,
+          "NDCG@20": 0.47638,
+          "Recall@5": 0.50284,
+          "Recall@10": 0.68233,
+          "Recall@20": 0.84321,
+          "HitRate@5": 0.58408,
+          "HitRate@10": 0.76194,
+          "HitRate@20": 0.89974,
+          "MRR@5": 0.35227,
+          "MRR@10": 0.37616,
+          "MRR@20": 0.38596
+        }
+      },
+      "cold_item": {
+        "count": 230384,
+        "pct": 61.2,
+        "metrics": {
+          "NDCG@5": 0.3241,
+          "NDCG@10": 0.38916,
+          "NDCG@20": 0.44043,
+          "Recall@5": 0.4497,
+          "Recall@10": 0.6351,
+          "Recall@20": 0.81148,
+          "HitRate@5": 0.53782,
+          "HitRate@10": 0.72538,
+          "HitRate@20": 0.87868,
+          "MRR@5": 0.31501,
+          "MRR@10": 0.34014,
+          "MRR@20": 0.35101
+        }
+      },
+      "warm_item": {
+        "count": 146087,
+        "pct": 38.8,
+        "metrics": {
+          "NDCG@5": 0.4343,
+          "NDCG@10": 0.49376,
+          "NDCG@20": 0.53308,
+          "Recall@5": 0.58665,
+          "Recall@10": 0.75683,
+          "Recall@20": 0.89324,
+          "HitRate@5": 0.65702,
+          "HitRate@10": 0.8196,
+          "HitRate@20": 0.93296,
+          "MRR@5": 0.41102,
+          "MRR@10": 0.43297,
+          "MRR@20": 0.44108
+        }
+      },
+      "cold_user": {
+        "count": 96685,
+        "pct": 25.68,
+        "metrics": {
+          "NDCG@5": 0.36991,
+          "NDCG@10": 0.43063,
+          "NDCG@20": 0.47226,
+          "Recall@5": 0.51823,
+          "Recall@10": 0.69422,
+          "Recall@20": 0.84294,
+          "HitRate@5": 0.57361,
+          "HitRate@10": 0.74959,
+          "HitRate@20": 0.88435,
+          "MRR@5": 0.34065,
+          "MRR@10": 0.36433,
+          "MRR@20": 0.37389
+        }
+      },
+      "warm_user": {
+        "count": 279786,
+        "pct": 74.32,
+        "metrics": {
+          "NDCG@5": 0.36581,
+          "NDCG@10": 0.42945,
+          "NDCG@20": 0.4778,
+          "Recall@5": 0.49752,
+          "Recall@10": 0.67823,
+          "Recall@20": 0.8433,
+          "HitRate@5": 0.5877,
+          "HitRate@10": 0.76621,
+          "HitRate@20": 0.90506,
+          "MRR@5": 0.35628,
+          "MRR@10": 0.38025,
+          "MRR@20": 0.39013
+        }
+      },
+      "head_item": {
+        "count": 165359,
+        "pct": 43.92,
+        "metrics": {
+          "NDCG@5": 0.41825,
+          "NDCG@10": 0.46672,
+          "NDCG@20": 0.50514,
+          "Recall@5": 0.55859,
+          "Recall@10": 0.70048,
+          "Recall@20": 0.84077,
+          "HitRate@5": 0.60942,
+          "HitRate@10": 0.74921,
+          "HitRate@20": 0.87712,
+          "MRR@5": 0.39193,
+          "MRR@10": 0.41066,
+          "MRR@20": 0.41965
+        }
+      },
+      "long_tail_item": {
+        "count": 158659,
+        "pct": 42.14,
+        "metrics": {
+          "NDCG@5": 0.22826,
+          "NDCG@10": 0.30226,
+          "NDCG@20": 0.36002,
+          "Recall@5": 0.35008,
+          "Recall@10": 0.57205,
+          "Recall@20": 0.78714,
+          "HitRate@5": 0.38235,
+          "HitRate@10": 0.61074,
+          "HitRate@20": 0.82008,
+          "MRR@5": 0.19915,
+          "MRR@10": 0.22945,
+          "MRR@20": 0.24421
+        }
+      },
+      "zero_click_item": {
+        "count": 138487,
+        "pct": 36.79,
+        "metrics": {
+          "NDCG@5": 0.32183,
+          "NDCG@10": 0.38053,
+          "NDCG@20": 0.4246,
+          "Recall@5": 0.4689,
+          "Recall@10": 0.64299,
+          "Recall@20": 0.80705,
+          "HitRate@5": 0.49978,
+          "HitRate@10": 0.67693,
+          "HitRate@20": 0.83659,
+          "MRR@5": 0.28419,
+          "MRR@10": 0.30795,
+          "MRR@20": 0.31914
+        }
+      },
+      "catalog_cold_item": {
+        "count": 46547,
+        "pct": 12.36,
+        "metrics": {
+          "NDCG@5": 0.38318,
+          "NDCG@10": 0.43953,
+          "NDCG@20": 0.4826,
+          "Recall@5": 0.52514,
+          "Recall@10": 0.69627,
+          "Recall@20": 0.86213,
+          "HitRate@5": 0.53752,
+          "HitRate@10": 0.70894,
+          "HitRate@20": 0.8726,
+          "MRR@5": 0.34068,
+          "MRR@10": 0.36361,
+          "MRR@20": 0.37503
+        }
+      },
+      "catalog_warm_item": {
+        "count": 348829,
+        "pct": 92.66,
+        "metrics": {
+          "NDCG@5": 0.35317,
+          "NDCG@10": 0.41639,
+          "NDCG@20": 0.46373,
+          "Recall@5": 0.48919,
+          "Recall@10": 0.6706,
+          "Recall@20": 0.83535,
+          "HitRate@5": 0.56751,
+          "HitRate@10": 0.74881,
+          "HitRate@20": 0.89202,
+          "MRR@5": 0.33737,
+          "MRR@10": 0.36168,
+          "MRR@20": 0.37185
+        }
+      }
+    },
+    "beyond_accuracy": {
+      "catalog_coverage@10": 0.03493,
+      "gini_index@10": 0.99855,
+      "category_diversity@10": 0.89825,
+      "category_coverage@10": 0.76612,
+      "long_tail_exposure@10": 0.59276,
+      "clicked_long_tail_exposure@10": 0.26033,
+      "zero_click_exposure@10": 0.33242,
+      "total_catalog_items": 130379,
+      "category_miscalibration_kl@10": 1.28795,
+      "impressions_with_history": 365201
+    }
+  },
+  "comparison": {
+    "overall_delta": {
+      "NDCG@5": -0.01191,
+      "NDCG@10": -0.01192,
+      "NDCG@20": -0.00765,
+      "Recall@5": -0.02506,
+      "Recall@10": -0.02357,
+      "Recall@20": -0.00864,
+      "HitRate@5": -0.02566,
+      "HitRate@10": -0.02209,
+      "HitRate@20": -0.0066,
+      "MRR@5": -0.00554,
+      "MRR@10": -0.0052,
+      "MRR@20": -0.00412,
+      "catalog_coverage@10": 5e-05,
+      "gini_index@10": 4e-05,
+      "category_diversity@10": 0.06975,
+      "category_coverage@10": 0.14629,
+      "long_tail_exposure@10": 0.01493,
+      "clicked_long_tail_exposure@10": -0.0001,
+      "zero_click_exposure@10": 0.01502,
+      "category_miscalibration_kl@10": -0.28599
+    },
+    "bootstrap": {
+      "unit": "user",
+      "num_resamples": 1000,
+      "confidence_level": 0.95,
+      "metrics": {
+        "NDCG@10": {
+          "baseline_mean": 0.441674,
+          "baseline_ci": [
+            0.440583,
+            0.442872
+          ],
+          "reranked_mean": 0.429751,
+          "reranked_ci": [
+            0.428675,
+            0.430846
+          ],
+          "delta": -0.011922,
+          "delta_ci": [
+            -0.01226,
+            -0.011527
+          ]
+        },
+        "Recall@10": {
+          "baseline_mean": 0.705905,
+          "baseline_ci": [
+            0.704558,
+            0.707332
+          ],
+          "reranked_mean": 0.682334,
+          "reranked_ci": [
+            0.680961,
+            0.683786
+          ],
+          "delta": -0.02357,
+          "delta_ci": [
+            -0.0243,
+            -0.022741
+          ]
+        },
+        "MRR@10": {
+          "baseline_mean": 0.381357,
+          "baseline_ci": [
+            0.380191,
+            0.382528
+          ],
+          "reranked_mean": 0.376161,
+          "reranked_ci": [
+            0.374956,
+            0.377333
+          ],
+          "delta": -0.005196,
+          "delta_ci": [
+            -0.005549,
+            -0.004795
+          ]
+        },
+        "Diversity@10": {
+          "baseline_mean": 0.828499,
+          "baseline_ci": [
+            0.827896,
+            0.829087
+          ],
+          "reranked_mean": 0.898248,
+          "reranked_ci": [
+            0.897705,
+            0.898754
+          ],
+          "delta": 0.06975,
+          "delta_ci": [
+            0.069413,
+            0.070049
+          ]
+        },
+        "LongTailExposure@10": {
+          "baseline_mean": 0.577834,
+          "baseline_ci": [
+            0.576789,
+            0.578829
+          ],
+          "reranked_mean": 0.592756,
+          "reranked_ci": [
+            0.591834,
+            0.593663
+          ],
+          "delta": 0.014922,
+          "delta_ci": [
+            0.014616,
+            0.015201
+          ]
+        }
+      },
+      "slices": {
+        "overall": {
+          "count": 376471,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.441674,
+              "baseline_ci": [
+                0.440583,
+                0.442872
+              ],
+              "reranked_mean": 0.429751,
+              "reranked_ci": [
+                0.428675,
+                0.430846
+              ],
+              "delta": -0.011922,
+              "delta_ci": [
+                -0.01226,
+                -0.011527
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.705905,
+              "baseline_ci": [
+                0.704558,
+                0.707332
+              ],
+              "reranked_mean": 0.682334,
+              "reranked_ci": [
+                0.680961,
+                0.683786
+              ],
+              "delta": -0.02357,
+              "delta_ci": [
+                -0.0243,
+                -0.022741
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.381357,
+              "baseline_ci": [
+                0.380191,
+                0.382528
+              ],
+              "reranked_mean": 0.376161,
+              "reranked_ci": [
+                0.374956,
+                0.377333
+              ],
+              "delta": -0.005196,
+              "delta_ci": [
+                -0.005549,
+                -0.004795
+              ]
+            }
+          }
+        },
+        "cold_item": {
+          "count": 230384,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.401895,
+              "baseline_ci": [
+                0.400518,
+                0.403312
+              ],
+              "reranked_mean": 0.389162,
+              "reranked_ci": [
+                0.387777,
+                0.390635
+              ],
+              "delta": -0.012733,
+              "delta_ci": [
+                -0.013229,
+                -0.012226
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.659923,
+              "baseline_ci": [
+                0.658013,
+                0.661691
+              ],
+              "reranked_mean": 0.635097,
+              "reranked_ci": [
+                0.63317,
+                0.636911
+              ],
+              "delta": -0.024827,
+              "delta_ci": [
+                -0.025922,
+                -0.023768
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.345708,
+              "baseline_ci": [
+                0.344199,
+                0.347267
+              ],
+              "reranked_mean": 0.340136,
+              "reranked_ci": [
+                0.338636,
+                0.341742
+              ],
+              "delta": -0.005572,
+              "delta_ci": [
+                -0.006118,
+                -0.005048
+              ]
+            }
+          }
+        },
+        "warm_item": {
+          "count": 146087,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.504407,
+              "baseline_ci": [
+                0.502662,
+                0.506091
+              ],
+              "reranked_mean": 0.493762,
+              "reranked_ci": [
+                0.492028,
+                0.495489
+              ],
+              "delta": -0.010644,
+              "delta_ci": [
+                -0.01118,
+                -0.010079
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.778418,
+              "baseline_ci": [
+                0.776482,
+                0.78038
+              ],
+              "reranked_mean": 0.756829,
+              "reranked_ci": [
+                0.75484,
+                0.758896
+              ],
+              "delta": -0.021589,
+              "delta_ci": [
+                -0.022894,
+                -0.020373
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.437578,
+              "baseline_ci": [
+                0.43567,
+                0.439561
+              ],
+              "reranked_mean": 0.432974,
+              "reranked_ci": [
+                0.430862,
+                0.434944
+              ],
+              "delta": -0.004604,
+              "delta_ci": [
+                -0.005155,
+                -0.004018
+              ]
+            }
+          }
+        },
+        "cold_user": {
+          "count": 96685,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.438268,
+              "baseline_ci": [
+                0.436138,
+                0.440563
+              ],
+              "reranked_mean": 0.430629,
+              "reranked_ci": [
+                0.428391,
+                0.432856
+              ],
+              "delta": -0.007639,
+              "delta_ci": [
+                -0.008291,
+                -0.007014
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.708298,
+              "baseline_ci": [
+                0.705482,
+                0.711313
+              ],
+              "reranked_mean": 0.694217,
+              "reranked_ci": [
+                0.691403,
+                0.696942
+              ],
+              "delta": -0.014081,
+              "delta_ci": [
+                -0.015475,
+                -0.012674
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.368644,
+              "baseline_ci": [
+                0.36638,
+                0.371043
+              ],
+              "reranked_mean": 0.364333,
+              "reranked_ci": [
+                0.361951,
+                0.366681
+              ],
+              "delta": -0.004311,
+              "delta_ci": [
+                -0.004915,
+                -0.003693
+              ]
+            }
+          }
+        },
+        "warm_user": {
+          "count": 279786,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.442851,
+              "baseline_ci": [
+                0.441647,
+                0.444106
+              ],
+              "reranked_mean": 0.429448,
+              "reranked_ci": [
+                0.428251,
+                0.430708
+              ],
+              "delta": -0.013402,
+              "delta_ci": [
+                -0.013833,
+                -0.012937
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.705078,
+              "baseline_ci": [
+                0.703537,
+                0.70664
+              ],
+              "reranked_mean": 0.678228,
+              "reranked_ci": [
+                0.676726,
+                0.679892
+              ],
+              "delta": -0.02685,
+              "delta_ci": [
+                -0.027885,
+                -0.025817
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.385751,
+              "baseline_ci": [
+                0.38441,
+                0.387072
+              ],
+              "reranked_mean": 0.380248,
+              "reranked_ci": [
+                0.378951,
+                0.38152
+              ],
+              "delta": -0.005502,
+              "delta_ci": [
+                -0.005978,
+                -0.005003
+              ]
+            }
+          }
+        },
+        "head_item": {
+          "count": 165359,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.485631,
+              "baseline_ci": [
+                0.483833,
+                0.487272
+              ],
+              "reranked_mean": 0.466716,
+              "reranked_ci": [
+                0.464905,
+                0.468521
+              ],
+              "delta": -0.018915,
+              "delta_ci": [
+                -0.019544,
+                -0.018277
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.733315,
+              "baseline_ci": [
+                0.731063,
+                0.735245
+              ],
+              "reranked_mean": 0.70048,
+              "reranked_ci": [
+                0.698218,
+                0.702527
+              ],
+              "delta": -0.032835,
+              "delta_ci": [
+                -0.034127,
+                -0.03153
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.424436,
+              "baseline_ci": [
+                0.422516,
+                0.426241
+              ],
+              "reranked_mean": 0.410657,
+              "reranked_ci": [
+                0.408778,
+                0.41259
+              ],
+              "delta": -0.013779,
+              "delta_ci": [
+                -0.014393,
+                -0.013154
+              ]
+            }
+          }
+        },
+        "long_tail_item": {
+          "count": 158659,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.318223,
+              "baseline_ci": [
+                0.316705,
+                0.319811
+              ],
+              "reranked_mean": 0.302261,
+              "reranked_ci": [
+                0.300724,
+                0.303848
+              ],
+              "delta": -0.015962,
+              "delta_ci": [
+                -0.016594,
+                -0.015314
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.603829,
+              "baseline_ci": [
+                0.601572,
+                0.606184
+              ],
+              "reranked_mean": 0.572054,
+              "reranked_ci": [
+                0.56975,
+                0.574257
+              ],
+              "delta": -0.031775,
+              "delta_ci": [
+                -0.03334,
+                -0.030219
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.237656,
+              "baseline_ci": [
+                0.236143,
+                0.239296
+              ],
+              "reranked_mean": 0.229453,
+              "reranked_ci": [
+                0.227901,
+                0.231011
+              ],
+              "delta": -0.008203,
+              "delta_ci": [
+                -0.008728,
+                -0.007683
+              ]
+            }
+          }
+        },
+        "zero_click_item": {
+          "count": 138487,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.378403,
+              "baseline_ci": [
+                0.376678,
+                0.380168
+              ],
+              "reranked_mean": 0.380529,
+              "reranked_ci": [
+                0.378654,
+                0.382482
+              ],
+              "delta": 0.002126,
+              "delta_ci": [
+                0.001525,
+                0.002696
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.650248,
+              "baseline_ci": [
+                0.647572,
+                0.652737
+              ],
+              "reranked_mean": 0.642992,
+              "reranked_ci": [
+                0.640444,
+                0.645313
+              ],
+              "delta": -0.007256,
+              "delta_ci": [
+                -0.008588,
+                -0.005859
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.301166,
+              "baseline_ci": [
+                0.299383,
+                0.302959
+              ],
+              "reranked_mean": 0.307945,
+              "reranked_ci": [
+                0.306102,
+                0.309889
+              ],
+              "delta": 0.006779,
+              "delta_ci": [
+                0.006248,
+                0.0073
+              ]
+            }
+          }
+        },
+        "catalog_cold_item": {
+          "count": 46547,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.458321,
+              "baseline_ci": [
+                0.45505,
+                0.461639
+              ],
+              "reranked_mean": 0.439532,
+              "reranked_ci": [
+                0.436046,
+                0.443025
+              ],
+              "delta": -0.018788,
+              "delta_ci": [
+                -0.019867,
+                -0.017782
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.743844,
+              "baseline_ci": [
+                0.739914,
+                0.747887
+              ],
+              "reranked_mean": 0.696265,
+              "reranked_ci": [
+                0.692102,
+                0.700378
+              ],
+              "delta": -0.047579,
+              "delta_ci": [
+                -0.050133,
+                -0.044995
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.371824,
+              "baseline_ci": [
+                0.368489,
+                0.375273
+              ],
+              "reranked_mean": 0.363606,
+              "reranked_ci": [
+                0.360032,
+                0.36714
+              ],
+              "delta": -0.008218,
+              "delta_ci": [
+                -0.009146,
+                -0.007276
+              ]
+            }
+          }
+        },
+        "catalog_warm_item": {
+          "count": 348829,
+          "metrics": {
+            "NDCG@10": {
+              "baseline_mean": 0.427676,
+              "baseline_ci": [
+                0.426469,
+                0.428894
+              ],
+              "reranked_mean": 0.416391,
+              "reranked_ci": [
+                0.415184,
+                0.417569
+              ],
+              "delta": -0.011285,
+              "delta_ci": [
+                -0.011696,
+                -0.010901
+              ]
+            },
+            "Recall@10": {
+              "baseline_mean": 0.692822,
+              "baseline_ci": [
+                0.691365,
+                0.694332
+              ],
+              "reranked_mean": 0.6706,
+              "reranked_ci": [
+                0.668985,
+                0.672128
+              ],
+              "delta": -0.022223,
+              "delta_ci": [
+                -0.023141,
+                -0.021344
+              ]
+            },
+            "MRR@10": {
+              "baseline_mean": 0.367132,
+              "baseline_ci": [
+                0.365852,
+                0.368393
+              ],
+              "reranked_mean": 0.361681,
+              "reranked_ci": [
+                0.360361,
+                0.362973
+              ],
+              "delta": -0.005452,
+              "delta_ci": [
+                -0.005854,
+                -0.005081
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

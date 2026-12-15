@@ -153,3 +153,8 @@ def test_mmr_reranker_supports_embeddings_and_category_fallback():
     ranked_cat = mmr_cat.rerank(CANDIDATES, SCORES, top_k=4)
     assert sorted(ranked_cat) == CANDIDATES
     assert len(set(_categories(ranked_cat[:3]))) == 3
+
+
+def test_user_adaptive_reranker_exposes_train_click_counts_for_p3_eval():
+    reranker = _reranker(calibration_weight=0.05, entropy_shrinkage=5.0)
+    assert np.array_equal(reranker.train_click_counts, CLICKS)

@@ -1,0 +1,195 @@
+\chapter{Phương pháp gợi ý và tái xếp hạng}
+\label{chap:method}
+
+\section{Kiến trúc đề xuất PLM-MINER v2}
+
+\subsection{Luồng tính điểm}
+
+PLM-MINER v2 kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế chú ý đa sở thích của MINER~\cite{li2022miner} nhằm trích xuất $M$ vector sở thích từ chuỗi lịch sử đọc có mã hóa độ gần đây. Khi chấm điểm từng bài ứng viên, mô hình kết hợp điểm đa sở thích với nhánh chú ý hướng ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum} thông qua cổng vô hướng học được $g$, đồng thời cộng thêm điểm tiên nghiệm nội dung $w_b^\top e_i$.
+
+Hình~\ref{fig:miner-tensors} trình bày chi tiết kiến trúc và kích thước các tensor chính của cấu hình GPU ($d=256$, $M=16$, tối đa $L \leq 50$ bài lịch sử và $N$ bài ứng viên cho mỗi lượt hiển thị), làm rõ bốn phần mở rộng so với MINER gốc: mã hóa độ gần đây, thiên lệch chuyên mục $\lambda_{\mathrm{cm}}$, nhánh chú ý hướng ứng viên qua cổng $g$ và tiên nghiệm nội dung $w_b^\top e_i$. Khi xử lý theo lô, các tensor có thêm chiều kích thước lô ở đầu. Riêng nguyên mẫu kiểm chứng nhanh trên CPU sử dụng đặc trưng SVD 128 chiều, 8 vector sở thích, tối đa 30 bài lịch sử và lược bỏ mã hóa độ gần đây cùng nhánh chú ý hướng ứng viên.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw, rounded corners=1.5pt, align=center, font=\footnotesize, inner sep=4pt, minimum height=9.5mm},
+  ext/.style={draw, rounded corners=1.5pt, fill=black!6, align=center, font=\footnotesize, inner sep=4pt, minimum height=9.5mm},
+  line/.style={-{Stealth[length=2mm]}, semithick},
+  dline/.style={-{Stealth[length=2mm]}, semithick, dashed}
+]
+  % Row 1: News encoder -> Precomputed embedding table
+  \node[block, text width=42mm] (txt) at (-5.2, 5.4) {Văn bản 4 trường\\(tối đa 96 token/bài)};
+  \node[block, text width=52mm] (enc) at (0.0, 5.4) {BGE-base (đóng băng 10 lớp,\\tinh chỉnh 2 lớp) + gộp chú ý};
+  \node[block, text width=34mm] (tab) at (5.2, 5.4) {Bảng vector bài\\$130\,379 \times 256$};
+
+  % Row 2: Three clean non-overlapping inputs
+  \node[ext, text width=45mm] (hist) at (-5.1, 3.2) {Lịch sử $H_u$ ($L \le 50$)\\+\,\textbf{Mã hóa độ gần đây}\\$\bar{h}_j = h_j + r_{L-j+1}$};
+  \node[ext, text width=45mm] (cat) at (0.0, 3.2) {\textbf{Thiên lệch chuyên mục}\\nhúng $b(c_i), b(c_j) \in \mathbb{R}^{64}$\\$b_{ij}=\lambda_{\mathrm{cm}}\cos(b(c_i),b(c_j))$};
+  \node[block, text width=45mm] (cand) at (5.1, 3.2) {Ứng viên $C$ ($N$ bài)\\tra bảng vector bài\\$e_i \in \mathbb{R}^{N\times d}$};
+
+  % Row 3: Three parallel scoring branches
+  \node[block, text width=45mm] (poly) at (-5.1, 0.4) {Nhánh đa sở thích MINER\\$M=16$ sở thích ($N\times M\times L$)\\$\to s_1(i\mid H_u)$};
+  \node[ext, text width=45mm] (caum) at (0.0, 0.4) {\textbf{Nhánh hướng ứng viên}\\chú ý trực tiếp ($N\times L$)\\$\to g \cdot s_2(i\mid H_u)$};
+  \node[ext, text width=45mm] (prior) at (5.1, 0.4) {\textbf{Tiên nghiệm nội dung}\\từ vector bài ứng viên\\$\to w_b^\top e_i$};
+
+  % Row 4: Combiner
+  \node[block, text width=118mm] (out) at (0.0, -1.7) {\textbf{Tổng hợp điểm xếp hạng ($N$ ứng viên)}\\$s(i\mid H_u)=\mathbf{1}_{\{|H_u|>0\}}\!\big(s_1(i\mid H_u)+g\,s_2(i\mid H_u)\big)+w_b^\top e_i$};
+
+  % Row 1 arrows
+  \draw[line] (txt) -- (enc);
+  \draw[line] (enc) -- (tab);
+
+  % Table lookup arrows cleanly along y = 4.45
+  \draw[dline] (tab.south) -- (5.2, 4.45) -| (hist.north);
+  \draw[dline] (5.2, 4.45) -| (cand.north);
+
+  % Clean routing channel between Row 2 (bottom ~ 2.4) and Row 3 (top ~ 1.2)
+  % Channel y = 2.05 (hist), y = 1.80 (cat), y = 1.55 (cand)
+  \draw[line] (hist.south) -- (poly.north);
+  \draw[line] (-5.1, 2.05) -| ([xshift=-15mm]caum.north);
+
+  \draw[dline] (cat.south) -- (caum.north);
+  \draw[dline] (0.0, 1.80) -| ([xshift=15mm]poly.north);
+
+  \draw[line] (cand.south) -- (prior.north);
+  \draw[line] (5.1, 1.55) -| ([xshift=15mm]caum.north);
+  \draw[line] ([xshift=15mm]caum.north |- 0,1.55) -- (-3.0, 1.55) -- (-3.0, 1.28) -| ([xshift=7mm]poly.north);
+
+  % Row 3 -> Row 4 arrows
+  \draw[line] (poly.south) -- (-5.1, -0.75) -| ([xshift=-35mm]out.north);
+  \draw[line] (caum.south) -- (out.north);
+  \draw[line] (prior.south) -- (5.1, -0.75) -| ([xshift=35mm]out.north);
+\end{tikzpicture}
+\caption{Kiến trúc PLM-MINER v2 ở cấu hình GPU ($d=256$, $M=16$). Các khối nền xám thể hiện các thành phần mở rộng so với MINER gốc; đường nét đứt biểu diễn phép tra bảng vector đã tính sẵn và tín hiệu thiên lệch chuyên mục.}
+\label{fig:miner-tensors}
+\end{figure}
+
+\subsection{Mã hóa nội dung bài báo}
+
+Bộ mã hóa tin bài được khởi tạo từ BGE-base~\cite{baai2023bge}, kiến trúc 12 lớp Transformer tiền huấn luyện chuyên biệt cho bài toán so khớp ngữ nghĩa dày đặc. Chuỗi văn bản đầu vào ghép theo thứ tự chuyên mục, chuyên mục con, tiêu đề rồi đến tóm tắt cùng các thẻ ngăn cách (bỏ qua phần tóm tắt nếu bài khuyết trường này), cắt ở giới hạn 96 token kèm bộ lọc đánh dấu vị trí hợp lệ. Trong quá trình huấn luyện, 10 lớp Transformer dưới cùng được đóng băng; mô hình chỉ tinh chỉnh 2 lớp trên cùng cùng lớp gộp chú ý và phép chiếu đầu ra. Toàn bộ cấu trúc gồm 110,16 triệu tham số (110\,158\,530), trong đó 14,85 triệu tham số (14\,852\,034) được cập nhật.
+
+Gọi $v_{i,k}$ là vector ẩn tại vị trí hợp lệ thứ $k$ của bài $i$. Lớp gộp chú ý cộng tổng hợp chuỗi biểu diễn thành vector tin bài $e_i \in \mathbb{R}^{d}$ ($d=256$):
+\begin{align}
+  a_{i,k}&=q_a^\top\tanh\!\left(W_a v_{i,k}+b_a\right),\\
+  \rho_{i,k}&=\mathrm{softmax}_k(a_{i,k}),\\
+  e_i&=\mathrm{LayerNorm}\!\left(W_o\sum_{k}\rho_{i,k}v_{i,k}+b_o\right),
+\end{align}
+với tổng lấy trên các vị trí hợp lệ và $\mathrm{LayerNorm}$ là phép chuẩn hóa theo lớp. Nhờ trọng số $\rho_{i,k}$ học từ dữ liệu, bộ mã hóa tự động phân bổ mức độ chú ý giữa nhãn chuyên mục, tiêu đề và đoạn tóm tắt còn lại sau khi cắt.
+
+Trong mỗi lô huấn luyện, cùng một mã bài thường lặp lại ở nhiều lịch sử đọc hoặc danh sách ứng viên. Mã nguồn khử trùng lặp mã bài và cắt ngắn chiều dài chuỗi theo độ dài thực tế của lô trước khi đưa qua bộ mã hóa, sau đó ánh xạ ngược vector về đúng vị trí ban đầu. Do 10 lớp dưới được đóng băng, đầu ra của 10 lớp này cho toàn bộ 130\,379 bài được tính trước và lưu đệm một lần ở định dạng số thực 16-bit (chiếm 17,9~GiB trên GPU L40S, khởi tạo mất 20,1 giây), bật dropout tỷ lệ 0,1 lúc huấn luyện và tắt hoàn toàn lúc đánh giá. Sau khi huấn luyện xong, bộ mã hóa xuất bảng vector toàn danh mục kích thước $130\,379 \times 256$ để tầng phục vụ trên CPU tra cứu trực tiếp, đồng thời lưu riêng tệp trọng số chênh lệch của 2 lớp trên và lớp gộp (khoảng 29~MB ở 16-bit) nhằm mã hóa các bài mới phát sinh sau khi triển khai.
+
+\subsection{Biểu diễn đa sở thích theo bài ứng viên}
+
+Gọi $h_j$ là vector của bài báo tại vị trí hợp lệ $j$ trong chuỗi lịch sử $H_u$ dài $L$ bài (sắp xếp từ cũ đến mới). Để phân biệt mối quan tâm vừa nảy sinh với bài đã đọc từ vài ngày trước, mô hình cộng vector nhúng vị trí độ gần đây $r_\ell$ ứng với chỉ số $\ell = L - j + 1$ vào $h_j$, trong đó $\ell = 1$ là bài đọc gần nhất. Cách mã hóa theo khoảng cách tương đối này tận dụng trực tiếp thứ tự chuỗi bài sẵn có trong MIND mà không đòi hỏi dấu thời gian chi tiết cho từng bài lịch sử.
+
+Đặt $\bar{h}_j = h_j + r_{L-j+1}$ là vector bài lịch sử sau khi cộng độ gần đây, $b(c) \in \mathbb{R}^{64}$ là vector nhúng của chuyên mục $c$ và $z_m$ là vector truy vấn học được cho sở thích thứ $m$ ($m = 1, \dots, M$). Với bài ứng viên $i$ thuộc chuyên mục $c_i$, cơ chế chú ý đa sở thích có định hướng chuyên mục của MINER~\cite{li2022miner} tính tập $M=16$ vector sở thích $u_{im}$:
+\begin{align}
+  a_{imj} &= z_m^\top\tanh(W_p \bar{h}_j)
+       + \lambda_{\mathrm{cm}}\cos\!\big(b(c_i),b(c_j)\big),\\
+  \alpha_{imj} &= \mathrm{softmax}_j(a_{imj}),
+   & u_{im} &= \sum_{j=1}^{L} \alpha_{imj}\,\bar{h}_j,
+\end{align}
+với các vị trí đệm được che bằng bộ lọc trước phép chuẩn hóa $\mathrm{softmax}$. Tiếp đó, bài ứng viên $i$ tự quyết định trọng số phối hợp $\beta_{im}$ trên 16 vector sở thích để tính điểm đa sở thích:
+\begin{align}
+  \beta_{im} &= \mathrm{softmax}_m\!\left(
+    \frac{u_{im}^{\top}\mathrm{GELU}(W_e e_i)}{\sqrt{d}}\right),\\
+  s_1(i\mid H_u) &=
+    \sum_{m=1}^{M}\beta_{im}\frac{u_{im}^{\top}e_i}{\sqrt{d}}.
+    \label{eq:miner}
+\end{align}
+Chẳng hạn, với người đọc có lịch sử bao gồm cả thể thao lẫn tài chính, khi chấm điểm bài về lãi suất thì phân phối $\beta_{im}$ dồn trọng số vào nhóm vector sở thích gắn với tài chính; khi chấm điểm bài bóng đá, cùng lịch sử đó lại kích hoạt nhóm vector sở thích khác. Các cụm sở thích này tự hình thành qua quá trình tối ưu hóa theo nhãn nhấp thay vì gán cố định một-một theo tên chuyên mục.
+
+\subsection{Nhánh chú ý hướng ứng viên và tối ưu đại số}
+
+Song song với 16 vector sở thích nén, PLM-MINER v2 bổ sung nhánh đối sánh trực tiếp giữa bài ứng viên $i$ và từng bài lịch sử $j$, lấy cảm hứng từ CAUM~\cite{qi2022caum}. Đặt $b_{ij} = \lambda_{\mathrm{cm}}\cos(b(c_i), b(c_j))$; điểm tương tác hướng ứng viên $s_2$ và điểm tổng hợp cuối cùng $s$ được tính theo:
+\begin{align}
+  \gamma_{ij}&=\mathrm{softmax}_j\!\left(
+    \frac{(W_q e_i)^\top(W_k\bar{h}_j)}{\sqrt{d}}+b_{ij}\right),\\
+  s_2(i\mid H_u)
+    &=\sum_{j=1}^{L} \gamma_{ij}\frac{e_i^\top\bar{h}_j}{\sqrt{d}},\\
+  s(i\mid H_u)&=\mathbf{1}_{\{|H_u|>0\}}
+     \big(s_1(i\mid H_u)+g\,s_2(i\mid H_u)\big)+w_b^\top e_i.
+\end{align}
+Phép chiếu $W_q, W_k$ lược bỏ hệ số điều chỉnh cho gọn. Cổng vô hướng $g$ (khởi tạo bằng 0,5) điều tiết mức đóng góp của nhánh chú ý hướng ứng viên, còn $w_b^\top e_i$ ước lượng sức hút nội tại từ chính vector ngữ nghĩa bài báo. Nhờ thành phần $w_b^\top e_i$, phiên đọc có lịch sử rỗng ($|H_u|=0$) vẫn xếp hạng được các ứng viên theo nội dung mà không phát sinh lỗi tính toán, còn phiên thiếu cả định danh lẫn lịch sử tại dịch vụ trực tuyến sẽ đi qua nhánh dự phòng phổ biến. Khi huấn luyện trên GPU, cả hai tham số cổng đều hội tụ ổn định quanh $\lambda_{\mathrm{cm}} = 0{,}417$ và $g = 0{,}336$, cho thấy cả thiên lệch chuyên mục lẫn nhánh chú ý hướng ứng viên đều được mô hình giữ lại với trọng số dương đáng kể.
+
+Khi xếp hạng trên CPU với $B$ lượt hiển thị, $N$ ứng viên và $M$ sở thích, việc cấp phát tường minh từng vector $u_{im}$ cho mọi ứng viên tạo ra tensor bốn chiều kích thước $B \times N \times M \times d$ rất tốn bộ nhớ. Khai thác tính tuyến tính của tích vô hướng, đẳng thức $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$ cho phép tính trước ma trận tích vô hướng kích thước $B \times N \times L$ giữa ứng viên và lịch sử rồi thu gọn theo trọng số $\alpha_{imj}$. Cách tái sắp xếp phép tính này giữ nguyên kết quả toán học nhưng giảm đáng kể bộ nhớ trung gian và số phép nhân trên CPU.
+
+\subsection{Hàm mục tiêu và giao thức huấn luyện hai giai đoạn}
+
+Mỗi lượt nhấp trong tập huấn luyện tạo thành một mẫu gồm lịch sử đọc (tối đa 50 bài), một bài được nhấp (mẫu dương) và bốn bài không được nhấp (mẫu âm) rút từ chính lượt hiển thị đó. Nếu lượt hiển thị có ít hơn bốn bài âm hợp lệ, bộ lấy mẫu chọn bổ sung có hoàn lại; nếu lượt không có bài âm nào, hệ thống lấy mẫu ngẫu nhiên từ danh mục để giữ đủ kích thước mẫu. Toàn bộ các lần chạy trên GPU tắt cơ chế mẫu âm trong cùng lô để tránh gán nhầm bài hợp sở thích của người khác thành mẫu âm giả và tránh làm lệch phân bố độ phổ biến ngoài ngữ cảnh hiển thị. Nguyên mẫu kiểm chứng CPU 400 bước vẫn bật mẫu âm trong cùng lô (có bộ lọc che bài dương trùng và bài cùng lượt) nhằm tăng tín hiệu học khi chạy ngắn.
+
+Để 16 vector sở thích không suy biến về cùng một hướng, mô hình bổ sung thành phần phạt đa dạng $\mathcal{L}_d$ trên các vector sở thích nền đã chuẩn hóa $\widehat{u}_m$:
+\begin{equation}
+  \mathcal{L}_d
+  =\frac{1}{M(M-1)}
+   \sum_{m\ne n}\max\!\left(0,\,\widehat{u}_m^\top\widehat{u}_n\right).
+\end{equation}
+Tích vô hướng dương giữa hai vector sở thích khác nhau càng lớn thì hình phạt càng tăng. Hàm mất mát tổng của cấu hình GPU giữ hệ số 0,4 theo bài báo MINER gốc~\cite{li2022miner}:
+\begin{equation}
+  \mathcal{L}=\mathcal{L}_{\mathrm{CE}} + 0{,}4\,\mathcal{L}_d.
+\end{equation}
+
+Bộ tối ưu AdamW sử dụng tốc độ học $10^{-4}$ cho các lớp khởi tạo mới và $2\times 10^{-5}$ cho hai lớp Transformer tinh chỉnh, kèm hệ số suy giảm trọng số 0,01. Tốc độ học tăng tuyến tính trong 5\% số bước đầu rồi giảm theo lịch trình cosin, cắt ngưỡng chuẩn gradient ở 1,0 và giữ kích thước lô hiệu dụng 128 trong 2 vòng huấn luyện. Giao thức huấn luyện gồm hai giai đoạn tách biệt:
+\begin{itemize}
+\item \textbf{Giai đoạn 1 (chọn cấu hình trên tập huấn luyện con).} Mô hình học trên 2\,712\,612 lượt nhấp ngày 09--13/11 (42\,384 bước trong 2 vòng huấn luyện). Cứ mỗi 5\,000 bước, hệ thống mã hóa lại toàn bộ danh mục để đo NDCG@10, AUC và NDCG@10 tin mới trên 20\,000 lượt xác thực ngày 14/11; điểm hội tụ tối ưu nằm tại bước 35\,000.
+\item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn bộ tập huấn luyện).} Mô hình khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên trọn 3\,383\,656 lượt nhấp ngày 09--14/11 mà hoàn toàn không tiếp cận tập đánh giá ngày 15/11. Ngân sách bước huấn luyện được cố định theo đúng tỷ lệ số lượt nhấp giữa hai tập: $\mathrm{round}(35\,000 \times 3\,383\,656 / 2\,712\,612) = 43\,658$ bước.
+\end{itemize}
+
+\section{Bộ tái xếp hạng thích ứng UA-P3}
+
+\subsection{Động cơ và công thức chấm điểm}
+
+Trong hệ thống, \textbf{P3} là bộ hậu xử lý tái xếp hạng tham lam theo ba mục tiêu cố định: độ liên quan từ mô hình xếp hạng, độ đa dạng chuyên mục và mức ưu tiên nhóm bài ít phổ biến (đuôi dài). Điểm yếu của P3 cố định là áp đặt chung một mức ép đa dạng cho mọi độc giả: người vốn chỉ đọc sâu một hai chủ đề dễ bị giảm độ liên quan, trong khi người đọc rộng nhiều chuyên mục lại chưa được mở đủ phổ nội dung.
+
+\textbf{UA-P3} mở rộng P3 theo hai hướng: tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục (Shannon entropy chuẩn hóa) trong lịch sử đọc, đồng thời bổ sung hạng tử hiệu chuẩn phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam trên nhóm ứng viên đứng đầu (với $S$ là tập bài đã chọn), UA-P3 chọn bài $i$ tối đa hóa hàm mục tiêu:
+\begin{equation}
+  g(i\mid S,u)=w_r(u)\,r_i+w_d(u)\,d(i,S)+w_t(u)\,t_i+w_c(u)\,c(i,S,u).
+  \label{eq:uap3}
+\end{equation}
+Bốn thành phần trong~\eqref{eq:uap3} được định nghĩa như sau:
+\begin{itemize}
+\item $r_i \in [0,1]$: điểm liên quan chuẩn hóa min--max trong tập ứng viên đưa vào tái xếp hạng;
+\item $d(i,S) \in \{0,1\}$: bằng 1 nếu bài $i$ thuộc chuyên mục hợp lệ chưa xuất hiện trong $S$, ngược lại bằng 0;
+\item $t_i \in [0,1]$: điểm khám phá đuôi dài, tính theo $1 - \log(1 + c_{\mathrm{hl}}(i)) / \log(1 + \max c_{\mathrm{hl}})$ từ số lượt nhấp khi huấn luyện (bài có 0 lượt nhấp nhận giá trị 1);
+\item $c(i,S,u) \in [0,1]$: độ lợi hiệu chuẩn, chuẩn hóa min--max từ giá trị $-D_{\mathrm{KL}}(p_u\|\tilde{q})$ giữa phân bố chuyên mục lịch sử $p_u$ và phân bố danh sách sau khi thêm bài $i$, với phân bố làm mịn $\tilde{q}=0{,}99q+0{,}01p_u$.
+\end{itemize}
+
+\subsection{Làm mịn độ phân tán lịch sử và cơ sở chọn tham số}
+
+Gọi $E_u \in [0,1]$ là Shannon entropy chuẩn hóa của phân bố chuyên mục trong lịch sử người dùng $u$ xác định theo công thức~\eqref{eq:norm-entropy}. Khi lịch sử mới có một vài bài, $E_u$ thường rơi về 0 và gây ước lượng cực đoan. Nhóm áp dụng làm mịn Bayesian về mốc trung bình 0,5 với hệ số $m=5$ trên $n$ bài lịch sử có chuyên mục hợp lệ:
+\begin{equation}
+  \widetilde{E}_u=\frac{n E_u+5\cdot 0{,}5}{n+5}.
+  \label{eq:shrunk-entropy}
+\end{equation}
+Từ $\widetilde{E}_u$, bộ trọng số thích ứng của cấu hình phục vụ mặc định được xác định như sau:
+\begin{equation}
+  w_d(u) = 0{,}15\,(2\widetilde{E}_u), \qquad
+  w_t(u) = 0{,}05\,(0{,}5+\widetilde{E}_u), \qquad
+  w_c(u) = 0{,}05 \cdot \mathbf{1}_{\{\text{có hồ sơ}\}},
+\end{equation}
+và $w_r(u) = 1 - w_d(u) - w_t(u) - w_c(u)$ (nếu tổng $w_d+w_t+w_c > 1$, hệ thống chuẩn hóa lại và giới hạn $w_r=0$). Khi người dùng chưa có hồ sơ chuyên mục hợp lệ, hệ thống gán $\widetilde{E}_u = 0{,}5$ và $w_c(u) = 0$.
+
+Các hằng số mặc định phản ánh ba ràng buộc thiết kế cụ thể:
+\begin{itemize}
+\item \textbf{Làm mịn phân bố $\alpha = 0{,}01$ ($\tilde{q} = 0{,}99q + 0{,}01p_u$).} Mức này giữ theo quy ước của Steck~\cite{steck2018calibrated} để tránh lỗi chia cho 0 khi tính độ phân kỳ KL mà hầu như không làm lệch phân bố gợi ý $q$.
+\item \textbf{Hệ số làm mịn $m = 5$.} Giá trị này tương đương tiên nghiệm 5 bài đọc giả định có độ phân tán trung bình. Ở lịch sử 1--2 bài, tiên nghiệm ngăn $w_d$ giảm về 0 quá sớm; khi $n \ge 20$ (gần trung vị 19 bài của tập đánh giá), ảnh hưởng tiên nghiệm lùi xuống dưới 20\% để nhường quyền điều khiển cho hành vi thực tế.
+\item \textbf{Trọng số cơ sở $(0{,}80;\, 0{,}15;\, 0{,}05)$ và $w_c = 0{,}05$.} Tổ hợp này đảm bảo độ liên quan luôn chiếm ưu thế ($w_r \ge 0{,}575$ ngay cả khi $\widetilde{E}_u = 1$). Hệ số $2\widetilde{E}_u$ cho phép $w_d$ dao động từ 0 (độc giả chuyên sâu) đến 0,30 (độc giả đa chủ đề), còn $(0{,}5+\widetilde{E}_u)$ giữ $w_t$ luôn dương trong đoạn $[0{,}025;\, 0{,}075]$ để không chặn hoàn toàn các bài mới ít lượt nhấp.
+\end{itemize}
+Bảng~\ref{tab:uaweights} minh họa sự biến thiên trọng số tại ba mốc $\widetilde{E}_u$ tiêu biểu. Chương~\ref{chap:evaluation} kiểm định 14 cấu hình lân cận trên tập xác thực, báo cáo kết quả ghép cặp cùng phân lát theo ba mức $E_u$ trên 20\,000 lượt đánh giá và xác nhận cấu hình mặc định trên trọn 376\,471 lượt đánh giá. UA-P3 được đối chiếu với \textbf{P3 cố định}, \textbf{MMR} (phạt độ tương đồng cosine lớn nhất với các bài đã chọn dựa trên vector bài) và \textbf{Chỉ hiệu chuẩn} (chỉ giữ hạng tử KL của Steck).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Trọng số thích ứng của UA-P3 tại ba mức độ phân tán đã làm mịn $\widetilde{E}_u$.}
+\label{tab:uaweights}
+\begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
+\toprule
+$\widetilde{E}_u$ & \textbf{Liên quan ($w_r$)} & \textbf{Đa dạng ($w_d$)} & \textbf{Đuôi dài ($w_t$)} & \textbf{Hiệu chuẩn ($w_c$)} \\
+\midrule
+0,0 & 0,925 & 0,000 & 0,025 & 0,050 \\
+0,5 & 0,750 & 0,150 & 0,050 & 0,050 \\
+1,0 & 0,575 & 0,300 & 0,075 & 0,050 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong vòng lặp tham lam, mỗi bài mới được thêm vào $S$ sẽ cập nhật tức thời điểm của các bài còn lại. Sau khi chọn một bài thể thao, các bài thể thao kế tiếp mất phần thưởng đa dạng $d(i,S)=1$, nhưng vẫn có thể lên đầu bảng nếu điểm liên quan rất cao hoặc cần bổ sung để giữ tỷ lệ chuyên mục khớp với hồ sơ $p_u$. Ngược lại, nếu toàn bộ ứng viên đầu vào chỉ thuộc một chuyên mục duy nhất thì phần thưởng đa dạng ngang nhau ở mọi bài, thứ tự khi đó do $r_i$ và $t_i$ quyết định.

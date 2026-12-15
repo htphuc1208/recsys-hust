@@ -1,0 +1,140 @@
+{
+  "popularity_only": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.003452,
+      "recall@100": 0.006682,
+      "recall@200": 0.021585,
+      "recall@500": 0.082343,
+      "recall@800": 0.082343,
+      "hit_rate@50": 0.006,
+      "hit_rate@100": 0.011,
+      "hit_rate@200": 0.0385,
+      "hit_rate@500": 0.1295,
+      "hit_rate@800": 0.1295
+    },
+    "retrieval_latency_ms": {
+      "p50": 0.67,
+      "p95": 1.037,
+      "p99": 1.561
+    },
+    "source_positive_hits": {
+      "popular": 277
+    },
+    "popularity_fill_rate": 1.0
+  },
+  "faiss_only": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.005808,
+      "recall@100": 0.010651,
+      "recall@200": 0.018433,
+      "recall@500": 0.040274,
+      "recall@800": 0.045138,
+      "hit_rate@50": 0.009,
+      "hit_rate@100": 0.0175,
+      "hit_rate@200": 0.03,
+      "hit_rate@500": 0.0605,
+      "hit_rate@800": 0.0675
+    },
+    "retrieval_latency_ms": {
+      "p50": 13.526,
+      "p95": 26.282,
+      "p99": 36.396
+    },
+    "source_positive_hits": {
+      "sequential": 158
+    },
+    "popularity_fill_rate": 0.0
+  },
+  "single_interest_rrf": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.007274,
+      "recall@100": 0.012654,
+      "recall@200": 0.022904,
+      "recall@500": 0.050914,
+      "recall@800": 0.075709,
+      "hit_rate@50": 0.014,
+      "hit_rate@100": 0.023,
+      "hit_rate@200": 0.0385,
+      "hit_rate@500": 0.0765,
+      "hit_rate@800": 0.1155
+    },
+    "retrieval_latency_ms": {
+      "p50": 7.959,
+      "p95": 9.939,
+      "p99": 12.3
+    },
+    "source_positive_hits": {
+      "sequential": 184,
+      "popular": 111
+    },
+    "popularity_fill_rate": 0.027
+  },
+  "multi_interest_rrf": {
+    "evaluated_impressions": 2000,
+    "catalog_filter": {
+      "mode": "timestamp",
+      "allowed_splits": [
+        "train",
+        "dev"
+      ],
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 102823.8,
+      "future_items_retrieved": 0
+    },
+    "metrics": {
+      "recall@50": 0.005808,
+      "recall@100": 0.010651,
+      "recall@200": 0.018648,
+      "recall@500": 0.045484,
+      "recall@800": 0.069741,
+      "hit_rate@50": 0.009,
+      "hit_rate@100": 0.0175,
+      "hit_rate@200": 0.0295,
+      "hit_rate@500": 0.069,
+      "hit_rate@800": 0.106
+    },
+    "retrieval_latency_ms": {
+      "p50": 10.842,
+      "p95": 16.708,
+      "p99": 21.644
+    },
+    "source_positive_hits": {
+      "popular": 111,
+      "sequential": 158
+    },
+    "popularity_fill_rate": 0.027
+  }
+}

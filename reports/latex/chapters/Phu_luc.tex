@@ -5,17 +5,23 @@
 
 \begin{table}[htbp]
 \centering\small
+\renewcommand{\arraystretch}{1.2}
 \caption{Các tài nguyên có sẵn và phần hiện thực của nhóm trong đồ án.}
 \label{tab:resources}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{37mm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{37mm}L@{}}
 \toprule
-Tài nguyên & Nội dung sử dụng và phần tự hiện thực \\
+\textbf{Tài nguyên} & \textbf{Nội dung sử dụng và phần tự hiện thực} \\
 \midrule
 MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển thị, nhãn nhấp và vector thực thể đi kèm bộ dữ liệu. \\
+\addlinespace[3pt]
 BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, bộ nhớ đệm 10 lớp đóng băng, nhánh chú ý trực tiếp, huấn luyện hai giai đoạn, xuất bảng vector và lưu trọng số chênh lệch. \\
+\addlinespace[3pt]
 BPR, SASRec, RRF và hiệu chuẩn & Các phương pháp đối chứng, hợp nhất danh sách truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm bản ID-SASRec đầy đủ trên GPU) và mô-đun UA-P3. \\
+\addlinespace[3pt]
 PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện GPU/CPU, mã hóa văn bản, xử lý ma trận thưa, rút gọn đặc trưng SVD và đọc/ghi tệp Parquet. \\
+\addlinespace[3pt]
 FAISS, FastAPI, Uvicorn, Pydantic & Chỉ mục phẳng theo tích vô hướng, máy chủ HTTP bất đồng bộ, cơ chế cắt tải và kiểm tra lược đồ dữ liệu. \\
+\addlinespace[3pt]
 Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt định hướng ứng dụng cho bố cục bìa, tiêu đề chương và chuẩn trích dẫn IEEE. \\
 \bottomrule
 \end{tabularx}
@@ -25,12 +31,16 @@ Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc th�
 
 \section{Phân công công việc trong nhóm}
 
+Bảng~\ref{tab:division} tóm tắt phạm vi phụ trách chính của từng thành viên trong quá trình thực hiện đồ án.
+
 \begin{table}[H]
 \centering\small
+\renewcommand{\arraystretch}{1.2}
 \caption{Phân công công việc giữa các thành viên trong nhóm.}
-\begin{tabularx}{\textwidth}{@{}lY@{}}
+\label{tab:division}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-Thành viên & Phạm vi phụ trách chính \\
+\textbf{Thành viên} & \textbf{Phạm vi phụ trách chính} \\
 \midrule
 Hoàng Tấn Phúc & Nghiên cứu thuật toán, thiết kế và huấn luyện PLM-MINER v2, tái xếp hạng UA-P3. \\
 Nguyễn Quang Kiên & Truy hồi ứng viên FAISS, tầng phục vụ giao diện lập trình, giao diện web và kiểm thử hệ thống. \\
@@ -45,11 +55,12 @@ Bảng~\ref{tab:code-mapping} ánh xạ tên gọi trong báo cáo sang tệp c�
 
 \begin{table}[htbp]
 \centering\small
+\renewcommand{\arraystretch}{1.2}
 \caption{Ánh xạ tên gọi trong báo cáo sang định danh trong kho mã nguồn.}
 \label{tab:code-mapping}
-\begin{tabularx}{\textwidth}{@{}p{48mm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{48mm}L@{}}
 \toprule
-Tên gọi trong báo cáo & Định danh / đường dẫn trong mã nguồn \\
+\textbf{Tên gọi trong báo cáo} & \textbf{Định danh / đường dẫn trong mã nguồn} \\
 \midrule
 Kho đặc trưng giai đoạn 1 & \path{data/processed/mind_large/features/b4_subtrain} \\
 Kho đặc trưng giai đoạn 2 & \path{data/processed/mind_large/features/b4} \\
@@ -57,7 +68,7 @@ ID-SASRec (đầy đủ, GPU L40S) & \path{configs/experiment/exp05c_mind_sasrec
 PLM-MINER v2 (giai đoạn 1 và huấn luyện lại) & \path{configs/experiment/exp06_mind_plm_miner.yaml} và \path{exp06_mind_plm_miner_refit.yaml} \\
 UA-P3 trên PLM-MINER v2 & \path{configs/experiment/exp07_mind_plm_miner_uap3.yaml} \\
 Bốn cấu hình đối chứng RoBERTa & \path{configs/experiment/exp06a_roberta_mean.yaml}, \path{exp06b_plm_nrms.yaml}, \path{exp06c_miner_vanilla.yaml}, \path{exp06d_roberta_miner_v2.yaml} \\
-Bộ mã hóa bài rút gọn CPU (SVD) & Lớp \texttt{FeatureNewsEncoder} (\path{src/models/plm_miner/news_encoder.py}) và \path{exp06s_mind_plm_miner_cpu.yaml} \\
+Bộ mã hóa bài rút gọn CPU (SVD) & Lớp \code{FeatureNewsEncoder} (\path{src/models/plm_miner/news_encoder.py}) và \path{exp06s_mind_plm_miner_cpu.yaml} \\
 Gói phục vụ chính (256 chiều) & \path{artifacts/serving/current} (khôi phục từ \path{artifacts/release/} qua \path{scripts/setup_demo.py}) \\
 Gói phục vụ CPU rút gọn (128 chiều) & \path{artifacts/serving/it4613-cpu} \\
 \bottomrule
@@ -66,14 +77,14 @@ Gói phục vụ CPU rút gọn (128 chiều) & \path{artifacts/serving/it4613-c
 
 \section{Danh mục tệp đối chiếu số liệu}
 
-{\small\begin{itemize}
+{\small\raggedright\begin{itemize}
 \item Thống kê dữ liệu, vòng đời bài báo và mốc cắt thời gian: \path{reports/mind_eda/summary.json}, \path{reports/temporal_split_manifest.json}, \path{reports/tables/thesis_eda_extended.json}, \path{reports/tables/news_entity_coverage.csv} và \path{reports/tables/it4613_eda_report.json}.
-\item Kết quả 11 lượt đánh giá đầy đủ: các tệp \path{exp00}--\path{exp06_mind_plm_miner_refit_dev.json} trong \path{reports/metrics/}, kèm nhật ký huấn luyện GPU \path{exp06_mind_plm_miner_training.json} và \path{exp06_mind_plm_miner_refit_training.json}.
-\item Kiểm định ghép cặp và phân tích lỗi PLM-MINER v2: \path{reports/metrics/compare_plm_miner_vs_content.json} và \path{reports/tables/error_analysis_plm_miner.json}.
-\item Dò trọng số mô hình Dựa trên nội dung trên tập xác thực: \nolinkurl{reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json}.
-\item Tái xếp hạng UA-P3 trên PLM-MINER v2: \path{reports/reranking/uap3_plm_miner_val.json} và \path{reports/reranking/uap3_plm_miner_dev.json}.
-\item Truy hồi FAISS, xác minh dịch vụ trực tuyến và mẫu kiểm định tập kiểm thử: \path{reports/metrics/retrieval_dev.json}, \path{reports/benchmarks/demo_verification.json} và \nolinkurl{reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/submission_manifest.json}.
-\item Phép đo bổ trợ trên nguyên mẫu CPU 128 chiều (Gộp trung bình so với MINER, phân lát độ phân tán, truy hồi tách nguồn và tải HTTP): các tệp \path{it4613_cpu_*.json} trong \path{reports/benchmarks/}.
+\item Kết quả đánh giá trên toàn tập (376\,471 lượt): các tệp \path{exp00}--\path{exp06_mind_plm_miner_refit_dev.json} và \path{exp07_mind_plm_miner_uap3_dev.json} trong \path{reports/metrics/}, kèm nhật ký huấn luyện GPU \path{exp06_mind_plm_miner_training.json} và \path{exp06_mind_plm_miner_refit_training.json}.
+\item Kiểm định ghép cặp và phân tích lỗi PLM-MINER v2: \path{reports/metrics/compare_plm_miner_vs_content.json}, \path{reports/metrics/compare_plm_miner_vs_sasrec.json} và \path{reports/tables/error_analysis_plm_miner.json}.
+\item Dò trọng số mô hình Dựa trên nội dung trên tập xác thực: \path{reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json}.
+\item Tái xếp hạng UA-P3 trên PLM-MINER v2 (20\,000 lượt và phân lát độ phân tán): \path{reports/reranking/uap3_plm_miner_val.json}, \path{reports/reranking/uap3_plm_miner_dev.json} và \path{reports/reranking/uap3_plm_miner_entropy_dev.json}.
+\item Truy hồi FAISS, cửa sổ độ mới, hiệu năng toàn luồng và đo tải HTTP trên gói phục vụ chính 256 chiều: \path{reports/metrics/retrieval_dev.json}, \path{reports/benchmarks/refit_retrieval_sources.json}, \path{reports/benchmarks/refit_retrieval_freshness.json}, \path{reports/benchmarks/refit_http.json}, \path{reports/benchmarks/demo_verification.json} và \path{reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/submission_manifest.json}.
+\item Phép đo đối chứng Gộp trung bình với MINER và tham chiếu truy hồi trên nguyên mẫu CPU 128 chiều: các tệp \path{it4613_cpu_*.json} trong \path{reports/benchmarks/}.
 \end{itemize}\par}
 
 \chapter{Lệnh thực thi và điều kiện tái lập}
@@ -81,8 +92,8 @@ Gói phục vụ CPU rút gọn (128 chiều) & \path{artifacts/serving/it4613-c
 
 \section{Chạy nhanh bản trình diễn trên CPU}
 
-Kho mã nguồn được lưu tại \url{https://github.com/htphuc1208/recsys-hust} (nhánh \texttt{main}, chứa đầy đủ kết quả GPU, mã nguồn báo cáo và tệp trọng số huấn luyện lại chia nhỏ tại \path{artifacts/release/}). Để dựng ngay giao diện web và dịch vụ trực tuyến trên CPU mà không cần tải dữ liệu MIND gốc:
-\begin{lstlisting}
+Kho mã nguồn được lưu tại \url{https://github.com/htphuc1208/recsys-hust} (nhánh \code{main}, chứa đầy đủ kết quả GPU, mã nguồn báo cáo và tệp trọng số huấn luyện lại chia nhỏ tại \path{artifacts/release/}). Để dựng ngay giao diện web và dịch vụ trực tuyến trên CPU mà không cần tải dữ liệu MIND gốc:
+\begin{lstlisting}[language=bash]
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[serving]"
 python scripts/setup_demo.py
@@ -93,7 +104,7 @@ python scripts/verify_demo.py --base-url http://127.0.0.1:8000
 \section{Tiền xử lý dữ liệu và huấn luyện GPU hai giai đoạn}
 
 Sau khi giải nén bộ dữ liệu MIND Large vào \path{data/raw/mind_large/} theo \path{README.md}, chạy tiền xử lý theo mốc thời gian và xây kho đặc trưng:
-\begin{lstlisting}
+\begin{lstlisting}[language=bash]
 python -m src.ingest.mind --split all
 python -m src.features.prepare_mind --split all
 python -m src.features.temporal_split
@@ -104,36 +115,44 @@ python -m src.features.news_content \
 \end{lstlisting}
 
 Trên máy GPU (ví dụ NVIDIA L40S, cố định hạt giống 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658, không truy cập tập đánh giá), đánh giá toàn tập và huấn luyện ID-SASRec đầy đủ:
-\begin{lstlisting}
+\begin{lstlisting}[language=bash]
 BATCH_SIZE=128 GRAD_ACCUM=1 bash scripts/gpu/run_cloud_gpu.sh
 \end{lstlisting}
-Sau khi có tệp trọng số huấn luyện lại, chạy trọn gói năm phân tích sau huấn luyện (kiểm định ghép cặp với Nội dung + Phổ biến, phân tích lỗi, chọn UA-P3 trên tập xác thực rồi đo trên tập đánh giá, dựng gói phục vụ FAISS và đo truy hồi lọc thời gian):
-\begin{lstlisting}
+Sau khi có tệp trọng số huấn luyện lại, chạy trọn gói các phân tích sau huấn luyện (kiểm định ghép cặp với Nội dung + Phổ biến và ID-SASRec đầy đủ, phân tích lỗi, chọn UA-P3 trên tập xác thực, đo UA-P3 trên 20\,000 lượt và trọn 376\,471 lượt, phân lát ba mức độ phân tán, dựng gói phục vụ FAISS 256 chiều, đo truy hồi lọc thời gian, khảo sát cửa sổ độ mới 24--72 giờ và đo tải HTTP):
+\begin{lstlisting}[language=bash, basicstyle=\footnotesize\ttfamily]
 python scripts/run_plm_miner_analyses.py --sample-size 20000
+python -m src.evaluation.compare_models \
+  --model sasrec_full=artifacts/checkpoints/exp05c_mind_sasrec_full_sasrec.pkl \
+  --model plm_miner=artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl \
+  --reference sasrec_full --sample-size 20000 --num-resamples 1000 \
+  --output reports/metrics/compare_plm_miner_vs_sasrec.json
+python -m src.evaluate --config configs/experiment/exp07_mind_plm_miner_uap3.yaml
+python scripts/run_refit_benchmarks.py uap3-entropy
+python -m src.indexing.evaluate_retrieval \
+  --config configs/serving/mind_production.yaml --catalog-filter timestamp \
+  --sample-size 2000 --eval-end-to-end --rerank-limits 50 100 200 500 \
+  --output reports/metrics/retrieval_dev.json
+python scripts/run_refit_benchmarks.py retrieval-sources
+python scripts/run_refit_benchmarks.py retrieval-freshness
+python -m src.serving.benchmark_payloads
+python -m src.serving.benchmark --config configs/benchmark/serving.yaml
 \end{lstlisting}
 Để xuất tệp dự đoán trên tập kiểm thử MIND và kiểm định định dạng đối chiếu với tệp nhật ký gốc:
-\begin{lstlisting}
+\begin{lstlisting}[language=bash]
 python -m src.submission \
   --config configs/experiment/exp06_mind_plm_miner_refit.yaml \
   --split test --require-raw --resume
 \end{lstlisting}
 
-\section{Tái lập các phép đo bổ trợ trên nguyên mẫu CPU}
+\section{Tái lập phép đo đối chứng bộ mã hóa trên CPU}
 
-Để tái lập mô hình CPU 128 chiều, phép so sánh Gộp trung bình với MINER và phép đo tải HTTP bốn mức đồng thời (1, 5, 10, 20):
-\begin{lstlisting}[basicstyle=\footnotesize\ttfamily]
+Để tái lập nguyên mẫu CPU 128 chiều và phép so sánh giữa Gộp trung bình với MINER (8 sở thích):
+\begin{lstlisting}[language=bash, basicstyle=\footnotesize\ttfamily]
 python -m src.models.plm_miner.train \
   --config configs/experiment/exp06s_mind_plm_miner_cpu.yaml
 CPU_CKPT=artifacts/checkpoints/exp06s_mind_plm_miner_cpu_plm_miner.pkl
 make build-serving-bundle SERVING_CHECKPOINT="$CPU_CKPT" \
   SERVING_BUNDLE=artifacts/serving/it4613-cpu \
   MODEL_VERSION=it4613-cpu-smoke
-MODEL_BUNDLE_DIR=artifacts/serving/it4613-cpu \
-  python -m src.indexing.evaluate_retrieval \
-  --catalog-filter timestamp --sample-size 2000 \
-  --eval-end-to-end --rerank-limits 50 100 200 500 \
-  --output reports/benchmarks/retrieval_recheck.json
-python -m src.serving.benchmark_payloads
-python -m src.serving.benchmark --config configs/benchmark/serving.yaml
 \end{lstlisting}
-Để tạo đối chứng Gộp trung bình trên CPU, đặt tham số kiểu bộ mã hóa người dùng thành \texttt{mean} và hệ số phạt tách biệt thành \texttt{0.0} trên bản sao tệp cấu hình CPU, sau đó gọi \path{src.evaluation.compare_models} với \verb|--reference mean|, \verb|--sample-size 2000| và \verb|--num-resamples 500|. Toàn bộ kiểm thử đơn vị và tích hợp chạy bằng \texttt{ruff check src tests scripts} và \texttt{MPLBACKEND=Agg pytest tests -q}.
+{\sloppy Để tạo đối chứng Gộp trung bình trên CPU, đặt tham số kiểu bộ mã hóa người dùng thành \code{mean} và hệ số phạt tách biệt thành \code{0.0} trên bản sao tệp cấu hình CPU, sau đó gọi mô-đun \path{src.evaluation.compare_models} với các tham số \code{-{}-reference mean}, \code{-{}-sample-size 2000} và \code{-{}-num-resamples 500}. Toàn bộ kiểm thử đơn vị và tích hợp chạy bằng \code{ruff check src tests scripts} và \code{MPLBACKEND=Agg pytest tests -q}.\par}

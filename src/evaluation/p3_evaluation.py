@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from array import array
 from dataclasses import dataclass
@@ -23,6 +24,7 @@ from src.evaluation.item_slices import (
 from src.evaluation.ranking_metrics import hit_rate_at_k, mrr_at_k, ndcg_at_k, recall_at_k
 from src.models.base import BaseRecommender
 from src.reranking.pipeline import RerankingPipeline
+from src.reranking.user_adaptive import category_distribution, kl_divergence
 
 RANKING_METRICS = ("NDCG", "Recall", "HitRate", "MRR")
 BASE_SLICES = ("overall", "cold_item", "warm_item", "cold_user", "warm_user")
@@ -234,6 +236,10 @@ def evaluate_p3_impressions(
     categories = reranker.categories
     click_counts = reranker.train_click_counts
     popularity_groups = build_item_popularity_groups(click_counts, head_fraction=head_fraction)
+    cat_vocab = {name: idx for idx, name in enumerate(sorted({c for c in categories if c}))}
+    base_kl_sum = 0.0
+    reranked_kl_sum = 0.0
+    kl_count = 0
 
     baseline_store = _empty_slice_store(k_list)
     reranked_store = _empty_slice_store(k_list)
@@ -359,6 +365,14 @@ def evaluate_p3_impressions(
                 popularity_groups.group_codes,
                 k=key_k,
             )
+            if history and cat_vocab:
+                profile = category_distribution(categories, history, cat_vocab)
+                if profile.sum() > 0:
+                    b_rec = category_distribution(categories, baseline[:key_k], cat_vocab)
+                    r_rec = category_distribution(categories, reranked[:key_k], cat_vocab)
+                    base_kl_sum += kl_divergence(profile, 0.99 * b_rec + 0.01 * profile)
+                    reranked_kl_sum += kl_divergence(profile, 0.99 * r_rec + 0.01 * profile)
+                    kl_count += 1
 
             # Unknown user (-1) được xem như cluster riêng cho từng impression.
             user_ids[total_evaluated] = bootstrap_user
@@ -378,6 +392,13 @@ def evaluate_p3_impressions(
             ]
 
             total_evaluated += 1
+            if total_evaluated % 50_000 == 0:
+                rate = total_evaluated / max(1e-9, time.perf_counter() - start_time)
+                print(
+                    f"[evaluate_p3] {total_evaluated:,}/{max_records:,} ({rate:.1f}/s)",
+                    file=sys.stderr,
+                    flush=True,
+                )
             if sample_size and total_evaluated >= sample_size:
                 break
 
@@ -388,13 +409,21 @@ def evaluate_p3_impressions(
     throughput = total_evaluated / elapsed if elapsed > 0 else 0.0
     count_metric = f"NDCG@{key_k}"
 
+    baseline_beyond = baseline_exposure.finalize(catalog_size)
+    reranked_beyond = reranked_exposure.finalize(catalog_size)
+    if kl_count > 0:
+        baseline_beyond["category_miscalibration_kl@10"] = round(base_kl_sum / kl_count, 5)
+        reranked_beyond["category_miscalibration_kl@10"] = round(reranked_kl_sum / kl_count, 5)
+        baseline_beyond["impressions_with_history"] = kl_count
+        reranked_beyond["impressions_with_history"] = kl_count
+
     baseline_result = {
         "slices": _aggregate_slices(baseline_store, total_evaluated, count_metric),
-        "beyond_accuracy": baseline_exposure.finalize(catalog_size),
+        "beyond_accuracy": baseline_beyond,
     }
     reranked_result = {
         "slices": _aggregate_slices(reranked_store, total_evaluated, count_metric),
-        "beyond_accuracy": reranked_exposure.finalize(catalog_size),
+        "beyond_accuracy": reranked_beyond,
     }
 
     comparison: dict[str, Any] = {
@@ -405,7 +434,7 @@ def evaluate_p3_impressions(
         after = reranked_result["slices"]["overall"]["metrics"][metric_name]
         comparison["overall_delta"][metric_name] = round(after - before, 5)
     for metric_name in baseline_result["beyond_accuracy"]:
-        if metric_name == "total_catalog_items":
+        if metric_name in {"total_catalog_items", "impressions_with_history"}:
             continue
         before = float(baseline_result["beyond_accuracy"][metric_name])
         after = float(reranked_result["beyond_accuracy"][metric_name])

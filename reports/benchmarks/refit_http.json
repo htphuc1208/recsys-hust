@@ -1,0 +1,128 @@
+{
+  "environment": {
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 8,
+    "server_pid": 166585,
+    "resource_measurements_enabled": true
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 489,
+      "successful_requests": 489,
+      "error_rate": 0.0,
+      "fallback_rate": 0.00818,
+      "fallback_reasons": {
+        "COLD_USER": 4
+      },
+      "rps": 61.02,
+      "latency_ms": {
+        "p50": 15.898,
+        "p95": 21.065,
+        "p99": 34.078
+      },
+      "resources": {
+        "rss_mb_peak": 1067.246,
+        "cpu_percent_mean": 317.837,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 489
+      }
+    },
+    {
+      "concurrency": 5,
+      "requests": 654,
+      "successful_requests": 654,
+      "error_rate": 0.0,
+      "fallback_rate": 0.007645,
+      "fallback_reasons": {
+        "COLD_USER": 5
+      },
+      "rps": 81.612,
+      "latency_ms": {
+        "p50": 61.046,
+        "p95": 83.801,
+        "p99": 98.31
+      },
+      "resources": {
+        "rss_mb_peak": 1111.57,
+        "cpu_percent_mean": 478.731,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 654
+      }
+    },
+    {
+      "concurrency": 10,
+      "requests": 621,
+      "successful_requests": 621,
+      "error_rate": 0.0,
+      "fallback_rate": 0.008052,
+      "fallback_reasons": {
+        "COLD_USER": 5
+      },
+      "rps": 77.363,
+      "latency_ms": {
+        "p50": 131.325,
+        "p95": 163.422,
+        "p99": 178.238
+      },
+      "resources": {
+        "rss_mb_peak": 1120.305,
+        "cpu_percent_mean": 463.206,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 621
+      }
+    },
+    {
+      "concurrency": 20,
+      "requests": 727,
+      "successful_requests": 727,
+      "error_rate": 0.0,
+      "fallback_rate": 0.993122,
+      "fallback_reasons": {
+        "COLD_USER": 5,
+        "RANKER_OVERLOADED": 313,
+        "RANKER_TIMEOUT": 386,
+        "RETRIEVER_TIMEOUT": 18
+      },
+      "rps": 89.009,
+      "latency_ms": {
+        "p50": 246.027,
+        "p95": 347.505,
+        "p99": 376.733
+      },
+      "resources": {
+        "rss_mb_peak": 1123.902,
+        "cpu_percent_mean": 479.859,
+        "gpu_memory_mb_peak": null
+      },
+      "status_counts": {
+        "200": 727
+      }
+    }
+  ],
+  "config": {
+    "bundle": "v2.1.0-plm-miner-refit",
+    "bundle_dir": "artifacts/serving/current",
+    "embedding_dim": 256,
+    "concurrency": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "duration_seconds_per_level": 8,
+    "warmup_requests": 20,
+    "dev_payloads": 2000,
+    "payload_seed": 42,
+    "workers": 1,
+    "processor": "Intel Core i5-1135G7",
+    "ram_gib_visible": 7.5
+  }
+}

@@ -1,0 +1,184 @@
+\documentclass[a4paper, 12pt]{extreport}
+
+% 1. Ngôn ngữ và Mã hóa
+\usepackage[utf8]{vietnam}
+\usepackage{pifont}
+
+% 2. Định dạng trang, Lề & Giãn dòng
+\usepackage[a4paper, left=25mm, right=20mm, top=25mm, bottom=25mm]{geometry}
+\usepackage[skip=10pt plus1pt, indent=25pt]{parskip}
+\usepackage{indentfirst}
+\usepackage{setspace}
+
+% 3. Màu sắc & Bảng biểu
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{float}
+
+% 4. Toán học
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\newtheorem{lemma}{Lemma}
+
+% 5. Hình ảnh & Đồ họa
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[justification=centering, skip=6pt]{caption} % Phải đặt TRƯỚC subfig để tránh Option clash
+\usepackage{subfig}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta, positioning, backgrounds, fit}
+
+% 6. Định dạng Tiêu đề & Mục lục & Danh sách
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[nottoc]{tocbibind}
+\titleformat{\chapter}[hang]
+  {\normalfont\huge\bfseries}
+  {\chaptertitlename\ \thechapter.}
+  {10pt}
+  {}
+\titlespacing*{\chapter}{0pt}{-15pt}{15pt}
+
+% 7. Khung & Tiện ích
+\usepackage{fancybox}
+\usepackage{framed}
+\usepackage{comment}
+\usepackage{scrextend}
+
+% 8. Hiển thị Mã nguồn (Code) & Lệnh tùy chỉnh
+\usepackage{listings}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\DeclareUnicodeCharacter{00A0}{ }
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{
+  frame=tb,
+  language=python,
+  aboveskip=3mm,
+  belowskip=1mm,
+  showstringspaces=false,
+  keepspaces=true,
+  columns=fixed,
+  basewidth=0.52em,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+
+% 9. Tài liệu tham khảo
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[backend=biber, style=ieee]{biblatex}
+\addbibresource{references.bib}
+
+% 10. Liên kết Hyperlink (luôn đặt gần cuối cùng)
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\_\do\-}
+\def\UrlBigBreaks{\do\/\do\_\do\-}
+\Urlmuskip=0mu plus 1mu
+\usepackage[unicode, pdfencoding=auto]{hyperref}
+\DeclareTextAccent{\h}{PU}{"0309} % Ánh xạ dấu hỏi tiếng Việt cho PDF bookmark
+\hypersetup{
+  colorlinks=true,
+  urlcolor=black,
+  linkcolor=black,
+  citecolor=black
+}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ==================== TRANG BÌA ====================
+\thispagestyle{empty}
+\begin{center}
+
+{\Large \textbf{ĐẠI HỌC BÁCH KHOA HÀ NỘI}}\\[4pt]
+{\large Trường Công nghệ Thông tin và Truyền thông}\\[1pt]
+
+\rule{12cm}{0.4pt}\\[1.5cm]
+
+\includegraphics[width=4cm]{images/logo-hust.png}\\[1.0cm]
+
+{\fontsize{26pt}{32pt}\selectfont \textbf{BÁO CÁO ĐỒ ÁN MÔN HỌC}}\\[0.4cm]
+{\fontsize{20pt}{26pt}\selectfont \textbf{Hệ thống gợi ý tin tức cá nhân hóa \\trên Microsoft MIND Large}}\\[0.8cm]
+
+{\large 
+\begin{tabularx}{0.85\textwidth}{@{} l c C @{}}
+    \textbf{Học phần:} & & Hệ gợi ý\\
+    \textbf{Mã học phần:} && IT4613\\
+    \textbf{Mã lớp:}    & & 172918 \\
+    \textbf{Nhóm:}      & & 9 \\
+    \textbf{GVHD:}      & & PGS.TS. Nguyễn Thị Kim Anh \\
+\end{tabularx}  
+
+\vspace{0.6cm}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\centering\arraybackslash}m{1.5cm}|>{\centering\arraybackslash}m{6.5cm}|>{\centering\arraybackslash}m{3.5cm}|}
+    \hline
+    \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} \\
+    \hline
+    1 & Hoàng Tấn Phúc & 20235189 \\
+    2 & Nguyễn Quang Kiên & 20235128 \\
+    3 & Nguyễn Trung Hiếu & 20235079 \\
+    \hline
+\end{tabular}
+
+\vfill
+Hà Nội, tháng 12 năm 2026}
+
+\end{center}
+\newpage
+
+% ==================== PHẦN MỞ ĐẦU ====================
+\input{chapters/0_Tom_tat}
+
+\setcounter{tocdepth}{1}
+{\small\setstretch{1.0}\tableofcontents\clearpage}
+\listoffigures
+\listoftables
+\clearpage
+
+\input{chapters/0_Danh_muc_viet_tat}
+
+% ==================== NỘI DUNG CHÍNH ====================
+\input{chapters/1_Gioi_thieu}
+\input{chapters/2_Du_lieu_va_co_so}
+\input{chapters/3_Co_so_va_doi_chung}
+\input{chapters/4_Phuong_phap}
+\input{chapters/5_He_thong}
+\input{chapters/6_Thuc_nghiem}
+\input{chapters/7_Ket_luan}
+
+% ==================== TÀI LIỆU THAM KHẢO ====================
+{\small\setstretch{1.04}\sloppy
+\setlength{\bibitemsep}{3pt}
+\printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
+\clearpage}
+
+% ==================== PHỤ LỤC ====================
+\appendix
+\titleformat{\chapter}[hang]{\centering\bfseries\Large}{PHỤ LỤC \thechapter.\ }{0pt}{}
+\input{chapters/Phu_luc}
+ 
+\end{document}
