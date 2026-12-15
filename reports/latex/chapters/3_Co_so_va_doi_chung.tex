@@ -40,7 +40,7 @@ Biến thể \textbf{Nội dung + Phổ biến} dùng cùng bộ trọng số v�
 
 \section{Hướng tiếp cận học sâu cho gợi ý tin tức}
 
-Trong dòng nghiên cứu gợi ý tin tức bằng học sâu, các mô hình khai thác trực tiếp ngữ nghĩa văn bản và cấu trúc lịch sử đã dần thay thế các phương pháp chỉ dựa trên ID. Khi cố định cùng một bộ mã hóa bài báo (thường khởi tạo từ PLM như RoBERTa~\cite{liu2019roberta} hay BGE-base~\cite{baai2023bge}), cách tổng hợp lịch sử đọc thành biểu diễn người dùng là yếu tố quyết định hiệu năng xếp hạng:
+Trong dòng nghiên cứu gợi ý tin tức bằng học sâu, các mô hình khai thác trực tiếp ngữ nghĩa văn bản và cấu trúc lịch sử đã dần thay thế các phương pháp chỉ dựa trên ID. Khi cố định cùng một bộ mã hóa bài báo (khởi tạo từ PLM như BGE-base~\cite{baai2023bge}), cách tổng hợp lịch sử đọc thành biểu diễn người dùng là yếu tố quyết định hiệu năng xếp hạng:
 \begin{itemize}
 \item \textbf{Mean Pooling.} Lấy trung bình cộng các vector bài đã đọc thành một vector duy nhất. Cơ chế này đơn giản và nhanh, nhưng dễ làm nhòa các chủ đề phụ khi người dùng đọc đa dạng.
 \item \textbf{NRMS}~\cite{wu2019nrms}. Áp dụng multi-head self-attention giữa các bài trong lịch sử rồi dùng additive attention để nén thành một vector đại diện. NRMS nắm bắt tốt tương quan giữa các bài đã đọc nhưng vẫn gom toàn bộ sở thích vào một vector trước khi đối chiếu với bài ứng viên.

@@ -19,7 +19,7 @@ Hệ thống trực tuyến đáp ứng đầy đủ các kịch bản cá nhân
 
 \begin{enumerate}
 \item \textbf{Đánh giá ngoại tuyến và xấp xỉ thời điểm xuất bản.} Các phép đo dựa trên nhật ký nhấp sẵn có nên chịu position bias (thiên lệch vị trí hiển thị) và chưa kiểm chứng trực tuyến (A/B testing) với người dùng thực. Do MIND không cung cấp thời điểm xuất bản bài báo, mốc khả dụng $t_0$ được xấp xỉ từ lần xuất hiện đầu tiên trong tập huấn luyện và tập đánh giá.
-\item \textbf{Chưa hoàn tất đầy đủ ablation study.} Do giới hạn tài nguyên tính toán, nhóm chưa huấn luyện thêm các biến thể dùng cùng bộ mã hóa BGE-base (như Mean Pooling hoặc lược bỏ từng nhánh mở rộng) hay loạt biến thể dùng RoBERTa-base. Dù hai tham số cổng hội tụ khác không xác nhận các nhánh mở rộng đều tham gia dự đoán, và phép đo bổ trợ (Phụ lục~\ref{app:reproducibility}) cho thấy độ nhạy của MINER với ngân sách huấn luyện, nghiên cứu chưa tách định lượng riêng phần đóng góp của BGE-base so với từng nhánh kiến trúc.
+\item \textbf{Phạm vi ablation study.} Thực nghiệm chính tập trung đánh giá tổng thể PLM-MINER so với các nhóm baseline và chưa thực hiện đầy đủ loạt biến thể lược bỏ từng nhánh kiến trúc (như Mean Pooling dùng chung BGE-base hoặc tắt riêng nhánh candidate-aware attention). Dù hai tham số cổng hội tụ khác không cho thấy các nhánh mở rộng đều tham gia dự đoán, báo cáo chưa tách định lượng riêng phần đóng góp của BGE-base so với từng nhánh tổng hợp lịch sử.
 \item \textbf{Khoảng trống hàm mất mát cho tầng truy hồi.} Dù bộ lọc độ mới 24--48 giờ cải thiện mạnh tầng truy hồi, embedding bài báo của PLM-MINER vẫn được tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị thay vì two-tower loss trên toàn danh mục.
 \end{enumerate}
 
