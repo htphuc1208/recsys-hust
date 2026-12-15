@@ -3,34 +3,34 @@
 
 \section{Bối cảnh và động cơ nghiên cứu}
 
-Khác với gợi ý phim hay sản phẩm thương mại điện tử, tin tức trực tuyến có vòng đời rất ngắn. Danh mục bài báo biến đổi liên tục theo ngày, khiến một tỷ lệ lớn bài viết khi mới lên trang vẫn chưa có bất kỳ lượt nhấp nào để các phương pháp lọc cộng tác dựa trên mã định danh học được. Hơn nữa, hành vi đọc tin của mỗi người thường phân tán qua nhiều chủ đề khác nhau trong cùng một phiên, chẳng hạn vừa theo dõi thể thao vừa đọc tài chính hay thời sự. Nếu nén toàn bộ lịch sử đọc vào một vector duy nhất, mô hình dễ bỏ sót các mối quan tâm phụ hoặc gợi ý thiên lệch về chủ đề chiếm đa số.
+Tin tức trực tuyến có vòng đời ngắn hơn nhiều so với phim ảnh hay hàng hóa thương mại điện tử. Danh mục bài báo thay đổi liên tục theo từng giờ, nên phần lớn bài mới đăng chưa kịp có lượt nhấp để các thuật toán lọc cộng tác dựa trên mã định danh học được. Trên tập đánh giá của bộ dữ liệu Microsoft MIND Large~\cite{wu2020mind}, 73,86\% lượt nhấp rơi vào bài mới xuất hiện trong vòng 24 giờ, và 46\,547 lượt hiển thị có người đọc nhấp trực tiếp vào bài chưa từng xuất hiện trong tập huấn luyện. Song song với bài toán bài mới chưa có tương tác, mỗi độc giả thường quan tâm nhiều chủ đề cùng lúc, chẳng hạn vừa theo dõi thể thao vừa đọc tài chính hoặc thời sự. Khi nén cả lịch sử đọc thành một vector duy nhất, mô hình dễ làm nhòa các chủ đề phụ và đẩy danh sách gợi ý lệch về chủ đề chiếm đa số.
 
-Để giải quyết đồng thời hai vấn đề trên, các hệ thống gợi ý tin tức hiện đại kết hợp thông tin ngữ nghĩa từ nội dung bài báo (tiêu đề, tóm tắt, chuyên mục) với mô hình hóa đa sở thích từ lịch sử nhấp. Bộ dữ liệu Microsoft MIND Large~\cite{wu2020mind} cung cấp cả nội dung văn bản lẫn nhật ký lượt hiển thị trên một cổng tin tức thực tế, tạo điều kiện đánh giá khách quan từ khâu xử lý bài báo mới chưa có tương tác (\textit{cold-start item}) đến cân bằng độ đa dạng ở tầng xếp hạng cuối.
+Các hệ gợi ý tin tức gần đây giải quyết hai thách thức này bằng cách khai thác trực tiếp ngữ nghĩa văn bản (tiêu đề, tóm tắt, chuyên mục) kết hợp biểu diễn đa sở thích từ lịch sử nhấp. Bộ dữ liệu MIND Large cung cấp đầy đủ siêu dữ liệu bài báo cùng nhật ký hiển thị trên cổng tin MSN. Dữ liệu này cho phép đo đồng thời chất lượng xếp hạng bài mới, hiệu quả mô hình hóa đa sở thích và mức đánh đổi giữa độ liên quan với độ đa dạng ở tầng hậu xử lý.
 
-Trong đồ án này, nhóm hướng tới kịch bản gợi ý cho một cổng tin điện tử. Người đọc mới vào trang nhận danh sách khởi đầu dựa trên mức độ phổ biến. Ngay khi có những lượt đọc đầu tiên, hệ thống cá nhân hóa kết quả theo chuỗi bài vừa xem. Giao diện cũng cho phép bật cơ chế tái xếp hạng để mở rộng độ đa dạng chuyên mục và tránh lặp lại quá nhiều bài cùng chủ đề.
+Đồ án hướng tới kịch bản vận hành của một trang tin điện tử. Người đọc chưa có lịch sử nhận danh sách khởi đầu theo độ phổ biến. Ngay khi phát sinh những lượt đọc đầu tiên trong phiên, hệ thống cá nhân hóa bảng tin theo chuỗi bài vừa xem. Giao diện web và dịch vụ trực tuyến cũng cho phép bật bộ tái xếp hạng thích ứng để mở rộng chuyên mục và giữ tỷ lệ chủ đề bám sát thói quen đọc.
 
 \section{Phát biểu bài toán}
 
-Xét một lượt hiển thị (\textit{impression}) được biểu diễn bằng bộ $(u, t, H_u, C, R)$. Trong đó, $u$ là mã người dùng, $t$ là thời điểm ghi nhận, $H_u$ là chuỗi các bài báo người dùng đã nhấp trước thời điểm $t$, $C$ là tập bài ứng viên xuất hiện trong lượt hiển thị và $R \subseteq C$ là tập các bài thực sự được nhấp. Nhiệm vụ của mô hình gợi ý là ước lượng điểm liên quan $s(i \mid H_u)$ cho từng bài $i \in C$ nhằm sắp xếp các bài trong $R$ lên những vị trí đầu danh sách.
+Mỗi lượt hiển thị được ký hiệu bằng bộ $(u, t, H_u, C, R)$. Trong đó, $u$ là mã người dùng, $t$ là thời điểm ghi nhận, $H_u$ là chuỗi bài đã nhấp trước thời điểm $t$, $C$ là tập bài ứng viên xuất hiện trên trang và $R \subseteq C$ là tập bài thực sự được nhấp. Mô hình gợi ý ước lượng điểm liên quan $s(i \mid H_u)$ cho từng bài $i \in C$ sao cho các bài thuộc $R$ xếp ở những vị trí đầu danh sách.
 
-Bài toán được xem xét ở hai chế độ gắn liền với thực tế triển khai:
+Bài toán xét hai chế độ gắn với đánh giá nghiên cứu và vận hành trực tuyến:
 \begin{itemize}
-\item \textbf{Đánh giá xếp hạng ngoại tuyến:} Tập ứng viên $C$ được lấy nguyên từ nhật ký MIND, còn tập nhãn nhấp $R$ dùng để đo chất lượng thứ tự do mô hình tạo ra.
-\item \textbf{Phục vụ gợi ý trực tuyến (hai giai đoạn):} Từ lịch sử $H_u$, tầng truy hồi lọc ra một tập ứng viên nhỏ $C$ từ toàn bộ danh mục bài báo khả dụng tại thời điểm $t$. Sau đó, tầng xếp hạng chấm điểm tập $C$ và có thể áp dụng bước tái xếp hạng trước khi trả về tối đa $K$ bài đứng đầu.
+\item \textbf{Xếp hạng ngoại tuyến.} Tập ứng viên $C$ lấy nguyên từ nhật ký MIND, còn nhãn nhấp $R$ dùng để đo chất lượng thứ tự do mô hình tạo ra.
+\item \textbf{Phục vụ trực tuyến hai giai đoạn.} Từ lịch sử $H_u$, tầng truy hồi lọc ra một tập ứng viên nhỏ $C$ từ toàn bộ danh mục bài khả dụng tại mốc $t$. Tầng xếp hạng chấm lại tập $C$ và có thể chạy thêm bước tái xếp hạng trước khi trả tối đa $K$ bài đứng đầu.
 \end{itemize}
-Các yêu cầu chức năng chi tiết, hợp đồng giao diện lập trình (API) và cơ chế dự phòng của nguyên mẫu trực tuyến nằm ở Chương~\ref{chap:system}.
+Chương~\ref{chap:system} trình bày hợp đồng giao diện lập trình, giới hạn thời gian xử lý và cơ chế dự phòng của hệ thống trực tuyến.
 
 \section{Mục tiêu và câu hỏi nghiên cứu}
 \label{sec:rq}
 
-Đồ án đặt ra ba mục tiêu chính:
+Đồ án đặt ra ba mục tiêu cụ thể:
 \begin{enumerate}
-\item Thiết lập giao thức tách dữ liệu theo thời gian nghiêm ngặt để đo chất lượng các mô hình đối chứng trên toàn bộ tập Full Dev, đặc biệt phân tách rõ nhóm bài báo mới chưa có tương tác.
-\item Thiết kế kiến trúc gợi ý đa sở thích kết hợp bộ mã hóa ngôn ngữ tiền huấn luyện và bộ tái xếp hạng thích ứng theo lịch sử đọc.
-\item Xây dựng nguyên mẫu phục vụ hai giai đoạn từ truy hồi FAISS đến giao diện Web, đi kèm bộ lệnh tái lập đầy đủ.
+\item Thiết lập giao thức tách dữ liệu hai giai đoạn theo thời gian để so sánh công bằng các mô hình đối chứng và mô hình học sâu trên trọn 376\,471 lượt của tập đánh giá, tách bạch bài mới chưa xuất hiện khi huấn luyện với bài cũ.
+\item Hiện thực và huấn luyện kiến trúc đa sở thích PLM-MINER v2 dùng bộ mã hóa ngôn ngữ tiền huấn luyện BGE-base, kết hợp bộ tái xếp hạng thích ứng UA-P3 có hiệu chuẩn phân bố chuyên mục.
+\item Đóng gói dịch vụ phục vụ hai giai đoạn dùng FAISS, FastAPI và giao diện web kèm gói tài nguyên tự chứa để dựng và kiểm chứng nhanh trên CPU.
 \end{enumerate}
 
-Các thực nghiệm trong Chương~\ref{chap:evaluation} được tổ chức xoay quanh bốn câu hỏi nghiên cứu trong Bảng~\ref{tab:rq}.
+Các thực nghiệm ở Chương~\ref{chap:evaluation} xoay quanh bốn câu hỏi nghiên cứu trong Bảng~\ref{tab:rq}.
 
 \begin{table}[htbp]
 \centering\small
@@ -40,20 +40,24 @@ Các thực nghiệm trong Chương~\ref{chap:evaluation} được tổ chức x
 \toprule
  & Câu hỏi nghiên cứu & Phép đo và đối chứng tương ứng \\
 \midrule
-RQ1 & Tín hiệu nội dung cải thiện việc xếp hạng bài báo mới chưa có tương tác đến mức nào? & So sánh Content-Based với BPR-MF trên Full Dev, tách riêng nhóm bài mới ngoài danh mục Train và nhóm bài chưa có lượt nhấp. \\
-RQ2 & Mô hình hóa nhiều vector sở thích có cải thiện thứ hạng so với một vector duy nhất không? & Đối chiếu MINER với MeanPool và NRMS trong cùng điều kiện dữ liệu, tách tập và cấu hình huấn luyện tương ứng. \\
-RQ3 & Bộ tái xếp hạng thích ứng UA-P3 làm thay đổi độ liên quan và phân bố danh sách như thế nào? & Đánh giá ghép cặp trên cùng điểm xếp hạng cơ sở, đo đồng thời NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài ít phổ biến (đuôi dài) và độ lệch KL. \\
-RQ4 & Chất lượng truy hồi và độ trễ phục vụ của nguyên mẫu hai giai đoạn trên CPU đạt mức nào? & Đo Recall truy hồi, NDCG@10 toàn luồng và phân vị độ trễ HTTP theo các mức tải đồng thời trên cùng một gói phục vụ. \\
+RQ1 & Tín hiệu nội dung và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng bài mới đến mức nào? & So sánh BPR-MF, ID-SASRec (50\,000 mẫu và bản đầy đủ), Dựa trên nội dung, Nội dung + Phổ biến và PLM-MINER v2 trên tập đánh giá đầy đủ, tách riêng bài mới ngoài danh mục huấn luyện và bài chưa có lượt nhấp. \\
+RQ2 & Kiến trúc đa sở thích PLM-MINER v2 cải thiện chất lượng xếp hạng ra sao so với các đối chứng thuần mã bài, thuần nội dung và gom một vector? & Kiểm định ghép cặp giữa PLM-MINER v2 với Nội dung + Phổ biến trên 20\,000 lượt đánh giá, đối chiếu toàn tập với ID-SASRec đầy đủ, kèm phép thử đối xứng Gộp trung bình với MINER trên nguyên mẫu CPU. \\
+RQ3 & Bộ tái xếp hạng thích ứng UA-P3 tạo ra mức đánh đổi nào giữa độ liên quan, đa dạng chuyên mục và hiệu chuẩn hồ sơ đọc? & Chọn cấu hình trên 20\,000 lượt xác thực rồi báo cáo ghép cặp trên 20\,000 lượt đánh giá của PLM-MINER v2, đối chiếu với P3 cố định, MMR và chỉ hiệu chuẩn. \\
+RQ4 & Chất lượng truy hồi và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử bốn kịch bản giao diện lập trình và đo tỷ lệ thu hồi lọc theo thời gian trên gói phục vụ huấn luyện lại (256 chiều), kết hợp phép đo toàn luồng và tải HTTP nhiều mức đồng thời trên nguyên mẫu CPU. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Trong cấu trúc trên, RQ1 xác lập vai trò thực tế của đặc trưng văn bản đối với bài báo mới, còn RQ2 kiểm tra xem kiến trúc đa sở thích phức tạp hơn có mang lại cải thiện bổ sung khi đặt cạnh các phương pháp tổng hợp lịch sử đơn giản hơn hay không. Đồng thời, cần tách bạch đánh giá xếp hạng trên tập ứng viên sẵn có của MIND với đánh giá toàn luồng từ truy hồi: nếu một bài phù hợp bị loại ngay ở bước truy hồi, tầng xếp hạng phía sau không thể đưa bài đó trở lại top-$K$.
+Bốn câu hỏi đi theo trình tự từ dữ liệu tới triển khai. RQ1 và RQ2 tách riêng giá trị của tín hiệu văn bản với lợi ích từ mô hình hóa đa sở thích và tinh chỉnh mô hình ngôn ngữ. RQ3 đo tác động định lượng khi can thiệp hậu xử lý vào 10 vị trí đầu. RQ4 kiểm tra khoảng cách giữa xếp hạng trên tập ứng viên có sẵn của MIND với bài toán truy hồi từ hơn một trăm nghìn bài trong danh mục thực tế.
 
 \section{Đóng góp của nhóm và phạm vi thực nghiệm}
 
-Về mặt dữ liệu và đánh giá, nhóm xây dựng pipeline tiền xử lý MIND Large theo mốc thời gian (chống rò rỉ dữ liệu tương lai) và thống nhất một giao diện đánh giá chung cho tám mô hình đối chứng trên toàn bộ 376\,471 lượt hiển thị Full Dev. Với mô hình dựa trên nội dung, nhóm tách riêng bộ đặc trưng học trên Sub-Train để dò trọng số trên Temporal Val trước khi huấn luyện lại trên Full Train, bảo đảm không rò rỉ thông tin từ tập kiểm thử.
+Nhóm xây dựng quy trình tiền xử lý MIND Large theo mốc thời gian 00:00 ngày 14/11/2019, tách biệt hoàn toàn dữ liệu giai đoạn chọn tham số (tập huấn luyện con và tập xác thực theo thời gian) với giai đoạn huấn luyện lại và đánh giá cuối cùng. Chín mô hình đối chứng từ Ngẫu nhiên, Phổ biến, ItemKNN, MF, BPR-MF, ID-SASRec (50\,000 mẫu và bản đầy đủ trên GPU) đến Dựa trên nội dung và Nội dung + Phổ biến đều được đo trên cùng 376\,471 lượt đánh giá và cùng mặt nạ bài mới.
 
-Kiến trúc \textbf{PLM-MINER} dùng BGE-base~\cite{baai2023bge} để mã hóa chuyên mục, chuyên mục con, tiêu đề và tóm tắt bài báo. Bộ mã hóa người dùng kết hợp Poly-Attention của MINER~\cite{li2022miner} với mã hóa vị trí độ gần đây và nhánh chú ý trực tiếp theo ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum}. Điểm xếp hạng còn có thành phần tiên nghiệm dựa trên nội dung bài. Ở tầng hậu xử lý, \textbf{UA-P3} (\textit{User-Adaptive P3}) điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục trong lịch sử đọc và tích hợp tiêu chí hiệu chuẩn của Steck~\cite{steck2018calibrated}.
+Kiến trúc \textbf{PLM-MINER v2} dùng BGE-base~\cite{baai2023bge} mã hóa đồng thời chuyên mục, chuyên mục con, tiêu đề và tóm tắt (tối đa 96 đơn vị từ), đóng băng 10 lớp dưới trong bộ nhớ đệm và tinh chỉnh 2 lớp trên cùng. Bộ mã hóa người dùng mở rộng cơ chế chú ý đa sở thích 16 thành phần của MINER~\cite{li2022miner} bằng mã hóa độ gần đây, nhánh chú ý trực tiếp theo ứng viên từ CAUM~\cite{qi2022caum} và thành phần tiên nghiệm nội dung. Ở tầng hậu xử lý, \textbf{UA-P3} điều chỉnh cường độ đa dạng hóa theo độ phân tán chuyên mục lịch sử đã làm mịn Bayesian và tích hợp hiệu chuẩn phân bố của Steck~\cite{steck2018calibrated}. Nhóm cũng đóng gói sẵn tệp trọng số huấn luyện lại thành gói gọn nhẹ để chạy nhanh giao diện web và dịch vụ trực tuyến trên CPU mà không cần tải 5 GB dữ liệu MIND gốc.
 
-Về phạm vi thực nghiệm, cần nêu rõ ranh giới giữa kiến trúc mục tiêu và kết quả đo được trong bản thảo này. Chương~\ref{chap:method} trình bày đầy đủ thiết kế PLM-MINER dùng BGE-base cho môi trường GPU cùng kịch bản huấn luyện hai giai đoạn. Tuy nhiên, do hạn chế tài nguyên GPU trước thời điểm hoàn thiện báo cáo, các phép đo trên toàn bộ 376\,471 lượt Full Dev mới hoàn tất cho tám mô hình đối chứng. Các thực nghiệm với MINER, UA-P3, truy hồi FAISS và đo tải HTTP chạy trên \textbf{nguyên mẫu CPU rút gọn}, dùng đặc trưng SVD thay cho Transformer, huấn luyện 400 bước và đo trên mẫu 2\,000 lượt Dev. Ranh giới này được ghi chú nhất quán ở từng bảng kết quả để tránh suy diễn vượt quá phạm vi dữ liệu đã đo.
+Phạm vi thực nghiệm phân định rõ kết quả trên GPU và các phép đo bổ trợ trên CPU.
+\begin{itemize}
+\item \textbf{Kết quả đầy đủ trên GPU NVIDIA L40S.} Nhóm đã hoàn tất huấn luyện hai giai đoạn cho PLM-MINER v2 cùng bản ID-SASRec đầy đủ trên 3,38 triệu lượt nhấp, rồi đánh giá trọn 376\,471 lượt ngày 15/11. Các bước hậu kiểm gồm kiểm định ghép cặp, phân tích lỗi định lượng, tái xếp hạng UA-P3 hai giai đoạn (20\,000 lượt xác thực sang 20\,000 lượt đánh giá), truy hồi FAISS lọc thời gian và kiểm thử bốn kịch bản dịch vụ trực tuyến.
+\item \textbf{Phép đo bổ trợ trên nguyên mẫu CPU và phần còn mở.} Do giới hạn ngân sách GPU, bốn cấu hình loại bỏ thành phần dùng RoBERTa-base (Bảng~\ref{tab:gpu-comparators}) chưa chạy trên GPU. Các phép đo Gộp trung bình so với MINER ở cùng đầu vào, bảng phân lát ba mức phân tán của UA-P3, quét độ sâu xếp hạng toàn luồng (50--500 ứng viên) và đo tải HTTP đồng thời lấy từ nguyên mẫu CPU rút gọn dùng đặc trưng SVD 128 chiều. Mọi bảng kết quả ở Chương~\ref{chap:evaluation} đều ghi rõ mô hình và kích thước mẫu tương ứng.
+\end{itemize}

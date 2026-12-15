@@ -5,65 +5,65 @@
 
 \subsection{Nhóm đối chứng theo độ phổ biến, lọc cộng tác và chuỗi tương tác}
 
-Trước khi đánh giá các mạng nơ-ron khai thác văn bản, cần xác định ngưỡng hiệu năng của những phương pháp chỉ dựa vào lịch sử tương tác. \textbf{Random} xếp ngẫu nhiên các bài ứng viên để làm mốc tham chiếu dưới, trong khi \textbf{Popularity} sắp xếp theo tổng số lượt nhấp trên tập Train và cho điểm giống nhau với mọi người dùng. Khi chạy cả hai trên cùng tập ứng viên gốc của MIND, độ chênh lệch giữa Popularity và Random cho thấy bản thân tín hiệu xu hướng chung đã đóng góp bao nhiêu vào chất lượng thứ hạng. Đồng thời, Popularity cũng đóng vai trò nguồn gợi ý dự phòng ở tầng phục vụ khi người dùng chưa có lịch sử đọc.
+Trước khi đánh giá các mạng nơ-ron đọc văn bản, nhóm xây dựng mặt bằng hiệu năng cho các phương pháp chỉ dùng lịch sử tương tác. Mô hình \textbf{Ngẫu nhiên} sắp xếp ngẫu nhiên các ứng viên với hạt giống cố định để lấy mốc dưới. Mô hình \textbf{Phổ biến} xếp theo tổng số lượt nhấp trong tập huấn luyện và trả cùng một thứ tự cho mọi người dùng; khoảng cách giữa Phổ biến và Ngẫu nhiên cho thấy bản thân xu hướng chung đóng góp bao nhiêu vào thứ hạng. Ngoài vai trò đối chứng, Phổ biến còn làm nguồn dự phòng ở tầng phục vụ khi yêu cầu không có lịch sử đọc.
 
-\textbf{ItemKNN} khai thác mối quan hệ đồng xuất hiện giữa các bài báo dựa trên tập người dùng cùng tương tác. Gọi $A_{uj}$ là số lần tương tác quan sát được của người dùng $u$ với bài $j$ và đặt $D = A^\top A$; độ tương đồng giữa hai bài báo $i, j$ được tính theo công thức chuẩn hóa cosine có điều chỉnh làm mịn:
+\textbf{ItemKNN} khai thác quan hệ đồng xuất hiện giữa các bài báo dựa trên tập người dùng cùng tương tác. Gọi $A_{uj}$ là số lượt tương tác quan sát được của người dùng $u$ với bài $j$ và đặt $D = A^\top A$; độ tương đồng cosine có làm mịn giữa hai bài $i, j$ được tính bằng:
 \begin{equation}
   \mathrm{sim}(i,j)=\frac{D_{ij}}{\sqrt{D_{ii}D_{jj}}+\lambda}.
   \label{eq:itemknn}
 \end{equation}
-Trong đó, hằng số dương~\(\lambda\) giúp làm dịu điểm số đối với những cặp bài có quá ít lượt đồng xuất hiện, tránh nhiễu thống kê. Khi chấm điểm một bài ứng viên, mô hình giữ tập láng giềng gần nhất và cộng dồn độ tương đồng với các bài trong lịch sử đọc. Cách tiếp cận này dễ diễn giải, nhưng khi bài mới thiếu lượt đồng xuất hiện trên Train, phần lớn ứng viên sẽ nhận điểm ngang nhau.
+Hằng số dương $\lambda$ kìm nhiễu thống kê ở những cặp bài có quá ít lượt đồng xuất hiện. Khi chấm điểm một ứng viên, mô hình lấy nhóm láng giềng gần nhất và cộng dồn độ tương đồng với các bài trong lịch sử. Cách này dễ diễn giải, nhưng khi bài mới chưa có lượt đồng xuất hiện lúc huấn luyện, phần lớn ứng viên rơi về cùng mức điểm.
 
-Nhóm phân rã ma trận biểu diễn mỗi người dùng $u$ và bài báo $i$ bằng các vector tiềm ẩn $p_u, q_i$. Với \textbf{MF (BCE)}, mô hình tính điểm tuyến tính $p_u^\top q_i + b_u + b_i$, đưa qua hàm sigmoid về đoạn $[0,1]$ rồi tối ưu hàm mất mát entropy chéo nhị phân độc lập trên từng mẫu. Vì xử lý từng cặp người dùng--bài riêng lẻ, hàm mất mát phân loại đôi khi không phân biệt tốt thứ tự tương đối giữa bài được nhấp và bài bị bỏ qua trong cùng một lượt hiển thị.
+Nhóm phân rã ma trận gán cho mỗi người dùng $u$ và bài báo $i$ hai vector tiềm ẩn $p_u, q_i$. Mô hình \textbf{MF (BCE)} tính điểm tuyến tính $p_u^\top q_i + b_u + b_i$, đưa qua hàm sigmoid về đoạn $[0,1]$ rồi tối ưu entropy chéo nhị phân độc lập trên từng mẫu (giới hạn 500\,000 mẫu huấn luyện). Do chấm từng cặp riêng lẻ, hàm phân loại thường không phản ánh sát thứ tự tương đối giữa bài được nhấp và bài bị bỏ qua trong cùng lượt hiển thị.
 
-Để bám sát bài toán xếp hạng trên phản hồi ẩn hơn, \textbf{BPR-MF}~\cite{rendle2009bpr} tối ưu theo cặp nhằm ưu tiên bài được nhấp (mẫu dương) $i^+$ có điểm cao hơn bài không được nhấp (mẫu âm) $i^-$. Với~\(\theta\) là tập tham số của mô hình và $s_\theta(u, i)$ là điểm dự đoán, thành phần mất mát cho một bộ ba $(u, i^+, i^-)$ có dạng
+\textbf{BPR-MF}~\cite{rendle2009bpr} tối ưu trực tiếp thứ tự theo cặp, đẩy bài được nhấp $i^+$ lên trên bài không được nhấp $i^-$. Với tập tham số $\theta$ và điểm dự đoán $s_\theta(u,i)$, hàm mất mát cho bộ ba $(u, i^+, i^-)$ là:
 \begin{equation}
   \mathcal{L}_{\mathrm{BPR}}(u,i^+,i^-)
     =-\log\sigma\!\left(s_\theta(u,i^+)-s_\theta(u,i^-)\right),
   \label{eq:bpr}
 \end{equation}
-trong đó $\sigma(\cdot)$ là hàm sigmoid. Khoảng cách điểm theo đúng chiều càng lớn thì giá trị mất mát càng giảm. Dù BPR-MF thường vượt trội MF (BCE) trên dữ liệu phản hồi ẩn, cả hai phương pháp vẫn phụ thuộc hoàn toàn vào mã định danh bài. Khi một bài báo mới chưa có tương tác trong tập Train, vector tiềm ẩn $q_i$ gần như không mang thông tin để phân biệt.
+trong đó $\sigma(\cdot)$ là hàm sigmoid. BPR-MF thường vượt MF (BCE) trên phản hồi ẩn, nhưng cả hai vẫn chỉ dựa vào mã định danh bài báo. Với bài mới chưa từng xuất hiện lúc huấn luyện, vector tiềm ẩn $q_i$ không được cập nhật nên mô hình không phân biệt được bài nào hợp ngữ cảnh.
 
-\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng góc nhìn lọc cộng tác bằng cách mô hình hóa trực tiếp thứ tự thời gian của chuỗi bài đã đọc thông qua các khối tự chú ý có mặt nạ nhân quả. Khác với phân rã ma trận vốn coi lịch sử như một tập không thứ tự, SASRec thay đổi dự đoán khi cùng một tập bài được đọc theo trình tự khác nhau. Tuy nhiên, do giới hạn tài nguyên và thời gian huấn luyện mô hình tự chú ý trên CPU, đối chứng ID-SASRec trong đồ án chỉ được huấn luyện trên giới hạn 50\,000 mẫu (chưa đến 2,3\% quy mô tập Train). Do vậy, kết quả của ID-SASRec ở Chương~\ref{chap:evaluation} cần được hiểu là mốc tham chiếu trong điều kiện giới hạn dữ liệu đó, chứ chưa phản ánh hiệu năng tối đa của kiến trúc SASRec khi huấn luyện đầy đủ.
+\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa thứ tự thời gian của chuỗi bài đã đọc qua các khối tự chú ý có mặt nạ nhân quả. Khác với phân rã ma trận coi lịch sử như một tập không thứ tự, SASRec thay đổi dự đoán theo trình tự đọc gần nhất. Để đánh giá đầy đủ sức mạnh của mô hình tuần tự thuần mã bài, đồ án chạy hai phiên bản trên tập đánh giá đầy đủ: bản giới hạn 50\,000 mẫu trên CPU (\textbf{ID-SASRec 50\,000 mẫu}) và bản huấn luyện trực tiếp trên trọn 3,38 triệu lượt nhấp bằng GPU L40S (\textbf{ID-SASRec đầy đủ}). Đặt hai bản này cạnh nhau vừa cho thấy năng lực thực của SASRec khi đủ dữ liệu, vừa tách bạch giới hạn cố hữu của mô hình thuần mã bài trước nhóm bài báo mới.
 
 \subsection{Nhóm đối chứng dựa trên nội dung}
 
-Để khắc phục hạn chế của các mô hình thuần tương tác đối với bài báo mới, nhóm xây dựng mô hình \textbf{Content-Based} dựa trực tiếp trên văn bản và siêu dữ liệu bài báo. Với mỗi nhóm đặc trưng $f$, ký hiệu $x_i^{(f)}$ là vector biểu diễn của bài $i$ và $p_u^{(f)}$ là trung bình cộng các vector đặc trưng của những bài hợp lệ trong lịch sử người dùng $u$. Điểm liên quan được tính bằng tổ hợp tuyến tính có trọng số của các độ tương đồng cosine:
+Để chấm điểm được bài báo mới chưa có lượt nhấp, nhóm triển khai mô hình \textbf{Dựa trên nội dung} khai thác trực tiếp văn bản và siêu dữ liệu bài báo. Với mỗi nhóm đặc trưng $f$, gọi $x_i^{(f)}$ là vector của bài $i$ và $p_u^{(f)}$ là trung bình cộng vector các bài hợp lệ trong lịch sử người dùng $u$. Điểm liên quan là tổ hợp tuyến tính có trọng số của các độ tương đồng cosine:
 \begin{equation}
-  s_{\mathrm{CB}}(u,i)=\sum_f w_f\,\cos\!\left(p_u^{(f)},x_i^{(f)}\right),
+  s_{\mathrm{ND}}(u,i)=\sum_f w_f\,\cos\!\left(p_u^{(f)},x_i^{(f)}\right),
   \qquad w_f\geq 0,\quad \sum_f w_f=1.
   \label{eq:content}
 \end{equation}
-Năm nhóm đặc trưng dùng cho công thức trên gồm tiêu đề, tóm tắt, chuyên mục, chuyên mục con và thực thể tiêu đề. Tiêu đề và tóm tắt dùng hai bộ TF-IDF tách biệt để đoạn tóm tắt dài không lấn át trọng số từ khóa ngắn gọn của tiêu đề; chuyên mục và chuyên mục con dùng mã hóa chỉ báo nhị phân, còn thực thể tiêu đề lấy trung bình các vector đã khớp từ MIND. Sau khi quét lưới trọng số trên tập Temporal Val, bộ trọng số tối ưu được khóa cố định theo đúng thứ tự năm trường là $(0{,}55;\, 0{,}30;\, 0;\, 0{,}10;\, 0{,}05)$.
+Năm nhóm đặc trưng gồm tiêu đề, tóm tắt, chuyên mục, chuyên mục con và thực thể tiêu đề. Tiêu đề và tóm tắt dùng hai bộ TF-IDF riêng để đoạn tóm tắt dài không át từ khóa ngắn của tiêu đề; chuyên mục và chuyên mục con dùng mã hóa nhị phân, còn thực thể tiêu đề lấy trung bình các vector đã khớp từ bảng nhúng của MIND. Sau bước quét lưới trên tập xác thực theo thời gian với kho đặc trưng khớp riêng trên tập huấn luyện con, bộ trọng số khóa cho năm trường theo đúng thứ tự là $(0{,}55;\, 0{,}30;\, 0;\, 0{,}10;\, 0{,}05)$.
 
-Hai biến thể \textbf{Content-Based} và \textbf{Content + Popularity} dùng chung bộ trọng số trên và đều chấm theo công thức~\eqref{eq:content} khi lịch sử đọc hợp lệ. Chúng chỉ khác nhau ở cơ chế dự phòng khi không dựng được hồ sơ người dùng. Content-Based gán điểm 0 cho mọi ứng viên, còn Content + Popularity chuyển sang xếp theo độ phổ biến trên tập Train. Do chỉ khác ở nhánh dự phòng này, chênh lệch tổng thể giữa hai biến thể phụ thuộc chủ yếu vào tỷ lệ lượt hiển thị có lịch sử rỗng. Lưu ý rằng nhóm người dùng mới hoặc ít lịch sử khi đánh giá vẫn bao gồm những phiên đã có vài bài đọc ngắn, nên rộng hơn tập lượt thực sự phải đi qua cơ chế dự phòng.
+Hai biến thể \textbf{Dựa trên nội dung} và \textbf{Nội dung + Phổ biến} dùng chung bộ trọng số trên và công thức~\eqref{eq:content} khi lịch sử đọc hợp lệ. Chúng chỉ khác nhau ở trường hợp lịch sử rỗng. Khi đó, Dựa trên nội dung gán điểm 0 cho mọi ứng viên, còn Nội dung + Phổ biến chuyển sang xếp theo số lượt nhấp trong tập huấn luyện. Khoảng chênh tổng thể giữa hai biến thể do đó phụ thuộc trực tiếp vào tỷ lệ lượt hiển thị có lịch sử rỗng (2,994\% trên tập đánh giá). Nhóm người dùng mới hoặc ít lịch sử khi đánh giá vẫn gồm nhiều phiên có 1--5 bài đọc, nên rộng hơn tập lượt đi qua nhánh dự phòng này.
 
 \section{Thiết kế đối chứng cho bộ mã hóa người dùng}
 
-Sau khi xác định đóng góp của đặc trưng văn bản qua nhóm đối chứng trên, câu hỏi tiếp theo (RQ2) là cách tổng hợp lịch sử đọc nào hiệu quả hơn khi cố định cùng bộ mã hóa bài báo. Ba cách tiếp cận đại diện được đặt lên bàn cân.
+Khi cố định cùng bộ mã hóa bài báo, câu hỏi tiếp theo (RQ2) là cách tổng hợp lịch sử đọc nào hiệu quả hơn. Ba cơ chế đại diện được xét tới.
 \begin{itemize}
-\item \textbf{MeanPool.} Lấy trung bình cộng các vector bài hợp lệ trong lịch sử thành một vector người dùng duy nhất. Phương pháp này đơn giản, chi phí truy hồi thấp và đóng vai trò mốc đối chứng trực tiếp.
-\item \textbf{NRMS}~\cite{wu2019nrms}. Áp dụng cơ chế tự chú ý đa đầu giữa các bài đã đọc rồi gộp chú ý cộng thành một vector đại diện. Cách này nắm bắt được tương tác giữa các bài trong lịch sử, nhưng vẫn phải nén toàn bộ sở thích đa dạng vào một vector duy nhất trước khi so khớp với mọi bài ứng viên.
-\item \textbf{MINER}~\cite{li2022miner}. Duy trì nhiều vector sở thích song song và điều chỉnh trọng số tổ hợp theo từng bài ứng viên cụ thể, giúp tránh hiện tượng trung bình hóa làm mờ các chủ đề phụ.
+\item \textbf{Gộp trung bình.} Lấy trung bình cộng vector các bài hợp lệ trong lịch sử thành một vector duy nhất. Cơ chế này ít tham số, suy luận nhanh và làm mốc đối chứng trực tiếp.
+\item \textbf{NRMS}~\cite{wu2019nrms}. Chạy tự chú ý đa đầu giữa các bài đã đọc rồi gộp chú ý cộng thành một vector đại diện. NRMS nắm được quan hệ giữa các bài trong lịch sử nhưng vẫn phải nén mọi chủ đề vào một vector trước khi so với từng ứng viên.
+\item \textbf{MINER}~\cite{li2022miner}. Duy trì nhiều vector sở thích song song và để mỗi bài ứng viên tự chọn trọng số phối hợp, hạn chế hiện tượng trung bình hóa làm mờ các chủ đề phụ.
 \end{itemize}
 
-Nhằm tách bạch tác động giữa bộ mã hóa văn bản (RoBERTa-base~\cite{liu2019roberta} so với BGE-base~\cite{baai2023bge}) và cơ chế mô hình hóa người dùng ở giai đoạn thực nghiệm GPU, kho mã nguồn định nghĩa năm cấu hình so sánh có kiểm soát ở Bảng~\ref{tab:gpu-comparators}. Phụ lục~\ref{app:reproducibility} (Bảng~\ref{tab:code-mapping}) liệt kê tên tệp tương ứng với từng cấu hình.
+Để tách riêng tác động giữa bộ mã hóa ngôn ngữ (RoBERTa-base~\cite{liu2019roberta} so với BGE-base~\cite{baai2023bge}) và cơ chế mô hình hóa người dùng, kho mã nguồn định nghĩa năm cấu hình đối chiếu có kiểm soát ở Bảng~\ref{tab:gpu-comparators} (đường dẫn tệp cấu hình tại Phụ lục~\ref{app:reproducibility}, Bảng~\ref{tab:code-mapping}).
 
 \begin{table}[htbp]
 \centering\small
-\caption{Các cấu hình so sánh bộ mã hóa sâu thiết kế cho giai đoạn thực nghiệm GPU.}
+\caption{Các cấu hình so sánh bộ mã hóa sâu thiết kế trong kho mã nguồn.}
 \label{tab:gpu-comparators}
-\begin{tabularx}{\textwidth}{@{}p{42mm}p{27mm}Y@{}}
+\begin{tabularx}{\textwidth}{@{}p{41mm}p{24mm}p{22mm}Y@{}}
 \toprule
-Tên cấu hình & Bộ mã hóa bài & Cơ chế biểu diễn người dùng và mục đích so sánh \\
+Tên cấu hình & Bộ mã hóa & Trạng thái & Cơ chế người dùng và mục đích so sánh \\
 \midrule
-RoBERTa-MeanPool & RoBERTa-base & Lấy trung bình vector lịch sử (mốc một vector đơn giản). \\
-RoBERTa-NRMS & RoBERTa-base & Tự chú ý kiểu NRMS rồi gộp thành một vector đại diện. \\
-RoBERTa-MINER (chỉ tiêu đề) & RoBERTa-base & MINER gốc chỉ dùng tiêu đề bài báo để so với bài báo gốc. \\
-PLM-MINER (RoBERTa-base) & RoBERTa-base & MINER mở rộng có mã hóa độ gần đây và chú ý trực tiếp theo ứng viên. \\
-PLM-MINER (BGE-base) & BGE-base & Kiến trúc đề xuất chính dùng bộ mã hóa BGE-base trên đủ bốn trường nội dung. \\
+RoBERTa-Gộp trung bình & RoBERTa-base & Dự kiến & Trung bình vector lịch sử (mốc một vector). \\
+RoBERTa-NRMS & RoBERTa-base & Dự kiến & Tự chú ý kiểu NRMS gom về một vector. \\
+RoBERTa-MINER (tiêu đề) & RoBERTa-base & Dự kiến & MINER gốc chỉ dùng tiêu đề để đối chiếu bài báo gốc. \\
+PLM-MINER (RoBERTa) & RoBERTa-base & Dự kiến & MINER mở rộng (độ gần đây và chú ý ứng viên) trên RoBERTa. \\
+PLM-MINER v2 (BGE-base) & BGE-base & Đã hoàn tất & Kiến trúc chính trên đủ bốn trường nội dung (giai đoạn 1 và huấn luyện lại trên GPU L40S). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Hai cấu hình PLM-MINER dùng BGE-base và RoBERTa-base có chung các trường văn bản đầu vào và bộ mã hóa người dùng. Khi đo riêng ảnh hưởng của bộ mã hóa bài, cần dùng cùng số lớp Transformer được tinh chỉnh và cùng ngân sách huấn luyện cho cả hai cấu hình. Để đo đóng góp của nhánh chú ý trực tiếp kiểu CAUM hoặc mã hóa độ gần đây, cần tắt lần lượt từng thành phần và giữ cố định các thiết lập còn lại trong thử nghiệm loại bỏ thành phần (\textit{ablation}) trên GPU.
+Trong phạm vi ngân sách GPU của đồ án, nhóm ưu tiên hoàn tất trọn vẹn kiến trúc chính \textbf{PLM-MINER v2 (BGE-base)} theo giao thức hai giai đoạn và bản \textbf{ID-SASRec (đầy đủ)}. Bốn cấu hình dùng RoBERTa-base nằm sẵn trong mã nguồn để chạy bổ sung khi có thêm tài nguyên GPU. Khi kiểm chứng trực tiếp giả thuyết một vector so với đa sở thích ở cùng đầu vào, Chương~\ref{chap:evaluation} bổ sung cặp đo đối xứng Gộp trung bình với MINER trên nguyên mẫu CPU (đặc trưng SVD 128 chiều) và phân tích rõ phạm vi diễn giải của phép đo này.
