@@ -1,7 +1,7 @@
 \chapter{Thực nghiệm và thảo luận}
 \label{chap:evaluation}
 
-\section{Bản đồ thực nghiệm và chỉ số đánh giá}
+\section{Thiết lập và chỉ số đánh giá}
 \label{sec:eval-protocol}
 
 Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER} cùng chín mô hình baseline trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:commands}); phép so sánh bổ trợ giữa Mean Pooling và MINER trên phiên bản thử nghiệm gọn nhẹ được đặt tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
@@ -38,7 +38,7 @@ với $\mathrm{IDCG@}K$ là giá trị DCG ở thứ tự sắp xếp lý tưở
 
 Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% và giá trị $p$ hai phía được ước lượng bằng user-cluster bootstrap~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập đánh giá, hai phép kiểm định paired bootstrap và phân nhóm entropy; 500 lần cho lưới 14 cấu hình tái xếp hạng).
 
-\section{Kết quả xếp hạng trên toàn bộ tập đánh giá}
+\section{Kết quả xếp hạng}
 
 Bảng~\ref{tab:results} tổng hợp kết quả của chín mô hình baseline và PLM-MINER ở hai giai đoạn huấn luyện trên toàn bộ 376\,471 lượt đánh giá ngày 15/11.
 
@@ -72,7 +72,7 @@ Trong nhóm baseline dựa trên ID, khi mở rộng huấn luyện từ 50\,000
 
 \textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến) và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Catalog coverage ở top-10 đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
 
-\subsection{Kết quả theo nhóm bài báo và nhóm người dùng}
+\subsection{Phân tích theo bài báo và người dùng}
 
 \begin{table}[htbp]
 \centering\small
@@ -122,7 +122,7 @@ Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \tex
 \label{fig:eval-summary}
 \end{figure}
 
-\subsection{Kiểm định paired bootstrap theo cụm người dùng}
+\subsection{Kiểm định paired bootstrap}
 
 Nhóm thực hiện hai phép kiểm định paired bootstrap trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu theo cụm người dùng) để so sánh PLM-MINER (huấn luyện lại) với hai baseline mạnh nhất là Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
 
@@ -168,9 +168,9 @@ Bài mới & 2\,454 & 0,2758 & 0,4558 & $+0{,}1800$ [$+0{,}1699$; $+0{,}1908$] &
 
 So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINER thắng rõ rệt ở sáu trên bảy phân nhóm ($p < 0{,}001$, riêng lịch sử rỗng $p = 0{,}004$). Mức tăng $+0{,}0346$ ($+10{,}90\%$) khi lịch sử rỗng khẳng định thành phần content prior $w_b^\top e_i$ hiệu quả hơn xếp hạng cố định theo độ phổ biến; riêng trên 2\,454 lượt nhấp bài mới, chênh lệch AUC ($-0{,}0113$, CI $[-0{,}0235;\, +0{,}0002]$, $p = 0{,}058$) không có ý nghĩa thống kê ở mức 5\%. So với ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}), PLM-MINER vượt trội trên \textbf{cả bảy phân nhóm} với $p < 0{,}001$: $+0{,}0477$ toàn mẫu ($+12{,}07\%$, AUC $+0{,}0579$), $+0{,}0329$ ngay trên nhóm bài đã biết ($+8{,}30\%$) và $+0{,}1800$ trên bài mới ($+65{,}27\%$, AUC $+0{,}1982$).
 
-\section{Hội tụ huấn luyện và phân tích lỗi}
+\section{Hội tụ và phân tích lỗi}
 
-\subsection{Quá trình hội tụ qua hai giai đoạn huấn luyện}
+\subsection{Quá trình hội tụ}
 
 Ở giai đoạn 1, mô hình huấn luyện 2 epoch (42\,384 bước) trên 2,71 triệu lượt nhấp. Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 trên tập xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết epoch 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước $T_1^* = 35\,000$ rồi ổn định ở 0,4238 cuối epoch 2. Ở giai đoạn 2, mô hình huấn luyện lại trên toàn bộ 3,38 triệu lượt nhấp với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^*$, khoảng 1,65 epoch), đưa cross-entropy loss từ 1,3075 (cuối epoch 1) xuống 1,2455 và hội tụ ổn định hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, xác nhận cả nhánh category bias lẫn nhánh candidate-aware attention đều đóng góp tích cực.
 
@@ -181,7 +181,7 @@ So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINE
 \label{fig:train-error}
 \end{figure}
 
-\subsection{Phân tích lỗi định lượng và trường hợp điển hình}
+\subsection{Phân tích lỗi}
 
 Trên 20\,000 lượt đầu tập đánh giá, quy ước dự đoán sai là khi toàn bộ bài được nhấp nằm ngoài top-10. PLM-MINER mắc lỗi ở 4\,258 lượt (21,29\%; Hit Rate@10 đạt 78,71\%). Bảng~\ref{tab:error-analysis} và Hình~\ref{fig:train-error} (phải) so sánh tần suất xuất hiện của tám đặc trưng giữa nhóm sai và nhóm đúng thông qua tỷ số tần suất (risk ratio).
 
@@ -213,7 +213,7 @@ Ba nguồn lỗi lớn nhất là lượt hiển thị có nhiều ứng viên (
 \end{itemize}
 Các trường hợp này cho thấy bộ xếp hạng tối ưu theo độ liên quan lịch sử khó đón trước cú chuyển chủ đề tức thời, tạo động lực trực tiếp cho bộ tái xếp hạng thích ứng mở rộng chuyên mục.
 
-\section{Đánh giá bộ tái xếp hạng thích ứng}
+\section{Đánh giá tái xếp hạng thích ứng}
 \label{sec:eval-uap3}
 
 Để trả lời RQ3 theo đúng quy trình không rò rỉ dữ liệu, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba cấu hình trọng số cố định, hai MMR, ba Chỉ hiệu chuẩn và năm cấu hình thích ứng) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân nhóm theo $E_u$) và xác nhận trên toàn bộ 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài long-tail gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
@@ -245,7 +245,7 @@ Thích ứng (0,80/0,15/0,05; HC 0,10) & 0,4316 & 0,8980 & 0,5963 & \textbf{1,20
 
 Bảng~\ref{tab:ua-gpu} rút ra ba phát hiện chính: (1) biến thể \textbf{Chỉ hiệu chuẩn (0,10)} cải thiện đồng thời cả độ liên quan lẫn hiệu chuẩn, nâng NDCG@10 lên 0,4443 ($\Delta = +0{,}0015$, CI $[+0{,}0005;\, +0{,}0025]$, $p < 0{,}001$) và giảm $C_{\mathrm{KL}}$ 13,2\% xuống 1,3653; (2) \textbf{cấu hình thích ứng mặc định} đạt độ đa dạng cao hơn (0,8979 so với 0,8913) và $C_{\mathrm{KL}}$ tốt hơn rõ rệt (1,2902 so với 1,4089) so với trọng số cố định cùng bộ tham số cơ sở; và (3) tăng trọng số hiệu chuẩn từ 0,00 lên 0,10 kéo $C_{\mathrm{KL}}$ giảm tới 23,3\% (xuống 1,2059) mà không làm giảm thêm NDCG@10 (nhích nhẹ từ 0,4305 lên 0,4316).
 
-\subsection{Phân nhóm theo độ phân tán $E_u$ và xác nhận trên toàn tập}
+\subsection{Phân nhóm theo $E_u$ và xác nhận toàn tập}
 
 Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thành ba mức Shannon entropy chuẩn hóa $E_u$ trước khi làm mịn (1\,000 lần user-cluster bootstrap). Ở nhóm độc giả đọc chuyên sâu ($E_u < 1/3$), cơ chế thích ứng giảm mạnh $w_d$ khiến chênh lệch NDCG@10 chỉ là $-0{,}0029$ ($p = 0{,}118$, không có ý nghĩa thống kê) và MRR@10 gần như bất biến ($p = 0{,}996$). Ngược lại, ở nhóm đọc rộng ($E_u \ge 2/3$), bộ tái xếp hạng thích ứng nâng độ đa dạng thêm $+8{,}30$ điểm phần trăm (lên 0,9430), tăng hiển thị bài long-tail $+2{,}58$ điểm phần trăm và cắt giảm $C_{\mathrm{KL}}$ tới $-26{,}86\%$.
 
@@ -295,9 +295,9 @@ NDCG@10: Bài mới (46\,547 lượt) & 0,4583 & 0,4395 & $-0{,}0188$ & [$-0{,}0
 \end{tabularx}
 \end{table}
 
-\section{Kiểm thử dịch vụ, truy hồi FAISS và đo tải trực tuyến}
+\section{Truy hồi và hiệu năng trực tuyến}
 
-\subsection{Kiểm thử chức năng API, tách nguồn truy hồi và bộ lọc độ mới}
+\subsection{Kiểm thử API, truy hồi và bộ lọc độ mới}
 
 Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách top-10 không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn fallback trong 0,71~ms.
 
@@ -362,7 +362,7 @@ Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 \item \textbf{Giới hạn từ hàm mục tiêu xếp hạng.} Ngay cả khi lọc 24 giờ, embedding bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị chứ chưa dùng two-tower loss (tối ưu đồng thời bộ mã hóa người dùng và bài báo trên toàn danh mục).
 \end{enumerate}
 
-\subsection{Đo tải dịch vụ theo số yêu cầu đồng thời}
+\subsection{Đo tải đồng thời}
 
 Phép đo chịu tải được thực hiện trên một tiến trình dịch vụ đơn lẻ chạy trên máy tính cá nhân phổ thông không dùng bộ tăng tốc phần cứng. Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
 

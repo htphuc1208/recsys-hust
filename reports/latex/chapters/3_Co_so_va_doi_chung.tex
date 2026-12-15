@@ -1,9 +1,9 @@
-\chapter{Cơ sở lý thuyết và các mô hình baseline}
+\chapter{Các phương pháp liên quan}
 \label{chap:baselines}
 
-\section{Chín mô hình baseline}
+\section{Các mô hình baseline}
 
-\subsection{Nhóm baseline theo độ phổ biến, lọc cộng tác và chuỗi tương tác}
+\subsection{Baseline dựa trên tương tác}
 
 Để thiết lập mặt bằng so sánh toàn diện trước khi đánh giá mạng nơ-ron xử lý văn bản, nhóm triển khai bảy mô hình chỉ sử dụng lịch sử tương tác cùng hai mô hình dựa trên nội dung trên cùng quy trình MIND Large.
 
@@ -26,7 +26,7 @@ với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên d�
 
 \textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối causal self-attention. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu và bản huấn luyện đầy đủ trên toàn bộ 3,38 triệu lượt nhấp, qua đó cho thấy giới hạn cố hữu của mô hình tuần tự dựa trên ID trước tin mới ngay cả khi có đủ dữ liệu huấn luyện.
 
-\subsection{Nhóm baseline dựa trên nội dung}
+\subsection{Baseline dựa trên nội dung}
 
 Để chấm điểm các bài cold-start, mô hình \textbf{Dựa trên nội dung} khai thác trực tiếp văn bản và siêu dữ liệu. Với mỗi nhóm đặc trưng $f$, gọi $x_i^{(f)}$ là vector của bài $i$ và $p_u^{(f)}$ là trung bình cộng chuẩn hóa $L_2$ các vector bài trong lịch sử người dùng $u$; điểm liên quan là tổ hợp tuyến tính có trọng số của các độ tương đồng cosine:
 \begin{equation}
@@ -38,7 +38,7 @@ Năm nhóm đặc trưng gồm tiêu đề (TF-IDF), tóm tắt (TF-IDF), chuyê
 
 Biến thể \textbf{Nội dung + Phổ biến} dùng cùng bộ trọng số và công thức~\eqref{eq:content} khi người dùng có lịch sử đọc, chỉ khác biệt ở trường hợp lịch sử rỗng (2,99\% tập đánh giá): thay vì gán điểm 0 như Dựa trên nội dung, mô hình chuyển sang xếp hạng theo số lượt nhấp trong tập huấn luyện.
 
-\section{Hướng tiếp cận học sâu cho gợi ý tin tức}
+\section{Gợi ý tin tức bằng học sâu}
 
 Trong dòng nghiên cứu gợi ý tin tức bằng học sâu, các mô hình khai thác trực tiếp ngữ nghĩa văn bản và cấu trúc lịch sử đã dần thay thế các phương pháp chỉ dựa trên ID. Khi cố định cùng một bộ mã hóa bài báo (khởi tạo từ PLM như BGE-base~\cite{baai2023bge}), cách tổng hợp lịch sử đọc thành biểu diễn người dùng là yếu tố quyết định hiệu năng xếp hạng:
 \begin{itemize}

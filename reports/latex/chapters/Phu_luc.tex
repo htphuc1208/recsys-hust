@@ -1,7 +1,7 @@
-\chapter{Tài nguyên, phân công và phép đo bổ trợ}
+\chapter{Tài nguyên và phép đo bổ trợ}
 \label{app:reproducibility}
 
-\section{Tài nguyên kế thừa và phần hiện thực của nhóm}
+\section{Tài nguyên và phần tự hiện thực}
 
 \begin{table}[htbp]
 \centering\small
@@ -29,7 +29,7 @@ Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt của Trường C
 
 Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình baseline, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
 
-\section{Phân công công việc trong nhóm}
+\section{Phân công công việc}
 
 \begin{table}[H]
 \centering\small
@@ -47,7 +47,7 @@ Nguyễn Trung Hiếu & Xử lý dữ liệu theo thời gian, quy trình đánh
 \end{tabularx}
 \end{table}
 
-\section{Phép đo bổ trợ trên nguyên mẫu SVD 128 chiều}
+\section{Phép đo bổ trợ SVD 128 chiều}
 
 Trước khi huấn luyện mô hình chính, nhóm thực hiện phép kiểm chứng có kiểm soát giữa \textbf{Mean Pooling} (1 vector, không phạt đa dạng) và \textbf{MINER} (8 sở thích, hệ số phạt 0,05) dùng chung đặc trưng SVD 128 chiều, tối đa 30 bài lịch sử, 400 bước tối ưu trên 20\,000 lượt huấn luyện con (có bật in-batch negatives). Trên 2\,000 lượt xác thực ở bước 400, MINER nhỉnh hơn Mean Pooling (NDCG@10: 0,3685 so với 0,3645; AUC: 0,6307 so với 0,6245); tuy nhiên trên 2\,000 lượt đánh giá độc lập (500 lần user-cluster bootstrap), Mean Pooling cao hơn ở toàn mẫu (Bảng~\ref{tab:cpu-encoder-appendix}).
 
@@ -71,10 +71,10 @@ Bài mới ngoài tập HL & 243 & 0,4027 & 0,4170 & $+0{,}0143$ [$-0{,}0020$; $
 
 Kết quả này cho thấy với ngân sách ngắn (400 bước) và biểu diễn SVD 128 chiều nghèo ngữ nghĩa kèm in-batch negatives, các vector sở thích của MINER chưa hội tụ tốt bằng Mean Pooling ít tham số. Ngoài ra, khi so sánh tầng truy hồi lọc thời gian trên cùng 2\,000 lượt đánh giá (không giới hạn tuổi bài), embedding BGE-base 256 chiều vượt nguyên mẫu SVD 128 chiều ở mọi ngưỡng: Recall@200 tăng từ 0,0163 lên 0,0186, Recall@800 tăng 60,1\% (từ 0,0436 lên 0,0697; Hit Rate@800 từ 6,55\% lên 10,60\%) và NDCG@10 toàn luồng tại 200 ứng viên tăng 2,9 lần (từ 0,0009 lên 0,0026) trong khi P50 truy hồi vẫn giữ quanh 10~ms (so với 9,0~ms ở 128 chiều).
 
-\chapter{Lệnh thực thi và điều kiện tái lập}
+\chapter{Hướng dẫn tái lập}
 \label{app:commands}
 
-\section{Chạy nhanh bản trình diễn trên CPU}
+\section{Chạy bản demo}
 
 Kho mã nguồn đặt tại \url{https://github.com/htphuc1208/recsys-hust} (nhánh \code{main}). Để dựng giao diện web và dịch vụ trực tuyến 256 chiều trên CPU mà không cần tải dữ liệu MIND gốc:
 \begin{lstlisting}[language=bash]
@@ -85,7 +85,7 @@ python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
 python scripts/verify_demo.py --base-url http://127.0.0.1:8000
 \end{lstlisting}
 
-\section{Tiền xử lý, huấn luyện GPU và chạy các phân tích}
+\section{Lệnh huấn luyện và đánh giá}
 
 Sau khi giải nén MIND Large vào \path{data/raw/mind_large/} theo \path{README.md}, chạy tiền xử lý theo mốc thời gian và xây kho đặc trưng hai giai đoạn:
 \begin{lstlisting}[language=bash]

@@ -1,9 +1,9 @@
-\chapter{Phương pháp gợi ý và tái xếp hạng}
+\chapter{Phương pháp đề xuất}
 \label{chap:method}
 
-\section{Kiến trúc đề xuất PLM-MINER}
+\section{Kiến trúc PLM-MINER}
 
-\subsection{Luồng tính điểm tổng thể}
+\subsection{Tổng quan kiến trúc}
 
 PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế poly-attention của MINER~\cite{li2022miner} để biểu diễn lịch sử đọc bằng $M=16$ vector sở thích (không gian $d=256$ chiều, tối đa $L \leq 50$ bài gần nhất). So với MINER gốc, kiến trúc bổ sung bốn thành phần thể hiện trên Hình~\ref{fig:miner-tensors}: recency embedding, category bias $\lambda_{\mathrm{cm}}$, nhánh candidate-aware attention lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng $g$ và content prior $w_b^\top e_i$.
 
@@ -50,7 +50,7 @@ PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với
 \label{fig:miner-tensors}
 \end{figure}
 
-\subsection{Mã hóa nội dung bài báo}
+\subsection{Mã hóa bài báo}
 
 Bộ mã hóa bài báo được khởi tạo từ BGE-base~\cite{baai2023bge}, kiến trúc 12 lớp Transformer tiền huấn luyện cho bài toán tìm kiếm ngữ nghĩa. Chuỗi đầu vào ghép theo thứ tự chuyên mục, chuyên mục con, tiêu đề rồi đến tóm tắt cùng các token ngăn cách (bỏ qua phần tóm tắt nếu bài khuyết trường này) và cắt ở giới hạn 96 token kèm attention mask. Trong quá trình huấn luyện, 10 lớp Transformer dưới được đóng băng; mô hình chỉ fine-tune 2 lớp trên cùng, lớp attention pooling và lớp chiếu đầu ra (khoảng 110,2 triệu tham số tổng cộng, trong đó khoảng 14,9 triệu tham số được cập nhật).
 
@@ -64,7 +64,7 @@ với tổng lấy trên các token hợp lệ (áp dụng dropout 0,1 trước 
 
 Do 10 lớp dưới được đóng băng, hidden states của chúng cho toàn bộ 130\,379 bài được tính trước và cache một lần để rút ngắn đáng kể thời gian huấn luyện. Sau huấn luyện, hệ thống xuất sẵn bảng embedding $130\,379 \times 256$ phục vụ tra cứu nhanh khi vận hành và lưu riêng tệp delta weights của 2 lớp trên cùng lớp pooling (khoảng 29~MB) để mã hóa các bài báo mới phát sinh.
 
-\subsection{Biểu diễn đa sở thích theo bài ứng viên}
+\subsection{Biểu diễn đa sở thích}
 
 Gọi $h_j$ là embedding của bài báo tại vị trí thứ $j$ trong chuỗi lịch sử $H_u$ dài $L$ bài (từ cũ đến mới). Mô hình cộng recency embedding $r_\ell$ ứng với khoảng cách $\ell = L - j + 1$ vào $h_j$ ($\ell = 1$ là bài vừa đọc gần nhất), giúp phân biệt mối quan tâm tức thời với bài cũ mà không cần dấu thời gian cho từng bài trong lịch sử.
 
@@ -85,7 +85,7 @@ với các vị trí padding được mask trước $\mathrm{softmax}$. Bài ứ
 \end{align}
 Nhờ cơ chế này, với cùng một độc giả đọc cả thể thao lẫn tài chính, ứng viên về lãi suất tự kích hoạt cụm sở thích tài chính còn ứng viên bóng đá lại kích hoạt cụm sở thích thể thao.
 
-\subsection{Nhánh candidate-aware attention}
+\subsection{Candidate-aware attention}
 
 Song song với 16 vector sở thích nén, PLM-MINER bổ sung nhánh đối sánh trực tiếp giữa bài ứng viên $i$ và từng bài lịch sử $j$, lấy cảm hứng từ CAUM~\cite{qi2022caum}. Đặt $b_{ij} = \lambda_{\mathrm{cm}}\cos(b(c_i), b(c_j))$; điểm từ nhánh candidate-aware attention $s_2$ và điểm tổng hợp cuối cùng $s$ là
 \begin{align}
@@ -100,7 +100,7 @@ Các lớp chiếu tuyến tính trong mô hình đều có bias chuẩn và đ�
 
 Khi suy luận với $N$ ứng viên và $M$ sở thích, thay vì cấp phát tường minh từng vector $u_{im}$ cho mọi ứng viên, hệ thống khai thác tính tuyến tính $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$ để tính trước ma trận tích vô hướng giữa ứng viên và lịch sử rồi thu gọn theo $\alpha_{imj}$, giữ nguyên kết quả toán học nhưng giảm đáng kể bộ nhớ và độ trễ.
 
-\subsection{Hàm mất mát và quy trình huấn luyện hai giai đoạn}
+\subsection{Hàm mất mát và huấn luyện}
 
 Mỗi lượt nhấp tạo thành một mẫu gồm lịch sử đọc (tối đa 50 bài), một mẫu dương và bốn mẫu âm rút từ chính lượt hiển thị đó (chọn bổ sung có hoàn lại nếu thiếu mẫu âm). Toàn bộ quá trình huấn luyện tắt in-batch negatives để tránh gán nhầm bài hợp sở thích của người khác thành mẫu âm giả. Để 16 vector sở thích không suy biến về một hướng, hàm mất mát bổ sung thành phần phạt đa dạng $\mathcal{L}_d$ trên các vector sở thích nền đã chuẩn hóa $\widehat{u}_m$ với hệ số 0,4 theo bài báo MINER gốc~\cite{li2022miner}:
 \begin{equation}
@@ -117,9 +117,9 @@ Bộ tối ưu AdamW dùng tốc độ học $10^{-4}$ cho các lớp mới, $2\
 \item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn tập huấn luyện).} Khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên toàn bộ 3\,383\,656 lượt nhấp ngày 09--14/11 mà không tiếp cận tập đánh giá ngày 15/11, khóa ngân sách bước theo đúng tỷ lệ số lượt nhấp giữa hai tập: $T_2 = \mathrm{round}(T_1^* \times 3\,383\,656 / 2\,712\,612)$.
 \end{itemize}
 
-\section{Bộ tái xếp hạng thích ứng theo người dùng}
+\section{Bộ tái xếp hạng thích ứng}
 
-\subsection{Động cơ và công thức chấm điểm}
+\subsection{Công thức chấm điểm}
 
 Các bộ tái xếp hạng tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài long-tail) thường áp đặt cùng một mức ép đa dạng cho mọi người dùng. \textbf{Bộ tái xếp hạng thích ứng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (Shannon entropy chuẩn hóa), đồng thời tích hợp hạng tử hiệu chuẩn (calibration) phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
 \begin{equation}
@@ -134,7 +134,7 @@ trong đó:
 \item $c(i,S,u) \in [0,1]$: độ lợi hiệu chuẩn, chuẩn hóa min--max từ $-D_{\mathrm{KL}}(p_u\|\tilde{q})$ giữa phân bố chuyên mục lịch sử $p_u$ và phân bố danh sách làm mịn $\tilde{q}=0{,}99q+0{,}01p_u$ sau khi thêm bài $i$.
 \end{itemize}
 
-\subsection{Bayesian smoothing và lựa chọn tham số}
+\subsection{Bayesian smoothing và trọng số}
 
 Khi lịch sử mới chỉ gồm một vài bài, Shannon entropy chuẩn hóa $E_u$ (công thức~\eqref{eq:norm-entropy}) dễ rơi về 0 và gây ước lượng cực đoan. Thuật toán áp dụng Bayesian smoothing về mốc trung bình 0,5 với tham số tiên nghiệm $m=5$ bài đọc trên $n$ bài lịch sử có chuyên mục hợp lệ:
 \begin{equation}

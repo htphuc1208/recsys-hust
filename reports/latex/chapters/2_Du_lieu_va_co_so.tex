@@ -1,7 +1,7 @@
-\chapter{Dữ liệu và quy trình thực nghiệm}
+\chapter{Dữ liệu và quy trình}
 \label{chap:data}
 
-\section{Bộ dữ liệu MIND Large và cấu trúc dữ liệu}
+\section{Bộ dữ liệu MIND Large}
 
 Mỗi phân vùng của Microsoft MIND Large gồm hai tệp chính~\cite{wu2020mind}: tệp bài báo (\code{news.tsv}) lưu mã bài, chuyên mục, chuyên mục con, tiêu đề, tóm tắt, đường dẫn và các thực thể liên kết; tệp nhật ký hành vi (\code{behaviors.tsv}) ghi nhận mã lượt hiển thị, mã người dùng, thời điểm tương tác, chuỗi bài đã đọc và danh sách bài ứng viên kèm nhãn nhấp. Tập huấn luyện và tập đánh giá có đầy đủ nhãn, còn nhãn của tập kiểm thử được giữ kín. Vì lượt nhấp là phản hồi ngầm (implicit feedback), một bài không được nhấp có thể do người đọc không quan tâm hoặc chưa kịp cuộn tới vị trí hiển thị đó.
 
@@ -22,7 +22,7 @@ Tập kiểm thử & 16--22/11 & 2\,370\,727 & 120\,961 & Ẩn \\
 
 Hợp nhất cả ba phân vùng tạo thành kho tin chung gồm 130\,379 bài duy nhất và 711\,222 người dùng trong tập huấn luyện (một bài có thể xuất hiện ở nhiều ngày nên tổng các dòng ở Bảng~\ref{tab:dataset} lớn hơn 130\,379). Tập huấn luyện có 3\,383\,656 lượt nhấp trên 83\,507\,374 lượt ứng viên, tương ứng tỷ lệ nhấp (CTR) là 4,05\%. Trên tập đánh giá, có 2,99\% lượt hiển thị sở hữu lịch sử đọc rỗng và 5,03\% bài khuyết tóm tắt; vì vậy bộ mã hóa tin bài cần khai thác đồng thời chuyên mục, chuyên mục con và tiêu đề thay vì phụ thuộc vào đoạn tóm tắt.
 
-\section{Phân chia theo thời gian và định nghĩa các nhóm bài mới}
+\section{Phân chia theo thời gian}
 
 Quy trình tiền xử lý chuẩn hóa dữ liệu gốc và ánh xạ mã bài báo, mã người dùng sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
 
@@ -51,10 +51,10 @@ Khi báo cáo trên tập đánh giá ngày 15/11, đồ án tách bạch hai nh
 \item \textbf{Tin chưa có lượt nhấp khi huấn luyện:} bài có tổng số lượt nhấp bằng 0 trong tập huấn luyện, bao gồm cả bài đã xuất hiện nhưng chưa ai nhấp lẫn bài hoàn toàn mới ở ngày 15/11.
 \end{itemize}
 
-\section{Khảo sát cấu trúc dữ liệu và mức độ mất cân bằng}
+\section{Phân tích khám phá dữ liệu}
 \label{sec:eda}
 
-\subsection{Phân bố chuyên mục, độ dài văn bản, thực thể và vòng đời bài báo}
+\subsection{Chuyên mục, văn bản và vòng đời bài báo}
 
 Kho tin 130\,379 bài gồm 18 chuyên mục chính và 293 chuyên mục con với phân bố rất lệch: riêng Thể thao (41\,170 bài; 31,58\%) và Thời sự (39\,649 bài; 30,41\%) đã chiếm 61,99\% toàn danh mục, tiếp theo là Tài chính (7\,557 bài; 5,80\%). Do đó, mức độ đa dạng ở tầng hậu xử lý luôn bị giới hạn bởi số chuyên mục có mặt trong tập ứng viên đầu vào.
 
@@ -62,7 +62,7 @@ Trên toàn danh mục, tiêu đề có trung vị 10 từ (phân vị thứ 95 
 
 Vòng đời đọc tin trên MIND Large rất ngắn. Tính theo mốc xuất hiện đầu tiên quan sát được, trên tập đánh giá ngày 15/11, tuổi trung vị của bài được nhấp là 18,59 giờ; 73,86\% lượt nhấp rơi vào bài dưới 24 giờ tuổi, 87,45\% dưới 48 giờ và 93,31\% dưới 72 giờ. Số liệu này là cơ sở trực tiếp cho thí nghiệm lọc cửa sổ độ mới ở tầng truy hồi tại Chương~\ref{chap:evaluation}.
 
-\subsection{Phân bố số lượt nhấp trên mỗi lượt hiển thị}
+\subsection{Phân bố lượt nhấp}
 
 \begin{table}[htbp]
 \centering\small
@@ -84,7 +84,7 @@ Vòng đời đọc tin trên MIND Large rất ngắn. Tính theo mốc xuất h
 
 Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt ứng viên (CTR 4,08\%). Ở tập huấn luyện, trung bình mỗi bài được nhấp đi kèm 23,68 bài không được nhấp, đòi hỏi kỹ thuật lấy mẫu âm hợp lý khi huấn luyện mạng nơ-ron (trình bày chi tiết ở Chương~\ref{chap:method}). Vì gần 29\% lượt đánh giá có từ hai bài được nhấp trở lên (Bảng~\ref{tab:clicks-impression}), các bảng kết quả theo dõi song song NDCG@10, Recall@10, MRR@10 và AUC thay vì chỉ dựa vào MRR@10 vốn chỉ xét bài được nhấp đầu tiên.
 
-\subsection{Độ dài lịch sử đọc, độ phân tán chuyên mục và phân bố long-tail}
+\subsection{Lịch sử đọc và phân bố long-tail}
 
 \begin{figure}[htbp]
 \centering
@@ -102,7 +102,7 @@ với $|\mathcal{C}| = 18$ là số chuyên mục chính của MIND Large và qu
 
 Trên tập đánh giá, độ dài lịch sử đọc có trung vị 19 bài (phân vị thứ 95 là 109 bài) và chỉ 19,93\% lượt dài quá 50 bài; cửa sổ 50 bài gần nhất vì thế giữ trọn lịch sử cho hơn 80\% lượt đọc. Trong cửa sổ này, 80,90\% lượt bao phủ từ bốn chuyên mục trở lên, nhưng mức độ tập trung vào một chủ đề chính vẫn khác biệt lớn giữa các độc giả, khiến $E_u$ trở thành chỉ báo thích ứng chính xác hơn phép đếm chuyên mục đơn thuần cho tầng tái xếp hạng. Ở góc phải dưới Hình~\ref{fig:eda}, phân bố lượt nhấp tập trung rất mạnh ở phần đầu: chỉ 2\,551 bài có từ 100 lượt nhấp trở lên đã chiếm 95,39\% tổng lượt nhấp khi huấn luyện, đòi hỏi phải đánh giá riêng nhóm bài phổ biến, bài long-tail và bài 0 lượt nhấp.
 
-\section{Kiểm soát rò rỉ dữ liệu theo thời gian}
+\section{Kiểm soát rò rỉ dữ liệu}
 
 \begin{table}[htbp]
 \centering\small

@@ -1,7 +1,7 @@
-\chapter[Kết luận và hướng phát triển]{\scalebox{0.945}{\spaceskip=0.27em\relax Kết luận và hướng phát triển}}
+\chapter{Kết luận}
 \label{chap:conclusion}
 
-\section{Kết quả theo từng câu hỏi nghiên cứu}
+\section{Kết quả chính}
 
 \paragraph{RQ1. Vai trò của nội dung văn bản và mô hình ngôn ngữ trên bài mới.}
 Trên 46\,547 lượt hiển thị có nhấp vào bài chưa xuất hiện trong tập huấn luyện, các baseline dựa trên ID suy giảm nghiêm trọng: BPR-MF đạt NDCG@10 là 0,2934 và ID-SASRec đầy đủ chỉ đạt 0,2790 (AUC 0,5368). Nhờ mã hóa ngữ nghĩa bằng BGE-base, PLM-MINER (huấn luyện lại) đạt NDCG@10 là 0,4583 (cao hơn ID-SASRec đầy đủ $+0{,}1793$ điểm; AUC 0,7299), đồng thời trong phân tích lỗi trên 20\,000 lượt, bài mới và bài thiếu tóm tắt có risk ratio dưới 1 (0,61 và 0,29). Dựa trên nội dung đạt NDCG@10 cao nhất trên riêng nhóm bài mới (0,5124) nhưng kém xa về tổng thể.
@@ -15,7 +15,7 @@ Trên toàn bộ 376\,471 lượt đánh giá của PLM-MINER, cấu hình tái 
 \paragraph{RQ4. Chất lượng truy hồi và hiệu năng phục vụ trực tuyến.}
 Hệ thống trực tuyến đáp ứng đầy đủ các kịch bản cá nhân hóa theo phiên, tái xếp hạng và fallback cho khách mới, đồng thời duy trì 100\% mã HTTP 200 trong phép đo chịu tải đồng thời: phục vụ trọn luồng cá nhân hóa với 0 lượt quá hạn tới 10 yêu cầu đồng thời (P95 = 163,4~ms; P99 = 178,2~ms; 77,4 yêu cầu/giây) và chủ động fallback trả thứ tự RRF khi đạt 20 yêu cầu đồng thời. Ở tầng truy hồi có lọc thời gian ($t_0 \leq t$), bộ lọc độ mới 24 giờ nâng Recall@200 gấp 7,9 lần lên 14,77\%, đẩy Recall@800 lên 36,73\% (Hit Rate@800 đạt 45,50\%), tăng NDCG@10 toàn luồng 7,2 lần lên 0,0187 và rút độ trễ truy hồi P50 từ 9,92~ms còn 3,10~ms.
 
-\section{Giới hạn của nghiên cứu}
+\section{Giới hạn}
 
 \begin{enumerate}
 \item \textbf{Đánh giá ngoại tuyến và xấp xỉ thời điểm xuất bản.} Các phép đo dựa trên nhật ký nhấp sẵn có nên chịu position bias (thiên lệch vị trí hiển thị) và chưa kiểm chứng trực tuyến (A/B testing) với người dùng thực. Do MIND không cung cấp thời điểm xuất bản bài báo, mốc khả dụng $t_0$ được xấp xỉ từ lần xuất hiện đầu tiên trong tập huấn luyện và tập đánh giá.

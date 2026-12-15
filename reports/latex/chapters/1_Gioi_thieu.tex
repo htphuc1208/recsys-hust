@@ -1,7 +1,7 @@
-\chapter{Giới thiệu bài toán}
+\chapter{Giới thiệu}
 \label{chap:introduction}
 
-\section{Bối cảnh và động cơ nghiên cứu}
+\section{Bối cảnh và động cơ}
 
 Tin tức trực tuyến có vòng đời ngắn hơn nhiều so với phim ảnh hay hàng hóa thương mại điện tử. Danh mục bài báo thay đổi liên tục theo từng giờ, khiến phần lớn tin mới đăng chưa kịp tích lũy lượt nhấp để các thuật toán lọc cộng tác dựa trên ID học được. Trên tập đánh giá của bộ dữ liệu Microsoft MIND Large~\cite{wu2020mind}, 73,86\% lượt nhấp rơi vào các bài xuất hiện trong vòng 24 giờ và có tới 46\,547 lượt hiển thị ghi nhận người đọc nhấp vào bài chưa từng có mặt trong tập huấn luyện. Song song với bài toán cold-start, mỗi độc giả thường theo dõi nhiều chủ đề cùng lúc, chẳng hạn vừa đọc thể thao vừa quan tâm tài chính hoặc thời sự. Khi nén toàn bộ lịch sử thành một vector duy nhất, mô hình dễ làm nhòa các mối quan tâm phụ và đẩy danh sách gợi ý lệch về chủ đề chiếm đa số.
 
@@ -51,7 +51,7 @@ RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục v�
 
 Bốn câu hỏi được sắp xếp theo trình tự từ bài toán mô hình đến vận hành thực tế. RQ1 kiểm chứng năng lực xử lý bài báo mới (cold-start) khi bổ sung thông tin ngữ nghĩa, còn RQ2 đánh giá hiệu quả xếp hạng tổng thể của kiến trúc đề xuất so với các baseline. RQ3 định lượng mức đánh đổi khi can thiệp hậu xử lý vào top-10 gợi ý, và RQ4 khảo sát khoảng cách giữa bài toán xếp hạng trên tập ứng viên sẵn có của MIND với bài toán truy hồi trực tuyến từ hơn một trăm nghìn bài trong kho tin.
 
-\section{Đóng góp chính của nhóm}
+\section{Đóng góp chính}
 
 \begin{enumerate}[itemsep=3pt, topsep=2pt]
 \item \textbf{Thiết lập quy trình đánh giá theo thời gian chống rò rỉ dữ liệu (data leakage).} Xây dựng quy trình hai giai đoạn tách bạch bước chọn cấu hình với bước huấn luyện lại và đánh giá một lần duy nhất, phân tách rõ hiệu năng giữa bài báo mới, bài đã biết và từng nhóm người dùng.

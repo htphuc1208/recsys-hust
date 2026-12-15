@@ -1,7 +1,7 @@
-\chapter[Hệ thống thử nghiệm và cách sử dụng]{Hệ thống thử nghiệm\\và cách sử dụng}
+\chapter{Hệ thống trực tuyến}
 \label{chap:system}
 
-\section{Yêu cầu đối với dịch vụ trực tuyến}
+\section{Yêu cầu hệ thống}
 
 Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm danh sách bài vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện khi huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
 \begin{itemize}
@@ -11,7 +11,7 @@ Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm da
 \item \textbf{Ổn định độ trễ có cơ chế fallback khi quá tải.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
 \end{itemize}
 
-\section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
+\section{Kiến trúc và gói phục vụ}
 
 Hình~\ref{fig:architecture} minh họa kiến trúc tách biệt giữa quá trình huấn luyện ngoại tuyến và dịch vụ suy luận trực tuyến hai giai đoạn. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
@@ -69,7 +69,7 @@ Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫ
 
 Để thuận tiện kiểm thử và tái lập mà không cần tải bộ dữ liệu MIND gốc, gói tài nguyên tự chứa đóng gói sẵn trọng số mô hình, tệp delta weights (khoảng 29~MB) và metadata bài báo rút gọn; tiện ích khởi tạo tự động kiểm tra mã băm SHA-256 và dựng chỉ mục FAISS chỉ bằng một câu lệnh. Tệp delta weights cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng embedding và chỉ mục trong một phiên bản tài nguyên mới.
 
-\section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế fallback}
+\section{Truy hồi, xếp hạng và fallback}
 
 Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
