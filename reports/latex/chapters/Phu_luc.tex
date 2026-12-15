@@ -12,22 +12,22 @@
 \toprule
 \textbf{Tài nguyên} & \textbf{Nội dung sử dụng và phần tự hiện thực} \\
 \midrule
-MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển thị, nhãn nhấp và vector thực thể đi kèm bộ dữ liệu. \\
+MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển thị, nhãn nhấp và entity embedding đi kèm bộ dữ liệu. \\
 \addlinespace[3pt]
-BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, bộ nhớ đệm 10 lớp đóng băng, nhánh chú ý trực tiếp, huấn luyện hai giai đoạn, xuất bảng vector và lưu trọng số chênh lệch. \\
+BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, cache 10 lớp đóng băng, nhánh candidate-aware attention, huấn luyện hai giai đoạn, xuất bảng embedding và lưu delta weights. \\
 \addlinespace[3pt]
-BPR, SASRec, RRF và hiệu chuẩn & Các mô hình đối chứng, hợp nhất truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm ID-SASRec đầy đủ) và mô-đun tái xếp hạng thích ứng. \\
+BPR, SASRec, RRF và hiệu chuẩn & Các mô hình baseline, hợp nhất truy hồi và tiêu chí calibration theo KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào quy trình MIND (gồm ID-SASRec đầy đủ) và mô-đun tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện GPU/CPU, mã hóa văn bản, xử lý ma trận thưa, rút gọn đặc trưng SVD và đọc/ghi Parquet. \\
 \addlinespace[3pt]
-FAISS, FastAPI, Uvicorn, Pydantic & Chỉ mục phẳng theo tích vô hướng, máy chủ HTTP bất đồng bộ, cơ chế cắt tải và kiểm tra lược đồ. \\
+FAISS, FastAPI, Uvicorn, Pydantic & Chỉ mục phẳng theo tích vô hướng, máy chủ HTTP bất đồng bộ, cơ chế fallback và kiểm tra schema. \\
 \addlinespace[3pt]
 Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt của Trường CNTT\&TT cho bố cục bìa, tiêu đề và chuẩn trích dẫn IEEE. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình đối chứng, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói trình diễn và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
+Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình baseline, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
 
 \section{Phân công công việc trong nhóm}
 
@@ -41,24 +41,24 @@ Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc th�
 \textbf{Thành viên} & \textbf{Phạm vi phụ trách chính} \\
 \midrule
 Hoàng Tấn Phúc & Nghiên cứu thuật toán, thiết kế và huấn luyện PLM-MINER, bộ tái xếp hạng thích ứng. \\
-Nguyễn Quang Kiên & Truy hồi ứng viên FAISS, tầng phục vụ giao diện lập trình, giao diện web và kiểm thử hệ thống. \\
-Nguyễn Trung Hiếu & Kỹ thuật dữ liệu theo thời gian, giao thức đánh giá 10 lát cắt và phân tích lỗi thực nghiệm. \\
+Nguyễn Quang Kiên & Truy hồi ứng viên FAISS, dịch vụ API, giao diện web và kiểm thử hệ thống. \\
+Nguyễn Trung Hiếu & Xử lý dữ liệu theo thời gian, quy trình đánh giá đa phân nhóm và phân tích lỗi thực nghiệm. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Phép đo bổ trợ trên nguyên mẫu CPU 128 chiều}
+\section{Phép đo bổ trợ trên nguyên mẫu SVD 128 chiều}
 
-Trước khi huấn luyện mô hình chính, nhóm thực hiện phép kiểm chứng có kiểm soát giữa \textbf{Gộp trung bình} (1 vector, không phạt đa dạng) và \textbf{MINER} (8 sở thích, hệ số phạt 0,05) dùng chung đặc trưng SVD 128 chiều, tối đa 30 bài lịch sử, 400 bước tối ưu trên 20\,000 lượt huấn luyện con (có mẫu âm trong lô). Trên 2\,000 lượt xác thực ở bước 400, MINER nhỉnh hơn Gộp trung bình (NDCG@10: 0,3685 so với 0,3645; AUC: 0,6307 so với 0,6245); tuy nhiên trên 2\,000 lượt đánh giá độc lập (500 lần lấy mẫu lại theo cụm người dùng), Gộp trung bình cao hơn ở toàn mẫu (Bảng~\ref{tab:cpu-encoder-appendix}).
+Trước khi huấn luyện mô hình chính, nhóm thực hiện phép kiểm chứng có kiểm soát giữa \textbf{Mean Pooling} (1 vector, không phạt đa dạng) và \textbf{MINER} (8 sở thích, hệ số phạt 0,05) dùng chung đặc trưng SVD 128 chiều, tối đa 30 bài lịch sử, 400 bước tối ưu trên 20\,000 lượt huấn luyện con (có bật in-batch negatives). Trên 2\,000 lượt xác thực ở bước 400, MINER nhỉnh hơn Mean Pooling (NDCG@10: 0,3685 so với 0,3645; AUC: 0,6307 so với 0,6245); tuy nhiên trên 2\,000 lượt đánh giá độc lập (500 lần user-cluster bootstrap), Mean Pooling cao hơn ở toàn mẫu (Bảng~\ref{tab:cpu-encoder-appendix}).
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{So sánh NDCG@10 giữa Gộp trung bình và MINER (8 sở thích) trên 2\,000 lượt đánh giá với nguyên mẫu CPU SVD 128 chiều.}
+\caption{So sánh NDCG@10 giữa Mean Pooling và MINER (8 sở thích) trên 2\,000 lượt đánh giá với nguyên mẫu SVD 128 chiều.}
 \label{tab:cpu-encoder-appendix}
 \begin{tabularx}{\textwidth}{@{}Lrrrcr@{}}
 \toprule
-\textbf{Nhóm đánh giá} & \textbf{Số lượt} & \textbf{Gộp TB} & \textbf{MINER-8} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
+\textbf{Nhóm đánh giá} & \textbf{Số lượt} & \textbf{Mean Pool.} & \textbf{MINER-8} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
 \midrule
 Toàn mẫu đánh giá & 2\,000 & 0,3926 & 0,3851 & $-0{,}0076$ [$-0{,}0136$; $-0{,}0015$] & $0{,}020$ \\
 Người dùng ít lịch sử & 524 & 0,3835 & 0,3759 & $-0{,}0076$ [$-0{,}0187$; $+0{,}0031$] & $0{,}192$ \\
@@ -69,7 +69,7 @@ Bài mới ngoài tập HL & 243 & 0,4027 & 0,4170 & $+0{,}0143$ [$-0{,}0020$; $
 \end{tabularx}
 \end{table}
 
-Kết quả này cho thấy với ngân sách ngắn (400 bước) và biểu diễn SVD 128 chiều nghèo ngữ nghĩa kèm mẫu âm trong lô, các vector sở thích của MINER chưa hội tụ tốt bằng Gộp trung bình ít tham số. Ngoài ra, khi so sánh tầng truy hồi lọc thời gian trên cùng 2\,000 lượt đánh giá (không giới hạn tuổi bài), gói chính BGE-base 256 chiều vượt nguyên mẫu SVD 128 chiều ở mọi ngưỡng: Recall@200 tăng từ 0,0163 lên 0,0186, Recall@800 tăng 60,1\% (từ 0,0436 lên 0,0697; tỷ lệ trúng từ 6,55\% lên 10,60\%) và NDCG@10 toàn luồng tại 200 ứng viên tăng 2,9 lần (từ 0,0009 lên 0,0026) trong khi P50 truy hồi vẫn giữ quanh 10~ms (so với 9,0~ms ở 128 chiều).
+Kết quả này cho thấy với ngân sách ngắn (400 bước) và biểu diễn SVD 128 chiều nghèo ngữ nghĩa kèm in-batch negatives, các vector sở thích của MINER chưa hội tụ tốt bằng Mean Pooling ít tham số. Ngoài ra, khi so sánh tầng truy hồi lọc thời gian trên cùng 2\,000 lượt đánh giá (không giới hạn tuổi bài), embedding BGE-base 256 chiều vượt nguyên mẫu SVD 128 chiều ở mọi ngưỡng: Recall@200 tăng từ 0,0163 lên 0,0186, Recall@800 tăng 60,1\% (từ 0,0436 lên 0,0697; Hit Rate@800 từ 6,55\% lên 10,60\%) và NDCG@10 toàn luồng tại 200 ứng viên tăng 2,9 lần (từ 0,0009 lên 0,0026) trong khi P50 truy hồi vẫn giữ quanh 10~ms (so với 9,0~ms ở 128 chiều).
 
 \chapter{Lệnh thực thi và điều kiện tái lập}
 \label{app:commands}
@@ -98,7 +98,7 @@ python -m src.features.news_content \
   --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
 \end{lstlisting}
 
-Trên máy GPU (ví dụ NVIDIA L40S, hạt giống 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá toàn bộ tập đánh giá và huấn luyện ID-SASRec đầy đủ (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
+Trên máy GPU (ví dụ NVIDIA L40S, seed 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá toàn bộ tập đánh giá và huấn luyện ID-SASRec đầy đủ (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
 \begin{lstlisting}[language=bash]
 BATCH_SIZE=128 GRAD_ACCUM=1 GRADIENT_CHECKPOINTING=0 \
   bash scripts/gpu/run_cloud_gpu.sh

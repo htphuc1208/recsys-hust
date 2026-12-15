@@ -7,13 +7,13 @@ Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm da
 \begin{itemize}
 \item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
 \item \textbf{Hỗ trợ đầy đủ bài báo mới.} Chỉ mục FAISS lập chỉ mục toàn bộ 130\,379 bài, bao gồm bài có 0 lượt nhấp.
-\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái dự phòng.
-\item \textbf{Ổn định độ trễ có cắt tải dự phòng.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
+\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái fallback.
+\item \textbf{Ổn định độ trễ có cơ chế fallback khi quá tải.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
 \end{itemize}
 
 \section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
 
-Hình~\ref{fig:architecture} minh họa kiến trúc tách biệt giữa quá trình huấn luyện ngoại tuyến và dịch vụ suy luận trực tuyến hai giai đoạn. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
+Hình~\ref{fig:architecture} minh họa kiến trúc tách biệt giữa quá trình huấn luyện ngoại tuyến và dịch vụ suy luận trực tuyến hai giai đoạn. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
@@ -52,75 +52,75 @@ Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài �
 \toprule
 \textbf{Thành phần} & \textbf{Vai trò trong quá trình phục vụ} \\
 \midrule
-Tệp kê khai phiên bản & Ghi phiên bản mô hình, số chiều vector và mã băm SHA-256 để kiểm tra toàn vẹn khi nạp. \\
+Tệp manifest & Ghi phiên bản mô hình, số chiều embedding và mã băm SHA-256 để kiểm tra toàn vẹn khi nạp. \\
 \addlinespace[3pt]
-Bảng ánh xạ mã định danh & Ánh xạ qua lại giữa mã gốc (711\,222 người dùng, 130\,379 bài báo) với chỉ số nội bộ. \\
+Bảng ánh xạ ID & Ánh xạ qua lại giữa ID gốc (711\,222 người dùng, 130\,379 bài báo) với chỉ số nội bộ. \\
 \addlinespace[3pt]
-Trọng số bộ xếp hạng & Chứa bảng vector toàn danh mục (khoảng 134~MB) và bộ mã hóa người dùng MINER (khoảng 1,1~MB) để chấm điểm trực tuyến. \\
+Trọng số bộ xếp hạng & Chứa bảng embedding toàn danh mục (khoảng 134~MB) và bộ mã hóa người dùng MINER (khoảng 1,1~MB) để chấm điểm trực tuyến. \\
 \addlinespace[3pt]
-Chỉ mục FAISS & Tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng gồm đủ 130\,379 bài. \\
+Chỉ mục FAISS & Chỉ mục phẳng tìm kiếm chính xác theo tích vô hướng trên toàn bộ 130\,379 bài. \\
 \addlinespace[3pt]
-Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh dự phòng người dùng mới và bộ tái xếp hạng thích ứng. \\
+Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh fallback người dùng mới và bộ tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
-Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫn và 11 hồ sơ mẫu cho giao diện web. \\
+Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫn và 11 hồ sơ mẫu cho giao diện web. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Để thuận tiện kiểm thử và tái lập mà không cần tải bộ dữ liệu MIND gốc, gói tài nguyên tự chứa đóng gói sẵn trọng số mô hình, trọng số chênh lệch (khoảng 29~MB) và siêu dữ liệu bài báo rút gọn; tiện ích khởi tạo tự động kiểm tra mã băm SHA-256 và dựng chỉ mục FAISS chỉ bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
+Để thuận tiện kiểm thử và tái lập mà không cần tải bộ dữ liệu MIND gốc, gói tài nguyên tự chứa đóng gói sẵn trọng số mô hình, tệp delta weights (khoảng 29~MB) và metadata bài báo rút gọn; tiện ích khởi tạo tự động kiểm tra mã băm SHA-256 và dựng chỉ mục FAISS chỉ bằng một câu lệnh. Tệp delta weights cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng embedding và chỉ mục trong một phiên bản tài nguyên mới.
 
-\section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế dự phòng}
+\section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế fallback}
 
 Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
-Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{hợp nhất thứ hạng nghịch đảo (RRF)}~\cite{cormack2009rrf}:
+Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{Reciprocal Rank Fusion (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và lưu đệm kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên top-50 ứng viên. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
 
-Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
+Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ fallback (Bảng~\ref{tab:serving-fallback}).
 
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.18}
-\caption{Các trạng thái vận hành và cơ chế dự phòng của dịch vụ gợi ý.}
+\caption{Các trạng thái vận hành và cơ chế fallback của dịch vụ gợi ý.}
 \label{tab:serving-fallback}
 \begin{tabularx}{\textwidth}{@{}p{41mm}LL@{}}
 \toprule
 \textbf{Điều kiện} & \textbf{Phản hồi của dịch vụ} & \textbf{Ý nghĩa giám sát} \\
 \midrule
-Khách mới chưa có lịch sử & Trả danh sách bài phổ biến kèm nhãn người dùng mới. & Dự phòng mặc định khi thiếu tín hiệu hành vi. \\
+Khách mới chưa có lịch sử & Trả danh sách bài phổ biến kèm nhãn người dùng mới. & Fallback mặc định khi thiếu dữ liệu hành vi. \\
 \addlinespace[3pt]
 Bộ xếp hạng quá hạn / quá tải & Giữ thứ tự RRF và gắn cờ quá hạn hoặc quá tải. & Vẫn trả mã HTTP 200, tránh nghẽn hàng đợi dây chuyền. \\
 \addlinespace[3pt]
-Một nhánh truy hồi quá hạn & Dùng kết quả nhánh phản hồi kịp và gắn cờ dự phòng. & Duy trì dịch vụ nhưng phụ thuộc nhánh còn lại. \\
+Một nhánh truy hồi quá hạn & Dùng kết quả nhánh phản hồi kịp và gắn cờ fallback. & Duy trì dịch vụ nhưng phụ thuộc nhánh còn lại. \\
 \addlinespace[3pt]
-Tài nguyên chưa sẵn sàng & Điểm kiểm tra sẵn sàng trả mã HTTP 503. & Chặn lưu lượng khi gói tài nguyên bị lỗi. \\
+Tài nguyên chưa sẵn sàng & Endpoint \code{/ready} trả mã HTTP 503. & Chặn lưu lượng khi gói tài nguyên bị lỗi. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{API và giao diện web}
 
-Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số chú ý cao nhất ở nhánh chú ý hướng ứng viên, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
+Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số attention cao nhất ở nhánh candidate-aware attention, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
 
 \begin{table}[H]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{Các điểm truy cập HTTP chính của dịch vụ FastAPI.}
+\caption{Các endpoint HTTP chính của dịch vụ FastAPI.}
 \label{tab:api}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
-\textbf{Điểm truy cập} & \textbf{Chức năng} \\
+\textbf{Endpoint} & \textbf{Chức năng} \\
 \midrule
 \code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 \code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
 \addlinespace[3pt]
-\code{GET /docs} & Mở tài liệu API tương tác để thử nghiệm yêu cầu trực tiếp. \\
+\code{GET /docs} & Mở Swagger UI (tài liệu API tương tác) để thử nghiệm yêu cầu trực tiếp. \\
 \addlinespace[3pt]
-\code{POST /recommend} & Nhận mã người dùng, lịch sử đọc, số bài $K$ và tùy chọn đa dạng hóa; trả danh sách, điểm số, lý do và trạng thái dự phòng. \\
+\code{POST /recommend} & Nhận mã người dùng, lịch sử đọc, số bài $K$ và tùy chọn đa dạng hóa; trả danh sách, điểm số, lý do và trạng thái fallback. \\
 \addlinespace[3pt]
 \code{POST /api/recommend-rich} & Bổ sung tiêu đề, chuyên mục, tóm tắt và đường dẫn bài báo cho giao diện web. \\
 \bottomrule
