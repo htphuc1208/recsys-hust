@@ -1,7 +1,6 @@
 # Kiến trúc hệ thống `recsys-hust` — `PLM-MINER + UA-P3 + FAISS Serving`
 
-> Tài liệu này mô tả **kiến trúc mã nguồn hiện hành** trên nhánh `main` (sau khi tinh gọn về một mô hình end-to-end `PLM-MINER` + tái xếp hạng có trách nhiệm `UA-P3` + Serving 1 chỉ mục FAISS).
-> Toàn bộ tài liệu và artifacts của phiên bản cũ (`v1: CoG-News + CA-Gate`) được lưu riêng tại [archive/v1_cog_news_cagate/](../archive/v1_cog_news_cagate/README_ARCHIVE.md).
+> Tài liệu này mô tả **kiến trúc mã nguồn hiện hành** trên nhánh `main` (một mô hình end-to-end `PLM-MINER` + tái xếp hạng có trách nhiệm `UA-P3` + Serving 1 chỉ mục FAISS).
 
 ---
 

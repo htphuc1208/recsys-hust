@@ -4,7 +4,6 @@ Hệ thống gợi ý tin tức **end-to-end**, nhận thức bài lạnh (*cold
 
 > - **Tài liệu kiến trúc chi tiết & tham khảo:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 > - **Báo cáo đồ án IT4613:** [PDF](reports/IT4613_BaoCao_RecSys_HUST.pdf) · [LaTeX](reports/latex/DoAn.tex)
-> - **Kho lưu trữ phiên bản trước (v1 — `CoG-News + CA-Gate`):** [archive/v1_cog_news_cagate/README_ARCHIVE.md](archive/v1_cog_news_cagate/README_ARCHIVE.md)
 
 ---
 
@@ -50,7 +49,7 @@ Giao thức hai giai đoạn (**Option B**) dùng **Temporal Val (14/11)** để
 - **Truy hồi FAISS & Xác minh Demo trực tuyến ([retrieval_dev.json](reports/metrics/retrieval_dev.json), [demo_verification.json](reports/benchmarks/demo_verification.json)):**
   - Truy hồi lọc chặt theo timestamp trên Dev (`0` bài Test tương lai lọt vào, loại bỏ đúng `26,228` bài Test): độ trễ **`p50 = 41.5 ms`**, **`p95 = 56.8 ms`**, **`p99 = 58.4 ms`**, nguồn `sequential` tìm trúng nhiều hơn `popular` (`158` vs `111`).
   - Xác minh 4 kịch bản demo trực tuyến (`scripts/verify_demo.py`): **4/4 đạt (`ok = true`)**, độ trễ `42–73 ms` (warm & session-cold thích nghi tức thì với `0` bài trùng khi đổi lịch sử), `0.7 ms` (pure cold fallback `COLD_USER`).
-- **Biến thể kiểm tra CPU `exp06s`:** dùng `FeatureNewsEncoder` đạt `NDCG@10 = 0.36386` trên mẫu Temporal Val (`2,000` lượt hiển thị, [exp06s_mind_plm_miner_cpu_training.json](reports/metrics/exp06s_mind_plm_miner_cpu_training.json)).
+- **Biến thể kiểm tra CPU `exp06s`:** dùng `FeatureNewsEncoder` đạt `NDCG@10 = 0.36851` trên mẫu Temporal Val (`2,000` lượt hiển thị, [it4613_cpu_training_v2.json](reports/benchmarks/it4613_cpu_training_v2.json)).
 
 ---
 
@@ -142,7 +141,6 @@ recsys-hust/
 │   └── submission/                            # Streaming MIND Test prediction.zip + validation + --resume
 ├── tests/                                     # Unit & integration test suite
 ├── reports/latex/                             # Mã nguồn báo cáo IT4613
-├── archive/v1_cog_news_cagate/                # Lưu trữ toàn bộ phiên bản v1 (CoG-News + CA-Gate)
 ├── Dockerfile & docker-compose.yml
 ├── Makefile
 └── pyproject.toml
@@ -327,7 +325,7 @@ curl -fsS http://127.0.0.1:8000/recommend \
 python scripts/verify_demo.py --base-url http://127.0.0.1:8000
 ```
 
-`/ready` trả trạng thái và `model_version`. `/recommend` trả thứ tự gợi ý, mã lý do và trạng thái dự phòng. Với lịch sử rỗng và không có `user_id`, API trả `fallback_reason` là `COLD_USER`. [Kết quả demo CPU](reports/benchmarks/it4613_cpu_demo.json)
+`/ready` trả trạng thái và `model_version`. `/recommend` trả thứ tự gợi ý, mã lý do và trạng thái dự phòng. Với lịch sử rỗng và không có `user_id`, API trả `fallback_reason` là `COLD_USER`. [Kết quả xác minh demo Refit](reports/benchmarks/demo_verification.json)
 
 Để đánh giá truy hồi và tải HTTP với bundle refit mặc định, dùng các lệnh sau.
 
@@ -363,8 +361,8 @@ extra=()
 for path in reports/latex/*.tex reports/latex/*.bib reports/latex/Chuong/*.tex \
   reports/latex/Hinhve/* reports/IT4613_BaoCao_RecSys_HUST.pdf \
   reports/benchmarks/it4613_cpu_*.json reports/tables/it4613_eda_report.json \
+  reports/benchmarks/demo_verification.json \
   reports/metrics/exp05b_mind_content_pop_dev.json \
-  reports/metrics/exp06s_mind_plm_miner_cpu_training.json \
   reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json \
   configs/experiment/exp05_mind_content_val_tuning.yaml \
   configs/experiment/exp06[a-d]_*.yaml \
