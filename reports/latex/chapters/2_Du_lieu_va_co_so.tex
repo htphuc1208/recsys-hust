@@ -24,7 +24,7 @@ Hợp nhất cả ba phân vùng tạo thành kho tin chung gồm 130\,379 bài 
 
 \section{Phân chia theo thời gian và định nghĩa các nhóm bài mới}
 
-Quy trình tiền xử lý chuyển toàn bộ dữ liệu TSV sang định dạng cột Parquet nén \code{zstd} và ánh xạ mã gốc sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
+Quy trình tiền xử lý chuyển toàn bộ dữ liệu TSV sang định dạng bảng cột Parquet và ánh xạ mã gốc sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
 
 \begin{table}[htbp]
 \centering\small
@@ -58,7 +58,7 @@ Khi báo cáo trên tập đánh giá ngày 15/11, đồ án tách bạch hai nh
 
 Kho tin 130\,379 bài gồm 18 chuyên mục chính và 293 chuyên mục con với phân bố rất lệch: riêng Thể thao (41\,170 bài; 31,58\%) và Thời sự (39\,649 bài; 30,41\%) đã chiếm 61,99\% toàn danh mục, tiếp theo là Tài chính (7\,557 bài; 5,80\%). Do đó, mức độ đa dạng ở tầng hậu xử lý luôn bị giới hạn bởi số chuyên mục có mặt trong tập ứng viên đầu vào.
 
-Trên toàn danh mục, tiêu đề có trung vị 10 từ (phân vị thứ 95 là 16 từ), còn đoạn tóm tắt có trung vị 26 từ (phân vị thứ 95 là 78 từ; 5,56\% bài khuyết tóm tắt). Khi ghép đầu vào cho bộ mã hóa ngôn ngữ, nhóm đặt chuyên mục, chuyên mục con và tiêu đề trước phần tóm tắt để ngưỡng cắt 96 token chỉ lược bỏ phần cuối tóm tắt khi bài quá dài. Bên cạnh văn bản thô, tỷ lệ bài có ít nhất một vector thực thể hợp lệ ở tiêu đề giảm dần theo thời gian, từ 73,75\% (tập huấn luyện) xuống 69,63\% (tập đánh giá) và 68,45\% (tập kiểm thử), đồng thời 12,79\% bài trên toàn danh mục không khớp bất kỳ thực thể nào ở cả tiêu đề lẫn tóm tắt. Sự suy giảm độ phủ thực thể trên tin mới là căn cứ trực tiếp để mô hình chính mã hóa nguyên văn bản bằng BGE-base thay vì dựa vào bảng nhúng thực thể cố định.
+Trên toàn danh mục, tiêu đề có trung vị 10 từ (phân vị thứ 95 là 16 từ), còn đoạn tóm tắt có trung vị 26 từ (phân vị thứ 95 là 78 từ; 5,56\% bài khuyết tóm tắt). Khi ghép chuỗi đầu vào cho mô hình ngôn ngữ, nhóm đặt chuyên mục, chuyên mục con và tiêu đề trước phần tóm tắt để giữ trọn thông tin chính khi giới hạn độ dài văn bản. Bên cạnh văn bản thô, tỷ lệ bài có ít nhất một vector thực thể hợp lệ ở tiêu đề giảm dần theo thời gian, từ 73,75\% (tập huấn luyện) xuống 69,63\% (tập đánh giá) và 68,45\% (tập kiểm thử), đồng thời 12,79\% bài trên toàn danh mục không khớp bất kỳ thực thể nào ở cả tiêu đề lẫn tóm tắt. Sự suy giảm độ phủ thực thể trên tin mới là căn cứ trực tiếp để mô hình chính mã hóa nguyên văn bản bằng mô hình ngôn ngữ tiền huấn luyện thay vì dựa vào bảng nhúng thực thể cố định.
 
 Vòng đời đọc tin trên MIND Large rất ngắn. Tính theo mốc xuất hiện đầu tiên quan sát được, trên tập đánh giá ngày 15/11, tuổi trung vị của bài được nhấp là 18,59 giờ; 73,86\% lượt nhấp rơi vào bài dưới 24 giờ tuổi, 87,45\% dưới 48 giờ và 93,31\% dưới 72 giờ. Số liệu này là cơ sở trực tiếp cho thí nghiệm lọc cửa sổ độ mới ở tầng truy hồi tại Chương~\ref{chap:evaluation}.
 
@@ -82,7 +82,7 @@ Vòng đời đọc tin trên MIND Large rất ngắn. Tính theo mốc xuất h
 \end{tabularx}
 \end{table}
 
-Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt ứng viên (CTR 4,08\%). Ở tập huấn luyện, trung bình mỗi bài được nhấp đi kèm 23,68 bài không được nhấp. Để giảm mất cân bằng lớp và chi phí bộ nhớ, mỗi lượt nhấp khi huấn luyện mạng nơ-ron được tách thành một mẫu gồm một bài dương và bốn bài âm rút từ cùng lượt hiển thị, trong khi lúc đánh giá vẫn xếp hạng toàn bộ ứng viên gốc. Vì gần 29\% lượt đánh giá có từ hai bài được nhấp trở lên (Bảng~\ref{tab:clicks-impression}), các bảng kết quả theo dõi song song NDCG@10, Recall@10, MRR@10 và AUC thay vì chỉ dựa vào MRR@10 vốn chỉ xét bài được nhấp đầu tiên.
+Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt ứng viên (CTR 4,08\%). Ở tập huấn luyện, trung bình mỗi bài được nhấp đi kèm 23,68 bài không được nhấp, đòi hỏi kỹ thuật lấy mẫu âm hợp lý khi huấn luyện mạng nơ-ron (trình bày chi tiết ở Chương~\ref{chap:method}). Vì gần 29\% lượt đánh giá có từ hai bài được nhấp trở lên (Bảng~\ref{tab:clicks-impression}), các bảng kết quả theo dõi song song NDCG@10, Recall@10, MRR@10 và AUC thay vì chỉ dựa vào MRR@10 vốn chỉ xét bài được nhấp đầu tiên.
 
 \subsection{Độ dài lịch sử đọc, độ phân tán chuyên mục và phân bố đuôi dài}
 
@@ -93,7 +93,7 @@ Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt 
 \label{fig:eda}
 \end{figure}
 
-Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi chi phối thiết kế mô hình. Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được thống kê trên cửa sổ tối đa 50 bài gần nhất, khớp với giới hạn lịch sử của PLM-MINER. Trong toàn bộ báo cáo, \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
+Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi chi phối thiết kế mô hình. Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được thống kê trên cửa sổ tối đa 50 bài gần nhất. Trong toàn bộ báo cáo, \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
 \begin{equation}
   E_u = -\frac{1}{\ln |\mathcal{C}|}\sum_{c \in \mathcal{C}} p_u(c)\,\ln p_u(c),
   \label{eq:norm-entropy}
@@ -115,7 +115,7 @@ Trên tập đánh giá, độ dài lịch sử đọc có trung vị 19 bài (p
 \midrule
 Ánh xạ mã định danh & Mã người dùng ở tập huấn luyện; kho bài hợp nhất toàn cục. & Chỉ dùng để tra cứu văn bản và mã hóa; mọi thống kê tương tác đều giới hạn theo đúng phạm vi huấn luyện. \\
 \addlinespace[3pt]
-Khớp TF-IDF & Bài thuộc tập huấn luyện con (97\,165 bài ở giai đoạn 1) hoặc tập huấn luyện đầy đủ (101\,527 bài ở giai đoạn 2). & Bài nằm ngoài tập khớp được biến đổi suy luận bằng bộ từ vựng đã học. \\
+Trích xuất đặc trưng văn bản & Bài thuộc tập huấn luyện con (97\,165 bài ở giai đoạn 1) hoặc tập huấn luyện đầy đủ (101\,527 bài ở giai đoạn 2). & Bài nằm ngoài tập khớp được biến đổi suy luận bằng bộ từ vựng đã học. \\
 \addlinespace[3pt]
 Thống kê phổ biến & Lượt nhấp trong phạm vi huấn luyện quy định trong cấu hình. & Mọi mô hình báo cáo trên ngày 15/11 đều chốt thống kê hết ngày 14/11. \\
 \addlinespace[3pt]

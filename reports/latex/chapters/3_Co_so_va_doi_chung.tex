@@ -24,7 +24,7 @@ Nhóm phân rã ma trận gán cho mỗi người dùng $u$ và bài báo $i$ ha
 \end{equation}
 với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên phản hồi ngầm, nhưng cả hai đều bất lực trước tin mới chưa có mặt trong tập huấn luyện do vector $q_i$ chưa từng được cập nhật.
 
-\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối tự chú ý nhân quả. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu trên CPU (\textbf{ID-SASRec 50\,000 mẫu}) và bản huấn luyện trên toàn bộ 3,38 triệu lượt nhấp bằng GPU L40S (\textbf{ID-SASRec đầy đủ}), qua đó cho thấy giới hạn cố hữu của mô hình tuần tự thuần định danh trước tin mới ngay cả khi đủ dữ liệu.
+\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối tự chú ý nhân quả. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu trên CPU và bản huấn luyện đầy đủ trên toàn bộ 3,38 triệu lượt nhấp bằng GPU, qua đó cho thấy giới hạn cố hữu của mô hình tuần tự thuần định danh trước tin mới ngay cả khi đủ dữ liệu.
 
 \subsection{Nhóm đối chứng dựa trên nội dung}
 
@@ -34,7 +34,7 @@ với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên ph�
   \qquad w_f\geq 0,\quad \sum_f w_f=1.
   \label{eq:content}
 \end{equation}
-Năm nhóm đặc trưng gồm tiêu đề (TF-IDF), tóm tắt (TF-IDF), chuyên mục (one-hot), chuyên mục con (one-hot) và trung bình vector thực thể tiêu đề. Qua tìm kiếm lưới 302 tổ hợp trên 10\,000 lượt xác thực ngày 14/11 với bộ trích xuất khớp riêng trên tập huấn luyện con, bộ trọng số tối ưu $(0{,}55;\, 0{,}30;\, 0;\, 0{,}10;\, 0{,}05)$ nâng NDCG@10 xác thực từ 0,3433 lên 0,3652 (trên bài mới từ 0,2845 lên 0,3035), sau đó được khóa cứng để khớp lại đặc trưng trên tập huấn luyện đầy đủ.
+Năm nhóm đặc trưng gồm tiêu đề (TF-IDF), tóm tắt (TF-IDF), chuyên mục (one-hot), chuyên mục con (one-hot) và trung bình vector thực thể tiêu đề. Bộ trọng số tối ưu $(0{,}55;\, 0{,}30;\, 0;\, 0{,}10;\, 0{,}05)$ được chọn bằng tìm kiếm lưới trên tập xác thực ngày 14/11 với bộ trích xuất khớp riêng trên tập huấn luyện con, sau đó giữ cố định khi khớp lại đặc trưng trên tập huấn luyện đầy đủ.
 
 Biến thể \textbf{Nội dung + Phổ biến} dùng cùng bộ trọng số và công thức~\eqref{eq:content} khi người dùng có lịch sử đọc, chỉ khác biệt ở trường hợp lịch sử rỗng (2,99\% tập đánh giá): thay vì gán điểm 0 như Dựa trên nội dung, mô hình chuyển sang xếp hạng theo số lượt nhấp trong tập huấn luyện.
 

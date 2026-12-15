@@ -64,7 +64,7 @@ Gọi $v_{i,k}$ là vector ẩn tại vị trí hợp lệ thứ $k$ của bài 
 \end{align}
 với tổng lấy trên các vị trí hợp lệ (áp dụng dropout 0,1 trước phép chiếu $W_o$ khi huấn luyện). Nhờ trọng số $\rho_{i,k}$ học từ dữ liệu, bộ mã hóa tự cân bằng chú ý giữa nhãn chuyên mục, tiêu đề và đoạn tóm tắt.
 
-Để tăng tốc huấn luyện, mỗi lô dữ liệu khử trùng lặp mã bài và cắt chiều dài theo độ dài thực tế trong lô trước khi đi qua mạng. Đầu ra của 10 lớp đóng băng cho toàn bộ 130\,379 bài được tính trước một lần và lưu đệm trên GPU ở định dạng \code{bfloat16} (khoảng 17,9~GiB, khởi tạo trong 20 giây), áp dụng dropout 0,1 lúc huấn luyện và tắt lúc đánh giá. Sau huấn luyện, hệ thống xuất bảng vector $130\,379 \times 256$ để phục vụ trực tiếp trên CPU và lưu riêng tệp trọng số chênh lệch của 2 lớp trên cùng lớp gộp (khoảng 29,2~MB ở định dạng FP16) để mã hóa tin bài mới phát sinh.
+Do 10 lớp dưới được đóng băng, đầu ra trung gian của chúng cho toàn bộ 130\,379 bài được tính trước và lưu đệm một lần trên GPU ở định dạng 16-bit để tăng tốc huấn luyện. Sau huấn luyện, hệ thống xuất sẵn bảng vector $130\,379 \times 256$ để phục vụ trực tiếp trên CPU và lưu riêng tệp trọng số chênh lệch của 2 lớp trên cùng lớp gộp (khoảng 29,2~MB) để mã hóa tin bài mới phát sinh.
 
 \subsection{Biểu diễn đa sở thích theo bài ứng viên}
 
@@ -87,7 +87,7 @@ với các vị trí đệm được che trước $\mathrm{softmax}$. Bài ứng
 \end{align}
 Nhờ cơ chế này, với cùng một độc giả đọc cả thể thao lẫn tài chính, ứng viên về lãi suất tự kích hoạt cụm sở thích tài chính còn ứng viên bóng đá lại kích hoạt cụm sở thích thể thao.
 
-\subsection{Nhánh chú ý hướng ứng viên và tối ưu đại số}
+\subsection{Nhánh chú ý hướng ứng viên}
 
 Song song với 16 vector sở thích nén, PLM-MINER bổ sung nhánh đối sánh trực tiếp giữa bài ứng viên $i$ và từng bài lịch sử $j$, lấy cảm hứng từ CAUM~\cite{qi2022caum}. Đặt $b_{ij} = \lambda_{\mathrm{cm}}\cos(b(c_i), b(c_j))$; điểm hướng ứng viên $s_2$ và điểm tổng hợp cuối cùng $s$ là
 \begin{align}
@@ -98,9 +98,9 @@ Song song với 16 vector sở thích nén, PLM-MINER bổ sung nhánh đối s�
   s(i\mid H_u)&=\mathbf{1}_{\{|H_u|>0\}}
      \big(s_1(i\mid H_u)+g\,s_2(i\mid H_u)\big)+w_b^\top e_i.
 \end{align}
-Trong mã nguồn, các phép chiếu tuyến tính $W_p, W_e, W_q, W_k$ đều dùng hệ số điều chỉnh (bias) chuẩn và được lược khỏi công thức cho gọn; riêng $q_a$ và $w_b$ không dùng hệ số điều chỉnh. Cổng vô hướng $g$ (khởi tạo 0,5) điều tiết đóng góp của nhánh hướng ứng viên, còn $w_b^\top e_i$ ước lượng sức hút nội tại từ vector bài báo, giúp phiên có lịch sử rỗng ($|H_u|=0$) vẫn xếp hạng được ứng viên theo ngữ nghĩa. Sau huấn luyện trên GPU, hai tham số cổng hội tụ ổn định ở $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, xác nhận cả hai nhánh mở rộng đều đóng góp tích cực.
+Các phép chiếu tuyến tính trong mô hình đều có hệ số điều chỉnh (bias) chuẩn và được lược khỏi công thức cho gọn. Cổng vô hướng $g$ (khởi tạo 0,5) điều tiết đóng góp của nhánh hướng ứng viên, còn $w_b^\top e_i$ ước lượng sức hút nội tại từ vector bài báo, giúp phiên có lịch sử rỗng ($|H_u|=0$) vẫn xếp hạng được ứng viên theo ngữ nghĩa.
 
-Khi suy luận trên CPU với $B$ lượt hiển thị, $N$ ứng viên và $M$ sở thích, việc cấp phát tường minh $u_{im}$ tạo ra tensor bốn chiều $B \times N \times M \times d$ rất tốn bộ nhớ. Khai thác tính tuyến tính $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$, hệ thống tính trước ma trận tích vô hướng $B \times N \times L$ giữa ứng viên và lịch sử rồi thu gọn theo $\alpha_{imj}$, giữ nguyên kết quả toán học nhưng giảm mạnh bộ nhớ trung gian và độ trễ CPU.
+Khi suy luận trên CPU với $N$ ứng viên và $M$ sở thích, thay vì cấp phát tường minh từng vector $u_{im}$ cho mọi ứng viên, hệ thống khai thác tính tuyến tính $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$ để tính trước ma trận tích vô hướng giữa ứng viên và lịch sử rồi thu gọn theo $\alpha_{imj}$, giữ nguyên kết quả toán học nhưng giảm đáng kể bộ nhớ và độ trễ.
 
 \subsection{Hàm mục tiêu và giao thức huấn luyện hai giai đoạn}
 
@@ -115,8 +115,8 @@ Mỗi lượt nhấp tạo thành một mẫu gồm lịch sử đọc (tối đ
 
 Bộ tối ưu AdamW dùng tốc độ học $10^{-4}$ cho các lớp mới, $2\times 10^{-5}$ cho hai lớp Transformer tinh chỉnh, hệ số suy giảm trọng số 0,01, khởi động tuyến tính 5\% số bước đầu kết hợp lịch trình cosin, cắt ngưỡng chuẩn gradient ở 1,0 và kích thước lô hiệu dụng 128 trong 2 vòng huấn luyện:
 \begin{itemize}
-\item \textbf{Giai đoạn 1 (chọn cấu hình trên tập huấn luyện con).} Huấn luyện trên 2\,712\,612 lượt nhấp ngày 09--13/11 (42\,384 bước), đánh giá định kỳ mỗi 5\,000 bước trên 20\,000 lượt xác thực ngày 14/11; điểm hội tụ tốt nhất nằm ở bước 35\,000.
-\item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn tập huấn luyện).} Khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên trọn 3\,383\,656 lượt nhấp ngày 09--14/11 mà không tiếp cận tập đánh giá ngày 15/11, khóa ngân sách bước theo đúng tỷ lệ số lượt nhấp: $\mathrm{round}(35\,000 \times 3\,383\,656 / 2\,712\,612) = 43\,658$ bước.
+\item \textbf{Giai đoạn 1 (chọn điểm dừng trên tập huấn luyện con).} Huấn luyện trên 2\,712\,612 lượt nhấp ngày 09--13/11 và đánh giá định kỳ mỗi 5\,000 bước trên 20\,000 lượt xác thực ngày 14/11 để xác định bước hội tụ tốt nhất $T_1^*$.
+\item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn tập huấn luyện).} Khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên toàn bộ 3\,383\,656 lượt nhấp ngày 09--14/11 mà không tiếp cận tập đánh giá ngày 15/11, khóa ngân sách bước theo đúng tỷ lệ số lượt nhấp giữa hai tập: $T_2 = \mathrm{round}(T_1^* \times 3\,383\,656 / 2\,712\,612)$.
 \end{itemize}
 
 \section{Bộ tái xếp hạng thích ứng theo người dùng}

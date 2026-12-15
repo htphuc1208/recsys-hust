@@ -8,7 +8,7 @@ Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm da
 \item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
 \item \textbf{Hỗ trợ đầy đủ bài báo mới.} Chỉ mục FAISS lập chỉ mục toàn bộ 130\,379 bài, bao gồm bài có 0 lượt nhấp.
 \item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái dự phòng.
-\item \textbf{Ổn định độ trễ có cắt tải dự phòng.} Áp đặt ngân sách thời gian nội bộ và cơ chế khóa không chặn để tránh nghẽn hàng đợi khi tải tăng cao.
+\item \textbf{Ổn định độ trễ có cắt tải dự phòng.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
 \end{itemize}
 
 \section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
@@ -41,7 +41,7 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
 \label{fig:architecture}
 \end{figure}
 
-Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài được cố định để mỗi chỉ số nội bộ luôn trỏ đến đúng văn bản, vector 256 chiều và chuyên mục của cùng một bài báo (Bảng~\ref{tab:bundle-files}). Do bảng vector toàn danh mục (khoảng 127~MiB ở định dạng \code{float32}) đã tính sẵn ở giai đoạn ngoại tuyến, máy chủ trên CPU không phải chạy lại BGE-base cho từng yêu cầu mà chỉ tra cứu bảng vector và chạy bộ mã hóa người dùng gọn nhẹ (khoảng 1,1~MB).
+Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài được cố định để mỗi chỉ số nội bộ luôn trỏ đến đúng văn bản, vector 256 chiều và chuyên mục của cùng một bài báo (Bảng~\ref{tab:bundle-files}). Do bảng vector toàn danh mục (khoảng 127~MiB) đã tính sẵn ở giai đoạn ngoại tuyến, máy chủ trên CPU không phải chạy lại BGE-base cho từng yêu cầu mà chỉ tra cứu bảng vector và chạy bộ mã hóa người dùng gọn nhẹ (khoảng 1,1~MB).
 
 \begin{table}[htbp]
 \centering\small
@@ -67,19 +67,19 @@ Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đư�
 \end{tabularx}
 \end{table}
 
-Để dễ tái lập trên máy tính cá nhân mà không cần tải 5~GB dữ liệu MIND gốc, nhóm chia nhỏ tệp trọng số huấn luyện lại lưu trực tiếp trên kho mã nguồn kèm tệp trọng số chênh lệch (khoảng 29,2~MB ở FP16) và siêu dữ liệu rút gọn. Tiện ích khởi tạo tự động ghép tệp, kiểm tra SHA-256 và dựng hoàn chỉnh chỉ mục FAISS bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
+Để dễ tái lập trên máy tính cá nhân mà không cần tải 5~GB dữ liệu MIND gốc, nhóm chia nhỏ tệp trọng số huấn luyện lại lưu trực tiếp trên kho mã nguồn kèm tệp trọng số chênh lệch (khoảng 29,2~MB) và siêu dữ liệu rút gọn. Tiện ích khởi tạo tự động ghép tệp, kiểm tra SHA-256 và dựng hoàn chỉnh chỉ mục FAISS bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
 
 \section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế dự phòng}
 
-Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật nhất (đo bằng độ tương hợp lớn nhất trước chuẩn hóa với các bài trong lịch sử và lọc trùng nếu tương đồng cosine vượt 0,92). Các truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang HNSW hoặc IVF.
+Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
 Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{hợp nhất thứ hạng nghịch đảo (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và lưu đệm kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp CPU khi phục vụ đồng thời.
 
-Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms), chạy trên nhóm 8 luồng thực thi kèm cơ chế khóa không chặn giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
+Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ trên nhóm 8 luồng thực thi. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
 
 \begin{table}[htbp]
 \centering\small
@@ -101,13 +101,13 @@ Tài nguyên chưa sẵn sàng & Điểm kiểm tra sẵn sàng trả mã HTTP 5
 \end{tabularx}
 \end{table}
 
-\section{API, giao diện web và hướng dẫn khởi chạy}
+\section{API và giao diện web}
 
 Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số chú ý cao nhất ở nhánh chú ý hướng ứng viên, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering\small
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.12}
 \caption{Các điểm truy cập HTTP chính của dịch vụ FastAPI.}
 \label{tab:api}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
@@ -127,22 +127,13 @@ Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ
 \end{tabularx}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{images/web-ui.jpg}
+\includegraphics[width=0.90\textwidth]{images/web-ui.jpg}
 \caption{Minh họa giao diện web cho cùng một hồ sơ khi tắt (trái) và bật bộ tái xếp hạng thích ứng (phải).}
 \label{fig:app-screen}
 \end{figure}
 
 Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt tái xếp hạng thích ứng, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
 
-\noindent\begin{minipage}{\linewidth}
-Từ thư mục gốc kho mã nguồn, có thể cài đặt, khôi phục gói phục vụ và khởi chạy dịch vụ trên CPU bằng các lệnh sau (xem thêm Phụ lục~\ref{app:commands}):
-\begin{lstlisting}[language=bash]
-pip install -e ".[serving]"
-python scripts/setup_demo.py
-python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
-curl -fsS http://127.0.0.1:8000/ready
-python scripts/verify_demo.py --base-url http://127.0.0.1:8000
-\end{lstlisting}
-\end{minipage}
+Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trên CPU được trình bày chi tiết tại Phụ lục~\ref{app:commands}.
