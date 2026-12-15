@@ -4,7 +4,7 @@
 \section{Bản đồ thực nghiệm và chỉ số đánh giá}
 \label{sec:eval-protocol}
 
-Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER v2 (BGE-base, 256 chiều)} cùng chín mô hình đối chứng trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và tệp kết quả JSON chi tiết đều được lưu trữ để tái lập trên kho GitHub của dự án (mô tả tại \path{README.md}); phép đối chứng bổ trợ giữa Gộp trung bình và MINER trên nguyên mẫu CPU 128 chiều được trình bày tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi dữ liệu và vị trí từng nhóm kết quả.
+Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER (BGE-base, 256 chiều)} cùng chín mô hình đối chứng trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và tệp kết quả JSON chi tiết đều được lưu trữ để tái lập trên kho GitHub của dự án (mô tả tại \path{README.md}); phép đối chứng bổ trợ giữa Gộp trung bình và MINER trên nguyên mẫu CPU 128 chiều được trình bày tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi dữ liệu và vị trí từng nhóm kết quả.
 
 \begin{table}[htbp]
 \centering\small
@@ -16,13 +16,13 @@ Toàn bộ kết quả trong chương này được đo trên hệ thống chín
 \toprule
 \textbf{RQ} & \textbf{Nhóm thí nghiệm} & \textbf{Mô hình và phạm vi mẫu} & \textbf{Bảng / Hình} \\
 \midrule
-RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 9 mô hình cơ sở + PLM-MINER v2; trọn 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
+RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 9 mô hình cơ sở + PLM-MINER; trọn 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
-RQ1--2 & Kiểm định ghép cặp theo cụm người dùng & PLM-MINER v2 với Nội dung + PB và ID-SASRec đầy đủ; 20\,000 lượt & Bảng~\ref{tab:paired-bootstrap}, \ref{tab:paired-sasrec} \\
+RQ1--2 & Kiểm định ghép cặp theo cụm người dùng & PLM-MINER với Nội dung + PB và ID-SASRec đầy đủ; 20\,000 lượt & Bảng~\ref{tab:paired-bootstrap}, \ref{tab:paired-sasrec} \\
 \addlinespace[2pt]
-RQ1--2 & Hội tụ huấn luyện GPU và phân tích lỗi & PLM-MINER v2 (2 giai đoạn L40S); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
+RQ1--2 & Hội tụ huấn luyện GPU và phân tích lỗi & PLM-MINER (2 giai đoạn L40S); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
-RQ3 & Tái xếp hạng UA-P3 và phân lát entropy $E_u$ & PLM-MINER v2; 20\,000 lượt (14 cấu hình) và trọn 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
+RQ3 & Tái xếp hạng UA-P3 và phân lát entropy $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và trọn 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
 RQ4 & Kiểm thử API, truy hồi, độ mới và đo tải HTTP & Gói phục vụ chính 256 chiều; 2\,000 lượt và tải 1--20 luồng & Bảng~\ref{tab:retrieval-source}--\ref{tab:http-load} \\
 \bottomrule
@@ -40,7 +40,7 @@ Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), 
 
 \section{Kết quả xếp hạng trên toàn bộ tập đánh giá}
 
-Bảng~\ref{tab:results} tổng hợp kết quả của chín mô hình đối chứng và PLM-MINER v2 ở hai giai đoạn huấn luyện trên trọn 376\,471 lượt đánh giá ngày 15/11.
+Bảng~\ref{tab:results} tổng hợp kết quả của chín mô hình đối chứng và PLM-MINER ở hai giai đoạn huấn luyện trên trọn 376\,471 lượt đánh giá ngày 15/11.
 
 \begin{table}[htbp]
 \centering\small
@@ -61,8 +61,8 @@ Dựa trên nội dung & 0,3352 & 0,3936 & 0,6371 & 0,3392 & 0,6228 \\
 Nội dung + Phổ biến & 0,3357 & 0,3942 & 0,6381 & 0,3395 & 0,6239 \\
 ID-SASRec (đầy đủ, GPU L40S) & 0,3345 & 0,3950 & 0,6493 & 0,3375 & 0,6400 \\
 \midrule
-PLM-MINER v2 (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
-\textbf{PLM-MINER v2 (huấn luyện lại)} & \textbf{0,3788} & \textbf{0,4417} & \textbf{0,7059} & \textbf{0,3814} & \textbf{0,6973} \\
+PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
+\textbf{PLM-MINER (huấn luyện lại)} & \textbf{0,3788} & \textbf{0,4417} & \textbf{0,7059} & \textbf{0,3814} & \textbf{0,6973} \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\noindent\footnotesize Dấu ``--'' ở cột AUC của năm mô hình đầu do chạy trước khi tích hợp phép đo AUC chuẩn MIND.
@@ -70,7 +70,7 @@ PLM-MINER v2 (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 
 Trong nhóm mô hình thuần định danh, khi mở rộng huấn luyện từ 50\,000 mẫu lên toàn bộ 3,38 triệu lượt nhấp trên GPU, ID-SASRec tăng mạnh NDCG@10 từ 0,3106 lên 0,3950 và AUC từ 0,5372 lên 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Nội dung + Phổ biến (0,3942) trên toàn tập. Việc bổ sung nhánh dự phòng Phổ biến cho Dựa trên nội dung khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
 
-\textbf{PLM-MINER v2 (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến), MRR chuẩn MIND đạt 0,3410 và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Độ phủ danh mục ở 10 vị trí đầu đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 với ngân sách khóa 43\,658 bước giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
+\textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến), MRR chuẩn MIND đạt 0,3410 và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Độ phủ danh mục ở 10 vị trí đầu đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 với ngân sách khóa 43\,658 bước giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
 
 \subsection{Kết quả theo nhóm bài báo và nhóm người dùng}
 
@@ -87,15 +87,15 @@ ID-SASRec (50\,000 mẫu) & 0,2617 & 0,3058 \\
 ID-SASRec (đầy đủ, GPU L40S) & 0,2790 & 0,3958 \\
 Dựa trên nội dung & \textbf{0,5124} & 0,3701 \\
 Nội dung + Phổ biến & 0,5095 & 0,3710 \\
-PLM-MINER v2 (giai đoạn 1) & 0,4609 & 0,4165 \\
-PLM-MINER v2 (huấn luyện lại) & 0,4583 & \textbf{0,4277} \\
+PLM-MINER (giai đoạn 1) & 0,4609 & 0,4165 \\
+PLM-MINER (huấn luyện lại) & 0,4583 & \textbf{0,4277} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của mô hình thuần định danh trước tin mới (RQ1). Trên bài đã biết, ID-SASRec đầy đủ đạt 0,3958, cao hơn Nội dung + Phổ biến; nhưng trên 46\,547 lượt có nhấp bài mới, chỉ số rơi xuống 0,2790 (AUC chỉ 0,5368, gần mức ngẫu nhiên) vì các mã bài mới chưa có trong tập huấn luyện. Trái lại, PLM-MINER v2 đạt 0,4583 trên bài mới (cao hơn ID-SASRec đầy đủ $+0{,}1793$ điểm, tức $+64{,}28\%$, với AUC đạt 0,7299) đồng thời dẫn đầu trên bài đã biết ở mức 0,4277.
+Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của mô hình thuần định danh trước tin mới (RQ1). Trên bài đã biết, ID-SASRec đầy đủ đạt 0,3958, cao hơn Nội dung + Phổ biến; nhưng trên 46\,547 lượt có nhấp bài mới, chỉ số rơi xuống 0,2790 (AUC chỉ 0,5368, gần mức ngẫu nhiên) vì các mã bài mới chưa có trong tập huấn luyện. Trái lại, PLM-MINER đạt 0,4583 trên bài mới (cao hơn ID-SASRec đầy đủ $+0{,}1793$ điểm, tức $+64{,}28\%$, với AUC đạt 0,7299) đồng thời dẫn đầu trên bài đã biết ở mức 0,4277.
 
-Đáng chú ý, trên riêng lát cắt bài mới, Dựa trên nội dung (0,5124) và Nội dung + Phổ biến (0,5095) đạt NDCG@10 cao hơn PLM-MINER v2 (0,4583). Nguyên nhân là mô hình Dựa trên nội dung chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER v2 học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER v2 đạt 0,4856 (cao hơn Nội dung + Phổ biến $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec đầy đủ $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng.
+Đáng chú ý, trên riêng lát cắt bài mới, Dựa trên nội dung (0,5124) và Nội dung + Phổ biến (0,5095) đạt NDCG@10 cao hơn PLM-MINER (0,4583). Nguyên nhân là mô hình Dựa trên nội dung chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER đạt 0,4856 (cao hơn Nội dung + Phổ biến $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec đầy đủ $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -103,7 +103,7 @@ Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của mô hình thuần 
 \label{tab:other-slices}
 \begin{tabularx}{\textwidth}{@{}Lr*{4}{r}@{}}
 \toprule
-\textbf{Nhóm} & \textbf{Số lượt} & \textbf{BPR-MF} & \textbf{ID-SASRec} & \textbf{Nội dung + PB} & \textbf{PLM-MINER v2} \\
+\textbf{Nhóm} & \textbf{Số lượt} & \textbf{BPR-MF} & \textbf{ID-SASRec} & \textbf{Nội dung + PB} & \textbf{PLM-MINER} \\
 \midrule
 Người dùng mới hoặc ít lịch sử & 96\,685 & 0,3839 & 0,4051 & 0,3858 & \textbf{0,4383} \\
 Người dùng có lịch sử đầy đủ & 279\,786 & 0,3479 & 0,3916 & 0,3971 & \textbf{0,4429} \\
@@ -112,28 +112,28 @@ Bài đuôi dài có lượt nhấp & 158\,659 & 0,2158 & \textbf{0,3261} & 0,29
 Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \textbf{0,3924} & 0,3784 \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize ID-SASRec là bản đầy đủ trên GPU; PLM-MINER v2 là bản huấn luyện lại.
+\par\smallskip\noindent\footnotesize ID-SASRec là bản đầy đủ trên GPU; PLM-MINER là bản huấn luyện lại.
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/ket-qua.pdf}
-\caption{NDCG@10 theo nhóm bài báo trên toàn tập đánh giá (trái) và đánh đổi giữa độ liên quan với độ đa dạng trên 20\,000 lượt đánh giá của PLM-MINER v2 (phải).}
+\caption{NDCG@10 theo nhóm bài báo trên toàn tập đánh giá (trái) và đánh đổi giữa độ liên quan với độ đa dạng trên 20\,000 lượt đánh giá của PLM-MINER (phải).}
 \label{fig:eval-summary}
 \end{figure}
 
 \subsection{Kiểm định ghép cặp theo cụm người dùng}
 
-Nhóm thực hiện hai phép kiểm định ghép cặp trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu lại theo cụm người dùng) đối chiếu PLM-MINER v2 (huấn luyện lại) với hai mô hình đối chứng mạnh nhất là Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
+Nhóm thực hiện hai phép kiểm định ghép cặp trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu lại theo cụm người dùng) đối chiếu PLM-MINER (huấn luyện lại) với hai mô hình đối chứng mạnh nhất là Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{Kiểm định ghép cặp trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER v2 và Nội dung + Phổ biến.}
+\caption{Kiểm định ghép cặp trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER và Nội dung + Phổ biến.}
 \label{tab:paired-bootstrap}
 \begin{tabularx}{\textwidth}{@{}Lrrrcr@{}}
 \toprule
-\textbf{Nhóm} & \textbf{Số lượt} & \textbf{Nội dung + PB} & \textbf{PLM-MINER v2} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
+\textbf{Nhóm} & \textbf{Số lượt} & \textbf{Nội dung + PB} & \textbf{PLM-MINER} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
 \midrule
 Toàn mẫu & 20\,000 & 0,3967 & 0,4428 & $+0{,}0462$ [$+0{,}0423$; $+0{,}0502$] & $<0{,}001$ \\
 Mới hoặc ít bài đã đọc & 5\,048 & 0,3949 & 0,4450 & $+0{,}0500$ [$+0{,}0417$; $+0{,}0581$] & $<0{,}001$ \\
@@ -149,11 +149,11 @@ Bài mới & 2\,454 & 0,5050 & 0,4558 & $-0{,}0492$ [$-0{,}0601$; $-0{,}0368$] &
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{Kiểm định ghép cặp trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER v2 và ID-SASRec đầy đủ.}
+\caption{Kiểm định ghép cặp trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER và ID-SASRec đầy đủ.}
 \label{tab:paired-sasrec}
 \begin{tabularx}{\textwidth}{@{}Lrrrcr@{}}
 \toprule
-\textbf{Nhóm} & \textbf{Số lượt} & \textbf{ID-SASRec} & \textbf{PLM-MINER v2} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
+\textbf{Nhóm} & \textbf{Số lượt} & \textbf{ID-SASRec} & \textbf{PLM-MINER} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
 \midrule
 Toàn mẫu & 20\,000 & 0,3952 & 0,4428 & $+0{,}0477$ [$+0{,}0440$; $+0{,}0516$] & $<0{,}001$ \\
 Mới hoặc ít bài đã đọc & 5\,048 & 0,4088 & 0,4450 & $+0{,}0362$ [$+0{,}0280$; $+0{,}0444$] & $<0{,}001$ \\
@@ -166,7 +166,7 @@ Bài mới & 2\,454 & 0,2758 & 0,4558 & $+0{,}1800$ [$+0{,}1699$; $+0{,}1908$] &
 \end{tabularx}
 \end{table}
 
-So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINER v2 thắng rõ rệt ở sáu trên bảy lát cắt ($p < 0{,}001$, riêng lịch sử rỗng $p = 0{,}004$). Mức tăng $+0{,}0346$ ($+10{,}90\%$) khi lịch sử rỗng khẳng định điểm tiên nghiệm ngữ nghĩa $w_b^\top e_i$ hiệu quả hơn xếp hạng cố định theo độ phổ biến; riêng trên 2\,454 lượt nhấp bài mới, chênh lệch AUC ($-0{,}0113$, CI $[-0{,}0235;\, +0{,}0002]$, $p = 0{,}058$) không có ý nghĩa thống kê ở mức 5\%. So với ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}), PLM-MINER v2 vượt trội trên \textbf{cả bảy lát cắt} với $p < 0{,}001$: $+0{,}0477$ toàn mẫu ($+12{,}07\%$, AUC $+0{,}0579$), $+0{,}0329$ ngay trên nhóm bài đã biết ($+8{,}30\%$) và $+0{,}1800$ trên bài mới ($+65{,}27\%$, AUC $+0{,}1982$).
+So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINER thắng rõ rệt ở sáu trên bảy lát cắt ($p < 0{,}001$, riêng lịch sử rỗng $p = 0{,}004$). Mức tăng $+0{,}0346$ ($+10{,}90\%$) khi lịch sử rỗng khẳng định điểm tiên nghiệm ngữ nghĩa $w_b^\top e_i$ hiệu quả hơn xếp hạng cố định theo độ phổ biến; riêng trên 2\,454 lượt nhấp bài mới, chênh lệch AUC ($-0{,}0113$, CI $[-0{,}0235;\, +0{,}0002]$, $p = 0{,}058$) không có ý nghĩa thống kê ở mức 5\%. So với ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}), PLM-MINER vượt trội trên \textbf{cả bảy lát cắt} với $p < 0{,}001$: $+0{,}0477$ toàn mẫu ($+12{,}07\%$, AUC $+0{,}0579$), $+0{,}0329$ ngay trên nhóm bài đã biết ($+8{,}30\%$) và $+0{,}1800$ trên bài mới ($+65{,}27\%$, AUC $+0{,}1982$).
 
 \section{Hội tụ huấn luyện và phân tích lỗi}
 
@@ -177,17 +177,17 @@ Trên một GPU NVIDIA L40S, giai đoạn 1 huấn luyện 2 vòng (42\,384 bư�
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/huan-luyen-va-loi.pdf}
-\caption{Quá trình hội tụ trên tập xác thực ở giai đoạn 1 (trái) và tỷ số tần suất của tám đặc trưng trên 20\,000 lượt đánh giá PLM-MINER v2 (phải).}
+\caption{Quá trình hội tụ trên tập xác thực ở giai đoạn 1 (trái) và tỷ số tần suất của tám đặc trưng trên 20\,000 lượt đánh giá PLM-MINER (phải).}
 \label{fig:train-error}
 \end{figure}
 
 \subsection{Phân tích lỗi định lượng và trường hợp điển hình}
 
-Trên 20\,000 lượt đầu tập đánh giá, quy ước dự đoán sai là khi toàn bộ bài được nhấp nằm ngoài 10 vị trí đầu. PLM-MINER v2 mắc lỗi ở 4\,258 lượt (21,29\%; tỷ lệ trúng 78,71\%). Bảng~\ref{tab:error-analysis} và Hình~\ref{fig:train-error} (phải) so sánh tần suất xuất hiện của tám đặc trưng giữa nhóm sai và nhóm đúng thông qua tỷ số tần suất (hệ số rủi ro).
+Trên 20\,000 lượt đầu tập đánh giá, quy ước dự đoán sai là khi toàn bộ bài được nhấp nằm ngoài 10 vị trí đầu. PLM-MINER mắc lỗi ở 4\,258 lượt (21,29\%; tỷ lệ trúng 78,71\%). Bảng~\ref{tab:error-analysis} và Hình~\ref{fig:train-error} (phải) so sánh tần suất xuất hiện của tám đặc trưng giữa nhóm sai và nhóm đúng thông qua tỷ số tần suất (hệ số rủi ro).
 
 \begin{table}[htbp]
 \centering\small
-\caption{Tần suất xuất hiện của tám đặc trưng trên 20\,000 lượt đánh giá PLM-MINER v2 (4\,258 lượt sai).}
+\caption{Tần suất xuất hiện của tám đặc trưng trên 20\,000 lượt đánh giá PLM-MINER (4\,258 lượt sai).}
 \label{tab:error-analysis}
 \begin{tabularx}{\textwidth}{@{}Lrrr@{}}
 \toprule
@@ -216,20 +216,20 @@ Các trường hợp này cho thấy bộ xếp hạng tối ưu theo độ liê
 \section{Đánh giá bộ tái xếp hạng thích ứng UA-P3}
 \label{sec:eval-uap3}
 
-Để trả lời RQ3 theo đúng giao thức không rò rỉ, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba P3 cố định, hai MMR, ba Chỉ hiệu chuẩn và năm UA-P3) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER v2 (huấn luyện lại) trên 20\,000 lượt (kèm phân lát $E_u$) và xác nhận trên trọn 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài đuôi dài gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
+Để trả lời RQ3 theo đúng giao thức không rò rỉ, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba P3 cố định, hai MMR, ba Chỉ hiệu chuẩn và năm UA-P3) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân lát $E_u$) và xác nhận trên trọn 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài đuôi dài gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
 
 Trên tập xác thực, tám cấu hình nằm trên biên Pareto; cấu hình mặc định UA-P3 (0,80/0,15/0,05; hiệu chuẩn 0,05) nâng độ đa dạng từ 0,8125 lên 0,8938 và giảm $C_{\mathrm{KL}}$ từ 1,5937 xuống 1,2965, đổi lại NDCG@10 giảm từ 0,4245 còn 0,4161. Bảng~\ref{tab:ua-gpu} và Hình~\ref{fig:eval-summary} (phải) trình bày kết quả các biến thể tiêu biểu trên 20\,000 lượt đánh giá của mô hình huấn luyện lại.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\caption{Độ liên quan, độ đa dạng, tỷ lệ hiển thị bài đuôi dài và độ phân kỳ KL trên 20\,000 lượt đánh giá PLM-MINER v2.}
+\caption{Độ liên quan, độ đa dạng, tỷ lệ hiển thị bài đuôi dài và độ phân kỳ KL trên 20\,000 lượt đánh giá PLM-MINER.}
 \label{tab:ua-gpu}
 \begin{tabularx}{\textwidth}{@{}Lrrrrr@{}}
 \toprule
 \textbf{Cấu hình tái xếp hạng} & \textbf{NDCG@10} & \textbf{Đa dạng} & \textbf{Đuôi dài} & \textbf{$C_{\mathrm{KL}}$@10} & \textbf{$\Delta$ NDCG} \\
 \midrule
-Thứ tự gốc (PLM-MINER v2) & 0,4428 & 0,8274 & 0,5774 & 1,5721 & -- \\
+Thứ tự gốc (PLM-MINER) & 0,4428 & 0,8274 & 0,5774 & 1,5721 & -- \\
 P3 cố định (0,90/0,08/0,02) & 0,4391 & 0,8602 & 0,5784 & 1,4734 & $-0{,}0038$ \\
 P3 cố định (0,80/0,15/0,05) & 0,4320 & 0,8913 & 0,5887 & 1,4089 & $-0{,}0108$ \\
 MMR (trọng số 0,85) & 0,4421 & 0,8368 & 0,5760 & 1,5356 & $-0{,}0008$ \\
@@ -252,7 +252,7 @@ Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thà
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Chênh lệch giữa UA-P3 mặc định và thứ tự gốc theo ba mức độ phân tán $E_u$ trên 20\,000 lượt đánh giá của PLM-MINER v2.}
+\caption{Chênh lệch giữa UA-P3 mặc định và thứ tự gốc theo ba mức độ phân tán $E_u$ trên 20\,000 lượt đánh giá của PLM-MINER.}
 \label{tab:entropy-slices}
 \begin{tabularx}{\textwidth}{@{}Lrcrrrr@{}}
 \toprule
@@ -273,7 +273,7 @@ Kiểm chứng cấu hình UA-P3 mặc định trên trọn 376\,471 lượt đ�
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Đánh giá ghép cặp UA-P3 mặc định trên trọn 376\,471 lượt đánh giá của PLM-MINER v2.}
+\caption{Đánh giá ghép cặp UA-P3 mặc định trên trọn 376\,471 lượt đánh giá của PLM-MINER.}
 \label{tab:uap3-fulldev}
 \begin{tabularx}{\textwidth}{@{}Lrrrc@{}}
 \toprule
@@ -359,7 +359,7 @@ Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 \item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (tỷ lệ trúng 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
 \item \textbf{So sánh một sở thích với bốn sở thích khi chưa lọc tuổi bài.} Tại $K=50$ và $100$ (Bảng~\ref{tab:retrieval-source}), FAISS vượt xa nguồn Phổ biến thuần túy; đồng thời phương án một vector trung bình + RRF đạt Recall@200 cao hơn và nhanh hơn bốn sở thích (0,0229 và 7,96~ms so với 0,0186 và 10,84~ms) do phép lấy điểm cực đại trên bốn hướng kéo thêm nhiều bài cũ thuộc chủ đề phụ khi kho tin chưa lọc tuổi.
 \item \textbf{Bộ xếp hạng 256 chiều tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
-\item \textbf{Giới hạn từ hàm mục tiêu xếp hạng.} Ngay cả khi lọc 24 giờ, vector bài báo của PLM-MINER v2 vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị chứ chưa dùng hàm mất mát hai tháp cho truy hồi toàn danh mục.
+\item \textbf{Giới hạn từ hàm mục tiêu xếp hạng.} Ngay cả khi lọc 24 giờ, vector bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị chứ chưa dùng hàm mất mát hai tháp cho truy hồi toàn danh mục.
 \end{enumerate}
 
 \subsection{Đo tải HTTP theo số yêu cầu đồng thời trên CPU}

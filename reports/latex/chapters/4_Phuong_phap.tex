@@ -1,11 +1,11 @@
 \chapter{Phương pháp gợi ý và tái xếp hạng}
 \label{chap:method}
 
-\section{Kiến trúc đề xuất PLM-MINER v2}
+\section{Kiến trúc đề xuất PLM-MINER}
 
 \subsection{Luồng tính điểm tổng thể}
 
-PLM-MINER v2 kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế chú ý đa sở thích của MINER~\cite{li2022miner} để trích xuất $M=16$ vector sở thích từ chuỗi lịch sử đọc có mã hóa độ gần đây ($d=256$, tối đa $L \leq 50$ bài lịch sử và $N$ bài ứng viên cho mỗi lượt hiển thị). Khi chấm điểm ứng viên, mô hình phối hợp nhánh đa sở thích với nhánh chú ý hướng ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng học được $g$, đồng thời cộng thêm điểm tiên nghiệm nội dung $w_b^\top e_i$.
+PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế chú ý đa sở thích của MINER~\cite{li2022miner} để trích xuất $M=16$ vector sở thích từ chuỗi lịch sử đọc có mã hóa độ gần đây ($d=256$, tối đa $L \leq 50$ bài lịch sử và $N$ bài ứng viên cho mỗi lượt hiển thị). Khi chấm điểm ứng viên, mô hình phối hợp nhánh đa sở thích với nhánh chú ý hướng ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng học được $g$, đồng thời cộng thêm điểm tiên nghiệm nội dung $w_b^\top e_i$.
 
 Hình~\ref{fig:miner-tensors} minh họa luồng xử lý và làm nổi bật bốn thành phần mở rộng so với MINER gốc: mã hóa độ gần đây, thiên lệch chuyên mục $\lambda_{\mathrm{cm}}$, nhánh chú ý hướng ứng viên qua cổng $g$ và tiên nghiệm nội dung $w_b^\top e_i$.
 
@@ -48,7 +48,7 @@ Hình~\ref{fig:miner-tensors} minh họa luồng xử lý và làm nổi bật b
   \draw[line] (caum.south) -- (out.north);
   \draw[line] (prior.south) -- (5.1, -0.75) -| ([xshift=35mm]out.north);
 \end{tikzpicture}
-\caption{Kiến trúc PLM-MINER v2 ($d=256$, $M=16$). Các khối nền xám thể hiện các phần mở rộng so với MINER gốc; đường nét đứt biểu diễn phép tra bảng vector tính sẵn và tín hiệu chuyên mục.}
+\caption{Kiến trúc PLM-MINER ($d=256$, $M=16$). Các khối nền xám thể hiện các phần mở rộng so với MINER gốc; đường nét đứt biểu diễn phép tra bảng vector tính sẵn và tín hiệu chuyên mục.}
 \label{fig:miner-tensors}
 \end{figure}
 
@@ -89,7 +89,7 @@ Nhờ cơ chế này, với cùng một độc giả đọc cả thể thao lẫ
 
 \subsection{Nhánh chú ý hướng ứng viên và tối ưu đại số}
 
-Song song với 16 vector sở thích nén, PLM-MINER v2 bổ sung nhánh đối sánh trực tiếp giữa bài ứng viên $i$ và từng bài lịch sử $j$, lấy cảm hứng từ CAUM~\cite{qi2022caum}. Đặt $b_{ij} = \lambda_{\mathrm{cm}}\cos(b(c_i), b(c_j))$; điểm hướng ứng viên $s_2$ và điểm tổng hợp cuối cùng $s$ là
+Song song với 16 vector sở thích nén, PLM-MINER bổ sung nhánh đối sánh trực tiếp giữa bài ứng viên $i$ và từng bài lịch sử $j$, lấy cảm hứng từ CAUM~\cite{qi2022caum}. Đặt $b_{ij} = \lambda_{\mathrm{cm}}\cos(b(c_i), b(c_j))$; điểm hướng ứng viên $s_2$ và điểm tổng hợp cuối cùng $s$ là
 \begin{align}
   \gamma_{ij}&=\mathrm{softmax}_j\!\left(
     \frac{(W_q e_i)^\top(W_k\bar{h}_j)}{\sqrt{d}}+b_{ij}\right),\\

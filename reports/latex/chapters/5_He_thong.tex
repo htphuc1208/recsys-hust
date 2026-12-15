@@ -24,7 +24,7 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
   flow/.style={-{Stealth[length=2mm]}, semithick}
 ]
   \node[stage] (data) {Dữ liệu MIND Large};
-  \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện\\ PLM-MINER v2 trên GPU};
+  \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện\\ PLM-MINER trên GPU};
   \node[stage,below=of train] (bundle) {Bảng vector bài $130\,379\times 256$,\\ chỉ mục FAISS và gói phục vụ};
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
   \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Phổ biến, trộn bằng RRF};
@@ -77,7 +77,7 @@ Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 �
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER v2 trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, UA-P3 tái xếp hạng trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, UA-P3 tái xếp hạng trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
 
 Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms), chạy trên nhóm 8 luồng thực thi kèm cơ chế khóa không chặn giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
 

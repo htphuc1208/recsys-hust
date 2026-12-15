@@ -93,7 +93,7 @@ Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt 
 \label{fig:eda}
 \end{figure}
 
-Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi chi phối thiết kế mô hình. Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được thống kê trên cửa sổ tối đa 50 bài gần nhất, khớp với giới hạn lịch sử của PLM-MINER v2. Trong toàn bộ báo cáo, \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
+Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi chi phối thiết kế mô hình. Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được thống kê trên cửa sổ tối đa 50 bài gần nhất, khớp với giới hạn lịch sử của PLM-MINER. Trong toàn bộ báo cáo, \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
 \begin{equation}
   E_u = -\frac{1}{\ln |\mathcal{C}|}\sum_{c \in \mathcal{C}} p_u(c)\,\ln p_u(c),
   \label{eq:norm-entropy}

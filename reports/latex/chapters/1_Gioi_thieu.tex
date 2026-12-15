@@ -20,7 +20,7 @@ Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến 
 \section{Mục tiêu và câu hỏi nghiên cứu}
 \label{sec:rq}
 
-Đồ án hướng tới ba mục tiêu: (1) xây dựng giao thức chia dữ liệu hai giai đoạn theo mốc thời gian để so sánh công bằng các mô hình cơ sở và mô hình học sâu trên trọn 376\,471 lượt đánh giá ngày 15/11; (2) thiết kế và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER v2} dùng BGE-base kết hợp bộ tái xếp hạng thích ứng \textbf{UA-P3}; và (3) triển khai dịch vụ gợi ý trực tuyến hai giai đoạn với FAISS, FastAPI và giao diện web vận hành trên CPU.
+Đồ án hướng tới ba mục tiêu: (1) xây dựng giao thức chia dữ liệu hai giai đoạn theo mốc thời gian để so sánh công bằng các mô hình cơ sở và mô hình học sâu trên trọn 376\,471 lượt đánh giá ngày 15/11; (2) thiết kế và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng BGE-base kết hợp bộ tái xếp hạng thích ứng \textbf{UA-P3}; và (3) triển khai dịch vụ gợi ý trực tuyến hai giai đoạn với FAISS, FastAPI và giao diện web vận hành trên CPU.
 
 Các thực nghiệm ở Chương~\ref{chap:evaluation} xoay quanh bốn câu hỏi nghiên cứu trong Bảng~\ref{tab:rq}.
 
@@ -33,9 +33,9 @@ Các thực nghiệm ở Chương~\ref{chap:evaluation} xoay quanh bốn câu h�
 \toprule
 \textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Phép đo và đối chứng tương ứng} \\
 \midrule
-RQ1 & Tín hiệu nội dung và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng tin mới đến mức nào? & So sánh chín mô hình cơ sở (gồm BPR-MF, ID-SASRec đầy đủ, Nội dung + Phổ biến) với PLM-MINER v2 trên trọn 376\,471 lượt đánh giá, tách riêng tin mới và tin có 0 lượt nhấp. \\
+RQ1 & Tín hiệu nội dung và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng tin mới đến mức nào? & So sánh chín mô hình cơ sở (gồm BPR-MF, ID-SASRec đầy đủ, Nội dung + Phổ biến) với PLM-MINER trên trọn 376\,471 lượt đánh giá, tách riêng tin mới và tin có 0 lượt nhấp. \\
 \addlinespace[2pt]
-RQ2 & Kiến trúc đa sở thích PLM-MINER v2 cải thiện chất lượng xếp hạng ra sao so với mô hình thuần định danh và thuần nội dung? & Kiểm định ghép cặp theo cụm người dùng trên 20\,000 lượt đánh giá giữa PLM-MINER v2 với Nội dung + Phổ biến và ID-SASRec đầy đủ, kèm phân tích lỗi định lượng. \\
+RQ2 & Kiến trúc đa sở thích PLM-MINER cải thiện chất lượng xếp hạng ra sao so với mô hình thuần định danh và thuần nội dung? & Kiểm định ghép cặp theo cụm người dùng trên 20\,000 lượt đánh giá giữa PLM-MINER với Nội dung + Phổ biến và ID-SASRec đầy đủ, kèm phân tích lỗi định lượng. \\
 \addlinespace[2pt]
 RQ3 & Bộ tái xếp hạng thích ứng UA-P3 tạo ra mức đánh đổi nào giữa độ liên quan, đa dạng chuyên mục và hiệu chuẩn hồ sơ đọc? & Chọn cấu hình trên 20\,000 lượt xác thực, đối chiếu 14 biến thể và phân lát ba mức Shannon entropy $E_u$ trên 20\,000 lượt đánh giá, kiểm chứng cấu hình khóa trên trọn 376\,471 lượt. \\
 \addlinespace[2pt]
@@ -47,7 +47,7 @@ RQ4 & Chất lượng truy hồi và hiệu năng phục vụ trực tuyến c�
 \section{Đóng góp chính của nhóm}
 
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
-\item \textbf{Giao thức thực nghiệm chống rò rỉ dữ liệu theo thời gian.} Nhóm tách bạch giai đoạn chọn siêu tham số (tập huấn luyện con 09--13/11 và tập xác thực 14/11) với giai đoạn huấn luyện lại (09--14/11) và đánh giá duy nhất một lần trên ngày 15/11 cho toàn bộ chín mô hình cơ sở cùng PLM-MINER v2.
-\item \textbf{Kiến trúc PLM-MINER v2 và bộ tái xếp hạng UA-P3.} PLM-MINER v2 tinh chỉnh hai lớp trên cùng của BGE-base~\cite{baai2023bge} (kèm lưu đệm 10 lớp đóng băng), mở rộng MINER~\cite{li2022miner} bằng mã hóa độ gần đây, nhánh chú ý hướng ứng viên kế thừa từ CAUM~\cite{qi2022caum} và tiên nghiệm nội dung. Ở tầng hậu xử lý, UA-P3 điều chỉnh cường độ đa dạng hóa theo Shannon entropy chuẩn hóa làm mịn Bayesian và tích hợp hiệu chuẩn phân bố chuyên mục của Steck~\cite{steck2018calibrated}.
-\item \textbf{Dịch vụ suy luận hai giai đoạn và bộ đánh giá toàn diện trên CPU.} Hệ thống đóng gói chỉ mục phẳng FAISS 256 chiều, bộ xếp hạng PLM-MINER v2, máy chủ FastAPI có cơ chế cắt tải và giao diện web, kèm phép đo truy hồi lọc thời gian, khảo sát cửa sổ độ mới 24--72 giờ và đo tải HTTP đồng thời.
+\item \textbf{Giao thức thực nghiệm chống rò rỉ dữ liệu theo thời gian.} Nhóm tách bạch giai đoạn chọn siêu tham số (tập huấn luyện con 09--13/11 và tập xác thực 14/11) với giai đoạn huấn luyện lại (09--14/11) và đánh giá duy nhất một lần trên ngày 15/11 cho toàn bộ chín mô hình cơ sở cùng PLM-MINER.
+\item \textbf{Kiến trúc PLM-MINER và bộ tái xếp hạng UA-P3.} PLM-MINER tinh chỉnh hai lớp trên cùng của BGE-base~\cite{baai2023bge} (kèm lưu đệm 10 lớp đóng băng), mở rộng MINER~\cite{li2022miner} bằng mã hóa độ gần đây, nhánh chú ý hướng ứng viên kế thừa từ CAUM~\cite{qi2022caum} và tiên nghiệm nội dung. Ở tầng hậu xử lý, UA-P3 điều chỉnh cường độ đa dạng hóa theo Shannon entropy chuẩn hóa làm mịn Bayesian và tích hợp hiệu chuẩn phân bố chuyên mục của Steck~\cite{steck2018calibrated}.
+\item \textbf{Dịch vụ suy luận hai giai đoạn và bộ đánh giá toàn diện trên CPU.} Hệ thống đóng gói chỉ mục phẳng FAISS 256 chiều, bộ xếp hạng PLM-MINER, máy chủ FastAPI có cơ chế cắt tải và giao diện web, kèm phép đo truy hồi lọc thời gian, khảo sát cửa sổ độ mới 24--72 giờ và đo tải HTTP đồng thời.
 \end{enumerate}
