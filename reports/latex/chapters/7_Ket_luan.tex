@@ -3,6 +3,8 @@
 
 \section{Kết quả chính}
 
+Tổng hợp từ kết quả phân tích dữ liệu, thiết kế mô hình, triển khai hệ thống và thực nghiệm ở các Chương~\ref{chap:data}--\ref{chap:evaluation}, đồ án trả lời trực tiếp bốn câu hỏi nghiên cứu đã đặt ra:
+
 \paragraph{RQ1. Vai trò của nội dung văn bản và mô hình ngôn ngữ trên bài mới.}
 Trên 46\,547 lượt hiển thị có nhấp vào bài chưa xuất hiện trong tập huấn luyện, các baseline dựa trên ID suy giảm nghiêm trọng: BPR-MF đạt NDCG@10 là 0,2934 và ID-SASRec đầy đủ chỉ đạt 0,2790 (AUC 0,5368). Nhờ mã hóa ngữ nghĩa bằng BGE-base, PLM-MINER (huấn luyện lại) đạt NDCG@10 là 0,4583 (cao hơn ID-SASRec đầy đủ $+0{,}1793$ điểm; AUC 0,7299), đồng thời trong phân tích lỗi trên 20\,000 lượt, bài mới và bài thiếu tóm tắt có risk ratio dưới 1 (0,61 và 0,29). Dựa trên nội dung đạt NDCG@10 cao nhất trên riêng nhóm bài mới (0,5124) nhưng kém xa về tổng thể.
 
@@ -17,6 +19,8 @@ Hệ thống trực tuyến đáp ứng đầy đủ các kịch bản cá nhân
 
 \section{Giới hạn}
 
+Bên cạnh các kết quả đạt được, đồ án còn ba giới hạn chính cần lưu ý khi diễn giải và triển khai thực tế:
+
 \begin{enumerate}
 \item \textbf{Đánh giá ngoại tuyến và xấp xỉ thời điểm xuất bản.} Các phép đo dựa trên nhật ký nhấp sẵn có nên chịu position bias (thiên lệch vị trí hiển thị) và chưa kiểm chứng trực tuyến (A/B testing) với người dùng thực. Do MIND không cung cấp thời điểm xuất bản bài báo, mốc khả dụng $t_0$ được xấp xỉ từ lần xuất hiện đầu tiên trong tập huấn luyện và tập đánh giá.
 \item \textbf{Phạm vi ablation study.} Thực nghiệm chính tập trung đánh giá tổng thể PLM-MINER so với các nhóm baseline và chưa thực hiện đầy đủ loạt biến thể lược bỏ từng nhánh kiến trúc (như Mean Pooling dùng chung BGE-base hoặc tắt riêng nhánh candidate-aware attention). Dù hai tham số cổng hội tụ khác không cho thấy các nhánh mở rộng đều tham gia dự đoán, báo cáo chưa tách định lượng riêng phần đóng góp của BGE-base so với từng nhánh tổng hợp lịch sử.
@@ -24,6 +28,8 @@ Hệ thống trực tuyến đáp ứng đầy đủ các kịch bản cá nhân
 \end{enumerate}
 
 \section{Hướng phát triển}
+
+Từ ba giới hạn nêu trên cùng kết quả phân tích lỗi ở Chương~\ref{chap:evaluation}, nhóm đề xuất bốn hướng mở rộng tiếp theo:
 
 \begin{enumerate}
 \item \textbf{Hoàn tất ablation study.} Huấn luyện bổ sung bản Mean Pooling dùng BGE-base cùng các biến thể lược bỏ từng nhánh mở rộng trên cùng ngân sách bước để định lượng riêng đóng góp của từng thành phần.

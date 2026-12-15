@@ -4,7 +4,7 @@
 \section{Thiết lập và chỉ số đánh giá}
 \label{sec:eval-protocol}
 
-Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER} cùng chín mô hình baseline trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:commands}); phép so sánh bổ trợ giữa Mean Pooling và MINER trên phiên bản thử nghiệm gọn nhẹ được đặt tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
+Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ tái xếp hạng thích ứng và hệ thống trực tuyến đã xây dựng ở các Chương~\ref{chap:data}--\ref{chap:system} nhằm trả lời lần lượt bốn câu hỏi nghiên cứu đặt ra ở Chương~\ref{chap:introduction}. Toàn bộ kết quả chính được đo trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị) cùng chín mô hình baseline. Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:commands}); phép so sánh bổ trợ giữa Mean Pooling và MINER trên phiên bản thử nghiệm gọn nhẹ được đặt tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
 
 \begin{table}[htbp]
 \centering\small
@@ -40,7 +40,7 @@ Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), 
 
 \section{Kết quả xếp hạng}
 
-Bảng~\ref{tab:results} tổng hợp kết quả của chín mô hình baseline và PLM-MINER ở hai giai đoạn huấn luyện trên toàn bộ 376\,471 lượt đánh giá ngày 15/11.
+Để trả lời RQ1 và RQ2 trên mặt bằng so sánh công bằng, Bảng~\ref{tab:results} tổng hợp kết quả xếp hạng của chín mô hình baseline (Chương~\ref{chap:baselines}) và PLM-MINER ở hai giai đoạn huấn luyện (Chương~\ref{chap:method}) trên toàn bộ 376\,471 lượt đánh giá ngày 15/11.
 
 \begin{table}[htbp]
 \centering\small
@@ -73,6 +73,8 @@ Trong nhóm baseline dựa trên ID, khi mở rộng huấn luyện từ 50\,000
 \textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến) và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Catalog coverage ở top-10 đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
 
 \subsection{Phân tích theo bài báo và người dùng}
+
+Các chỉ số trung bình trên toàn tập ở Bảng~\ref{tab:results} chưa tách riêng hiệu quả trên tin mới so với tin đã xuất hiện khi huấn luyện. Bảng~\ref{tab:cold} phân tách NDCG@10 theo trạng thái bài báo để kiểm chứng trực tiếp năng lực xử lý bài toán cold-start (RQ1).
 
 \begin{table}[htbp]
 \centering\small
@@ -124,7 +126,7 @@ Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \tex
 
 \subsection{Kiểm định paired bootstrap}
 
-Nhóm thực hiện hai phép kiểm định paired bootstrap trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu theo cụm người dùng) để so sánh PLM-MINER (huấn luyện lại) với hai baseline mạnh nhất là Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
+Để khẳng định mức vượt của PLM-MINER so với hai baseline mạnh nhất không đến từ dao động ngẫu nhiên giữa các nhóm người dùng, nhóm thực hiện hai phép kiểm định paired bootstrap trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu theo cụm người dùng), lần lượt so sánh PLM-MINER (huấn luyện lại) với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -170,6 +172,8 @@ So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINE
 
 \section{Hội tụ và phân tích lỗi}
 
+Sau khi xác nhận ưu thế xếp hạng của PLM-MINER ở Mục~6.2, phần này kiểm tra sâu hơn hai khía cạnh: mức độ ổn định trong quá trình huấn luyện hai giai đoạn và những tình huống cụ thể khiến mô hình dự đoán sai.
+
 \subsection{Quá trình hội tụ}
 
 Ở giai đoạn 1, mô hình huấn luyện 2 epoch (42\,384 bước) trên 2,71 triệu lượt nhấp. Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 trên tập xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết epoch 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước $T_1^* = 35\,000$ rồi ổn định ở 0,4238 cuối epoch 2. Ở giai đoạn 2, mô hình huấn luyện lại trên toàn bộ 3,38 triệu lượt nhấp với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^*$, khoảng 1,65 epoch), đưa cross-entropy loss từ 1,3075 (cuối epoch 1) xuống 1,2455 và hội tụ ổn định hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, xác nhận cả nhánh category bias lẫn nhánh candidate-aware attention đều đóng góp tích cực.
@@ -183,7 +187,7 @@ So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINE
 
 \subsection{Phân tích lỗi}
 
-Trên 20\,000 lượt đầu tập đánh giá, quy ước dự đoán sai là khi toàn bộ bài được nhấp nằm ngoài top-10. PLM-MINER mắc lỗi ở 4\,258 lượt (21,29\%; Hit Rate@10 đạt 78,71\%). Bảng~\ref{tab:error-analysis} và Hình~\ref{fig:train-error} (phải) so sánh tần suất xuất hiện của tám đặc trưng giữa nhóm sai và nhóm đúng thông qua tỷ số tần suất (risk ratio).
+Dù hội tụ ổn định và dẫn đầu về mọi chỉ số tổng thể, PLM-MINER vẫn bỏ sót bài được nhấp ở một tỷ lệ đáng kể lượt hiển thị. Để xác định nguyên nhân gốc rễ, trên 20\,000 lượt đầu tập đánh giá, nhóm quy ước dự đoán sai là khi toàn bộ bài được nhấp nằm ngoài top-10. PLM-MINER mắc lỗi ở 4\,258 lượt (21,29\%; Hit Rate@10 đạt 78,71\%). Bảng~\ref{tab:error-analysis} và Hình~\ref{fig:train-error} (phải) so sánh tần suất xuất hiện của tám đặc trưng giữa nhóm sai và nhóm đúng thông qua tỷ số tần suất (risk ratio).
 
 \begin{table}[htbp]
 \centering\small
@@ -216,7 +220,7 @@ Các trường hợp này cho thấy bộ xếp hạng tối ưu theo độ liê
 \section{Đánh giá tái xếp hạng thích ứng}
 \label{sec:eval-uap3}
 
-Để trả lời RQ3 theo đúng quy trình không rò rỉ dữ liệu, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba cấu hình trọng số cố định, hai MMR, ba Chỉ hiệu chuẩn và năm cấu hình thích ứng) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân nhóm theo $E_u$) và xác nhận trên toàn bộ 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài long-tail gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
+Xuất phát từ nguồn lỗi chuyển chủ đề vừa chỉ ra ở Mục~6.3.2 và nhằm trả lời RQ3 theo đúng quy trình không rò rỉ dữ liệu, nhóm khảo sát 14 cấu hình tái xếp hạng (thứ tự gốc, ba cấu hình trọng số cố định, hai MMR, ba Chỉ hiệu chuẩn và năm cấu hình thích ứng) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân nhóm theo $E_u$) và xác nhận trên toàn bộ 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài long-tail gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
 
 Trên tập xác thực, tám cấu hình không bị trội đồng thời về độ liên quan và độ đa dạng (biên Pareto); cấu hình thích ứng mặc định (0,80/0,15/0,05; hiệu chuẩn 0,05) được chọn khi nâng độ đa dạng từ 0,8125 lên 0,8938 và giảm $C_{\mathrm{KL}}$ từ 1,5937 xuống 1,2965, đổi lại NDCG@10 giảm từ 0,4245 còn 0,4161. Bảng~\ref{tab:ua-gpu} và Hình~\ref{fig:eval-summary} (phải) trình bày kết quả các biến thể tiêu biểu trên 20\,000 lượt đánh giá của mô hình huấn luyện lại.
 
@@ -247,7 +251,7 @@ Bảng~\ref{tab:ua-gpu} rút ra ba phát hiện chính: (1) biến thể \textbf
 
 \subsection{Phân nhóm theo $E_u$ và xác nhận toàn tập}
 
-Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thành ba mức Shannon entropy chuẩn hóa $E_u$ trước khi làm mịn (1\,000 lần user-cluster bootstrap). Ở nhóm độc giả đọc chuyên sâu ($E_u < 1/3$), cơ chế thích ứng giảm mạnh $w_d$ khiến chênh lệch NDCG@10 chỉ là $-0{,}0029$ ($p = 0{,}118$, không có ý nghĩa thống kê) và MRR@10 gần như bất biến ($p = 0{,}996$). Ngược lại, ở nhóm đọc rộng ($E_u \ge 2/3$), bộ tái xếp hạng thích ứng nâng độ đa dạng thêm $+8{,}30$ điểm phần trăm (lên 0,9430), tăng hiển thị bài long-tail $+2{,}58$ điểm phần trăm và cắt giảm $C_{\mathrm{KL}}$ tới $-26{,}86\%$.
+Kết quả ở Bảng~\ref{tab:ua-gpu} mới phản ánh trung bình trên toàn bộ độc giả, chưa kiểm chứng liệu cơ chế thích ứng có thực sự bảo vệ nhóm độc giả chuyên sâu hay không. Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thành ba mức Shannon entropy chuẩn hóa $E_u$ trước khi làm mịn (1\,000 lần user-cluster bootstrap). Ở nhóm độc giả đọc chuyên sâu ($E_u < 1/3$), cơ chế thích ứng giảm mạnh $w_d$ khiến chênh lệch NDCG@10 chỉ là $-0{,}0029$ ($p = 0{,}118$, không có ý nghĩa thống kê) và MRR@10 gần như bất biến ($p = 0{,}996$). Ngược lại, ở nhóm đọc rộng ($E_u \ge 2/3$), bộ tái xếp hạng thích ứng nâng độ đa dạng thêm $+8{,}30$ điểm phần trăm (lên 0,9430), tăng hiển thị bài long-tail $+2{,}58$ điểm phần trăm và cắt giảm $C_{\mathrm{KL}}$ tới $-26{,}86\%$.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -297,9 +301,11 @@ NDCG@10: Bài mới (46\,547 lượt) & 0,4583 & 0,4395 & $-0{,}0188$ & [$-0{,}0
 
 \section{Truy hồi và hiệu năng trực tuyến}
 
+Toàn bộ các mục 6.2--6.4 đều đánh giá bài toán xếp hạng ngoại tuyến trên tập ứng viên sẵn có của MIND. Để trả lời RQ4, phần này chuyển sang kịch bản vận hành thực tế đã thiết kế ở Chương~\ref{chap:system}: kiểm tra các kịch bản hoạt động của dịch vụ API, đo khả năng truy hồi từ kho hơn 100 nghìn bài khả dụng và đánh giá hiệu năng chịu tải đồng thời.
+
 \subsection{Kiểm thử API, truy hồi và bộ lọc độ mới}
 
-Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách top-10 không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn fallback trong 0,71~ms.
+Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng tương ứng bốn yêu cầu ở Mục~5.1: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách top-10 không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn fallback trong 0,71~ms.
 
 Đánh giá tầng truy hồi thực hiện trên 2\,000 lượt đầu tập đánh giá với điều kiện lọc thời gian $t_0 \leq t$ (loại toàn bộ 26\,228 bài chỉ có ở tập kiểm thử; trung bình 102\,823,8 bài khả dụng mỗi lượt; 0 bài tương lai bị truy hồi). Khi không giới hạn tuổi bài, toàn luồng truy hồi đạt Recall@800 là 0,0697 (Hit Rate@800 là 10,60\%, trong đó nhánh FAISS đóng góp 158 lượt trúng so với 111 lượt của nhánh Phổ biến), nhưng Recall@200 toàn danh mục mới đạt 1,86\% (0,0186). Ba bảng~\ref{tab:retrieval-source}, \ref{tab:retrieval-freshness} và~\ref{tab:retrieval-e2e} lần lượt tách nguồn truy hồi, khảo sát bộ lọc độ mới 24--72 giờ và đo chất lượng toàn luồng cùng độ trễ trung vị (P50) và phân vị 95 (P95) theo số ứng viên đưa vào bộ xếp hạng.
 
@@ -364,7 +370,7 @@ Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 
 \subsection{Đo tải đồng thời}
 
-Phép đo chịu tải được thực hiện trên một tiến trình dịch vụ đơn lẻ chạy trên máy tính cá nhân phổ thông không dùng bộ tăng tốc phần cứng. Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
+Bên cạnh chất lượng truy hồi, một hệ gợi ý trực tuyến cần duy trì độ trễ ổn định khi nhiều yêu cầu gửi đến cùng lúc. Phép đo chịu tải được thực hiện trên một tiến trình dịch vụ đơn lẻ chạy trên máy tính cá nhân phổ thông không dùng bộ tăng tốc phần cứng. Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
 
 \begin{table}[htbp]
 \centering\small
@@ -388,4 +394,4 @@ Mọi yêu cầu ở cả bốn mức tải đều nhận mã HTTP 200 (0\% lỗ
 \item Từ 1 đến 10 yêu cầu đồng thời, P95 tăng từ 21,1~ms lên 163,4~ms (P99 tại 10 yêu cầu đồng thời vẫn chỉ 178,2~ms, thấp hơn rõ rệt ngân sách 300~ms) với thông lượng 77--82 yêu cầu/giây và \textbf{0 lượt quá hạn hay quá tải bộ xếp hạng}; tỷ lệ fallback dưới 0,85\% hoàn toàn đến từ 4--5 phiên khách mới không có lịch sử đọc.
 \item Ở 20 yêu cầu đồng thời, tiến trình đạt ngưỡng bão hòa xử lý (P95 = 347,5~ms), kích hoạt fallback trả thứ tự RRF cho 99,31\% yêu cầu (chủ yếu do bộ xếp hạng quá hạn hoặc vượt giới hạn hàng đợi 16 tác vụ), vẫn giữ thông lượng 89,0 yêu cầu/giây và 0\% lỗi máy chủ (HTTP 5xx).
 \end{itemize}
-Như vậy, một tiến trình dịch vụ đơn lẻ phục vụ trọn luồng cá nhân hóa ổn định tới 10 yêu cầu đồng thời dưới 180~ms ở P99; khi triển khai thực tế với lưu lượng lớn hơn cần mở rộng nhiều bản sao dịch vụ sau bộ cân bằng tải kết hợp lọc độ mới 24--48 giờ.
+Như vậy, một tiến trình dịch vụ đơn lẻ phục vụ trọn luồng cá nhân hóa ổn định tới 10 yêu cầu đồng thời dưới 180~ms ở P99; khi triển khai thực tế với lưu lượng lớn hơn cần mở rộng nhiều bản sao dịch vụ sau bộ cân bằng tải kết hợp lọc độ mới 24--48 giờ. Các kết quả thực nghiệm từ Mục~6.2 đến Mục~6.5 là cơ sở để Chương~\ref{chap:conclusion} tổng kết câu trả lời cho cả bốn câu hỏi nghiên cứu, đánh giá giới hạn và đề xuất hướng phát triển tiếp theo.

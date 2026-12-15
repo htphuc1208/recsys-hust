@@ -5,11 +5,11 @@
 
 Tin tức trực tuyến có vòng đời ngắn hơn nhiều so với phim ảnh hay hàng hóa thương mại điện tử. Danh mục bài báo thay đổi liên tục theo từng giờ, khiến phần lớn tin mới đăng chưa kịp tích lũy lượt nhấp để các thuật toán lọc cộng tác dựa trên ID học được. Trên tập đánh giá của bộ dữ liệu Microsoft MIND Large~\cite{wu2020mind}, 73,86\% lượt nhấp rơi vào các bài xuất hiện trong vòng 24 giờ và có tới 46\,547 lượt hiển thị ghi nhận người đọc nhấp vào bài chưa từng có mặt trong tập huấn luyện. Song song với bài toán cold-start, mỗi độc giả thường theo dõi nhiều chủ đề cùng lúc, chẳng hạn vừa đọc thể thao vừa quan tâm tài chính hoặc thời sự. Khi nén toàn bộ lịch sử thành một vector duy nhất, mô hình dễ làm nhòa các mối quan tâm phụ và đẩy danh sách gợi ý lệch về chủ đề chiếm đa số.
 
-Các hệ gợi ý tin tức hiện đại kết hợp trực tiếp ngữ nghĩa văn bản (tiêu đề, tóm tắt, chuyên mục) với biểu diễn đa sở thích từ lịch sử tương tác. Bộ dữ liệu MIND Large cung cấp đầy đủ siêu dữ liệu bài báo và nhật ký hiển thị thực tế trên MSN, cho phép đánh giá đồng thời xếp hạng tin mới, mô hình hóa đa sở thích và mức đánh đổi độ liên quan--đa dạng. Đồ án hướng tới kịch bản vận hành thực tế: người đọc chưa có lịch sử nhận danh sách phổ biến, còn ngay khi có lượt đọc đầu tiên trong phiên, hệ thống lập tức cá nhân hóa bảng tin và hỗ trợ kích hoạt tái xếp hạng thích ứng.
+Các hệ gợi ý tin tức hiện đại kết hợp trực tiếp ngữ nghĩa văn bản (tiêu đề, tóm tắt, chuyên mục) với biểu diễn đa sở thích từ lịch sử tương tác. Bộ dữ liệu MIND Large cung cấp đầy đủ siêu dữ liệu bài báo và nhật ký hiển thị thực tế trên MSN, cho phép đánh giá đồng thời xếp hạng tin mới, mô hình hóa đa sở thích và mức đánh đổi độ liên quan--đa dạng. Đồ án hướng tới kịch bản vận hành thực tế: người đọc chưa có lịch sử nhận danh sách phổ biến, còn ngay khi có lượt đọc đầu tiên trong phiên, hệ thống lập tức cá nhân hóa bảng tin và hỗ trợ thêm bước tái xếp hạng nhằm cân bằng giữa độ liên quan với độ đa dạng chuyên mục.
 
 \section{Phát biểu bài toán}
 
-Mỗi lượt hiển thị được ký hiệu bằng bộ $(u, t, H_u, C, R)$, trong đó $u$ là mã người dùng, $t$ là thời điểm ghi nhận, $H_u$ là chuỗi bài đã nhấp trước thời điểm $t$, $C$ là tập bài ứng viên xuất hiện trên trang và $R \subseteq C$ là tập bài thực sự được nhấp. Mô hình cần ước lượng điểm liên quan $s(i \mid H_u)$ cho từng bài $i \in C$ sao cho các bài thuộc $R$ xếp ở những vị trí đầu danh sách.
+Để hình thức hóa hai thách thức nêu trên, bài toán gợi ý tin tức được mô tả ở mức lượt hiển thị. Mỗi lượt hiển thị được ký hiệu bằng bộ $(u, t, H_u, C, R)$, trong đó $u$ là mã người dùng, $t$ là thời điểm ghi nhận, $H_u$ là chuỗi bài đã nhấp trước thời điểm $t$, $C$ là tập bài ứng viên xuất hiện trên trang và $R \subseteq C$ là tập bài thực sự được nhấp. Mô hình cần ước lượng điểm liên quan $s(i \mid H_u)$ cho từng bài $i \in C$ sao cho các bài thuộc $R$ xếp ở những vị trí đầu danh sách.
 
 Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến và vận hành trực tuyến:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
@@ -38,11 +38,11 @@ Các thực nghiệm ở Chương~\ref{chap:evaluation} tập trung trả lời 
 \toprule
 \textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Baseline so sánh và chỉ số đánh giá chính} \\
 \midrule
-RQ1 & Đặc trưng nội dung văn bản và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng bài báo mới đến mức nào? & So sánh nhóm baseline dựa trên ID (BPR-MF, ID-SASRec) với nhóm dựa trên nội dung và PLM-MINER trên toàn tập đánh giá; xét riêng bài mới ngoài tập huấn luyện và bài chưa có lượt nhấp qua NDCG@10 và AUC. \\
+RQ1 & Đặc trưng nội dung văn bản và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng bài báo mới đến mức nào? & So sánh nhóm baseline dựa trên ID (lọc cộng tác, gợi ý tuần tự) với nhóm dựa trên nội dung và PLM-MINER trên toàn tập đánh giá; xét riêng bài mới ngoài tập huấn luyện và bài chưa có lượt nhấp qua NDCG@10 và AUC. \\
 \addlinespace[2pt]
-RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với các baseline dựa trên ID và dựa trên nội dung? & So sánh toàn tập theo NDCG@10, Recall@10, MRR@10 và AUC; kiểm định paired bootstrap theo cụm người dùng với Nội dung + Phổ biến và ID-SASRec đầy đủ, kèm phân tích lỗi định lượng. \\
+RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với các baseline dựa trên ID và dựa trên nội dung? & So sánh toàn tập theo NDCG@10, Recall@10, MRR@10 và AUC; kiểm định paired bootstrap theo cụm người dùng với các baseline mạnh nhất của nhóm nội dung và nhóm tuần tự, kèm phân tích lỗi định lượng. \\
 \addlinespace[2pt]
-RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với trọng số cố định, MMR và biến thể Chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài long-tail và độ phân kỳ KL. \\
+RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với các phương pháp tái xếp hạng không thích ứng và chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài long-tail và độ phân kỳ KL. \\
 \addlinespace[2pt]
 RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử các kịch bản hoạt động chính của dịch vụ, đo Recall có lọc thời gian và bộ lọc độ mới, đồng thời đo chất lượng toàn luồng, độ trễ xử lý và thông lượng chịu tải đồng thời. \\
 \bottomrule
@@ -58,3 +58,5 @@ Bốn câu hỏi được sắp xếp theo trình tự từ bài toán mô hình
 \item \textbf{Đề xuất mô hình đa sở thích PLM-MINER và bộ tái xếp hạng thích ứng.} Kết hợp biểu diễn ngữ nghĩa văn bản với cơ chế mô hình hóa đa sở thích để xử lý đồng thời bài báo mới và lịch sử đọc đa chủ đề, đi kèm bước hậu xử lý tự điều chỉnh mức độ đa dạng hóa theo thói quen đọc của từng độc giả.
 \item \textbf{Hoàn thiện hệ thống gợi ý trực tuyến hai giai đoạn có khả năng tái lập.} Xây dựng trọn luồng từ truy hồi ứng viên, xếp hạng cá nhân hóa, cơ chế fallback khi quá tải đến giao diện web minh họa, kèm đánh giá thực nghiệm về khoảng cách giữa xếp hạng ngoại tuyến và truy hồi trên toàn kho tin.
 \end{enumerate}
+
+Phần còn lại của báo cáo được tổ chức theo mạch xuyên suốt từ dữ liệu đến vận hành: Chương~\ref{chap:data} khảo sát bộ dữ liệu MIND Large và thiết lập quy trình chống rò rỉ dữ liệu; Chương~\ref{chap:baselines} trình bày các mô hình baseline và hướng học sâu làm nền tảng; Chương~\ref{chap:method} đề xuất kiến trúc PLM-MINER cùng bộ tái xếp hạng thích ứng; Chương~\ref{chap:system} mô tả hệ thống gợi ý trực tuyến hai giai đoạn; Chương~\ref{chap:evaluation} trình bày kết quả thực nghiệm trả lời bốn câu hỏi nghiên cứu; và Chương~\ref{chap:conclusion} tổng kết, nêu giới hạn cùng hướng phát triển.

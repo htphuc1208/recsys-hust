@@ -1,6 +1,8 @@
 \chapter{Phương pháp đề xuất}
 \label{chap:method}
 
+Chương~\ref{chap:baselines} chỉ ra rằng việc nén lịch sử đọc thành một vector duy nhất dễ làm nhòa sở thích phụ, trong khi MINER và CAUM mở ra hai cơ chế bổ trợ nhau để khai thác lịch sử đa chủ đề. Xuất phát từ đó, chương này trình bày phương pháp đề xuất gồm hai thành phần nối tiếp: kiến trúc xếp hạng \textbf{PLM-MINER} giải quyết đồng thời bài mới và đa sở thích, đi kèm \textbf{bộ tái xếp hạng thích ứng} nhằm cân bằng độ liên quan và độ đa dạng ở đầu ra.
+
 \section{Kiến trúc PLM-MINER}
 
 \subsection{Tổng quan kiến trúc}
@@ -121,7 +123,7 @@ Bộ tối ưu AdamW dùng tốc độ học $10^{-4}$ cho các lớp mới, $2\
 
 \subsection{Công thức chấm điểm}
 
-Các bộ tái xếp hạng tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài long-tail) thường áp đặt cùng một mức ép đa dạng cho mọi người dùng. \textbf{Bộ tái xếp hạng thích ứng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (Shannon entropy chuẩn hóa), đồng thời tích hợp hạng tử hiệu chuẩn (calibration) phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
+Ngay cả khi PLM-MINER xếp hạng chính xác theo độ liên quan lịch sử, việc chỉ tối ưu xác suất nhấp vẫn dễ đẩy top-10 tập trung vào một vài chuyên mục chiếm ưu thế hoặc bài phổ biến. Các bộ tái xếp hạng tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài long-tail) giúp cải thiện độ đa dạng nhưng lại áp đặt cùng một mức can thiệp cho mọi người dùng, kể cả độc giả chỉ thích đọc chuyên sâu một chủ đề. \textbf{Bộ tái xếp hạng thích ứng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (đã định nghĩa ở Chương~\ref{chap:data}), đồng thời tích hợp hạng tử hiệu chuẩn (calibration) phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
 \begin{equation}
   g(i\mid S,u)=w_r(u)\,r_i+w_d(u)\,d(i,S)+w_t(u)\,t_i+w_c(u)\,c(i,S,u),
   \label{eq:uap3}
@@ -163,3 +165,5 @@ $\widetilde{E}_u$ & \textbf{Liên quan ($w_r$)} & \textbf{Đa dạng ($w_d$)} & 
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Với kiến trúc xếp hạng và bộ tái xếp hạng đã hoàn thiện ở mức thuật toán, Chương~\ref{chap:system} trình bày cách tích hợp hai thành phần này vào hệ thống gợi ý trực tuyến hai giai đoạn có khả năng truy hồi từ toàn kho hơn 130 nghìn bài báo.

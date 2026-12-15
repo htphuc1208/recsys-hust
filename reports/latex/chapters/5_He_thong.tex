@@ -3,17 +3,17 @@
 
 \section{Yêu cầu hệ thống}
 
-Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm danh sách bài vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện khi huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
+Chương~\ref{chap:method} đã hoàn thiện bộ xếp hạng PLM-MINER và bộ tái xếp hạng thích ứng ở mức mô hình. Khi triển khai lên một cổng tin tức điện tử thực tế, hệ thống không còn nhận sẵn vài chục ứng viên như nhật ký ngoại tuyến mà phải tự chọn ứng viên từ hơn 130 nghìn bài báo trong thời gian thực, đồng thời xử lý các yêu cầu gửi kèm lịch sử vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện lúc huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
 \begin{itemize}
 \item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
-\item \textbf{Hỗ trợ đầy đủ bài báo mới.} Chỉ mục FAISS lập chỉ mục toàn bộ 130\,379 bài, bao gồm bài có 0 lượt nhấp.
+\item \textbf{Hỗ trợ đầy đủ bài báo mới.} Tầng truy hồi lập chỉ mục toàn bộ 130\,379 bài dựa trên embedding văn bản, bao gồm cả bài có 0 lượt nhấp.
 \item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái fallback.
 \item \textbf{Ổn định độ trễ có cơ chế fallback khi quá tải.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
 \end{itemize}
 
 \section{Kiến trúc và gói phục vụ}
 
-Hình~\ref{fig:architecture} minh họa kiến trúc tách biệt giữa quá trình huấn luyện ngoại tuyến và dịch vụ suy luận trực tuyến hai giai đoạn. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
+Để đáp ứng đồng thời bốn yêu cầu trên mà không phải chạy lại mô hình ngôn ngữ lớn cho từng yêu cầu trực tuyến, hệ thống tách biệt giai đoạn huấn luyện ngoại tuyến khỏi dịch vụ suy luận hai giai đoạn (Hình~\ref{fig:architecture}), sử dụng thư viện tìm kiếm vector \textbf{FAISS}~\cite{douze2024faiss} cho tầng truy hồi. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
@@ -71,7 +71,7 @@ Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫ
 
 \section{Truy hồi, xếp hạng và fallback}
 
-Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
+Khi một yêu cầu gợi ý gửi đến kèm lịch sử đọc, dịch vụ xử lý qua ba bước liên tiếp: truy hồi ứng viên từ toàn kho tin, chấm điểm lại bằng PLM-MINER và tùy chọn áp dụng bộ tái xếp hạng thích ứng. Ở bước truy hồi, từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
 Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{Reciprocal Rank Fusion (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
@@ -103,11 +103,11 @@ Tài nguyên chưa sẵn sàng & Endpoint \code{/ready} trả mã HTTP 503. & Ch
 
 \section{API và giao diện web}
 
-Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số attention cao nhất ở nhánh candidate-aware attention, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
+Toàn bộ luồng truy hồi, xếp hạng và fallback ở Mục~5.3 được đóng gói thành dịch vụ web bằng FastAPI đi kèm giao diện thử nghiệm trực quan. Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số attention cao nhất ở nhánh candidate-aware attention, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
 
 \begin{table}[H]
 \centering\small
-\renewcommand{\arraystretch}{1.12}
+\renewcommand{\arraystretch}{1.06}
 \caption{Các endpoint HTTP chính của dịch vụ FastAPI.}
 \label{tab:api}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
@@ -115,13 +115,13 @@ Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ FastAPI. 
 \textbf{Endpoint} & \textbf{Chức năng} \\
 \midrule
 \code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 \code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 \code{GET /docs} & Mở Swagger UI (tài liệu API tương tác) để thử nghiệm yêu cầu trực tiếp. \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 \code{POST /recommend} & Nhận mã người dùng, lịch sử đọc, số bài $K$ và tùy chọn đa dạng hóa; trả danh sách, điểm số, lý do và trạng thái fallback. \\
-\addlinespace[3pt]
+\addlinespace[1.5pt]
 \code{POST /api/recommend-rich} & Bổ sung tiêu đề, chuyên mục, tóm tắt và đường dẫn bài báo cho giao diện web. \\
 \bottomrule
 \end{tabularx}
@@ -129,11 +129,11 @@ Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ FastAPI. 
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\textwidth]{images/web-ui.jpg}
+\includegraphics[width=0.78\textwidth]{images/web-ui.jpg}
 \caption{Minh họa giao diện web cho cùng một hồ sơ khi tắt (trái) và bật bộ tái xếp hạng thích ứng (phải).}
 \label{fig:app-screen}
 \end{figure}
 
 Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt tái xếp hạng thích ứng, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
 
-Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trực tuyến được trình bày chi tiết tại Phụ lục~\ref{app:commands}.
+Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trực tuyến được trình bày chi tiết tại Phụ lục~\ref{app:commands}. Sau khi hoàn thiện mô hình và hệ thống trực tuyến, Chương~\ref{chap:evaluation} tiến hành đánh giá thực nghiệm toàn diện để lần lượt trả lời bốn câu hỏi nghiên cứu.
