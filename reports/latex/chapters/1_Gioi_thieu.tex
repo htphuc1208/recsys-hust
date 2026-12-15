@@ -23,8 +23,8 @@ Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến 
 Đồ án hướng tới ba mục tiêu cụ thể:
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
 \item Thiết lập giao thức chia dữ liệu hai giai đoạn theo mốc thời gian trên Microsoft MIND Large nhằm so sánh công bằng các nhóm mô hình trên toàn bộ tập đánh giá (376\,471 lượt hiển thị), phân tách rõ kết quả giữa bài báo mới và bài báo đã xuất hiện khi huấn luyện.
-\item Xây dựng và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng bộ mã hóa ngôn ngữ tiền huấn luyện BGE-base, kết hợp \textbf{bộ tái xếp hạng thích ứng} để cân bằng giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát phân bố chủ đề trong lịch sử đọc.
-\item Triển khai dịch vụ gợi ý trực tuyến hai giai đoạn (FAISS, FastAPI và giao diện web) kèm gói tài nguyên tự chứa để tái lập và kiểm thử thuận tiện trên CPU.
+\item Xây dựng và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng mô hình ngôn ngữ tiền huấn luyện, kết hợp \textbf{bộ tái xếp hạng thích ứng} để cân bằng giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát phân bố chủ đề trong lịch sử đọc.
+\item Triển khai hệ thống gợi ý trực tuyến hai giai đoạn kèm giao diện web và gói tài nguyên tự chứa để thuận tiện kiểm thử và tái lập kết quả.
 \end{enumerate}
 
 Các thực nghiệm ở Chương~\ref{chap:evaluation} tập trung trả lời bốn câu hỏi nghiên cứu tóm tắt trong Bảng~\ref{tab:rq}.
@@ -44,7 +44,7 @@ RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp h�
 \addlinespace[2pt]
 RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với trọng số cố định, MMR và biến thể chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài đuôi dài và độ phân kỳ KL. \\
 \addlinespace[2pt]
-RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào trên CPU? & Kiểm thử chức năng API, đo tỷ lệ thu hồi (Recall) có lọc thời gian và bộ lọc độ mới, đồng thời đo NDCG@10 toàn luồng, độ trễ xử lý và thông lượng chịu tải HTTP đồng thời. \\
+RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử các kịch bản hoạt động chính của dịch vụ, đo tỷ lệ thu hồi (Recall) có lọc thời gian và bộ lọc độ mới, đồng thời đo chất lượng toàn luồng, độ trễ xử lý và thông lượng chịu tải đồng thời. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -53,8 +53,8 @@ Bốn câu hỏi được sắp xếp theo trình tự từ bài toán mô hình
 
 \section{Đóng góp chính của nhóm}
 
-\begin{enumerate}[itemsep=2pt, topsep=2pt]
-\item \textbf{Giao thức thực nghiệm chống rò rỉ dữ liệu theo thời gian.} Tách bạch hoàn toàn giai đoạn chọn siêu tham số (ngày 09--13/11 và xác thực ngày 14/11) với giai đoạn huấn luyện lại (ngày 09--14/11) và đánh giá một lần duy nhất trên ngày 15/11 cho toàn bộ các mô hình đối chứng cùng mô hình đề xuất.
-\item \textbf{Mô hình đa sở thích PLM-MINER và bộ tái xếp hạng thích ứng.} Kết hợp bộ mã hóa ngữ nghĩa BGE-base~\cite{baai2023bge} với cơ chế đa sở thích của MINER~\cite{li2022miner}, bổ sung mã hóa độ gần đây và chú ý trực tiếp theo bài ứng viên; đi kèm bộ tái xếp hạng thích ứng tự điều chỉnh mức độ đa dạng hóa và hiệu chuẩn phân bố chuyên mục theo thói quen đọc của từng người dùng.
-\item \textbf{Hệ thống gợi ý trực tuyến hai giai đoạn trên CPU.} Đóng gói đồng bộ chỉ mục tìm kiếm vector FAISS, bộ xếp hạng PLM-MINER, dịch vụ FastAPI có cơ chế dự phòng khi quá tải và giao diện web, kèm bộ thực nghiệm đánh giá truy hồi có lọc thời gian, bộ lọc độ mới bài báo và chịu tải đồng thời.
+\begin{enumerate}[itemsep=3pt, topsep=2pt]
+\item \textbf{Thiết lập giao thức đánh giá theo thời gian chống rò rỉ dữ liệu.} Xây dựng quy trình hai giai đoạn tách bạch bước chọn cấu hình với bước huấn luyện lại và đánh giá một lần duy nhất, phân tách rõ hiệu năng giữa bài báo mới, bài đã biết và từng nhóm người dùng.
+\item \textbf{Đề xuất mô hình đa sở thích PLM-MINER và bộ tái xếp hạng thích ứng.} Kết hợp biểu diễn ngữ nghĩa văn bản với cơ chế mô hình hóa đa sở thích để xử lý đồng thời bài báo mới và lịch sử đọc đa chủ đề, đi kèm bước hậu xử lý tự điều chỉnh mức độ đa dạng hóa theo thói quen đọc của từng độc giả.
+\item \textbf{Hoàn thiện hệ thống gợi ý trực tuyến hai giai đoạn có khả năng tái lập.} Xây dựng trọn luồng từ truy hồi ứng viên, xếp hạng cá nhân hóa, cơ chế dự phòng khi quá tải đến giao diện web minh họa, kèm đánh giá thực nghiệm về khoảng cách giữa xếp hạng ngoại tuyến và truy hồi trên toàn kho tin.
 \end{enumerate}

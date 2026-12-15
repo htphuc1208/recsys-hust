@@ -4,7 +4,7 @@
 \section{Bản đồ thực nghiệm và chỉ số đánh giá}
 \label{sec:eval-protocol}
 
-Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER (BGE-base, 256 chiều)} cùng chín mô hình đối chứng trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và tệp kết quả JSON chi tiết đều được lưu trữ để tái lập trên kho GitHub của dự án (mô tả tại \path{README.md}); phép đối chứng bổ trợ giữa Gộp trung bình và MINER trên nguyên mẫu CPU 128 chiều được trình bày tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi dữ liệu và vị trí từng nhóm kết quả.
+Toàn bộ kết quả trong chương này được đo trên hệ thống chính \textbf{PLM-MINER} cùng chín mô hình đối chứng trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị). Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:commands}); phép đối chứng bổ trợ giữa Gộp trung bình và MINER trên phiên bản thử nghiệm gọn nhẹ được đặt tại Phụ lục~\ref{app:reproducibility}. Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
 
 \begin{table}[htbp]
 \centering\small
@@ -20,11 +20,11 @@ RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 9 mô hì
 \addlinespace[2pt]
 RQ1--2 & Kiểm định ghép cặp theo cụm người dùng & PLM-MINER với Nội dung + PB và ID-SASRec đầy đủ; 20\,000 lượt & Bảng~\ref{tab:paired-bootstrap}, \ref{tab:paired-sasrec} \\
 \addlinespace[2pt]
-RQ1--2 & Hội tụ huấn luyện GPU và phân tích lỗi & PLM-MINER (2 giai đoạn L40S); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
+RQ1--2 & Hội tụ huấn luyện và phân tích lỗi & PLM-MINER (hai giai đoạn); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
 RQ3 & Tái xếp hạng thích ứng và phân lát entropy $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và toàn bộ 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
-RQ4 & Kiểm thử API, truy hồi, độ mới và đo tải HTTP & Gói phục vụ chính 256 chiều; 2\,000 lượt và tải 1--20 luồng & Bảng~\ref{tab:retrieval-source}--\ref{tab:http-load} \\
+RQ4 & Kiểm thử dịch vụ, truy hồi, độ mới và chịu tải & Hệ thống trực tuyến; 2\,000 lượt và 1--20 yêu cầu đồng thời & Bảng~\ref{tab:retrieval-source}--\ref{tab:http-load} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -55,11 +55,11 @@ Ngẫu nhiên & 0,2239 & 0,2872 & 0,5243 & 0,2269 & -- \\
 ItemKNN & 0,2276 & 0,2907 & 0,5269 & 0,2314 & -- \\
 MF (BCE, 500\,000 mẫu) & 0,2306 & 0,2929 & 0,5354 & 0,2337 & -- \\
 Phổ biến & 0,2452 & 0,3079 & 0,5557 & 0,2439 & -- \\
-ID-SASRec (50\,000 mẫu, CPU) & 0,2465 & 0,3106 & 0,5555 & 0,2511 & 0,5372 \\
+ID-SASRec (50\,000 mẫu) & 0,2465 & 0,3106 & 0,5555 & 0,2511 & 0,5372 \\
 BPR-MF & 0,2909 & 0,3572 & 0,6152 & 0,2947 & -- \\
 Dựa trên nội dung & 0,3352 & 0,3936 & 0,6371 & 0,3392 & 0,6228 \\
 Nội dung + Phổ biến & 0,3357 & 0,3942 & 0,6381 & 0,3395 & 0,6239 \\
-ID-SASRec (đầy đủ, GPU L40S) & 0,3345 & 0,3950 & 0,6493 & 0,3375 & 0,6400 \\
+ID-SASRec (đầy đủ) & 0,3345 & 0,3950 & 0,6493 & 0,3375 & 0,6400 \\
 \midrule
 PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 \textbf{PLM-MINER (huấn luyện lại)} & \textbf{0,3788} & \textbf{0,4417} & \textbf{0,7059} & \textbf{0,3814} & \textbf{0,6973} \\
@@ -68,7 +68,7 @@ PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 \par\smallskip\noindent\footnotesize Dấu ``--'' ở cột AUC của năm mô hình đầu do chạy trước khi tích hợp phép đo AUC chuẩn MIND.
 \end{table}
 
-Trong nhóm mô hình thuần định danh, khi mở rộng huấn luyện từ 50\,000 mẫu lên toàn bộ 3,38 triệu lượt nhấp trên GPU, ID-SASRec tăng mạnh NDCG@10 từ 0,3106 lên 0,3950 và AUC từ 0,5372 lên 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Nội dung + Phổ biến (0,3942) trên toàn tập. Việc bổ sung nhánh dự phòng Phổ biến cho Dựa trên nội dung khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
+Trong nhóm mô hình thuần định danh, khi mở rộng huấn luyện từ 50\,000 mẫu lên toàn bộ 3,38 triệu lượt nhấp, ID-SASRec tăng mạnh NDCG@10 từ 0,3106 lên 0,3950 và AUC từ 0,5372 lên 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Nội dung + Phổ biến (0,3942) trên toàn tập. Việc bổ sung nhánh dự phòng Phổ biến cho Dựa trên nội dung khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
 
 \textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến) và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Độ phủ danh mục ở 10 vị trí đầu đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
 
@@ -84,7 +84,7 @@ Trong nhóm mô hình thuần định danh, khi mở rộng huấn luyện từ 
 \midrule
 BPR-MF & 0,2934 & 0,3527 \\
 ID-SASRec (50\,000 mẫu) & 0,2617 & 0,3058 \\
-ID-SASRec (đầy đủ, GPU L40S) & 0,2790 & 0,3958 \\
+ID-SASRec (đầy đủ) & 0,2790 & 0,3958 \\
 Dựa trên nội dung & \textbf{0,5124} & 0,3701 \\
 Nội dung + Phổ biến & 0,5095 & 0,3710 \\
 PLM-MINER (giai đoạn 1) & 0,4609 & 0,4165 \\
@@ -112,7 +112,7 @@ Bài đuôi dài có lượt nhấp & 158\,659 & 0,2158 & \textbf{0,3261} & 0,29
 Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \textbf{0,3924} & 0,3784 \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize ID-SASRec là bản đầy đủ trên GPU; PLM-MINER là bản huấn luyện lại.
+\par\smallskip\noindent\footnotesize ID-SASRec là phiên bản huấn luyện đầy đủ; PLM-MINER là phiên bản huấn luyện lại.
 \end{table}
 
 \begin{figure}[htbp]
@@ -170,9 +170,9 @@ So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINE
 
 \section{Hội tụ huấn luyện và phân tích lỗi}
 
-\subsection{Hội tụ qua hai giai đoạn trên GPU}
+\subsection{Quá trình hội tụ qua hai giai đoạn huấn luyện}
 
-Trên một GPU NVIDIA L40S, giai đoạn 1 huấn luyện 2 vòng (42\,384 bước) trên 2,71 triệu lượt nhấp trong khoảng 3,3 giờ (đỉnh bộ nhớ GPU khoảng 38,2~GiB). Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết vòng 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước 35\,000 rồi ổn định ở 0,4238 cuối vòng 2. Ở giai đoạn 2, mô hình huấn luyện lại trên 3,38 triệu lượt nhấp trong khoảng 3,4 giờ với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^* = 35\,000$ bước, khoảng 1,65 vòng, đỉnh bộ nhớ 38,3~GiB), đưa hàm mất mát entropy chéo từ 1,3075 (cuối vòng 1) xuống 1,2455 và hội tụ hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$, $g = 0{,}3361$.
+Ở giai đoạn 1, mô hình huấn luyện 2 vòng (42\,384 bước) trên 2,71 triệu lượt nhấp. Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 trên tập xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết vòng 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước $T_1^* = 35\,000$ rồi ổn định ở 0,4238 cuối vòng 2. Ở giai đoạn 2, mô hình huấn luyện lại trên toàn bộ 3,38 triệu lượt nhấp với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^*$, khoảng 1,65 vòng), đưa hàm mất mát entropy chéo từ 1,3075 (cuối vòng 1) xuống 1,2455 và hội tụ ổn định hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, xác nhận cả nhánh thiên lệch chuyên mục lẫn nhánh chú ý hướng ứng viên đều đóng góp tích cực.
 
 \begin{figure}[htbp]
 \centering
@@ -299,14 +299,14 @@ NDCG@10: Bài mới (46\,547 lượt) & 0,4583 & 0,4395 & $-0{,}0188$ & [$-0{,}0
 
 \subsection{Kiểm thử chức năng API, tách nguồn truy hồi và bộ lọc độ mới}
 
-Bộ kiểm thử tự động trên gói phục vụ chính 256 chiều (11 hồ sơ độc giả mẫu) vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách 10 bài đầu không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn dự phòng trong 0,71~ms.
+Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách 10 bài đầu không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn dự phòng trong 0,71~ms.
 
-Đánh giá tầng truy hồi thực hiện trên 2\,000 lượt đầu tập đánh giá bằng gói chính 256 chiều với điều kiện lọc thời gian $t_0 \leq t$ (loại toàn bộ 26\,228 bài chỉ có ở tập kiểm thử; trung bình 102\,823,8 bài khả dụng mỗi lượt; 0 bài tương lai bị truy hồi). Khi không giới hạn tuổi bài, toàn luồng truy hồi đạt Recall@800 là 0,0697 (tỷ lệ trúng 10,60\%, trong đó nhánh FAISS đóng góp 158 lượt trúng so với 111 lượt của nhánh Phổ biến), nhưng Recall@200 toàn danh mục mới đạt 1,86\% (0,0186). Ba bảng~\ref{tab:retrieval-source}, \ref{tab:retrieval-freshness} và~\ref{tab:retrieval-e2e} lần lượt tách nguồn truy hồi, khảo sát bộ lọc cửa sổ độ mới 24--72 giờ và đo chất lượng toàn luồng cùng độ trễ trung vị (P50) và phân vị 95 (P95) theo số ứng viên đưa vào bộ xếp hạng.
+Đánh giá tầng truy hồi thực hiện trên 2\,000 lượt đầu tập đánh giá với điều kiện lọc thời gian $t_0 \leq t$ (loại toàn bộ 26\,228 bài chỉ có ở tập kiểm thử; trung bình 102\,823,8 bài khả dụng mỗi lượt; 0 bài tương lai bị truy hồi). Khi không giới hạn tuổi bài, toàn luồng truy hồi đạt Recall@800 là 0,0697 (tỷ lệ trúng 10,60\%, trong đó nhánh FAISS đóng góp 158 lượt trúng so với 111 lượt của nhánh Phổ biến), nhưng Recall@200 toàn danh mục mới đạt 1,86\% (0,0186). Ba bảng~\ref{tab:retrieval-source}, \ref{tab:retrieval-freshness} và~\ref{tab:retrieval-e2e} lần lượt tách nguồn truy hồi, khảo sát bộ lọc cửa sổ độ mới 24--72 giờ và đo chất lượng toàn luồng cùng độ trễ trung vị (P50) và phân vị 95 (P95) theo số ứng viên đưa vào bộ xếp hạng.
 
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
-\caption{Tỷ lệ thu hồi và độ trễ P50 theo nguồn ứng viên trên 2\,000 lượt đánh giá (gói chính 256 chiều, không giới hạn tuổi bài).}
+\caption{Tỷ lệ thu hồi và độ trễ P50 theo nguồn ứng viên trên 2\,000 lượt đánh giá (không giới hạn tuổi bài).}
 \label{tab:retrieval-source}
 \begin{tabularx}{\textwidth}{@{}Lrrrrr@{}}
 \toprule
@@ -323,7 +323,7 @@ FAISS (4 sở thích) + RRF & 0,0058 & 0,0107 & 0,0186 & 0,0697 & 10,84 \\
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
-\caption{Ảnh hưởng của bộ lọc cửa sổ độ mới bài báo ($t - W \leq t_0 \leq t$) đến truy hồi và xếp hạng toàn luồng (200 ứng viên) trên gói phục vụ chính 256 chiều.}
+\caption{Ảnh hưởng của bộ lọc cửa sổ độ mới bài báo ($t - W \leq t_0 \leq t$) đến truy hồi và xếp hạng toàn luồng (200 ứng viên).}
 \label{tab:retrieval-freshness}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
@@ -340,7 +340,7 @@ Không giới hạn & 102\,823,8 & 100,00\% & 0,0186 & 0,0697 & 10,60\% & 0,0026
 
 \begin{table}[htbp]
 \centering\small
-\caption{Chất lượng toàn luồng và độ trễ chấm điểm theo số ứng viên đưa vào bộ xếp hạng (gói chính 256 chiều, không giới hạn tuổi bài).}
+\caption{Chất lượng toàn luồng và độ trễ chấm điểm theo số ứng viên đưa vào bộ xếp hạng (không giới hạn tuổi bài).}
 \label{tab:retrieval-e2e}
 \begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
 \toprule
@@ -358,17 +358,17 @@ Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 \begin{enumerate}
 \item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (tỷ lệ trúng 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
 \item \textbf{So sánh một sở thích với bốn sở thích khi chưa lọc tuổi bài.} Tại $K=50$ và $100$ (Bảng~\ref{tab:retrieval-source}), FAISS vượt xa nguồn Phổ biến thuần túy; đồng thời phương án một vector trung bình + RRF đạt Recall@200 cao hơn và nhanh hơn bốn sở thích (0,0229 và 7,96~ms so với 0,0186 và 10,84~ms) do phép lấy điểm cực đại trên bốn hướng kéo thêm nhiều bài cũ thuộc chủ đề phụ khi kho tin chưa lọc tuổi.
-\item \textbf{Bộ xếp hạng 256 chiều tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
+\item \textbf{Bộ xếp hạng tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
 \item \textbf{Giới hạn từ hàm mục tiêu xếp hạng.} Ngay cả khi lọc 24 giờ, vector bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị chứ chưa dùng hàm mất mát hai tháp (tối ưu đồng thời bộ mã hóa người dùng và bài báo trên toàn danh mục).
 \end{enumerate}
 
-\subsection{Đo tải HTTP theo số yêu cầu đồng thời trên CPU}
+\subsection{Đo tải dịch vụ theo số yêu cầu đồng thời}
 
-Nhóm đo tải HTTP trên gói phục vụ chính 256 chiều với một tiến trình Uvicorn chạy trên máy tính cá nhân CPU 4 nhân / 8 luồng (đỉnh bộ nhớ tiến trình khoảng 1,1~GiB). Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
+Phép đo chịu tải được thực hiện trên một tiến trình dịch vụ đơn lẻ chạy trên máy tính cá nhân phổ thông không dùng bộ tăng tốc phần cứng. Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
 
 \begin{table}[htbp]
 \centering\small
-\caption{Độ trễ HTTP, thông lượng và tỷ lệ dự phòng ở bốn mức tải với một tiến trình Uvicorn trên gói phục vụ chính 256 chiều.}
+\caption{Độ trễ, thông lượng và tỷ lệ dự phòng ở bốn mức tải đồng thời trên một tiến trình dịch vụ.}
 \label{tab:http-load}
 \begin{tabularx}{\textwidth}{@{}Lrrrrrr@{}}
 \toprule
@@ -385,7 +385,7 @@ Nhóm đo tải HTTP trên gói phục vụ chính 256 chiều với một tiế
 
 Mọi yêu cầu ở cả bốn mức tải đều nhận mã HTTP 200 (0\% lỗi):
 \begin{itemize}
-\item Từ 1 đến 10 yêu cầu đồng thời, P95 tăng từ 21,1~ms lên 163,4~ms (P99 tại 10 luồng vẫn chỉ 178,2~ms, thấp hơn rõ rệt ngân sách 300~ms) với thông lượng 77--82 yêu cầu/giây và \textbf{0 lượt quá hạn hay quá tải bộ xếp hạng}; tỷ lệ dự phòng dưới 0,85\% hoàn toàn đến từ 4--5 phiên khách mới không có lịch sử đọc.
-\item Ở 20 yêu cầu đồng thời, tiến trình bão hòa CPU (P95 = 347,5~ms), kích hoạt cơ chế cắt tải trả thứ tự RRF cho 99,31\% yêu cầu (chủ yếu do bộ xếp hạng quá hạn hoặc vượt giới hạn hàng đợi 16 tác vụ), vẫn giữ thông lượng 89,0 yêu cầu/giây và 0\% lỗi máy chủ (HTTP 5xx).
+\item Từ 1 đến 10 yêu cầu đồng thời, P95 tăng từ 21,1~ms lên 163,4~ms (P99 tại 10 yêu cầu đồng thời vẫn chỉ 178,2~ms, thấp hơn rõ rệt ngân sách 300~ms) với thông lượng 77--82 yêu cầu/giây và \textbf{0 lượt quá hạn hay quá tải bộ xếp hạng}; tỷ lệ dự phòng dưới 0,85\% hoàn toàn đến từ 4--5 phiên khách mới không có lịch sử đọc.
+\item Ở 20 yêu cầu đồng thời, tiến trình đạt ngưỡng bão hòa xử lý (P95 = 347,5~ms), kích hoạt cơ chế cắt tải trả thứ tự RRF cho 99,31\% yêu cầu (chủ yếu do bộ xếp hạng quá hạn hoặc vượt giới hạn hàng đợi 16 tác vụ), vẫn giữ thông lượng 89,0 yêu cầu/giây và 0\% lỗi máy chủ (HTTP 5xx).
 \end{itemize}
-Như vậy, một tiến trình Uvicorn trên CPU phục vụ trọn luồng cá nhân hóa ổn định tới 10 yêu cầu đồng thời dưới 180~ms ở P99; khi mở rộng thực tế cần triển khai nhiều bản sao tiến trình sau bộ cân bằng tải kết hợp lọc độ mới 24--48 giờ.
+Như vậy, một tiến trình dịch vụ đơn lẻ phục vụ trọn luồng cá nhân hóa ổn định tới 10 yêu cầu đồng thời dưới 180~ms ở P99; khi triển khai thực tế với lưu lượng lớn hơn cần mở rộng nhiều bản sao dịch vụ sau bộ cân bằng tải kết hợp lọc độ mới 24--48 giờ.

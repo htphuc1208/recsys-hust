@@ -5,9 +5,7 @@
 
 \subsection{Luồng tính điểm tổng thể}
 
-PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế chú ý đa sở thích của MINER~\cite{li2022miner} để trích xuất $M=16$ vector sở thích từ chuỗi lịch sử đọc có mã hóa độ gần đây ($d=256$, tối đa $L \leq 50$ bài lịch sử và $N$ bài ứng viên cho mỗi lượt hiển thị). Khi chấm điểm ứng viên, mô hình phối hợp nhánh đa sở thích với nhánh chú ý hướng ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng học được $g$, đồng thời cộng thêm điểm tiên nghiệm nội dung $w_b^\top e_i$.
-
-Hình~\ref{fig:miner-tensors} minh họa luồng xử lý và làm nổi bật bốn thành phần mở rộng so với MINER gốc: mã hóa độ gần đây, thiên lệch chuyên mục $\lambda_{\mathrm{cm}}$, nhánh chú ý hướng ứng viên qua cổng $g$ và tiên nghiệm nội dung $w_b^\top e_i$.
+PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế chú ý đa sở thích của MINER~\cite{li2022miner} để biểu diễn lịch sử đọc bằng $M=16$ vector sở thích (không gian $d=256$ chiều, tối đa $L \leq 50$ bài gần nhất). So với MINER gốc, kiến trúc bổ sung bốn thành phần thể hiện trên Hình~\ref{fig:miner-tensors}: mã hóa độ gần đây, thiên lệch chuyên mục $\lambda_{\mathrm{cm}}$, nhánh chú ý hướng ứng viên lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng $g$ và tiên nghiệm nội dung $w_b^\top e_i$.
 
 \begin{figure}[htbp]
 \centering
@@ -64,7 +62,7 @@ Gọi $v_{i,k}$ là vector ẩn tại vị trí hợp lệ thứ $k$ của bài 
 \end{align}
 với tổng lấy trên các vị trí hợp lệ (áp dụng dropout 0,1 trước phép chiếu $W_o$ khi huấn luyện). Nhờ trọng số $\rho_{i,k}$ học từ dữ liệu, bộ mã hóa tự cân bằng chú ý giữa nhãn chuyên mục, tiêu đề và đoạn tóm tắt.
 
-Do 10 lớp dưới được đóng băng, đầu ra trung gian của chúng cho toàn bộ 130\,379 bài được tính trước và lưu đệm một lần trên GPU ở định dạng 16-bit để tăng tốc huấn luyện. Sau huấn luyện, hệ thống xuất sẵn bảng vector $130\,379 \times 256$ để phục vụ trực tiếp trên CPU và lưu riêng tệp trọng số chênh lệch của 2 lớp trên cùng lớp gộp (khoảng 29,2~MB) để mã hóa tin bài mới phát sinh.
+Do 10 lớp dưới được đóng băng, đầu ra trung gian của chúng cho toàn bộ 130\,379 bài được tính trước và lưu đệm một lần để rút ngắn đáng kể thời gian huấn luyện. Sau huấn luyện, hệ thống xuất sẵn bảng vector $130\,379 \times 256$ phục vụ tra cứu nhanh khi vận hành và lưu riêng tệp trọng số chênh lệch của 2 lớp trên cùng lớp gộp (khoảng 29~MB) để mã hóa tin bài mới phát sinh.
 
 \subsection{Biểu diễn đa sở thích theo bài ứng viên}
 
@@ -100,7 +98,7 @@ Song song với 16 vector sở thích nén, PLM-MINER bổ sung nhánh đối s�
 \end{align}
 Các phép chiếu tuyến tính trong mô hình đều có hệ số điều chỉnh (bias) chuẩn và được lược khỏi công thức cho gọn. Cổng vô hướng $g$ (khởi tạo 0,5) điều tiết đóng góp của nhánh hướng ứng viên, còn $w_b^\top e_i$ ước lượng sức hút nội tại từ vector bài báo, giúp phiên có lịch sử rỗng ($|H_u|=0$) vẫn xếp hạng được ứng viên theo ngữ nghĩa.
 
-Khi suy luận trên CPU với $N$ ứng viên và $M$ sở thích, thay vì cấp phát tường minh từng vector $u_{im}$ cho mọi ứng viên, hệ thống khai thác tính tuyến tính $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$ để tính trước ma trận tích vô hướng giữa ứng viên và lịch sử rồi thu gọn theo $\alpha_{imj}$, giữ nguyên kết quả toán học nhưng giảm đáng kể bộ nhớ và độ trễ.
+Khi suy luận với $N$ ứng viên và $M$ sở thích, thay vì cấp phát tường minh từng vector $u_{im}$ cho mọi ứng viên, hệ thống khai thác tính tuyến tính $e_i^\top\!\left(\sum_j \alpha_{imj}\bar{h}_j\right) = \sum_j \alpha_{imj}(e_i^\top \bar{h}_j)$ để tính trước ma trận tích vô hướng giữa ứng viên và lịch sử rồi thu gọn theo $\alpha_{imj}$, giữ nguyên kết quả toán học nhưng giảm đáng kể bộ nhớ và độ trễ.
 
 \subsection{Hàm mục tiêu và giao thức huấn luyện hai giai đoạn}
 

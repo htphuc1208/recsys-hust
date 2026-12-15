@@ -24,7 +24,7 @@ Hợp nhất cả ba phân vùng tạo thành kho tin chung gồm 130\,379 bài 
 
 \section{Phân chia theo thời gian và định nghĩa các nhóm bài mới}
 
-Quy trình tiền xử lý chuyển toàn bộ dữ liệu TSV sang định dạng bảng cột Parquet và ánh xạ mã gốc sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
+Quy trình tiền xử lý chuẩn hóa dữ liệu gốc và ánh xạ mã bài báo, mã người dùng sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
 
 \begin{table}[htbp]
 \centering\small

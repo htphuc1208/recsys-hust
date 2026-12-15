@@ -13,7 +13,7 @@ Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm da
 
 \section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
 
-Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình huấn luyện ngoại tuyến trên GPU khỏi dịch vụ suy luận trực tuyến trên CPU. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
+Hình~\ref{fig:architecture} minh họa kiến trúc tách biệt giữa quá trình huấn luyện ngoại tuyến và dịch vụ suy luận trực tuyến hai giai đoạn. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
@@ -24,11 +24,11 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
   flow/.style={-{Stealth[length=2mm]}, semithick}
 ]
   \node[stage] (data) {Dữ liệu MIND Large};
-  \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện\\ PLM-MINER trên GPU};
+  \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện\\ mô hình PLM-MINER};
   \node[stage,below=of train] (bundle) {Bảng vector bài $130\,379\times 256$,\\ chỉ mục FAISS và gói phục vụ};
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
   \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Phổ biến, trộn bằng RRF};
-  \node[stage,below=of retrieve] (rank) {Xếp hạng 200 ứng viên\\ PLM-MINER trên CPU};
+  \node[stage,below=of retrieve] (rank) {Xếp hạng 200 ứng viên\\ bằng PLM-MINER};
   \node[stage,below=of rank] (output) {Tái xếp hạng thích ứng (nếu bật),\\ trả danh sách và nhãn giải thích};
   \draw[flow] (data) -- (train);
   \draw[flow] (train) -- (bundle);
@@ -41,7 +41,7 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
 \label{fig:architecture}
 \end{figure}
 
-Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài được cố định để mỗi chỉ số nội bộ luôn trỏ đến đúng văn bản, vector 256 chiều và chuyên mục của cùng một bài báo (Bảng~\ref{tab:bundle-files}). Do bảng vector toàn danh mục (khoảng 127~MiB) đã tính sẵn ở giai đoạn ngoại tuyến, máy chủ trên CPU không phải chạy lại BGE-base cho từng yêu cầu mà chỉ tra cứu bảng vector và chạy bộ mã hóa người dùng gọn nhẹ (khoảng 1,1~MB).
+Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài được cố định để mỗi chỉ số nội bộ luôn trỏ đến đúng văn bản, vector 256 chiều và chuyên mục của cùng một bài báo (Bảng~\ref{tab:bundle-files}). Do bảng vector toàn danh mục (khoảng 134~MB) đã được tính sẵn ở giai đoạn ngoại tuyến, dịch vụ trực tuyến không phải chạy lại BGE-base cho từng yêu cầu mà chỉ tra cứu bảng vector và chạy bộ mã hóa người dùng gọn nhẹ (khoảng 1,1~MB).
 
 \begin{table}[htbp]
 \centering\small
@@ -56,7 +56,7 @@ Tệp kê khai phiên bản & Ghi phiên bản mô hình, số chiều vector v�
 \addlinespace[3pt]
 Bảng ánh xạ mã định danh & Ánh xạ qua lại giữa mã gốc (711\,222 người dùng, 130\,379 bài báo) với chỉ số nội bộ. \\
 \addlinespace[3pt]
-Trọng số bộ xếp hạng & Chứa bảng vector 256 chiều (khoảng 127~MiB) và bộ mã hóa người dùng MINER (khoảng 1,1~MB) để chấm điểm trên CPU. \\
+Trọng số bộ xếp hạng & Chứa bảng vector toàn danh mục (khoảng 134~MB) và bộ mã hóa người dùng MINER (khoảng 1,1~MB) để chấm điểm trực tuyến. \\
 \addlinespace[3pt]
 Chỉ mục FAISS & Tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng gồm đủ 130\,379 bài. \\
 \addlinespace[3pt]
@@ -67,7 +67,7 @@ Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đư�
 \end{tabularx}
 \end{table}
 
-Để dễ tái lập trên máy tính cá nhân mà không cần tải 5~GB dữ liệu MIND gốc, nhóm chia nhỏ tệp trọng số huấn luyện lại lưu trực tiếp trên kho mã nguồn kèm tệp trọng số chênh lệch (khoảng 29,2~MB) và siêu dữ liệu rút gọn. Tiện ích khởi tạo tự động ghép tệp, kiểm tra SHA-256 và dựng hoàn chỉnh chỉ mục FAISS bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
+Để thuận tiện kiểm thử và tái lập mà không cần tải bộ dữ liệu MIND gốc, gói tài nguyên tự chứa đóng gói sẵn trọng số mô hình, trọng số chênh lệch (khoảng 29~MB) và siêu dữ liệu bài báo rút gọn; tiện ích khởi tạo tự động kiểm tra mã băm SHA-256 và dựng chỉ mục FAISS chỉ bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
 
 \section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế dự phòng}
 
@@ -77,9 +77,9 @@ Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 �
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và lưu đệm kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp CPU khi phục vụ đồng thời.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và lưu đệm kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
 
-Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ trên nhóm 8 luồng thực thi. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
+Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
 
 \begin{table}[htbp]
 \centering\small
@@ -136,4 +136,4 @@ Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ
 
 Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt tái xếp hạng thích ứng, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
 
-Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trên CPU được trình bày chi tiết tại Phụ lục~\ref{app:commands}.
+Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trực tuyến được trình bày chi tiết tại Phụ lục~\ref{app:commands}.

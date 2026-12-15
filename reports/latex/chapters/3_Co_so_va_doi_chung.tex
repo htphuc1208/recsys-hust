@@ -24,7 +24,7 @@ Nhóm phân rã ma trận gán cho mỗi người dùng $u$ và bài báo $i$ ha
 \end{equation}
 với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên phản hồi ngầm, nhưng cả hai đều bất lực trước tin mới chưa có mặt trong tập huấn luyện do vector $q_i$ chưa từng được cập nhật.
 
-\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối tự chú ý nhân quả. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu trên CPU và bản huấn luyện đầy đủ trên toàn bộ 3,38 triệu lượt nhấp bằng GPU, qua đó cho thấy giới hạn cố hữu của mô hình tuần tự thuần định danh trước tin mới ngay cả khi đủ dữ liệu.
+\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối tự chú ý nhân quả. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu và bản huấn luyện đầy đủ trên toàn bộ 3,38 triệu lượt nhấp, qua đó cho thấy giới hạn cố hữu của mô hình tuần tự thuần định danh trước tin mới ngay cả khi có đủ dữ liệu huấn luyện.
 
 \subsection{Nhóm đối chứng dựa trên nội dung}
 
@@ -47,4 +47,4 @@ Trong dòng nghiên cứu gợi ý tin tức bằng học sâu, các mô hình k
 \item \textbf{MINER}~\cite{li2022miner} và \textbf{CAUM}~\cite{qi2022caum}. MINER duy trì đồng thời $M$ vector sở thích bằng cơ chế chú ý đa sở thích có thiên lệch chuyên mục và cho phép từng bài ứng viên tự chọn trọng số phối hợp. CAUM bổ sung hướng tiếp cận đối sánh trực tiếp bài ứng viên với từng bài trong lịch sử đọc.
 \end{itemize}
 
-Từ nền tảng trên, Chương~\ref{chap:method} trình bày kiến trúc \textbf{PLM-MINER} kết hợp bộ mã hóa ngữ nghĩa BGE-base, cơ chế đa sở thích của MINER, mã hóa độ gần đây và nhánh chú ý hướng ứng viên kế thừa từ CAUM, đi kèm \textbf{bộ tái xếp hạng thích ứng} dựa trên tiêu chí hiệu chuẩn phân bố chuyên mục bằng độ phân kỳ KL của Steck~\cite{steck2018calibrated}.
+Từ nền tảng trên, Chương~\ref{chap:method} trình bày chi tiết kiến trúc \textbf{PLM-MINER} và \textbf{bộ tái xếp hạng thích ứng} nhằm giải quyết đồng thời bài toán tin mới, đa sở thích và cân bằng độ đa dạng chuyên mục.

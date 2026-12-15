@@ -16,7 +16,7 @@ MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển t
 \addlinespace[3pt]
 BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, bộ nhớ đệm 10 lớp đóng băng, nhánh chú ý trực tiếp, huấn luyện hai giai đoạn, xuất bảng vector và lưu trọng số chênh lệch. \\
 \addlinespace[3pt]
-BPR, SASRec, RRF và hiệu chuẩn & Các mô hình đối chứng, hợp nhất truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm ID-SASRec đầy đủ trên GPU) và mô-đun tái xếp hạng thích ứng. \\
+BPR, SASRec, RRF và hiệu chuẩn & Các mô hình đối chứng, hợp nhất truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm ID-SASRec đầy đủ) và mô-đun tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện GPU/CPU, mã hóa văn bản, xử lý ma trận thưa, rút gọn đặc trưng SVD và đọc/ghi Parquet. \\
 \addlinespace[3pt]
@@ -49,7 +49,7 @@ Nguyễn Trung Hiếu & Kỹ thuật dữ liệu theo thời gian, giao thức �
 
 \section{Phép đo bổ trợ trên nguyên mẫu CPU 128 chiều}
 
-Trước khi huấn luyện mô hình chính trên GPU L40S, nhóm thực hiện phép kiểm chứng có kiểm soát trên CPU giữa \textbf{Gộp trung bình} (1 vector, không phạt đa dạng) và \textbf{MINER} (8 sở thích, hệ số phạt 0,05) dùng chung đặc trưng SVD 128 chiều, tối đa 30 bài lịch sử, 400 bước tối ưu trên 20\,000 lượt huấn luyện con (có mẫu âm trong lô). Trên 2\,000 lượt xác thực ở bước 400, MINER nhỉnh hơn Gộp trung bình (NDCG@10: 0,3685 so với 0,3645; AUC: 0,6307 so với 0,6245); tuy nhiên trên 2\,000 lượt đánh giá độc lập (500 lần lấy mẫu lại theo cụm người dùng), Gộp trung bình cao hơn ở toàn mẫu (Bảng~\ref{tab:cpu-encoder-appendix}).
+Trước khi huấn luyện mô hình chính, nhóm thực hiện phép kiểm chứng có kiểm soát giữa \textbf{Gộp trung bình} (1 vector, không phạt đa dạng) và \textbf{MINER} (8 sở thích, hệ số phạt 0,05) dùng chung đặc trưng SVD 128 chiều, tối đa 30 bài lịch sử, 400 bước tối ưu trên 20\,000 lượt huấn luyện con (có mẫu âm trong lô). Trên 2\,000 lượt xác thực ở bước 400, MINER nhỉnh hơn Gộp trung bình (NDCG@10: 0,3685 so với 0,3645; AUC: 0,6307 so với 0,6245); tuy nhiên trên 2\,000 lượt đánh giá độc lập (500 lần lấy mẫu lại theo cụm người dùng), Gộp trung bình cao hơn ở toàn mẫu (Bảng~\ref{tab:cpu-encoder-appendix}).
 
 \begin{table}[htbp]
 \centering\footnotesize
