@@ -16,7 +16,7 @@ MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển t
 \addlinespace[3pt]
 BGE-base, RoBERTa, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,liu2019roberta,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, bộ nhớ đệm 10 lớp đóng băng, nhánh chú ý trực tiếp, huấn luyện hai giai đoạn, xuất bảng vector và lưu trọng số chênh lệch. \\
 \addlinespace[3pt]
-BPR, SASRec, RRF và hiệu chuẩn & Các mô hình đối chứng, hợp nhất truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm ID-SASRec đầy đủ trên GPU) và mô-đun UA-P3. \\
+BPR, SASRec, RRF và hiệu chuẩn & Các mô hình đối chứng, hợp nhất truy hồi và tiêu chí hiệu chuẩn KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào giao thức MIND (gồm ID-SASRec đầy đủ trên GPU) và mô-đun tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện GPU/CPU, mã hóa văn bản, xử lý ma trận thưa, rút gọn đặc trưng SVD và đọc/ghi Parquet. \\
 \addlinespace[3pt]
@@ -27,7 +27,7 @@ Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt của Trường C
 \end{tabularx}
 \end{table}
 
-Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình đối chứng, kiến trúc PLM-MINER, mô-đun UA-P3, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói trình diễn và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
+Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình đối chứng, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói trình diễn và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
 
 \section{Phân công công việc trong nhóm}
 
@@ -40,7 +40,7 @@ Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc th�
 \toprule
 \textbf{Thành viên} & \textbf{Phạm vi phụ trách chính} \\
 \midrule
-Hoàng Tấn Phúc & Nghiên cứu thuật toán, thiết kế và huấn luyện PLM-MINER, tái xếp hạng UA-P3. \\
+Hoàng Tấn Phúc & Nghiên cứu thuật toán, thiết kế và huấn luyện PLM-MINER, bộ tái xếp hạng thích ứng. \\
 Nguyễn Quang Kiên & Truy hồi ứng viên FAISS, tầng phục vụ giao diện lập trình, giao diện web và kiểm thử hệ thống. \\
 Nguyễn Trung Hiếu & Kỹ thuật dữ liệu theo thời gian, giao thức đánh giá 10 lát cắt và phân tích lỗi thực nghiệm. \\
 \bottomrule
@@ -104,7 +104,7 @@ BATCH_SIZE=128 GRAD_ACCUM=1 GRADIENT_CHECKPOINTING=0 \
   bash scripts/gpu/run_cloud_gpu.sh
 \end{lstlisting}
 
-Sau khi có tệp trọng số huấn luyện lại, chạy các phân tích ghép cặp, lỗi, UA-P3, truy hồi và đo tải HTTP:
+Sau khi có tệp trọng số huấn luyện lại, chạy các phân tích ghép cặp, lỗi, tái xếp hạng thích ứng, truy hồi và đo tải HTTP:
 \begin{lstlisting}[language=bash, basicstyle=\footnotesize\ttfamily]
 python scripts/run_plm_miner_analyses.py --sample-size 20000
 python -m src.evaluation.compare_models \

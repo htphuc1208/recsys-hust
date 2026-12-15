@@ -22,7 +22,7 @@ RQ1--2 & Kiểm định ghép cặp theo cụm người dùng & PLM-MINER với 
 \addlinespace[2pt]
 RQ1--2 & Hội tụ huấn luyện GPU và phân tích lỗi & PLM-MINER (2 giai đoạn L40S); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
-RQ3 & Tái xếp hạng UA-P3 và phân lát entropy $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và trọn 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
+RQ3 & Tái xếp hạng thích ứng và phân lát entropy $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và trọn 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
 RQ4 & Kiểm thử API, truy hồi, độ mới và đo tải HTTP & Gói phục vụ chính 256 chiều; 2\,000 lượt và tải 1--20 luồng & Bảng~\ref{tab:retrieval-source}--\ref{tab:http-load} \\
 \bottomrule
@@ -36,7 +36,7 @@ Trong đánh giá xếp hạng ngoại tuyến, mọi mô hình đều sắp x�
 \end{equation}
 Bên cạnh NDCG@$K$ và Recall@$K$, báo cáo dùng MRR@10 (nghịch đảo thứ hạng của bài được nhấp đầu tiên trong 10 vị trí đầu) và AUC theo chuẩn MIND (tính trên toàn bộ danh sách ứng viên). Các chỉ số ngoài độ chính xác ở 10 vị trí đầu gồm độ phủ danh mục, độ đa dạng chuyên mục (tỷ lệ cặp bài khác chuyên mục), tỷ lệ hiển thị bài đuôi dài và độ phân kỳ KL so với lịch sử đọc $C_{\mathrm{KL}}$@10. Toàn bộ chỉ số xếp hạng và hậu xử lý được làm tròn chuẩn đến 4 chữ số thập phân.
 
-Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% và giá trị $p$ hai phía ước lượng bằng lấy mẫu lại theo cụm người dùng~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập đánh giá, hai phép kiểm định ghép cặp và phân lát entropy; 500 lần cho lưới 14 biến thể UA-P3).
+Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% và giá trị $p$ hai phía ước lượng bằng lấy mẫu lại theo cụm người dùng~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập đánh giá, hai phép kiểm định ghép cặp và phân lát entropy; 500 lần cho lưới 14 cấu hình tái xếp hạng).
 
 \section{Kết quả xếp hạng trên toàn bộ tập đánh giá}
 
@@ -211,14 +211,14 @@ Ba nguồn lỗi lớn nhất là lượt hiển thị có nhiều ứng viên (
 \item \textbf{Lượt số 23:} Lịch sử gồm hai bài Ẩm thực và một bài Truyền hình; ba vị trí đầu là hai bài Ẩm thực và một bài Giải trí, trong khi người đọc nhấp bài Sức khỏe về dấu hiệu ung thư phổi và một bài Thể thao nổi bật trong ngày.
 \item \textbf{Lượt số 141:} Lịch sử gồm Thời sự, Tài chính và Du lịch; mô hình gợi ý hai bài Thời sự và một bài Video, còn người đọc chọn bài Ô tô về mẫu xe điện mới ra mắt.
 \end{itemize}
-Các trường hợp này cho thấy bộ xếp hạng tối ưu theo độ liên quan lịch sử khó đón trước cú chuyển chủ đề tức thời, tạo động lực trực tiếp cho bộ tái xếp hạng mở rộng chuyên mục UA-P3.
+Các trường hợp này cho thấy bộ xếp hạng tối ưu theo độ liên quan lịch sử khó đón trước cú chuyển chủ đề tức thời, tạo động lực trực tiếp cho bộ tái xếp hạng thích ứng mở rộng chuyên mục.
 
-\section{Đánh giá bộ tái xếp hạng thích ứng UA-P3}
+\section{Đánh giá bộ tái xếp hạng thích ứng}
 \label{sec:eval-uap3}
 
-Để trả lời RQ3 theo đúng giao thức không rò rỉ, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba P3 cố định, hai MMR, ba Chỉ hiệu chuẩn và năm UA-P3) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân lát $E_u$) và xác nhận trên trọn 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài đuôi dài gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
+Để trả lời RQ3 theo đúng giao thức không rò rỉ, nhóm khảo sát 14 cấu hình (thứ tự gốc, ba cấu hình trọng số cố định, hai MMR, ba Chỉ hiệu chuẩn và năm cấu hình thích ứng) theo hai bước: chọn cấu hình trên 20\,000 lượt xác thực ngày 14/11 bằng mô hình giai đoạn 1, sau đó cố định cấu hình để đánh giá PLM-MINER (huấn luyện lại) trên 20\,000 lượt (kèm phân lát $E_u$) và xác nhận trên trọn 376\,471 lượt ngày 15/11. Nhóm bài phổ biến được định nghĩa là 20\% bài có nhiều lượt nhấp nhất trong tập huấn luyện; tỷ lệ hiển thị bài đuôi dài gồm cả bài 0 lượt nhấp lẫn bài có nhấp ngoài nhóm phổ biến.
 
-Trên tập xác thực, tám cấu hình nằm trên biên Pareto; cấu hình mặc định UA-P3 (0,80/0,15/0,05; hiệu chuẩn 0,05) nâng độ đa dạng từ 0,8125 lên 0,8938 và giảm $C_{\mathrm{KL}}$ từ 1,5937 xuống 1,2965, đổi lại NDCG@10 giảm từ 0,4245 còn 0,4161. Bảng~\ref{tab:ua-gpu} và Hình~\ref{fig:eval-summary} (phải) trình bày kết quả các biến thể tiêu biểu trên 20\,000 lượt đánh giá của mô hình huấn luyện lại.
+Trên tập xác thực, tám cấu hình nằm trên biên Pareto; cấu hình thích ứng mặc định (0,80/0,15/0,05; hiệu chuẩn 0,05) nâng độ đa dạng từ 0,8125 lên 0,8938 và giảm $C_{\mathrm{KL}}$ từ 1,5937 xuống 1,2965, đổi lại NDCG@10 giảm từ 0,4245 còn 0,4161. Bảng~\ref{tab:ua-gpu} và Hình~\ref{fig:eval-summary} (phải) trình bày kết quả các biến thể tiêu biểu trên 20\,000 lượt đánh giá của mô hình huấn luyện lại.
 
 \begin{table}[htbp]
 \centering\small
@@ -230,29 +230,29 @@ Trên tập xác thực, tám cấu hình nằm trên biên Pareto; cấu hình 
 \textbf{Cấu hình tái xếp hạng} & \textbf{NDCG@10} & \textbf{Đa dạng} & \textbf{Đuôi dài} & \textbf{$C_{\mathrm{KL}}$@10} & \textbf{$\Delta$ NDCG} \\
 \midrule
 Thứ tự gốc (PLM-MINER) & 0,4428 & 0,8274 & 0,5774 & 1,5721 & -- \\
-P3 cố định (0,90/0,08/0,02) & 0,4391 & 0,8602 & 0,5784 & 1,4734 & $-0{,}0038$ \\
-P3 cố định (0,80/0,15/0,05) & 0,4320 & 0,8913 & 0,5887 & 1,4089 & $-0{,}0108$ \\
+Trọng số cố định (0,90/0,08/0,02) & 0,4391 & 0,8602 & 0,5784 & 1,4734 & $-0{,}0038$ \\
+Trọng số cố định (0,80/0,15/0,05) & 0,4320 & 0,8913 & 0,5887 & 1,4089 & $-0{,}0108$ \\
 MMR (trọng số 0,85) & 0,4421 & 0,8368 & 0,5760 & 1,5356 & $-0{,}0008$ \\
 Chỉ hiệu chuẩn (0,05) & 0,4443 & 0,8322 & 0,5779 & 1,4682 & $+0{,}0014$ \\
 Chỉ hiệu chuẩn (0,10) & \textbf{0,4443} & 0,8369 & 0,5799 & 1,3653 & \textbf{$+0{,}0015$} \\
-UA-P3 (0,80/0,15/0,05; HC 0,00) & 0,4305 & 0,8952 & 0,5907 & 1,3828 & $-0{,}0124$ \\
-UA-P3 (0,80/0,15/0,05; HC 0,05) & 0,4315 & 0,8979 & 0,5928 & 1,2902 & $-0{,}0113$ \\
-UA-P3 (0,80/0,15/0,05; HC 0,10) & 0,4316 & 0,8980 & 0,5963 & \textbf{1,2059} & $-0{,}0113$ \\
+Thích ứng (0,80/0,15/0,05; HC 0,00) & 0,4305 & 0,8952 & 0,5907 & 1,3828 & $-0{,}0124$ \\
+Thích ứng (0,80/0,15/0,05; HC 0,05) & 0,4315 & 0,8979 & 0,5928 & 1,2902 & $-0{,}0113$ \\
+Thích ứng (0,80/0,15/0,05; HC 0,10) & 0,4316 & 0,8980 & 0,5963 & \textbf{1,2059} & $-0{,}0113$ \\
 \bottomrule
 \end{tabularx}
 \par\smallskip\noindent\footnotesize HC: trọng số hiệu chuẩn. $C_{\mathrm{KL}}$@10 tính trên 19\,453 lượt có lịch sử đọc.
 \end{table}
 
-Bảng~\ref{tab:ua-gpu} rút ra ba phát hiện chính: (1) biến thể \textbf{Chỉ hiệu chuẩn (0,10)} cải thiện đồng thời cả độ liên quan lẫn hiệu chuẩn, nâng NDCG@10 lên 0,4443 ($\Delta = +0{,}0015$, CI $[+0{,}0005;\, +0{,}0025]$, $p < 0{,}001$) và giảm $C_{\mathrm{KL}}$ 13,2\% xuống 1,3653; (2) \textbf{UA-P3 mặc định} đạt độ đa dạng cao hơn (0,8979 so với 0,8913) và $C_{\mathrm{KL}}$ tốt hơn rõ rệt (1,2902 so với 1,4089) so với P3 cố định cùng trọng số cơ sở; và (3) tăng trọng số hiệu chuẩn trong UA-P3 từ 0,00 lên 0,10 kéo $C_{\mathrm{KL}}$ giảm tới 23,3\% (xuống 1,2059) mà không làm giảm thêm NDCG@10 (nhích nhẹ từ 0,4305 lên 0,4316).
+Bảng~\ref{tab:ua-gpu} rút ra ba phát hiện chính: (1) biến thể \textbf{Chỉ hiệu chuẩn (0,10)} cải thiện đồng thời cả độ liên quan lẫn hiệu chuẩn, nâng NDCG@10 lên 0,4443 ($\Delta = +0{,}0015$, CI $[+0{,}0005;\, +0{,}0025]$, $p < 0{,}001$) và giảm $C_{\mathrm{KL}}$ 13,2\% xuống 1,3653; (2) \textbf{cấu hình thích ứng mặc định} đạt độ đa dạng cao hơn (0,8979 so với 0,8913) và $C_{\mathrm{KL}}$ tốt hơn rõ rệt (1,2902 so với 1,4089) so với trọng số cố định cùng bộ tham số cơ sở; và (3) tăng trọng số hiệu chuẩn từ 0,00 lên 0,10 kéo $C_{\mathrm{KL}}$ giảm tới 23,3\% (xuống 1,2059) mà không làm giảm thêm NDCG@10 (nhích nhẹ từ 0,4305 lên 0,4316).
 
 \subsection{Phân lát theo độ phân tán $E_u$ và xác nhận trên toàn tập}
 
-Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thành ba mức Shannon entropy chuẩn hóa $E_u$ trước khi làm mịn (1\,000 lần lấy mẫu lại theo cụm người dùng). Ở nhóm độc giả đọc chuyên sâu ($E_u < 1/3$), cơ chế thích ứng giảm mạnh $w_d$ khiến chênh lệch NDCG@10 chỉ là $-0{,}0029$ ($p = 0{,}118$, không có ý nghĩa thống kê) và MRR@10 gần như bất biến ($p = 0{,}996$). Ngược lại, ở nhóm đọc rộng ($E_u \ge 2/3$), UA-P3 nâng độ đa dạng thêm $+8{,}30$ điểm phần trăm (lên 0,9430), tăng hiển thị đuôi dài $+2{,}58$ điểm phần trăm và cắt giảm $C_{\mathrm{KL}}$ tới $-26{,}86\%$.
+Bảng~\ref{tab:entropy-slices} chia 19\,453 lượt có lịch sử đọc thành ba mức Shannon entropy chuẩn hóa $E_u$ trước khi làm mịn (1\,000 lần lấy mẫu lại theo cụm người dùng). Ở nhóm độc giả đọc chuyên sâu ($E_u < 1/3$), cơ chế thích ứng giảm mạnh $w_d$ khiến chênh lệch NDCG@10 chỉ là $-0{,}0029$ ($p = 0{,}118$, không có ý nghĩa thống kê) và MRR@10 gần như bất biến ($p = 0{,}996$). Ngược lại, ở nhóm đọc rộng ($E_u \ge 2/3$), bộ tái xếp hạng thích ứng nâng độ đa dạng thêm $+8{,}30$ điểm phần trăm (lên 0,9430), tăng hiển thị đuôi dài $+2{,}58$ điểm phần trăm và cắt giảm $C_{\mathrm{KL}}$ tới $-26{,}86\%$.
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Chênh lệch giữa UA-P3 mặc định và thứ tự gốc theo ba mức độ phân tán $E_u$ trên 20\,000 lượt đánh giá của PLM-MINER.}
+\caption{Chênh lệch giữa tái xếp hạng thích ứng mặc định và thứ tự gốc theo ba mức độ phân tán $E_u$ trên 20\,000 lượt đánh giá của PLM-MINER.}
 \label{tab:entropy-slices}
 \begin{tabularx}{\textwidth}{@{}Lrcrrrr@{}}
 \toprule
@@ -268,16 +268,16 @@ Toàn mẫu có lịch sử & 19\,453 & $-0{,}0115$ [$-0{,}0131$; $-0{,}0099$] &
 \par\smallskip\noindent\footnotesize Mọi giá trị $\Delta$ Đa dạng, $\Delta$ Đuôi dài và $\Delta C_{\mathrm{KL}}$ đều có $p < 0{,}001$.
 \end{table}
 
-Kiểm chứng cấu hình UA-P3 mặc định trên trọn 376\,471 lượt đánh giá ngày 15/11 (Bảng~\ref{tab:uap3-fulldev}) cho kết quả nhất quán với mẫu 20\,000 lượt: độ đa dạng tăng $+6{,}98$ điểm phần trăm, hiển thị đuôi dài tăng $+1{,}49$ điểm phần trăm, độ phủ danh mục hầu như giữ nguyên ở mức 3,49\% và $C_{\mathrm{KL}}$ giảm 18,17\% trên 365\,201 lượt có lịch sử, đổi lại NDCG@10 giảm $-0{,}0119$. Đáng chú ý, trên 138\,487 lượt có nhấp vào bài 0 lượt nhấp khi huấn luyện, UA-P3 cải thiện cả NDCG@10 ($+0{,}0021$) lẫn MRR@10 ($+0{,}0068$, từ 0,3012 lên 0,3079), còn mức giảm NDCG@10 ở nhóm người dùng mới/ít lịch sử ($-0{,}0076$) chỉ bằng gần một nửa nhóm lịch sử đầy đủ ($-0{,}0134$).
+Kiểm chứng cấu hình thích ứng mặc định trên trọn 376\,471 lượt đánh giá ngày 15/11 (Bảng~\ref{tab:uap3-fulldev}) cho kết quả nhất quán với mẫu 20\,000 lượt: độ đa dạng tăng $+6{,}98$ điểm phần trăm, hiển thị đuôi dài tăng $+1{,}49$ điểm phần trăm, độ phủ danh mục hầu như giữ nguyên ở mức 3,49\% và $C_{\mathrm{KL}}$ giảm 18,17\% trên 365\,201 lượt có lịch sử, đổi lại NDCG@10 giảm $-0{,}0119$. Đáng chú ý, trên 138\,487 lượt có nhấp vào bài 0 lượt nhấp khi huấn luyện, bộ tái xếp hạng thích ứng cải thiện cả NDCG@10 ($+0{,}0021$) lẫn MRR@10 ($+0{,}0068$, từ 0,3012 lên 0,3079), còn mức giảm NDCG@10 ở nhóm người dùng mới/ít lịch sử ($-0{,}0076$) chỉ bằng gần một nửa nhóm lịch sử đầy đủ ($-0{,}0134$).
 
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Đánh giá ghép cặp UA-P3 mặc định trên trọn 376\,471 lượt đánh giá của PLM-MINER.}
+\caption{Đánh giá ghép cặp bộ tái xếp hạng thích ứng mặc định trên trọn 376\,471 lượt đánh giá của PLM-MINER.}
 \label{tab:uap3-fulldev}
 \begin{tabularx}{\textwidth}{@{}Lrrrc@{}}
 \toprule
-\textbf{Chỉ số / Lát cắt (376\,471 lượt)} & \textbf{Thứ tự gốc} & \textbf{UA-P3} & \textbf{$\Delta$} & \textbf{CI 95\% của $\Delta$} \\
+\textbf{Chỉ số / Lát cắt (376\,471 lượt)} & \textbf{Thứ tự gốc} & \textbf{Thích ứng} & \textbf{$\Delta$} & \textbf{CI 95\% của $\Delta$} \\
 \midrule
 NDCG@10 (toàn tập) & 0,4417 & 0,4298 & $-0{,}0119$ & [$-0{,}0123$; $-0{,}0115$] \\
 Recall@10 (toàn tập) & 0,7059 & 0,6823 & $-0{,}0236$ & [$-0{,}0243$; $-0{,}0227$] \\
@@ -299,7 +299,7 @@ NDCG@10: Bài mới (46\,547 lượt) & 0,4583 & 0,4395 & $-0{,}0188$ & [$-0{,}0
 
 \subsection{Kiểm thử chức năng API, tách nguồn truy hồi và bộ lọc độ mới}
 
-Bộ kiểm thử tự động trên gói phục vụ chính 256 chiều (11 hồ sơ độc giả mẫu) vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết (\code{U134050}) kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách 10 bài đầu không trùng bài nào (44,3~ms và 57,7~ms); (3) bật UA-P3 thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn dự phòng trong 0,71~ms.
+Bộ kiểm thử tự động trên gói phục vụ chính 256 chiều (11 hồ sơ độc giả mẫu) vượt qua toàn bộ bốn kịch bản chức năng: (1) người dùng đã biết (\code{U134050}) kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách 10 bài đầu không trùng bài nào (44,3~ms và 57,7~ms); (3) bật tái xếp hạng thích ứng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn dự phòng trong 0,71~ms.
 
 Đánh giá tầng truy hồi thực hiện trên 2\,000 lượt đầu tập đánh giá bằng gói chính 256 chiều với điều kiện lọc thời gian $t_0 \leq t$ (loại toàn bộ 26\,228 bài chỉ có ở tập kiểm thử; trung bình 102\,823,8 bài khả dụng mỗi lượt; 0 bài tương lai bị truy hồi). So với nguyên mẫu CPU SVD 128 chiều (Phụ lục~\ref{app:reproducibility}), vector BGE-base 256 chiều nâng Recall@800 thêm 60,1\% (lên 0,0697, tỷ lệ trúng 10,60\%, trong đó nhánh FAISS đóng góp 158 lượt trúng so với 111 lượt của nhánh Phổ biến). Tuy nhiên, khi không giới hạn tuổi bài, Recall@200 toàn danh mục mới đạt 1,86\% (0,0186). Ba bảng~\ref{tab:retrieval-source}, \ref{tab:retrieval-freshness} và~\ref{tab:retrieval-e2e} lần lượt tách nguồn truy hồi, khảo sát bộ lọc cửa sổ độ mới 24--72 giờ và đo chất lượng toàn luồng theo số ứng viên đưa vào bộ xếp hạng.
 

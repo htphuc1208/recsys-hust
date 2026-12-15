@@ -119,11 +119,11 @@ Bộ tối ưu AdamW dùng tốc độ học $10^{-4}$ cho các lớp mới, $2\
 \item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn tập huấn luyện).} Khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên trọn 3\,383\,656 lượt nhấp ngày 09--14/11 mà không tiếp cận tập đánh giá ngày 15/11, khóa ngân sách bước theo đúng tỷ lệ số lượt nhấp: $\mathrm{round}(35\,000 \times 3\,383\,656 / 2\,712\,612) = 43\,658$ bước.
 \end{itemize}
 
-\section{Bộ tái xếp hạng thích ứng UA-P3}
+\section{Bộ tái xếp hạng thích ứng theo người dùng}
 
 \subsection{Động cơ và công thức chấm điểm}
 
-Bộ tái xếp hạng tham lam \textbf{P3} cố định kết hợp ba mục tiêu: độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài đuôi dài, nhưng lại áp đặt cùng một mức ép đa dạng cho mọi người dùng. \textbf{UA-P3} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (Shannon entropy chuẩn hóa), đồng thời tích hợp hạng tử hiệu chuẩn phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), UA-P3 chọn bài $i$ tối đa hóa:
+Các bộ tái xếp hạng tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài đuôi dài) thường áp đặt cùng một mức ép đa dạng cho mọi người dùng. \textbf{Bộ tái xếp hạng thích ứng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (Shannon entropy chuẩn hóa), đồng thời tích hợp hạng tử hiệu chuẩn phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
 \begin{equation}
   g(i\mid S,u)=w_r(u)\,r_i+w_d(u)\,d(i,S)+w_t(u)\,t_i+w_c(u)\,c(i,S,u),
   \label{eq:uap3}
@@ -138,7 +138,7 @@ trong đó:
 
 \subsection{Làm mịn độ phân tán lịch sử và lựa chọn tham số}
 
-Khi lịch sử mới chỉ gồm một vài bài, Shannon entropy chuẩn hóa $E_u$ (công thức~\eqref{eq:norm-entropy}) dễ rơi về 0 và gây ước lượng cực đoan. UA-P3 áp dụng làm mịn Bayesian về mốc trung bình 0,5 với tiên nghiệm $m=5$ bài đọc trên $n$ bài lịch sử có chuyên mục hợp lệ:
+Khi lịch sử mới chỉ gồm một vài bài, Shannon entropy chuẩn hóa $E_u$ (công thức~\eqref{eq:norm-entropy}) dễ rơi về 0 và gây ước lượng cực đoan. Thuật toán áp dụng làm mịn Bayesian về mốc trung bình 0,5 với tiên nghiệm $m=5$ bài đọc trên $n$ bài lịch sử có chuyên mục hợp lệ:
 \begin{equation}
   \widetilde{E}_u=\frac{n E_u+5\cdot 0{,}5}{n+5}.
   \label{eq:shrunk-entropy}
@@ -149,11 +149,11 @@ Với cấu hình mặc định $(0{,}80;\, 0{,}15;\, 0{,}05)$ và trọng số 
   w_t(u) = 0{,}05\,(0{,}5+\widetilde{E}_u), \qquad
   w_c(u) = 0{,}05 \cdot \mathbf{1}_{\{\text{có hồ sơ}\}},
 \end{equation}
-và $w_r(u) = 1 - w_d(u) - w_t(u) - w_c(u)$ (chuẩn hóa lại nếu tổng vượt 1; gán $\widetilde{E}_u = 0{,}5$ và $w_c(u) = 0$ khi lịch sử rỗng). Mức làm mịn $\alpha = 0{,}01$ giữ theo quy ước của Steck~\cite{steck2018calibrated} để tránh chia cho 0; $m=5$ ngăn $w_d$ tụt về 0 quá sớm ở lịch sử ngắn nhưng giảm ảnh hưởng xuống dưới 20\% khi $n \ge 20$. Bộ trọng số đảm bảo độ liên quan luôn chiếm ưu thế ($w_r \ge 0{,}575$ ngay cả khi $\widetilde{E}_u = 1$), đồng thời cho $w_d$ dao động từ 0 đến 0,30 và giữ $w_t \in [0{,}025;\, 0{,}075]$ (Bảng~\ref{tab:uaweights}). Trong Chương~\ref{chap:evaluation}, UA-P3 được đối chiếu với \textbf{P3 cố định}, \textbf{MMR} (phạt tương đồng cosine lớn nhất trên vector bài) và \textbf{Chỉ hiệu chuẩn}.
+và $w_r(u) = 1 - w_d(u) - w_t(u) - w_c(u)$ (chuẩn hóa lại nếu tổng vượt 1; gán $\widetilde{E}_u = 0{,}5$ và $w_c(u) = 0$ khi lịch sử rỗng). Mức làm mịn $\alpha = 0{,}01$ giữ theo quy ước của Steck~\cite{steck2018calibrated} để tránh chia cho 0; $m=5$ ngăn $w_d$ tụt về 0 quá sớm ở lịch sử ngắn nhưng giảm ảnh hưởng xuống dưới 20\% khi $n \ge 20$. Bộ trọng số đảm bảo độ liên quan luôn chiếm ưu thế ($w_r \ge 0{,}575$ ngay cả khi $\widetilde{E}_u = 1$), đồng thời cho $w_d$ dao động từ 0 đến 0,30 và giữ $w_t \in [0{,}025;\, 0{,}075]$ (Bảng~\ref{tab:uaweights}). Trong Chương~\ref{chap:evaluation}, phương pháp thích ứng được đối chiếu với \textbf{trọng số cố định}, \textbf{MMR} (phạt tương đồng cosine lớn nhất trên vector bài) và \textbf{Chỉ hiệu chuẩn}.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Trọng số thích ứng của UA-P3 tại ba mức độ phân tán đã làm mịn $\widetilde{E}_u$.}
+\caption{Trọng số của bộ tái xếp hạng thích ứng tại ba mức độ phân tán đã làm mịn $\widetilde{E}_u$.}
 \label{tab:uaweights}
 \begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
 \toprule

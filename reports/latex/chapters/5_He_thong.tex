@@ -7,13 +7,13 @@ Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm da
 \begin{itemize}
 \item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
 \item \textbf{Hỗ trợ đầy đủ bài báo mới.} Chỉ mục FAISS lập chỉ mục toàn bộ 130\,379 bài, bao gồm bài có 0 lượt nhấp.
-\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt UA-P3; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái dự phòng.
+\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái dự phòng.
 \item \textbf{Ổn định độ trễ có cắt tải dự phòng.} Áp đặt ngân sách thời gian nội bộ và cơ chế khóa không chặn để tránh nghẽn hàng đợi khi tải tăng cao.
 \end{itemize}
 
 \section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
 
-Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình huấn luyện ngoại tuyến trên GPU khỏi dịch vụ suy luận trực tuyến trên CPU. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho UA-P3, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
+Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình huấn luyện ngoại tuyến trên GPU khỏi dịch vụ suy luận trực tuyến trên CPU. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
@@ -29,7 +29,7 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
   \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Phổ biến, trộn bằng RRF};
   \node[stage,below=of retrieve] (rank) {Xếp hạng 200 ứng viên\\ PLM-MINER trên CPU};
-  \node[stage,below=of rank] (output) {Áp dụng UA-P3 (nếu bật),\\ trả danh sách và nhãn giải thích};
+  \node[stage,below=of rank] (output) {Tái xếp hạng thích ứng (nếu bật),\\ trả danh sách và nhãn giải thích};
   \draw[flow] (data) -- (train);
   \draw[flow] (train) -- (bundle);
   \draw[flow] (bundle.east) -- ++(4mm,0) |- (retrieve.west);
@@ -60,7 +60,7 @@ Trọng số bộ xếp hạng & Chứa bảng vector 256 chiều (khoảng 127~
 \addlinespace[3pt]
 Chỉ mục FAISS & Tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng gồm đủ 130\,379 bài. \\
 \addlinespace[3pt]
-Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh dự phòng người dùng mới và bộ tái xếp hạng UA-P3. \\
+Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh dự phòng người dùng mới và bộ tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫn và 11 hồ sơ mẫu cho giao diện web. \\
 \bottomrule
@@ -77,7 +77,7 @@ Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 �
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, UA-P3 tái xếp hạng trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
 
 Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms), chạy trên nhóm 8 luồng thực thi kèm cơ chế khóa không chặn giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
 
@@ -114,7 +114,7 @@ Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ
 \toprule
 \textbf{Điểm truy cập} & \textbf{Chức năng} \\
 \midrule
-\code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt UA-P3. \\
+\code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 \code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
 \addlinespace[3pt]
@@ -130,11 +130,11 @@ Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/web-ui.jpg}
-\caption{Minh họa giao diện web cho cùng một hồ sơ khi tắt UA-P3 (trái) và bật UA-P3 (phải).}
+\caption{Minh họa giao diện web cho cùng một hồ sơ khi tắt (trái) và bật bộ tái xếp hạng thích ứng (phải).}
 \label{fig:app-screen}
 \end{figure}
 
-Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt UA-P3, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật UA-P3, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
+Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt tái xếp hạng thích ứng, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
 
 \noindent\begin{minipage}{\linewidth}
 Từ thư mục gốc kho mã nguồn, có thể cài đặt, khôi phục gói phục vụ và khởi chạy dịch vụ trên CPU bằng các lệnh sau (xem thêm Phụ lục~\ref{app:commands}):
