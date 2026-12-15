@@ -10,7 +10,7 @@ __pycache__/
 .Python
 build/
 develop-eggs/
-dist/
+dist/*
 downloads/
 eggs/
 .eggs/
@@ -113,8 +113,20 @@ configs/experiment/smoke/
 scripts/smoke/
 artifacts/serving/
 
-# Generated MIND submission artifacts are local, not source code
-reports/submissions/
+# Generated MIND submission artifacts are local, except the tiny verified manifest cited in the report
+reports/submissions/*
+!reports/submissions/mind_large/
+reports/submissions/mind_large/*
+!reports/submissions/mind_large/test_samples/
+reports/submissions/mind_large/test_samples/*
+!reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/
+reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/*
+!reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/
+reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/*
+!reports/submissions/mind_large/test_samples/exp06_mind_plm_miner_refit/first_2000/submission_manifest.json
+
+# Tracked Overleaf bundle for teammates
+!dist/IT4613_BaoCao_RecSys_HUST_Overleaf.zip
 
 # Local pytest basetemp directories
 tmp_pytest_*/

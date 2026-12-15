@@ -1,0 +1,26 @@
+{
+  "format": "Microsoft MIND prediction.txt; impression_id [rank_per_original_candidate]",
+  "created_utc": "2026-12-14T02:37:07.392375+00:00",
+  "experiment": "exp06_mind_plm_miner_refit",
+  "model_name": "plm_miner",
+  "split": "test",
+  "model_checkpoint": "artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl",
+  "config_path": "configs/experiment/exp06_mind_plm_miner_refit.yaml",
+  "impressions_path": "data/processed/mind_large/test/impressions",
+  "raw_behaviors_path": "data/raw/mind_large/MINDlarge_test/behaviors.tsv",
+  "reranking_enabled": false,
+  "unknown_candidates": 0,
+  "p3_fallback_impressions": {},
+  "complete_dataset": false,
+  "sample_limit": 2000,
+  "resumed_impressions": 0,
+  "submission_ready": false,
+  "validation": {
+    "impressions": 2000,
+    "candidates": 79954,
+    "txt_sha256": "fdb6def547112733599550b14b125c1c2e712c9656c6ce84e13b2a1a756172df",
+    "zip_valid": true,
+    "original_order_verified": true,
+    "partial": true
+  }
+}
