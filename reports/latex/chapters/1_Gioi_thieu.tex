@@ -20,9 +20,14 @@ Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến 
 \section{Mục tiêu và câu hỏi nghiên cứu}
 \label{sec:rq}
 
-Đồ án hướng tới ba mục tiêu: (1) xây dựng giao thức chia dữ liệu hai giai đoạn theo mốc thời gian để so sánh công bằng các mô hình cơ sở và mô hình học sâu trên trọn 376\,471 lượt đánh giá ngày 15/11; (2) thiết kế và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng BGE-base kết hợp \textbf{bộ tái xếp hạng thích ứng}; và (3) triển khai dịch vụ gợi ý trực tuyến hai giai đoạn với FAISS, FastAPI và giao diện web vận hành trên CPU.
+Đồ án hướng tới ba mục tiêu cụ thể:
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+\item Thiết lập giao thức chia dữ liệu hai giai đoạn theo mốc thời gian trên Microsoft MIND Large nhằm so sánh công bằng các nhóm mô hình trên toàn bộ tập đánh giá (376\,471 lượt hiển thị), phân tách rõ kết quả giữa bài báo mới và bài báo đã xuất hiện khi huấn luyện.
+\item Xây dựng và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng bộ mã hóa ngôn ngữ tiền huấn luyện BGE-base, kết hợp \textbf{bộ tái xếp hạng thích ứng} để cân bằng giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát phân bố chủ đề trong lịch sử đọc.
+\item Triển khai dịch vụ gợi ý trực tuyến hai giai đoạn (FAISS, FastAPI và giao diện web) kèm gói tài nguyên tự chứa để tái lập và kiểm thử thuận tiện trên CPU.
+\end{enumerate}
 
-Các thực nghiệm ở Chương~\ref{chap:evaluation} xoay quanh bốn câu hỏi nghiên cứu trong Bảng~\ref{tab:rq}.
+Các thực nghiệm ở Chương~\ref{chap:evaluation} tập trung trả lời bốn câu hỏi nghiên cứu tóm tắt trong Bảng~\ref{tab:rq}.
 
 \begin{table}[htbp]
 \centering\small
@@ -31,18 +36,20 @@ Các thực nghiệm ở Chương~\ref{chap:evaluation} xoay quanh bốn câu h�
 \label{tab:rq}
 \begin{tabularx}{\textwidth}{@{}lLL@{}}
 \toprule
-\textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Phép đo và đối chứng tương ứng} \\
+\textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Đối chứng và chỉ số đánh giá chính} \\
 \midrule
-RQ1 & Tín hiệu nội dung và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng tin mới đến mức nào? & So sánh chín mô hình cơ sở (gồm BPR-MF, ID-SASRec đầy đủ, Nội dung + Phổ biến) với PLM-MINER trên trọn 376\,471 lượt đánh giá, tách riêng tin mới và tin có 0 lượt nhấp. \\
+RQ1 & Tín hiệu nội dung và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng bài báo mới đến mức nào? & So sánh nhóm mô hình thuần định danh (BPR-MF, ID-SASRec) với nhóm khai thác nội dung và PLM-MINER trên toàn tập đánh giá; xét riêng bài mới ngoài tập huấn luyện và bài chưa có lượt nhấp qua NDCG@10 và AUC. \\
 \addlinespace[2pt]
-RQ2 & Kiến trúc đa sở thích PLM-MINER cải thiện chất lượng xếp hạng ra sao so với mô hình thuần định danh và thuần nội dung? & Kiểm định ghép cặp theo cụm người dùng trên 20\,000 lượt đánh giá giữa PLM-MINER với Nội dung + Phổ biến và ID-SASRec đầy đủ, kèm phân tích lỗi định lượng. \\
+RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với mô hình thuần định danh và thuần nội dung? & Đối chiếu toàn tập theo NDCG@10, Recall@10, MRR@10 và AUC; kiểm định ghép cặp theo cụm người dùng với Nội dung + Phổ biến và ID-SASRec đầy đủ, kèm phân tích lỗi định lượng. \\
 \addlinespace[2pt]
-RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, đa dạng chuyên mục và hiệu chuẩn hồ sơ đọc? & Chọn cấu hình trên 20\,000 lượt xác thực, đối chiếu 14 biến thể và phân lát ba mức Shannon entropy $E_u$ trên 20\,000 lượt đánh giá, kiểm chứng cấu hình khóa trên trọn 376\,471 lượt. \\
+RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với trọng số cố định, MMR và biến thể chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài đuôi dài và độ phân kỳ KL. \\
 \addlinespace[2pt]
-RQ4 & Chất lượng truy hồi và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào trên CPU? & Kiểm thử chức năng API, tách nguồn truy hồi, khảo sát cửa sổ độ mới 24--72 giờ, quét 50--500 ứng viên toàn luồng và đo tải HTTP 1--20 luồng trên gói phục vụ 256 chiều. \\
+RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào trên CPU? & Kiểm thử chức năng API, đo tỷ lệ thu hồi (Recall) có lọc thời gian và bộ lọc độ mới, đồng thời đo NDCG@10 toàn luồng, độ trễ P50/P95 và thông lượng chịu tải HTTP đồng thời. \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Bốn câu hỏi được sắp xếp theo trình tự từ bài toán mô hình đến vận hành thực tế. RQ1 kiểm chứng năng lực xử lý bài báo mới khi bổ sung tín hiệu ngữ nghĩa, còn RQ2 đánh giá hiệu quả xếp hạng tổng thể của kiến trúc đề xuất so với các hướng đối chứng. RQ3 định lượng mức đánh đổi khi can thiệp hậu xử lý vào 10 vị trí đầu danh sách, và RQ4 khảo sát khoảng cách giữa bài toán xếp hạng trên tập ứng viên sẵn có của MIND với bài toán truy hồi trực tuyến từ hơn một trăm nghìn bài trong kho tin.
 
 \section{Đóng góp chính của nhóm}
 

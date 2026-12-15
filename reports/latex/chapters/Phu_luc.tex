@@ -98,7 +98,7 @@ python -m src.features.news_content \
   --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
 \end{lstlisting}
 
-Trên máy GPU (ví dụ NVIDIA L40S, hạt giống 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá trọn tập đánh giá và huấn luyện ID-SASRec đầy đủ (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
+Trên máy GPU (ví dụ NVIDIA L40S, hạt giống 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá toàn bộ tập đánh giá và huấn luyện ID-SASRec đầy đủ (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
 \begin{lstlisting}[language=bash]
 BATCH_SIZE=128 GRAD_ACCUM=1 GRADIENT_CHECKPOINTING=0 \
   bash scripts/gpu/run_cloud_gpu.sh
