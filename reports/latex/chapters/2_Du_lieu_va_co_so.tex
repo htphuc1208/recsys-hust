@@ -3,7 +3,7 @@
 
 \section{Bộ dữ liệu MIND Large và đơn vị quan sát}
 
-Mỗi phân vùng của Microsoft MIND Large bao gồm hai tệp dữ liệu chính~\cite{wu2020mind}. Tệp thông tin bài báo (\code{news.tsv}) lưu trữ mã bài, chuyên mục, chuyên mục con, tiêu đề, tóm tắt, đường dẫn và các thực thể được liên kết trong văn bản. Tệp nhật ký hành vi (\code{behaviors.tsv}) ghi nhận mã lượt hiển thị, mã người dùng, thời điểm tương tác, chuỗi bài đã đọc trước đó và danh sách bài ứng viên kèm nhãn nhấp. Tập huấn luyện và tập đánh giá cung cấp đầy đủ nhãn nhấp hoặc bỏ qua cho từng ứng viên, trong khi nhãn của tập kiểm thử được ban tổ chức giữ kín. Do lượt nhấp là dạng phản hồi ngầm, một bài không được nhấp có thể do người đọc không quan tâm hoặc đơn giản là chưa kịp cuộn tới vị trí hiển thị đó.
+Mỗi phân vùng của Microsoft MIND Large gồm hai tệp chính~\cite{wu2020mind}: tệp bài báo (\code{news.tsv}) lưu mã bài, chuyên mục, chuyên mục con, tiêu đề, tóm tắt, đường dẫn và các thực thể liên kết; tệp nhật ký hành vi (\code{behaviors.tsv}) ghi nhận mã lượt hiển thị, mã người dùng, thời điểm tương tác, chuỗi bài đã đọc và danh sách bài ứng viên kèm nhãn nhấp. Tập huấn luyện và tập đánh giá có đầy đủ nhãn, còn nhãn của tập kiểm thử được giữ kín. Vì lượt nhấp là phản hồi ngầm, một bài không được nhấp có thể do người đọc không quan tâm hoặc chưa kịp cuộn tới vị trí hiển thị đó.
 
 \begin{table}[htbp]
 \centering\small
@@ -18,14 +18,13 @@ Tập đánh giá & 15/11 & 376\,471 & 72\,023 & Có \\
 Tập kiểm thử & 16--22/11 & 2\,370\,727 & 120\,961 & Ẩn \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize Nguồn tệp đối chiếu được liệt kê tại Phụ lục~\ref{app:reproducibility}.
 \end{table}
 
-Hợp nhất danh sách bài báo trên cả ba phân vùng tạo thành kho tin chung gồm đúng 130\,379 bài duy nhất và 711\,222 người dùng trong tập huấn luyện. Số lượng bài ở Bảng~\ref{tab:dataset} được đếm độc lập trên từng tệp, nên những bài xuất hiện nhiều ngày sẽ có mặt ở nhiều phân vùng. Tập huấn luyện ghi nhận 3\,383\,656 lượt nhấp trên tổng số 83\,507\,374 lượt ứng viên, tương ứng tỷ lệ nhấp (CTR) là 4,052\%. Mức độ mất cân bằng lớp nghiêm trọng này đòi hỏi kỹ thuật lấy mẫu âm có kiểm soát khi huấn luyện mạng nơ-ron. Trên tập đánh giá, có 2,994\% lượt hiển thị sở hữu lịch sử đọc rỗng và 5,03\% bài báo bị khuyết đoạn tóm tắt; do đó, bộ mã hóa tin bài cần kết hợp đầy đủ chuyên mục, chuyên mục con và tiêu đề thay vì phụ thuộc vào phần tóm tắt.
+Hợp nhất cả ba phân vùng tạo thành kho tin chung gồm 130\,379 bài duy nhất và 711\,222 người dùng trong tập huấn luyện (một bài có thể xuất hiện ở nhiều ngày nên tổng các dòng ở Bảng~\ref{tab:dataset} lớn hơn 130\,379). Tập huấn luyện có 3\,383\,656 lượt nhấp trên 83\,507\,374 lượt ứng viên, tương ứng tỷ lệ nhấp (CTR) là 4,05\%. Trên tập đánh giá, có 2,99\% lượt hiển thị sở hữu lịch sử đọc rỗng và 5,03\% bài khuyết tóm tắt; vì vậy bộ mã hóa tin bài cần khai thác đồng thời chuyên mục, chuyên mục con và tiêu đề thay vì phụ thuộc vào đoạn tóm tắt.
 
 \section{Phân chia theo thời gian và định nghĩa các nhóm bài mới}
 
-Quy trình tiền xử lý chuyển đổi toàn bộ dữ liệu từ định dạng văn bản phân cách bằng tab (TSV) sang định dạng lưu trữ hướng cột Parquet nén bằng thuật toán \code{zstd}, đồng thời ánh xạ các mã định danh gốc sang chỉ số nguyên nội bộ. Kho tin hợp nhất được dùng để tra cứu văn bản và lưu thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ được xây dựng trên tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ đánh dấu người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
+Quy trình tiền xử lý chuyển toàn bộ dữ liệu TSV sang định dạng cột Parquet nén \code{zstd} và ánh xạ mã gốc sang chỉ số nguyên liên tục. Kho tin hợp nhất lưu văn bản và thời điểm xuất hiện đầu tiên của từng bài, còn bảng ánh xạ người dùng chỉ xây dựng từ tập huấn luyện. Ở giai đoạn chọn mô hình, biến cờ xác định người dùng đã xuất hiện trước đó trên tập xác thực được tính lại hoàn toàn dựa trên danh sách người dùng trước mốc cắt thời gian.
 
 \begin{table}[htbp]
 \centering\small
@@ -44,76 +43,24 @@ Tập đánh giá đầy đủ (15/11) & Đánh giá xếp hạng chính thức 
 \end{tabularx}
 \end{table}
 
-Mốc cắt giữa tập huấn luyện con và tập xác thực được đặt tại 00:00 ngày 14/11/2019 (tập huấn luyện con gồm 97\,165 bài báo, 654\,870 người dùng và 2\,712\,612 lượt nhấp; tập xác thực gồm 671\,044 lượt nhấp). Mọi bộ trích xuất đặc trưng, thống kê độ phổ biến và mô hình ở giai đoạn 1 chỉ được phép tiếp cận dữ liệu từ ngày 09--13/11. Trên tập xác thực ngày 14/11, có 16,369\% lượt hiển thị thuộc về người dùng mới chưa từng xuất hiện trước đó và 44,331\% lượt chứa ít nhất một ứng viên mới nằm ngoài tập huấn luyện con.
+Mốc cắt giữa tập huấn luyện con và tập xác thực đặt tại 00:00 ngày 14/11/2019 (tập huấn luyện con có 97\,165 bài, 654\,870 người dùng và 2\,712\,612 lượt nhấp; tập xác thực có 671\,044 lượt nhấp). Mọi thống kê độ phổ biến, bộ trích xuất đặc trưng và mô hình ở giai đoạn 1 chỉ được tiếp cận dữ liệu ngày 09--13/11. Trên tập xác thực ngày 14/11, có 16,37\% lượt thuộc về người dùng chưa xuất hiện trước đó và 44,33\% lượt chứa ít nhất một ứng viên mới ngoài tập huấn luyện con.
 
-Khi báo cáo kết quả trên tập đánh giá đầy đủ ngày 15/11, đồ án tách bạch hai nhóm tin bài thường bị gộp chung trong các nghiên cứu trước:
+Khi báo cáo trên tập đánh giá ngày 15/11, đồ án tách bạch hai nhóm tin thường bị gộp chung:
 \begin{itemize}
-\item \textbf{Tin mới ngoài danh mục huấn luyện:} bài được nhấp nhưng hoàn toàn không xuất hiện trong tập huấn luyện ngày 09--14/11.
-\item \textbf{Tin chưa có lượt nhấp khi huấn luyện:} bài có tổng số lượt nhấp bằng 0 trong suốt giai đoạn huấn luyện, bao gồm cả bài đã xuất hiện trong tập huấn luyện nhưng chưa có ai nhấp lẫn bài hoàn toàn mới ở ngày 15/11.
+\item \textbf{Tin mới ngoài danh mục huấn luyện:} bài được nhấp nhưng hoàn toàn chưa xuất hiện trong tập huấn luyện ngày 09--14/11.
+\item \textbf{Tin chưa có lượt nhấp khi huấn luyện:} bài có tổng số lượt nhấp bằng 0 trong tập huấn luyện, bao gồm cả bài đã xuất hiện nhưng chưa ai nhấp lẫn bài hoàn toàn mới ở ngày 15/11.
 \end{itemize}
-Cách phân tách này giúp đo lường riêng biệt khả năng khái quát hóa của mô hình trên tin mới hoàn toàn so với tin cũ nhưng thiếu tương tác.
-
-\section{Tổng quan các phương pháp đối chứng và công trình liên quan}
-
-Để thiết lập mặt bằng so sánh toàn diện trước khi đánh giá PLM-MINER v2, nhóm triển khai chín mô hình cơ sở trải dài từ xếp hạng ngẫu nhiên, thống kê phổ biến, lọc cộng tác, gợi ý tuần tự đến mô hình dựa trên nội dung (Bảng~\ref{tab:baselines}).
-
-\begin{table}[htbp]
-\centering\small
-\renewcommand{\arraystretch}{1.2}
-\caption{Nguồn tín hiệu và vai trò của chín mô hình đối chứng trên tập đánh giá đầy đủ.}
-\label{tab:baselines}
-\begin{tabularx}{\textwidth}{@{}lL@{}}
-\toprule
-\textbf{Mô hình} & \textbf{Tín hiệu sử dụng và vai trò} \\
-\midrule
-Ngẫu nhiên & Xếp hạng ngẫu nhiên cố định hạt giống để tạo mốc tham chiếu dưới. \\
-Phổ biến & Xếp hạng theo số lượt nhấp khi huấn luyện; đồng thời đóng vai trò nhánh dự phòng khi thiếu lịch sử đọc. \\
-ItemKNN & Tính độ tương đồng giữa các bài dựa trên tập người dùng cùng tương tác. \\
-MF (BCE) & Học vector tiềm ẩn người dùng và bài báo bằng hàm mất mát entropy chéo nhị phân (giới hạn 500\,000 mẫu). \\
-BPR-MF & Tối ưu thứ tự theo cặp giữa bài được nhấp và bài bị bỏ qua~\cite{rendle2009bpr}. \\
-ID-SASRec (50\,000 mẫu) & Cơ chế tự chú ý nhân quả trên chuỗi mã bài đã đọc~\cite{kang2018sasrec}, giới hạn 50\,000 mẫu trên CPU. \\
-ID-SASRec (đầy đủ) & Cùng kiến trúc ID-SASRec nhưng huấn luyện trực tiếp trên trọn 3,38 triệu lượt nhấp bằng GPU L40S. \\
-Dựa trên nội dung & Tính trung bình vector nội dung lịch sử và chấm điểm cosine theo trọng số chọn trên tập xác thực. \\
-Nội dung + Phổ biến & Dùng cùng bộ chấm điểm nội dung, chuyển sang nhánh Phổ biến khi lịch sử đọc rỗng. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Trong dòng nghiên cứu gợi ý tin tức ứng dụng học sâu, các mô hình khai thác trực tiếp ngữ nghĩa văn bản và cấu trúc lịch sử đã dần thay thế phương pháp thuần định danh. SASRec~\cite{kang2018sasrec} áp dụng cơ chế tự chú ý trên chuỗi mã bài, trong khi NRMS~\cite{wu2019nrms} vận dụng tự chú ý đa đầu trên biểu diễn văn bản rồi gộp thành một vector người dùng duy nhất. Nhằm tránh việc trung bình hóa làm nhòa các chủ đề phụ, MINER~\cite{li2022miner} học đồng thời nhiều vector sở thích và cho phép từng bài ứng viên tự chọn mức độ phối hợp phù hợp, còn CAUM~\cite{qi2022caum} đưa trực tiếp bài ứng viên vào bước tính chú ý trên lịch sử đọc. PLM-MINER v2 kết hợp nền tảng đa sở thích của MINER với bộ mã hóa ngôn ngữ tiền huấn luyện BGE-base~\cite{baai2023bge} và nhánh chú ý hướng ứng viên kế thừa từ CAUM. Ở tầng hậu xử lý, UA-P3 áp dụng tiêu chí hiệu chuẩn phân bố chuyên mục bằng độ phân kỳ KL của Steck~\cite{steck2018calibrated}.
 
 \section{Khảo sát cấu trúc dữ liệu và mức độ mất cân bằng}
 \label{sec:eda}
 
-\subsection{Phân bố chuyên mục, độ dài văn bản và vòng đời bài báo}
+\subsection{Phân bố chuyên mục, độ dài văn bản, thực thể và vòng đời bài báo}
 
-Kho tin 130\,379 bài của MIND Large bao gồm 18 chuyên mục chính và 293 chuyên mục con, nhưng phân bố rất lệch: riêng Thể thao (41\,170 bài; 31,58\%) và Thời sự (39\,649 bài; 30,41\%) đã chiếm tới 61,99\% toàn bộ danh mục, theo sau là Tài chính (7\,557 bài; 5,80\%). Do tính chất mất cân bằng này, việc đánh giá độ đa dạng ở tầng hậu xử lý cần đối chiếu với số chuyên mục hiện diện trong tập ứng viên đầu vào: nếu tập ứng viên chỉ xoay quanh một hoặc hai chuyên mục, bước tái xếp hạng không thể tự sinh thêm chuyên mục mới.
+Kho tin 130\,379 bài gồm 18 chuyên mục chính và 293 chuyên mục con với phân bố rất lệch: riêng Thể thao (41\,170 bài; 31,58\%) và Thời sự (39\,649 bài; 30,41\%) đã chiếm 61,99\% toàn danh mục, tiếp theo là Tài chính (7\,557 bài; 5,80\%). Do đó, mức độ đa dạng ở tầng hậu xử lý luôn bị giới hạn bởi số chuyên mục có mặt trong tập ứng viên đầu vào.
 
-Xét độ dài văn bản thô trên toàn danh mục, tiêu đề có trung vị 10 từ và phân vị thứ 95 là 16 từ; đoạn tóm tắt có trung vị 26 từ, phân vị thứ 95 là 78 từ và có 5,56\% bài khuyết tóm tắt. Khi ghép chuỗi đầu vào cho bộ mã hóa ngôn ngữ, nhóm đặt chuyên mục, chuyên mục con và tiêu đề đứng trước phần tóm tắt. Nhờ thứ tự ưu tiên này, những bài vượt ngưỡng 96 token chỉ bị cắt bớt phần cuối đoạn tóm tắt, giữ nguyên vẹn tiêu đề và nhãn chủ đề. Số từ thô chỉ mang tính định hướng vì độ dài thực tế sau khi tách từ phụ thuộc vào bộ tách từ và các thẻ phân cách; mốc 96 token là điểm cân bằng hợp lý giữa lượng thông tin giữ lại và dung lượng bộ nhớ đệm trên GPU.
+Trên toàn danh mục, tiêu đề có trung vị 10 từ (phân vị thứ 95 là 16 từ), còn đoạn tóm tắt có trung vị 26 từ (phân vị thứ 95 là 78 từ; 5,56\% bài khuyết tóm tắt). Khi ghép đầu vào cho bộ mã hóa ngôn ngữ, nhóm đặt chuyên mục, chuyên mục con và tiêu đề trước phần tóm tắt để ngưỡng cắt 96 token chỉ lược bỏ phần cuối tóm tắt khi bài quá dài. Bên cạnh văn bản thô, tỷ lệ bài có ít nhất một vector thực thể hợp lệ ở tiêu đề giảm dần theo thời gian, từ 73,75\% (tập huấn luyện) xuống 69,63\% (tập đánh giá) và 68,45\% (tập kiểm thử), đồng thời 12,79\% bài trên toàn danh mục không khớp bất kỳ thực thể nào ở cả tiêu đề lẫn tóm tắt. Sự suy giảm độ phủ thực thể trên tin mới là căn cứ trực tiếp để mô hình chính mã hóa nguyên văn bản bằng BGE-base thay vì dựa vào bảng nhúng thực thể cố định.
 
-Vòng đời đọc tin trên MIND Large rất ngắn. Dựa trên thời điểm bài báo xuất hiện lần đầu được ghi nhận, trên tập đánh giá ngày 15/11, tuổi trung vị của bài được nhấp là 18,59 giờ; 73,86\% lượt nhấp rơi vào các bài dưới 24 giờ tuổi, 87,45\% dưới 48 giờ và 93,31\% dưới 72 giờ. Số liệu này giải thích lý do các bài cũ từ đầu tuần hiếm khi còn được nhấp sang ngày 15/11 và là căn cứ trực tiếp cho thí nghiệm lọc cửa sổ độ mới ở tầng truy hồi tại Chương~\ref{chap:evaluation}.
-
-\subsection{Độ phủ của vector nhúng thực thể}
-
-Trong bộ dữ liệu MIND, các thực thể trích xuất từ văn bản chỉ khai thác được khi khớp với bảng vector nhúng thực thể đi kèm tập huấn luyện. Bảng~\ref{tab:entities} thống kê tỷ lệ bài có ít nhất một vector thực thể hợp lệ theo phân vùng xuất hiện đầu tiên. Vì mỗi bài chỉ được tính vào phân vùng xuất hiện sớm nhất trong kho tin hợp nhất, mẫu số của hai nhóm sau nhỏ hơn tổng số dòng trong tệp gốc ở Bảng~\ref{tab:dataset}.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Tỷ lệ bài báo có ít nhất một vector thực thể hợp lệ theo phân vùng xuất hiện đầu tiên.}
-\label{tab:entities}
-\begin{tabularx}{\textwidth}{@{}Lrrr@{}}
-\toprule
-\textbf{Nhóm bài báo} & \textbf{Số bài} & \textbf{Theo tiêu đề} & \textbf{Theo tóm tắt} \\
-\midrule
-Toàn danh mục hợp nhất & 130\,379 & 72,60\% & 73,84\% \\
-Xuất hiện đầu tiên ở tập huấn luyện & 101\,527 & 73,75\% & 74,54\% \\
-Xuất hiện đầu tiên ở tập đánh giá & 2\,624 & 69,63\% & 72,18\% \\
-Xuất hiện đầu tiên ở tập kiểm thử & 26\,228 & 68,45\% & 71,30\% \\
-\bottomrule
-\end{tabularx}
-\par\smallskip\noindent\footnotesize Nguồn dữ liệu: tệp thống kê độ phủ thực thể liệt kê tại Phụ lục~\ref{app:reproducibility}.
-\end{table}
-
-Tỷ lệ bài có vector thực thể ở tiêu đề giảm 4,12 điểm phần trăm từ tập huấn luyện sang tập đánh giá và tiếp tục giảm còn 68,45\% ở nhóm bài mới của tập kiểm thử. Độ phủ thực thể suy giảm theo thời gian do tin mới thường đề cập tới những nhân vật, sự kiện hoặc địa danh chưa có mặt trong bảng vector nhúng cố định lúc huấn luyện. Khi sử dụng trực tiếp bộ mã hóa ngôn ngữ để đọc văn bản thô (tiêu đề, tóm tắt, chuyên mục), mô hình vẫn chấm điểm chính xác được cả 12,79\% bài không khớp với bất kỳ thực thể nào.
+Vòng đời đọc tin trên MIND Large rất ngắn. Tính theo mốc xuất hiện đầu tiên quan sát được, trên tập đánh giá ngày 15/11, tuổi trung vị của bài được nhấp là 18,59 giờ; 73,86\% lượt nhấp rơi vào bài dưới 24 giờ tuổi, 87,45\% dưới 48 giờ và 93,31\% dưới 72 giờ. Số liệu này là cơ sở trực tiếp cho thí nghiệm lọc cửa sổ độ mới ở tầng truy hồi tại Chương~\ref{chap:evaluation}.
 
 \subsection{Phân bố số lượt nhấp trên mỗi lượt hiển thị}
 
@@ -133,65 +80,50 @@ Tỷ lệ bài có vector thực thể ở tiêu đề giảm 4,12 điểm phầ
 5 trở lên & 63\,461 & 2,84\% & 10\,613 & 2,82\% \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize Tỷ lệ làm tròn đến hai chữ số thập phân từ tệp thống kê dữ liệu tại Phụ lục~\ref{app:reproducibility}.
 \end{table}
 
-Tập đánh giá có 574\,845 lượt nhấp trên 14\,085\,557 lượt ứng viên (tỷ lệ nhấp 4,081\%). Ở tập huấn luyện, trung bình mỗi bài được nhấp đi kèm với 23,68 bài không được nhấp. Việc đưa toàn bộ ứng viên vào mỗi bước lan truyền ngược vừa tiêu tốn bộ nhớ vừa gây mất cân bằng lớp nghiêm trọng. Vì vậy, quá trình huấn luyện tách từng lượt nhấp thành một mẫu gồm một bài dương và bốn bài âm rút ngẫu nhiên từ cùng lượt hiển thị, trong khi lúc đánh giá vẫn xếp hạng đầy đủ mọi ứng viên gốc.
+Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt ứng viên (CTR 4,08\%). Ở tập huấn luyện, trung bình mỗi bài được nhấp đi kèm 23,68 bài không được nhấp. Để giảm mất cân bằng lớp và chi phí bộ nhớ, mỗi lượt nhấp khi huấn luyện mạng nơ-ron được tách thành một mẫu gồm một bài dương và bốn bài âm rút từ cùng lượt hiển thị, trong khi lúc đánh giá vẫn xếp hạng toàn bộ ứng viên gốc. Vì gần 29\% lượt đánh giá có từ hai bài được nhấp trở lên (Bảng~\ref{tab:clicks-impression}), các bảng kết quả theo dõi song song NDCG@10, Recall@10, MRR@10 và AUC thay vì chỉ dựa vào MRR@10 vốn chỉ xét bài được nhấp đầu tiên.
 
-Gần 29\% lượt hiển thị trên tập đánh giá có từ hai bài được nhấp trở lên (Bảng~\ref{tab:clicks-impression}). Do MRR@10 chỉ xét vị trí của bài được nhấp đầu tiên, các bảng đánh giá theo dõi song song NDCG@10, Recall@10, MRR@10 cùng AUC và MRR chuẩn MIND để phản ánh trọn vẹn cả chất lượng xếp hạng đầu bảng lẫn khả năng gom nhiều bài liên quan vào 10 vị trí đầu tiên.
+\subsection{Độ dài lịch sử đọc, độ phân tán chuyên mục và phân bố đuôi dài}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{images/eda-mind.pdf}
+\caption{Phân bố độ dài lịch sử, số chuyên mục, độ phân tán chuyên mục chuẩn hóa (Shannon entropy) trên tập đánh giá đầy đủ và phân bố lượt nhấp khi huấn luyện.}
+\label{fig:eda}
+\end{figure}
+
+Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi chi phối thiết kế mô hình. Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được thống kê trên cửa sổ tối đa 50 bài gần nhất, khớp với giới hạn lịch sử của PLM-MINER v2. Trong toàn bộ báo cáo, \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
+\begin{equation}
+  E_u = -\frac{1}{\ln |\mathcal{C}|}\sum_{c \in \mathcal{C}} p_u(c)\,\ln p_u(c),
+  \label{eq:norm-entropy}
+\end{equation}
+với $|\mathcal{C}| = 18$ là số chuyên mục chính của MIND Large và quy ước $0\ln 0 = 0$. Khi người dùng chỉ đọc một chuyên mục thì $E_u = 0$; khi đọc đều trên toàn bộ chuyên mục thì $E_u = 1$.
+
+Trên tập đánh giá, độ dài lịch sử đọc có trung vị 19 bài (phân vị thứ 95 là 109 bài) và chỉ 19,93\% lượt dài quá 50 bài; cửa sổ 50 bài gần nhất vì thế giữ trọn lịch sử cho hơn 80\% lượt đọc. Trong cửa sổ này, 80,90\% lượt bao phủ từ bốn chuyên mục trở lên, nhưng mức độ tập trung vào một chủ đề chính vẫn khác biệt lớn giữa các độc giả, khiến $E_u$ trở thành tín hiệu thích ứng chính xác hơn phép đếm chuyên mục đơn thuần cho UA-P3. Ở góc phải dưới Hình~\ref{fig:eda}, phân bố lượt nhấp tập trung rất mạnh ở phần đầu: chỉ 2\,551 bài có từ 100 lượt nhấp trở lên đã chiếm 95,39\% tổng lượt nhấp khi huấn luyện, đòi hỏi phải đánh giá riêng nhóm bài phổ biến, bài đuôi dài và bài 0 lượt nhấp.
 
 \section{Kiểm soát rò rỉ dữ liệu theo thời gian}
 
-\subsection{Tách luồng dữ liệu từ nhật ký gốc đến bộ đặc trưng}
-
-Ở bước nạp dữ liệu, mỗi danh sách ứng viên được tách thành mã bài và nhãn nhị phân rồi lưu trữ dưới dạng bảng Parquet hướng cột. Mọi bảng tương tác dương và tập mẫu của các mô hình cơ sở đều được cắt theo đúng mốc 00:00 ngày 14/11, đảm bảo các bảng dẫn xuất ở giai đoạn 1 không chứa bất kỳ tương tác nào của ngày 14/11. Các thống kê độ phổ biến và ma trận tương tác vì thế hoàn toàn không bị rò rỉ thông tin từ tập xác thực.
-
-Bộ đặc trưng văn bản phục vụ nhóm mô hình cơ sở dựa trên nội dung và bản kiểm chứng CPU (TF-IDF, trọng số IDF và phép chiếu SVD) cũng được tách thành hai phiên bản độc lập. Phiên bản giai đoạn 1 chỉ khớp tham số trên 97\,165 bài thuộc tập huấn luyện con; phiên bản giai đoạn 2 khớp lại trên trọn 101\,527 bài của tập huấn luyện đầy đủ sau khi đã khóa siêu tham số (xem Bảng~\ref{tab:code-mapping}). Các bài mới nằm ngoài tập huấn luyện vẫn được biến đổi suy luận bằng bộ từ vựng và phép chiếu đã học sang cùng không gian đặc trưng để chấm điểm liên tục.
-
-\subsection{Bộ lọc tin đã biết và bộ lọc tin khả dụng khi truy hồi}
-
-Trên tập xác thực ngày 14/11, có 988\,789 trong số 17\,400\,106 lượt ứng viên chưa từng xuất hiện ở tập huấn luyện con (chiếm 5,6827\% tính theo ứng viên), nhưng nếu xét theo lượt hiển thị thì có tới 44,331\% lượt chứa ít nhất một ứng viên mới. Hai tỷ lệ này chênh lệch lớn vì chỉ cần một tin mới xuất hiện trong danh sách ứng viên, toàn bộ lượt hiển thị đó đã chịu tác động của bài toán khởi đầu lạnh.
-
 \begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.12}
 \caption{Ranh giới sử dụng thông tin theo từng bước của giao thức thực nghiệm.}
 \label{tab:leakage-boundary}
 \begin{tabularx}{\textwidth}{@{}p{34mm}LL@{}}
 \toprule
 \textbf{Giai đoạn} & \textbf{Dữ liệu được phép dùng} & \textbf{Quy tắc kiểm soát} \\
 \midrule
-Ánh xạ mã định danh & Mã người dùng ở tập huấn luyện; mã bài và văn bản hợp nhất toàn cục. & Dùng bảng mã thống nhất để tra cứu, còn mọi thống kê tương tác đều giới hạn theo đúng phạm vi huấn luyện. \\
+Ánh xạ mã định danh & Mã người dùng ở tập huấn luyện; kho bài hợp nhất toàn cục. & Chỉ dùng để tra cứu văn bản và mã hóa; mọi thống kê tương tác đều giới hạn theo đúng phạm vi huấn luyện. \\
 \addlinespace[3pt]
-Khớp TF-IDF và SVD & Chỉ bài thuộc tập huấn luyện con (giai đoạn 1) hoặc tập huấn luyện đầy đủ (giai đoạn 2). & Bài nằm ngoài tập khớp được biến đổi suy luận bằng bộ từ vựng và phép chiếu đã học. \\
+Khớp TF-IDF & Bài thuộc tập huấn luyện con (97\,165 bài ở giai đoạn 1) hoặc tập huấn luyện đầy đủ (101\,527 bài ở giai đoạn 2). & Bài nằm ngoài tập khớp được biến đổi suy luận bằng bộ từ vựng đã học. \\
 \addlinespace[3pt]
-Thống kê phổ biến & Lượt nhấp trong phạm vi huấn luyện được quy định trong cấu hình. & Mọi mô hình báo cáo trên tập đánh giá đều chốt thống kê hết ngày 14/11. \\
+Thống kê phổ biến & Lượt nhấp trong phạm vi huấn luyện quy định trong cấu hình. & Mọi mô hình báo cáo trên ngày 15/11 đều chốt thống kê hết ngày 14/11. \\
 \addlinespace[3pt]
-Chọn siêu tham số & Tập xác thực theo thời gian ngày 14/11. & Khóa toàn bộ siêu tham số và ngân sách bước huấn luyện trước khi gộp sang tập huấn luyện đầy đủ. \\
+Chọn siêu tham số & Tập xác thực ngày 14/11. & Khóa toàn bộ siêu tham số và số bước huấn luyện trước khi huấn luyện lại. \\
 \addlinespace[3pt]
-Mô phỏng truy hồi & Thời điểm xuất hiện đầu tiên trong tập huấn luyện và đánh giá. & Chỉ giữ bài xuất hiện không muộn hơn thời điểm truy vấn; loại bỏ toàn bộ 26\,228 bài chỉ có ở tập kiểm thử. \\
+Mô phỏng truy hồi & Thời điểm xuất hiện đầu tiên $t_0$ trong tập huấn luyện và đánh giá. & Chỉ giữ bài có $t_0 \leq t$ tại mốc truy vấn; loại bỏ toàn bộ 26\,228 bài chỉ có ở tập kiểm thử. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Giao thức phân biệt rõ \textit{bộ lọc tin đã biết} (dùng để phân nhóm bài mới khi đánh giá xếp hạng) với \textit{bộ lọc tin khả dụng} (tập bài trong chỉ mục FAISS được phép trả về tại thời điểm mô phỏng truy hồi). Một bài báo đăng vào buổi chiều ngày 15/11 là tin mới đối với tập huấn luyện, nhưng hoàn toàn hợp lệ khi truy hồi cho các lượt đọc buổi tối ngày 15/11 và phải bị loại khỏi các lượt buổi sáng cùng ngày. Do bộ dữ liệu MIND không cung cấp thời điểm xuất bản chính thức cho toàn danh mục, hệ thống xấp xỉ mốc khả dụng $t_0$ bằng thời điểm sớm nhất bài báo xuất hiện trong lịch sử hoặc danh sách ứng viên (tuyệt đối không dùng nhãn nhấp) và lọc theo điều kiện $t_0 \leq t$. Đây là phép xấp xỉ sát thực tế nhất có thể từ dữ liệu công bố; trong môi trường vận hành thực tế, mốc này sẽ được thay bằng thời gian xuất bản trực tiếp từ hệ thống quản trị nội dung (CMS).
-
-\section{Độ dài lịch sử đọc và phân bố đuôi dài của lượt nhấp}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/eda-mind.pdf}
-\caption{Phân bố độ dài lịch sử, số chuyên mục, độ phân tán chuyên mục chuẩn hóa (Shannon entropy) trên tập đánh giá đầy đủ và phân bố lượt nhấp khi huấn luyện.}
-\label{fig:eda}
-\end{figure}
-
-Hình~\ref{fig:eda} tóm tắt bốn đặc trưng hành vi tác động trực tiếp đến thiết kế mô hình. Chiều dài lịch sử được tính trên toàn bộ mã bài hợp lệ, còn số chuyên mục và độ phân tán chuyên mục chuẩn hóa được tính trong cửa sổ tối đa 50 bài gần nhất, khớp với giới hạn đầu vào của PLM-MINER v2. Trong toàn bộ báo cáo, khái niệm \textit{độ phân tán chuyên mục chuẩn hóa} $E_u \in [0,1]$ được định nghĩa tường minh là Shannon entropy chuẩn hóa của phân bố tần suất chuyên mục $p_u$ trong lịch sử người dùng $u$ (không phải phương sai hay độ lệch chuẩn):
-\begin{equation}
-  E_u = -\frac{1}{\ln |\mathcal{C}|}\sum_{c \in \mathcal{C}} p_u(c)\,\ln p_u(c),
-  \label{eq:norm-entropy}
-\end{equation}
-với $|\mathcal{C}| = 18$ là tổng số chuyên mục chính của MIND Large và quy ước $0\ln 0 = 0$. Khi người dùng chỉ đọc một chuyên mục duy nhất thì $E_u = 0$; khi đọc phân bổ đều trên tất cả các chuyên mục thì $E_u = 1$.
-
-Trên tập đánh giá đầy đủ, độ dài lịch sử đọc có trung vị 19 bài và phân vị thứ 95 là 109 bài. Có 75\,014 lượt (19,93\%) dài hơn 50 bài, đồng nghĩa với việc cửa sổ 50 bài gần nhất giữ trọn lịch sử của hơn 80\% lượt đọc và chỉ lược bỏ phần tin quá cũ ở nhóm độc giả đọc nhiều. Trong cửa sổ này, 80,90\% lượt đọc bao phủ từ bốn chuyên mục trở lên. Tuy nhiên, hai người dùng cùng đọc bốn chuyên mục vẫn có thể sở hữu thói quen rất khác nhau nếu một người đọc dàn đều các mảng còn người kia dồn phần lớn lượt nhấp vào duy nhất một chủ đề. Shannon entropy chuẩn hóa $E_u$ vì vậy phản ánh sát mức độ đa dạng hành vi hơn phép đếm số chuyên mục đơn thuần, làm cơ sở cho cơ chế tự điều chỉnh trọng số của UA-P3.
-
-Biểu đồ phân bố lượt nhấp (góc phải dưới Hình~\ref{fig:eda}, mẫu số toàn danh mục 130\,379 bài) cho thấy hiện tượng tập trung đuôi dài rất rõ nét: chỉ 2\,551 bài có từ 100 lượt nhấp trở lên nhưng đã chiếm tới 95,39\% tổng lượt nhấp khi huấn luyện. Nhóm 0 lượt nhấp bao gồm cả các bài thuộc tập huấn luyện chưa từng được nhấp lẫn những bài chỉ xuất hiện từ ngày 15/11 trở đi. Sự phân bố lệch này lý giải vì sao Chương~\ref{chap:evaluation} theo dõi đồng thời nhóm bài phổ biến, nhóm đuôi dài, nhóm 0 lượt nhấp và nhóm bài mới ngoài tập huấn luyện thay vì chỉ báo cáo một con số tổng thể duy nhất.
+Bảng~\ref{tab:leakage-boundary} tóm tắt ranh giới chống rò rỉ xuyên suốt quy trình. Mọi bảng tương tác và đặc trưng giai đoạn 1 đều cắt nghiêm ngặt tại 00:00 ngày 14/11 (trên tập xác thực ngày 14/11, 5,68\% lượt ứng viên và 44,33\% lượt hiển thị chứa bài ngoài tập huấn luyện con). Giao thức cũng phân biệt rõ \textit{bộ lọc tin đã biết} (đánh giá xếp hạng tin mới) với \textit{bộ lọc tin khả dụng} khi mô phỏng truy hồi: do MIND không có thời điểm xuất bản chính thức, mốc $t_0$ được xấp xỉ bằng lần xuất hiện sớm nhất trong lịch sử hoặc tập ứng viên (không dùng nhãn nhấp) và lọc theo $t_0 \leq t$.

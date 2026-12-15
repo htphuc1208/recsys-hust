@@ -1,37 +1,19 @@
 \chapter[Hệ thống thử nghiệm và cách sử dụng]{Hệ thống thử nghiệm\\và cách sử dụng}
 \label{chap:system}
 
-\section{Yêu cầu đối với dịch vụ trực tuyến và đặc tả API}
+\section{Yêu cầu đối với dịch vụ trực tuyến}
 
-Trên các cổng tin tức, yêu cầu gợi ý thường kèm theo danh sách các bài vừa đọc trong phiên, kể cả khi mã người dùng chưa xuất hiện trong tập huấn luyện. Vì vậy, hệ thống xử lý riêng thông tin định danh và lịch sử đọc. Khi có lịch sử hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa danh sách gợi ý. Chỉ khi thiếu cả hai nguồn thông tin, dịch vụ mới chuyển sang danh sách bài phổ biến trong tập huấn luyện. Nhờ đó, hệ thống có thể điều chỉnh bảng tin cho từng khách mới ngay từ những lượt đọc đầu tiên trong phiên.
-
-Mỗi yêu cầu gửi đến dịch vụ gồm mã người dùng (tùy chọn), danh sách mã bài đã đọc, số bài cần gợi ý $K$ và tùy chọn bật hoặc tắt UA-P3. Với mỗi bài, dịch vụ trả về mã bài, thứ hạng, điểm số và nhãn giải thích. Phản hồi còn cho biết phiên bản mô hình, độ trễ xử lý, trạng thái tái xếp hạng và việc sử dụng cơ chế dự phòng. Bảng~\ref{tab:req} trình bày năm yêu cầu chức năng và cách kiểm chứng từng yêu cầu.
-
-\begin{table}[htbp]
-\centering\small
-\renewcommand{\arraystretch}{1.2}
-\caption{Yêu cầu chức năng và tiêu chí kiểm chứng của dịch vụ gợi ý.}
-\label{tab:req}
-\begin{tabularx}{\textwidth}{@{}p{38mm}LL@{}}
-\toprule
-\textbf{Yêu cầu} & \textbf{Hành vi mong đợi} & \textbf{Cách kiểm chứng} \\
-\midrule
-Cá nhân hóa cho khách mới & Khách có lịch sử đọc vẫn nhận gợi ý cá nhân hóa dù mã người dùng chưa có trong tập huấn luyện. & Thay đổi lịch sử đọc trong cùng một phiên và xác nhận hai danh sách 10 bài đầu không có bài nào trùng nhau. \\
-\addlinespace[3pt]
-Dự phòng khi thiếu tín hiệu & Trả về danh sách bài phổ biến kèm nhãn dự phòng dành cho người dùng mới. & Gửi yêu cầu có lịch sử đọc rỗng và đối chiếu mã phản hồi. \\
-\addlinespace[3pt]
-Hỗ trợ bài báo mới & Chỉ mục FAISS bao gồm toàn bộ 130\,379 bài, kể cả bài mới có 0 lượt nhấp. & Đánh giá truy hồi có lọc theo thời gian và chất lượng xếp hạng đối với nhóm bài mới. \\
-\addlinespace[3pt]
-Tùy chọn đa dạng hóa & Cho phép bật hoặc tắt UA-P3 cho từng yêu cầu. & Gửi hai yêu cầu với cùng một hồ sơ, lần lượt tắt và bật tùy chọn đa dạng hóa. \\
-\addlinespace[3pt]
-Tái lập nhanh trên CPU & Khôi phục gói phục vụ chính mà không cần tải 5~GB dữ liệu MIND gốc. & Chạy chương trình khởi tạo gói trình diễn và kiểm thử tự động theo bốn kịch bản. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Trên cổng tin tức điện tử, yêu cầu gợi ý thường gửi kèm danh sách bài vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện khi huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
+\begin{itemize}
+\item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
+\item \textbf{Hỗ trợ đầy đủ bài báo mới.} Chỉ mục FAISS lập chỉ mục toàn bộ 130\,379 bài, bao gồm bài có 0 lượt nhấp.
+\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt UA-P3; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái dự phòng.
+\item \textbf{Ổn định độ trễ có cắt tải dự phòng.} Áp đặt ngân sách thời gian nội bộ và cơ chế khóa không chặn để tránh nghẽn hàng đợi khi tải tăng cao.
+\end{itemize}
 
 \section{Kiến trúc tổng thể và gói tài nguyên phục vụ}
 
-Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình huấn luyện ngoại tuyến trên GPU khỏi quá trình phục vụ trực tuyến trên CPU. Trong gói tài nguyên phục vụ, nhóm đồng bộ trọng số của bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho UA-P3. Tệp kê khai đi kèm ghi phiên bản mô hình và mã băm SHA-256 để kiểm tra tính toàn vẹn của các tệp khi nạp.
+Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình huấn luyện ngoại tuyến trên GPU khỏi dịch vụ suy luận trực tuyến trên CPU. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ mã định danh, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho UA-P3, đi kèm tệp kê khai phiên bản có mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
@@ -59,96 +41,88 @@ Hình~\ref{fig:architecture} minh họa cách hệ thống tách quá trình hu�
 \label{fig:architecture}
 \end{figure}
 
-Khi đóng gói mô hình đã huấn luyện lại, nhóm cố định bảng ánh xạ mã bài. Nhờ đó, mỗi chỉ số nội bộ luôn trỏ đến văn bản, vector 256 chiều và thông tin chuyên mục của cùng một bài báo. Bảng~\ref{tab:bundle-files} trình bày vai trò của từng thành phần trong gói phục vụ.
+Khi đóng gói mô hình đã huấn luyện lại, bảng ánh xạ mã bài được cố định để mỗi chỉ số nội bộ luôn trỏ đến đúng văn bản, vector 256 chiều và chuyên mục của cùng một bài báo (Bảng~\ref{tab:bundle-files}). Do bảng vector toàn danh mục (khoảng 127~MiB ở định dạng \code{float32}) đã tính sẵn ở giai đoạn ngoại tuyến, máy chủ trên CPU không phải chạy lại BGE-base cho từng yêu cầu mà chỉ tra cứu bảng vector và chạy bộ mã hóa người dùng gọn nhẹ (khoảng 1,1~MB).
 
 \begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.18}
 \caption{Thành phần của gói phục vụ chính và vai trò khi vận hành.}
 \label{tab:bundle-files}
 \begin{tabularx}{\textwidth}{@{}p{44mm}L@{}}
 \toprule
 \textbf{Thành phần} & \textbf{Vai trò trong quá trình phục vụ} \\
 \midrule
-Tệp kê khai phiên bản & Ghi phiên bản mô hình, số chiều của vector và mã băm SHA-256 để kiểm tra tính toàn vẹn của các tệp trước khi tiếp nhận yêu cầu. \\
+Tệp kê khai phiên bản & Ghi phiên bản mô hình, số chiều vector và mã băm SHA-256 để kiểm tra toàn vẹn khi nạp. \\
 \addlinespace[3pt]
-Bảng ánh xạ mã người dùng và mã bài & Chuyển mã gốc của 711\,222 người dùng và 130\,379 bài báo thành chỉ số nội bộ và ánh xạ ngược khi trả kết quả. \\
+Bảng ánh xạ mã định danh & Ánh xạ qua lại giữa mã gốc (711\,222 người dùng, 130\,379 bài báo) với chỉ số nội bộ. \\
 \addlinespace[3pt]
-Tệp trọng số của bộ xếp hạng & Chứa bảng vector 256 chiều và bộ mã hóa người dùng MINER (khoảng 0,6~MB) để chấm điểm các ứng viên trên CPU. \\
+Trọng số bộ xếp hạng & Chứa bảng vector 256 chiều (khoảng 127~MiB) và bộ mã hóa người dùng MINER (khoảng 1,1~MB) để chấm điểm trên CPU. \\
 \addlinespace[3pt]
-Chỉ mục FAISS & Hỗ trợ tìm kiếm theo tích vô hướng trên chỉ mục phẳng gồm 130\,379 bài, kể cả bài mới chưa có lượt nhấp. \\
+Chỉ mục FAISS & Tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng gồm đủ 130\,379 bài. \\
 \addlinespace[3pt]
-Tần suất nhấp và chuyên mục & Cung cấp dữ liệu cho nhánh truy hồi theo độ phổ biến, cơ chế dự phòng cho người dùng mới và bộ tái xếp hạng UA-P3. \\
+Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh dự phòng người dùng mới và bộ tái xếp hạng UA-P3. \\
 \addlinespace[3pt]
-Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt và đường dẫn của từng bài báo cùng 11 hồ sơ mẫu cho giao diện web. \\
+Siêu dữ liệu bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫn và 11 hồ sơ mẫu cho giao diện web. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Với 130\,379 bài báo ở cấu hình GPU ($d=256$, số thực 32-bit), riêng bảng vector chiếm $130\,379 \times 256 \times 4 = 133\,508\,096$~byte (khoảng 127,3~MiB). Tiến trình phục vụ còn cần bộ nhớ cho bản sao các vector trong chỉ mục FAISS, bảng ánh xạ mã, siêu dữ liệu văn bản và môi trường thực thi Python. Do nhóm đã tính trước các vector bài báo ở giai đoạn ngoại tuyến, máy chủ không phải chạy lại bộ mã hóa ngôn ngữ cho từng yêu cầu. Trên CPU, máy chủ chỉ cần tra cứu bảng vector và chạy bộ mã hóa sở thích gọn nhẹ.
+Để dễ tái lập trên máy tính cá nhân mà không cần tải 5~GB dữ liệu MIND gốc, nhóm chia nhỏ tệp trọng số huấn luyện lại lưu trực tiếp trên kho mã nguồn kèm tệp trọng số chênh lệch (khoảng 29,2~MB ở FP16) và siêu dữ liệu rút gọn. Tiện ích khởi tạo tự động ghép tệp, kiểm tra SHA-256 và dựng hoàn chỉnh chỉ mục FAISS bằng một câu lệnh. Trọng số chênh lệch cho phép mã hóa bài báo mới phát sinh trước khi cập nhật đồng bộ bảng vector và chỉ mục trong một phiên bản tài nguyên mới.
 
-Để trình diễn hệ thống trên máy tính cá nhân mà không cần tải toàn bộ 5~GB dữ liệu MIND gốc, nhóm chia tệp trọng số của mô hình đã huấn luyện lại thành ba phần (mỗi phần tối đa 45~MiB) và lưu trong kho mã nguồn. Gói trình diễn còn chứa tệp trọng số chênh lệch 29~MB của hai lớp BGE-base đã tinh chỉnh và siêu dữ liệu rút gọn của 130\,379 bài báo. Người dùng chỉ cần chạy một lệnh để tiện ích khởi tạo tự động ghép các phần của tệp trọng số, kiểm tra mã băm SHA-256 và xây dựng gói phục vụ FAISS hoàn chỉnh. Trọng số chênh lệch cho phép mã hóa các bài mới ngoài danh mục. Để đưa những bài này lên trang tin, hệ thống vẫn cần cập nhật đồng bộ bảng vector, bảng ánh xạ và chỉ mục FAISS trong cùng một phiên bản tài nguyên.
+\section{Truy hồi ứng viên, xếp hạng trực tuyến và cơ chế dự phòng}
 
-\section{Truy hồi ứng viên và xếp hạng trực tuyến}
+Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật nhất (đo bằng độ tương hợp lớn nhất trước chuẩn hóa với các bài trong lịch sử và lọc trùng nếu tương đồng cosine vượt 0,92). Các truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang HNSW hoặc IVF.
 
-Từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nền nổi bật nhất để truy vấn FAISS. Để đo độ nổi bật của mỗi sở thích, hệ thống so khớp sở thích đó với từng bài trong lịch sử và lấy điểm cao nhất trước khi chuẩn hóa. Nếu độ tương đồng cosine giữa hai vector lớn hơn 0,92, hệ thống chỉ giữ lại một vector để tránh truy vấn trùng lặp. Các truy vấn đều tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS~\cite{douze2024faiss} (tối đa 600 ứng viên, thời hạn 100~ms). Nếu một bài khớp với nhiều sở thích, hệ thống giữ lại điểm tích vô hướng cao nhất. Với danh mục khoảng 130 nghìn bài, chỉ mục phẳng cho phép so sánh các phương án truy vấn mà không phát sinh sai số xấp xỉ. Khi danh mục mở rộng đến hàng triệu bài, có thể chuyển sang chỉ mục gần đúng như HNSW hoặc IVF.
-
-Song song với nhánh FAISS, nhánh truy hồi theo độ phổ biến trả về tối đa 500 ứng viên trong thời hạn 50~ms. Hệ thống kết hợp hai danh sách bằng phương pháp \textbf{hợp nhất thứ hạng nghịch đảo (RRF)}~\cite{cormack2009rrf} theo công thức
+Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{hợp nhất thứ hạng nghịch đảo (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$. Trọng số của nhánh FAISS và nhánh truy hồi theo độ phổ biến lần lượt là 1,0 và 0,25. Do tích vô hướng và số lượt nhấp có thang đo khác nhau, RRF chỉ sử dụng thứ hạng của từng bài trong mỗi nguồn. Chẳng hạn, một bài đứng thứ 3 trong danh sách FAISS và thứ 4 trong danh sách bài phổ biến nhận điểm $1/63 + 0{,}25/64$. Bộ điều phối ghi nhận nguồn truy hồi của từng bài để tạo nhãn giải thích. Nếu người dùng bật tùy chọn ẩn bài đã đọc, bộ điều phối loại các bài này khỏi danh sách.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER v2 trên CPU (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, UA-P3 tái xếp hạng trên 50 bài đầu danh sách. Ngay lúc khởi động, máy chủ giới hạn luồng nội bộ của thư viện đại số tuyến tính và FAISS, đồng thời bật bộ nhớ đệm LRU cho bước mã hóa lịch sử đọc để hạn chế tranh chấp CPU khi chạy đa luồng.
 
-Sau khi hợp nhất, danh sách còn khoảng 800 ứng viên. Hệ thống chọn tối đa 200 bài để chấm điểm lại bằng PLM-MINER v2 trên CPU và tự động tăng giới hạn này nếu số bài cần gợi ý $K$ lớn hơn. Khi người dùng bật tùy chọn đa dạng hóa, UA-P3 tái xếp hạng 50 bài đứng đầu danh sách. Ngay khi khởi động, máy chủ giới hạn số luồng nội bộ của các thư viện đại số tuyến tính và FAISS. Biện pháp này giúp giảm tranh chấp tài nguyên CPU và duy trì hiệu năng khi xử lý đa luồng. Dịch vụ còn lưu kết quả mã hóa lịch sử đọc trong bộ nhớ đệm có sức chứa tối đa 4\,096 mục, ưu tiên các mục được sử dụng thường xuyên trong thời gian gần đây.
-
-\section{Giới hạn thời gian xử lý và cơ chế dự phòng}
-
-Trước khi tiếp nhận yêu cầu, dịch vụ cung cấp thông tin về tình trạng nạp tài nguyên và phiên bản mô hình qua điểm kiểm tra trạng thái sẵn sàng. Bộ điều phối dành 300~ms để xử lý nội bộ mỗi yêu cầu. Thời gian chờ bộ xếp hạng phụ thuộc vào thời gian còn lại sau bước truy hồi và không vượt quá 150~ms. Cơ chế khóa không chặn cho phép tối đa 16 tác vụ xếp hạng chạy đồng thời. Khi đạt giới hạn này hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại, giữ nguyên thứ tự theo RRF và gắn cờ dự phòng. Nhờ đó, hệ thống tránh được tình trạng yêu cầu tích tụ trong hàng đợi gây gián đoạn dây chuyền.
+Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms), chạy trên nhóm 8 luồng thực thi kèm cơ chế khóa không chặn giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ dự phòng (Bảng~\ref{tab:serving-fallback}).
 
 \begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.18}
 \caption{Các trạng thái vận hành và cơ chế dự phòng của dịch vụ gợi ý.}
 \label{tab:serving-fallback}
 \begin{tabularx}{\textwidth}{@{}p{41mm}LL@{}}
 \toprule
-\textbf{Điều kiện} & \textbf{Phản hồi của dịch vụ} & \textbf{Ý nghĩa khi giám sát dịch vụ} \\
+\textbf{Điều kiện} & \textbf{Phản hồi của dịch vụ} & \textbf{Ý nghĩa giám sát} \\
 \midrule
-Người dùng mới chưa có lịch sử đọc & Trả về danh sách bài phổ biến kèm nhãn người dùng mới. & Dự phòng mặc định cho phiên chưa có dữ liệu về hành vi đọc. \\
+Khách mới chưa có lịch sử & Trả danh sách bài phổ biến kèm nhãn người dùng mới. & Dự phòng mặc định khi thiếu tín hiệu hành vi. \\
 \addlinespace[3pt]
-Bộ xếp hạng quá hạn hoặc quá tải & Giữ thứ tự theo RRF và ghi nhận lý do quá hạn hoặc quá tải. & Dịch vụ vẫn trả mã HTTP 200 dù chưa chấm điểm lại. \\
+Bộ xếp hạng quá hạn / quá tải & Giữ thứ tự RRF và gắn cờ quá hạn hoặc quá tải. & Vẫn trả mã HTTP 200, tránh nghẽn hàng đợi dây chuyền. \\
 \addlinespace[3pt]
-Một nhánh truy hồi quá hạn & Sử dụng kết quả của nhánh phản hồi đúng hạn và gắn cờ dự phòng. & Dịch vụ vẫn hoạt động, nhưng chất lượng gợi ý phụ thuộc vào nhánh còn lại. \\
+Một nhánh truy hồi quá hạn & Dùng kết quả nhánh phản hồi kịp và gắn cờ dự phòng. & Duy trì dịch vụ nhưng phụ thuộc nhánh còn lại. \\
 \addlinespace[3pt]
-Tài nguyên chưa được nạp đầy đủ & Điểm kiểm tra trạng thái sẵn sàng trả về mã HTTP 503. & Ngăn việc chuyển yêu cầu đến dịch vụ khi gói tài nguyên gặp lỗi. \\
+Tài nguyên chưa sẵn sàng & Điểm kiểm tra sẵn sàng trả mã HTTP 503. & Chặn lưu lượng khi gói tài nguyên bị lỗi. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ngân sách 300~ms chỉ áp dụng cho quá trình xử lý nội bộ. Độ trễ đo từ phía máy khách còn bao gồm thời gian chờ trong vòng lặp sự kiện của máy chủ web, thời gian tuần tự hóa dữ liệu sang JSON và thời gian truyền qua mạng. Khi phân tích kết quả đo tải ở Chương~\ref{chap:evaluation}, cần xem xét đồng thời các phân vị độ trễ và tỷ lệ yêu cầu sử dụng cơ chế dự phòng. Ở mức tải cao, ngay cả khi thông lượng tăng, chất lượng cá nhân hóa vẫn suy giảm nếu nhiều yêu cầu bỏ qua bước xếp hạng.
-
 \section{API, giao diện web và hướng dẫn khởi chạy}
 
-Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm mã lý do cho biết nguồn truy hồi (tiếp nối chủ đề vừa đọc hoặc đang phổ biến) và mã bài đã đọc có trọng số chú ý cao nhất ở nhánh chú ý trực tiếp. Mã bài này cho biết bài nào trong lịch sử đóng góp nhiều nhất vào điểm số nội bộ của mô hình. Thông tin đó không đủ để xác lập quan hệ nhân quả với hành vi nhấp của người dùng.
+Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ FastAPI. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số chú ý cao nhất ở nhánh chú ý hướng ứng viên, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
 
 \begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.18}
 \caption{Các điểm truy cập HTTP chính của dịch vụ FastAPI.}
 \label{tab:api}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
 \textbf{Điểm truy cập} & \textbf{Chức năng} \\
 \midrule
-\code{GET /} & Mở giao diện web để chọn hồ sơ mẫu, chỉnh sửa lịch sử đọc, ẩn bài đã đọc và bật hoặc tắt UA-P3. \\
+\code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt UA-P3. \\
 \addlinespace[3pt]
-\code{GET /ready} & Kiểm tra trạng thái sẵn sàng của dịch vụ và phiên bản mô hình đang sử dụng. \\
+\code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
 \addlinespace[3pt]
-\code{GET /docs} & Mở tài liệu API tương tác để người dùng gửi yêu cầu thử nghiệm trực tiếp. \\
+\code{GET /docs} & Mở tài liệu API tương tác để thử nghiệm yêu cầu trực tiếp. \\
 \addlinespace[3pt]
-\code{POST /recommend} & Nhận mã người dùng, danh sách mã bài đã đọc, số bài cần gợi ý $K$ và tùy chọn đa dạng hóa. Trả về thứ hạng, điểm số, nhãn lý do và trạng thái dự phòng. \\
+\code{POST /recommend} & Nhận mã người dùng, lịch sử đọc, số bài $K$ và tùy chọn đa dạng hóa; trả danh sách, điểm số, lý do và trạng thái dự phòng. \\
 \addlinespace[3pt]
-\code{POST /api/recommend-rich} & Bổ sung tiêu đề, chuyên mục, tóm tắt và đường dẫn của từng bài báo cho giao diện web. \\
+\code{POST /api/recommend-rich} & Bổ sung tiêu đề, chuyên mục, tóm tắt và đường dẫn bài báo cho giao diện web. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -160,17 +134,14 @@ Bảng~\ref{tab:api} liệt kê năm điểm truy cập chính của dịch vụ
 \label{fig:app-screen}
 \end{figure}
 
-Hình~\ref{fig:app-screen} minh họa hai danh sách gợi ý cho cùng hồ sơ tùy chọn \code{U655197} với lịch sử đọc gồm hai bài \code{N32909} và \code{N84306}. Cả hai yêu cầu đều chọn 5 bài và bật chế độ ẩn bài đã đọc. Khi tắt UA-P3, cả năm bài đều thuộc chuyên mục \textit{Tài chính}. Khi bật UA-P3, một bài thuộc chuyên mục \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng số chuyên mục trong danh sách từ một lên hai.
+Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt UA-P3, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật UA-P3, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
 
 \noindent\begin{minipage}{\linewidth}
-Sau khi sao chép kho mã nguồn về máy, người dùng chạy các lệnh sau từ thư mục gốc của dự án để cài đặt các gói phụ thuộc, khôi phục gói phục vụ chính và khởi chạy máy chủ trên CPU.
+Từ thư mục gốc kho mã nguồn, có thể cài đặt, khôi phục gói phục vụ và khởi chạy dịch vụ trên CPU bằng các lệnh sau (xem thêm Phụ lục~\ref{app:commands}):
 \begin{lstlisting}[language=bash]
 pip install -e ".[serving]"
 python scripts/setup_demo.py
 python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
-\end{lstlisting}
-Khi máy chủ sẵn sàng, người dùng có thể mở giao diện web tại \url{http://127.0.0.1:8000/} hoặc thực hiện hai lệnh dưới đây để kiểm tra trạng thái dịch vụ và chạy bộ kiểm thử tự động. Phụ lục~\ref{app:commands} trình bày chi tiết quy trình tái lập.
-\begin{lstlisting}[language=bash]
 curl -fsS http://127.0.0.1:8000/ready
 python scripts/verify_demo.py --base-url http://127.0.0.1:8000
 \end{lstlisting}
