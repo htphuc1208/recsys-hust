@@ -18,8 +18,6 @@ Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ tá
 \midrule
 RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 9 baseline + PLM-MINER; toàn bộ 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
-RQ1--2 & Kiểm định paired bootstrap theo cụm người dùng & PLM-MINER với Nội dung + PB và ID-SASRec đầy đủ; 20\,000 lượt & Bảng~\ref{tab:paired-bootstrap}, \ref{tab:paired-sasrec} \\
-\addlinespace[2pt]
 RQ1--2 & Hội tụ huấn luyện và phân tích lỗi & PLM-MINER (hai giai đoạn); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
 RQ3 & Tái xếp hạng thích ứng và phân nhóm entropy $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và toàn bộ 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
@@ -36,7 +34,7 @@ Trong đánh giá xếp hạng ngoại tuyến, mọi mô hình đều sắp x�
 \end{equation}
 với $\mathrm{IDCG@}K$ là giá trị DCG ở thứ tự sắp xếp lý tưởng. Bên cạnh NDCG@$K$ và Recall@$K$, báo cáo dùng MRR@10 (nghịch đảo thứ hạng của bài được nhấp đầu tiên trong top-10) và AUC theo chuẩn MIND (tính trên toàn bộ danh sách ứng viên). Các chỉ số ngoài độ chính xác ở top-10 gồm catalog coverage (độ phủ danh mục), độ đa dạng chuyên mục (tỷ lệ cặp bài khác chuyên mục), tỷ lệ hiển thị bài long-tail và độ phân kỳ KL so với lịch sử đọc $C_{\mathrm{KL}}$@10. Toàn bộ chỉ số xếp hạng và hậu xử lý được làm tròn chuẩn đến 4 chữ số thập phân.
 
-Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% và giá trị $p$ hai phía được ước lượng bằng user-cluster bootstrap~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập đánh giá, hai phép kiểm định paired bootstrap và phân nhóm entropy; 500 lần cho lưới 14 cấu hình tái xếp hạng).
+Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% trên toàn tập đánh giá và giá trị $p$ hai phía ở bước tái xếp hạng được ước lượng bằng user-cluster bootstrap~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập và phân nhóm entropy; 500 lần cho lưới 14 cấu hình tái xếp hạng).
 
 \section{Kết quả xếp hạng}
 
@@ -123,52 +121,6 @@ Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \tex
 \caption{NDCG@10 theo nhóm bài báo trên toàn tập đánh giá (trái) và đánh đổi giữa độ liên quan với độ đa dạng trên 20\,000 lượt đánh giá của PLM-MINER (phải).}
 \label{fig:eval-summary}
 \end{figure}
-
-\subsection{Kiểm định paired bootstrap}
-
-Để khẳng định mức vượt của PLM-MINER so với hai baseline mạnh nhất không đến từ dao động ngẫu nhiên giữa các nhóm người dùng, nhóm thực hiện hai phép kiểm định paired bootstrap trên cùng 20\,000 lượt đầu tập đánh giá (1\,000 lần lấy mẫu theo cụm người dùng), lần lượt so sánh PLM-MINER (huấn luyện lại) với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}) và ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}).
-
-\begin{table}[htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Kiểm định paired bootstrap trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER và Nội dung + Phổ biến.}
-\label{tab:paired-bootstrap}
-\begin{tabularx}{\textwidth}{@{}Lrrrcr@{}}
-\toprule
-\textbf{Nhóm} & \textbf{Số lượt} & \textbf{Nội dung + PB} & \textbf{PLM-MINER} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
-\midrule
-Toàn mẫu & 20\,000 & 0,3967 & 0,4428 & $+0{,}0462$ [$+0{,}0423$; $+0{,}0502$] & $<0{,}001$ \\
-Mới hoặc ít bài đã đọc & 5\,048 & 0,3949 & 0,4450 & $+0{,}0500$ [$+0{,}0417$; $+0{,}0581$] & $<0{,}001$ \\
-Lịch sử đầy đủ & 14\,952 & 0,3973 & 0,4421 & $+0{,}0449$ [$+0{,}0403$; $+0{,}0493$] & $<0{,}001$ \\
-Lịch sử rỗng & 547 & 0,3173 & 0,3519 & $+0{,}0346$ [$+0{,}0121$; $+0{,}0570$] & $0{,}004$ \\
-Có ứng viên mới & 12\,187 & 0,3570 & 0,4058 & $+0{,}0487$ [$+0{,}0436$; $+0{,}0541$] & $<0{,}001$ \\
-Bài đã biết & 18\,542 & 0,3740 & 0,4290 & $+0{,}0551$ [$+0{,}0511$; $+0{,}0590$] & $<0{,}001$ \\
-Bài mới & 2\,454 & 0,5050 & 0,4558 & $-0{,}0492$ [$-0{,}0601$; $-0{,}0368$] & $<0{,}001$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[htbp]
-\centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Kiểm định paired bootstrap trên 20\,000 lượt đánh giá: chênh lệch NDCG@10 giữa PLM-MINER và ID-SASRec đầy đủ.}
-\label{tab:paired-sasrec}
-\begin{tabularx}{\textwidth}{@{}Lrrrcr@{}}
-\toprule
-\textbf{Nhóm} & \textbf{Số lượt} & \textbf{ID-SASRec} & \textbf{PLM-MINER} & \textbf{$\Delta$ [CI 95\%]} & \textbf{$p$} \\
-\midrule
-Toàn mẫu & 20\,000 & 0,3952 & 0,4428 & $+0{,}0477$ [$+0{,}0440$; $+0{,}0516$] & $<0{,}001$ \\
-Mới hoặc ít bài đã đọc & 5\,048 & 0,4088 & 0,4450 & $+0{,}0362$ [$+0{,}0280$; $+0{,}0444$] & $<0{,}001$ \\
-Lịch sử đầy đủ & 14\,952 & 0,3906 & 0,4421 & $+0{,}0516$ [$+0{,}0472$; $+0{,}0563$] & $<0{,}001$ \\
-Lịch sử rỗng & 547 & 0,2913 & 0,3519 & $+0{,}0606$ [$+0{,}0333$; $+0{,}0893$] & $<0{,}001$ \\
-Có ứng viên mới & 12\,187 & 0,3355 & 0,4058 & $+0{,}0703$ [$+0{,}0646$; $+0{,}0760$] & $<0{,}001$ \\
-Bài đã biết & 18\,542 & 0,3962 & 0,4290 & $+0{,}0329$ [$+0{,}0286$; $+0{,}0372$] & $<0{,}001$ \\
-Bài mới & 2\,454 & 0,2758 & 0,4558 & $+0{,}1800$ [$+0{,}1699$; $+0{,}1908$] & $<0{,}001$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-So với Nội dung + Phổ biến (Bảng~\ref{tab:paired-bootstrap}), PLM-MINER thắng rõ rệt ở sáu trên bảy phân nhóm ($p < 0{,}001$, riêng lịch sử rỗng $p = 0{,}004$). Mức tăng $+0{,}0346$ ($+10{,}90\%$) khi lịch sử rỗng khẳng định thành phần content prior $w_b^\top e_i$ hiệu quả hơn xếp hạng cố định theo độ phổ biến; riêng trên 2\,454 lượt nhấp bài mới, chênh lệch AUC ($-0{,}0113$, CI $[-0{,}0235;\, +0{,}0002]$, $p = 0{,}058$) không có ý nghĩa thống kê ở mức 5\%. So với ID-SASRec đầy đủ (Bảng~\ref{tab:paired-sasrec}), PLM-MINER vượt trội trên \textbf{cả bảy phân nhóm} với $p < 0{,}001$: $+0{,}0477$ toàn mẫu ($+12{,}07\%$, AUC $+0{,}0579$), $+0{,}0329$ ngay trên nhóm bài đã biết ($+8{,}30\%$) và $+0{,}1800$ trên bài mới ($+65{,}27\%$, AUC $+0{,}1982$).
 
 \section{Hội tụ và phân tích lỗi}
 
@@ -387,7 +339,7 @@ Không giới hạn & 102\,823,8 & 100,00\% & 0,0186 & 0,0697 & 10,60\% & 0,0026
 \end{table}
 
 Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt, parsep=0pt, topsep=2pt]
 \item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (Hit Rate@800 là 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
 \item \textbf{So sánh một sở thích với bốn sở thích khi chưa lọc tuổi bài.} Tại $K=50$ và $100$ (Bảng~\ref{tab:retrieval-source}), FAISS vượt xa nguồn Phổ biến thuần túy; đồng thời phương án một vector trung bình + RRF đạt Recall@200 cao hơn và nhanh hơn bốn sở thích (0,0229 và 7,96~ms so với 0,0186 và 10,84~ms) do phép lấy điểm cực đại trên bốn hướng kéo thêm nhiều bài cũ thuộc chủ đề phụ khi kho tin chưa lọc tuổi.
 \item \textbf{Bộ xếp hạng tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
@@ -417,8 +369,7 @@ Bên cạnh chất lượng truy hồi, một hệ gợi ý trực tuyến cần
 \end{table}
 
 Mọi yêu cầu ở cả bốn mức tải đều nhận mã HTTP 200 (0\% lỗi):
-\begin{itemize}
-\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}
+\begin{itemize}[itemsep=1pt, parsep=0pt, topsep=2pt]
 \item Từ 1 đến 10 yêu cầu đồng thời, P95 tăng từ 21,1~ms lên 163,4~ms (P99 đạt 178,2~ms, thấp hơn ngân sách 300~ms) với thông lượng 77--82 yêu cầu/giây và \textbf{0 lượt quá hạn hay quá tải bộ xếp hạng}; tỷ lệ fallback dưới 0,85\% hoàn toàn đến từ 4--5 phiên khách mới không có lịch sử.
 \item Ở 20 yêu cầu đồng thời, tiến trình đạt ngưỡng bão hòa xử lý (P95 = 347,5~ms), kích hoạt fallback trả thứ tự RRF cho 99,31\% yêu cầu (chủ yếu do quá hạn hoặc vượt giới hạn hàng đợi 16 tác vụ), vẫn giữ 89,0 yêu cầu/giây và 0\% lỗi máy chủ (HTTP 5xx).
 \end{itemize}

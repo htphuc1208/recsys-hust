@@ -62,14 +62,9 @@ BATCH_SIZE=128 GRAD_ACCUM=1 GRADIENT_CHECKPOINTING=0 \
   bash scripts/gpu/run_cloud_gpu.sh
 \end{lstlisting}
 
-Sau khi có tệp trọng số huấn luyện lại, chạy các phân tích ghép cặp, lỗi, tái xếp hạng thích ứng, truy hồi và đo tải HTTP:
+Sau khi có tệp trọng số huấn luyện lại, chạy các phân tích lỗi, tái xếp hạng thích ứng, truy hồi và đo tải HTTP:
 \begin{lstlisting}[language=bash, basicstyle=\footnotesize\ttfamily]
 python scripts/run_plm_miner_analyses.py --sample-size 20000
-python -m src.evaluation.compare_models \
-  --model sasrec_full=artifacts/checkpoints/exp05c_mind_sasrec_full_sasrec.pkl \
-  --model plm_miner=artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl \
-  --reference sasrec_full --sample-size 20000 --num-resamples 1000 \
-  --output reports/metrics/compare_plm_miner_vs_sasrec.json
 python -m src.evaluate --config configs/experiment/exp07_mind_plm_miner_uap3.yaml
 python scripts/run_refit_benchmarks.py uap3-entropy
 python -m src.indexing.evaluate_retrieval \
