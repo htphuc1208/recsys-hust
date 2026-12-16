@@ -7,7 +7,7 @@ Các phân tích ở Chương~\ref{chap:data} cho thấy dữ liệu MIND Large 
 
 \subsection{Baseline dựa trên tương tác}
 
-Trước tiên, nhóm triển khai bảy mô hình chỉ sử dụng lịch sử tương tác (không khai thác văn bản bài báo) trên cùng quy trình MIND Large nhằm làm rõ khả năng và giới hạn của hướng tiếp cận dựa trên ID.
+Trước tiên, nhóm triển khai sáu mô hình chỉ sử dụng lịch sử tương tác (không khai thác văn bản bài báo) trên cùng quy trình MIND Large nhằm làm rõ khả năng và giới hạn của hướng tiếp cận dựa trên ID.
 
 \textbf{Ngẫu nhiên} sắp xếp ngẫu nhiên danh sách ứng viên với random seed cố định để tạo mốc tham chiếu dưới. \textbf{Phổ biến} xếp hạng theo tổng số lượt nhấp trong tập huấn luyện, trả về cùng một thứ tự cho mọi người dùng và kiêm vai trò nhánh fallback ở tầng phục vụ khi thiếu lịch sử đọc.
 
@@ -26,7 +26,7 @@ Nhóm phân rã ma trận gán cho mỗi người dùng $u$ và bài báo $i$ ha
 \end{equation}
 với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên dữ liệu implicit feedback, nhưng cả hai đều bất lực trước tin mới chưa có mặt trong tập huấn luyện do vector $q_i$ chưa từng được cập nhật.
 
-\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối causal self-attention. Đồ án triển khai hai phiên bản trên cùng tập đánh giá: bản giới hạn 50\,000 mẫu và bản huấn luyện đầy đủ trên toàn bộ 3,38 triệu lượt nhấp, qua đó cho thấy giới hạn cố hữu của mô hình tuần tự dựa trên ID trước tin mới ngay cả khi có đủ dữ liệu huấn luyện.
+\textbf{ID-SASRec}~\cite{kang2018sasrec} mở rộng lọc cộng tác bằng cách mô hình hóa trình tự thời gian của chuỗi lịch sử (tối đa 50 bài gần nhất) qua hai khối causal self-attention, huấn luyện trên toàn bộ 3,38 triệu lượt nhấp của tập huấn luyện. Đây là baseline tuần tự mạnh nhất ở nhóm dựa trên ID, qua đó làm nổi bật giới hạn cố hữu của biểu diễn thuần định danh trước tin mới ngay cả khi có đủ dữ liệu huấn luyện.
 
 \subsection{Baseline dựa trên nội dung}
 
