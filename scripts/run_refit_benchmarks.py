@@ -278,6 +278,65 @@ def _eval_freshness_window(
     }
 
 
+def run_retrieval_sources_24h(args: argparse.Namespace) -> None:
+    """Compare all four retrieval sources under a strict 24-hour freshness window."""
+    first_seen_ms, allowed_split_mask = _build_train_dev_first_seen_ms(
+        Path(args.train_impressions),
+        Path(args.impressions),
+        Path(args.items_mapping),
+    )
+    base_cfg = load_serving_config(args.config)
+    variants: dict[str, dict[str, Any]] = {
+        "popularity_only": {"seq_enabled": False, "pop_enabled": True, "multi_k": 4},
+        "faiss_only": {"seq_enabled": True, "pop_enabled": False, "multi_k": 4},
+        "single_interest_rrf": {"seq_enabled": True, "pop_enabled": True, "multi_k": 1},
+        "multi_interest_rrf": {"seq_enabled": True, "pop_enabled": True, "multi_k": 4},
+    }
+    results: dict[str, Any] = {
+        "bundle_dir": str(base_cfg.bundle_dir),
+        "sample_size": args.sample_size,
+        "max_age_hours": args.max_age_hours,
+        "sources": {},
+    }
+    for name, spec in variants.items():
+        raw = copy.deepcopy(base_cfg.model_dump())
+        raw["retrieval"]["sources"][RetrievalSource.SEQUENTIAL]["enabled"] = spec["seq_enabled"]
+        raw["retrieval"]["sources"][RetrievalSource.SEQUENTIAL]["multi_interest_k"] = spec[
+            "multi_k"
+        ]
+        raw["retrieval"]["sources"][RetrievalSource.POPULAR]["enabled"] = spec["pop_enabled"]
+        cfg = ServingConfig.model_validate(raw)
+        resources = ServingResources.load(cfg)
+        try:
+            entry = _eval_freshness_window(
+                resources,
+                Path(args.impressions),
+                first_seen_ms,
+                allowed_split_mask,
+                max_age_hours=args.max_age_hours,
+                k_values=[50, 100, 200, 500, 800],
+                rerank_limit=200,
+                sample_size=args.sample_size,
+            )
+            results["sources"][name] = entry
+        finally:
+            resources.close()
+        m = entry["metrics"]
+        e2e = entry["end_to_end_at_200"]
+        lat = entry["retrieval_latency_ms"]
+        print(
+            f"[sources-{int(args.max_age_hours)}h] {name:20s} "
+            f"R@50={m['recall@50']:.6f} R@100={m['recall@100']:.6f} "
+            f"R@200={m['recall@200']:.6f} R@800={m['recall@800']:.6f} "
+            f"E2E_NDCG@10={e2e['end_to_end_ndcg@10']:.6f} P50={lat['p50']:.2f}ms"
+        )
+
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Saved {out}")
+
+
 def run_retrieval_freshness(args: argparse.Namespace) -> None:
     first_seen_ms, allowed_split_mask = _build_train_dev_first_seen_ms(
         Path(args.train_impressions),
@@ -506,6 +565,15 @@ def main() -> None:
     p_fr.add_argument("--sample-size", type=int, default=2000)
     p_fr.add_argument("--output", default="reports/benchmarks/refit_retrieval_freshness.json")
 
+    p_s24 = sub.add_parser("retrieval-sources-24h")
+    p_s24.add_argument("--config", default="configs/serving/mind_production.yaml")
+    p_s24.add_argument("--train-impressions", default="data/processed/mind_large/train/impressions")
+    p_s24.add_argument("--impressions", default="data/processed/mind_large/dev/impressions")
+    p_s24.add_argument("--items-mapping", default="data/processed/mind_large/mappings/items")
+    p_s24.add_argument("--sample-size", type=int, default=2000)
+    p_s24.add_argument("--max-age-hours", type=float, default=24.0)
+    p_s24.add_argument("--output", default="reports/benchmarks/refit_retrieval_sources_24h.json")
+
     p_ent = sub.add_parser("uap3-entropy")
     p_ent.add_argument(
         "--checkpoint", default="artifacts/checkpoints/exp06_mind_plm_miner_refit_plm_miner.pkl"
@@ -533,6 +601,8 @@ def main() -> None:
         run_retrieval_sources(args)
     elif args.command == "retrieval-freshness":
         run_retrieval_freshness(args)
+    elif args.command == "retrieval-sources-24h":
+        run_retrieval_sources_24h(args)
     elif args.command == "uap3-entropy":
         run_uap3_entropy(args)
 

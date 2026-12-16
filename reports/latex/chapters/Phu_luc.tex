@@ -72,6 +72,7 @@ python -m src.indexing.evaluate_retrieval \
   --sample-size 2000 --eval-end-to-end --rerank-limits 50 100 200 500 \
   --output reports/metrics/retrieval_dev.json
 python scripts/run_refit_benchmarks.py retrieval-sources
+python scripts/run_refit_benchmarks.py retrieval-sources-24h
 python scripts/run_refit_benchmarks.py retrieval-freshness
 python -m src.serving.benchmark_payloads
 python -m src.serving.benchmark --config configs/benchmark/serving.yaml

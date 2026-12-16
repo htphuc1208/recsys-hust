@@ -302,13 +302,21 @@ document.addEventListener('DOMContentLoaded', () => {
             else emptyState('🗞️', 'Bảng tin đang chờ', 'Bấm “Làm mới gợi ý” để xem những bài dành cho bạn.');
             return;
         }
+        const isColdFallback = Boolean(
+            state.response?.fallback_reason === 'COLD_USER' || state.response?.strategy === 'popular'
+        );
         $('article-list').innerHTML = items.map((item, index) => {
             const article = item.article || {};
             const saved = state.history.includes(item.news_id);
             const featured = index === 0 && state.category === 'all';
+            const featuredBadge = featured
+                ? (isColdFallback
+                    ? '<span class="featured-label">🔥 Đọc nhiều nhất</span>'
+                    : '<span class="featured-label">⭐ Hợp nhất với bạn</span>')
+                : '';
             const sub = article.subcategory && article.subcategory !== article.category ? `<span class="article-sub">${escape(article.subcategory)}</span>` : '';
             return `<article class="news-article" style="animation-delay:${Math.min(index, 8) * 35}ms">
-                <div class="article-meta">${categoryTag(article.category)}${sub}${featured ? '<span class="featured-label">⭐ Hợp nhất với bạn</span>' : ''}<span class="article-rank" title="Thứ hạng gợi ý">#${item.rank}</span></div>
+                <div class="article-meta">${categoryTag(article.category)}${sub}${featuredBadge}<span class="article-rank" title="Thứ hạng gợi ý">#${item.rank}</span></div>
                 <h2 class="article-title"><button class="article-title-button" type="button" data-open-article="${escape(item.news_id)}">${escape(article.title || `Bài viết ${item.news_id}`)}</button></h2>
                 <p class="article-abstract">${escape(article.abstract || 'Bài viết này chưa có nội dung tóm tắt.')}</p>
                 <div class="article-bottom"><p class="reason-pill">${reasonPill(item.reason_code)}</p>

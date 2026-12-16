@@ -7,7 +7,7 @@ Chương~\ref{chap:baselines} chỉ ra rằng việc nén lịch sử đọc th�
 
 \subsection{Tổng quan kiến trúc}
 
-PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế poly-attention của MINER~\cite{li2022miner} để biểu diễn lịch sử đọc bằng $M=16$ vector sở thích (không gian $d=256$ chiều, tối đa $L \leq 50$ bài gần nhất). So với MINER gốc, kiến trúc bổ sung bốn thành phần thể hiện trên Hình~\ref{fig:miner-tensors}: recency embedding, category bias $\lambda_{\mathrm{cm}}$, nhánh candidate-aware attention lấy cảm hứng từ CAUM~\cite{qi2022caum} qua cổng vô hướng $g$ và content prior $w_b^\top e_i$.
+PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với cơ chế poly-attention có category bias $\lambda_{\mathrm{cm}}$ kế thừa từ MINER~\cite{li2022miner} để biểu diễn lịch sử đọc bằng $M=16$ vector sở thích (không gian $d=256$ chiều, tối đa $L \leq 50$ bài gần nhất). So với MINER gốc, kiến trúc bổ sung ba phần mở rộng thể hiện bằng khối nền xám trên Hình~\ref{fig:miner-tensors}: recency embedding, nhánh candidate-aware attention lấy cảm hứng từ CAUM~\cite{qi2022caum} (tái sử dụng chung category bias $\lambda_{\mathrm{cm}}$ qua cổng vô hướng $g$) và content prior $w_b^\top e_i$.
 
 \begin{figure}[htbp]
 \centering
@@ -22,8 +22,8 @@ PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với
   \node[block, text width=34mm] (tab) at (5.2, 5.4) {Bảng embedding bài\\$130\,379 \times 256$};
 
   \node[ext, text width=45mm] (hist) at (-5.1, 3.2) {Lịch sử $H_u$ ($L \le 50$)\\+\,\textbf{Recency embedding}\\$\bar{h}_j = h_j + r_{L-j+1}$};
-  \node[ext, text width=45mm] (cat) at (0.0, 3.2) {\textbf{Category bias}\\embedding $b(c_i), b(c_j) \in \mathbb{R}^{64}$\\$b_{ij}=\lambda_{\mathrm{cm}}\cos(b(c_i),b(c_j))$};
-  \node[block, text width=45mm] (cand) at (5.1, 3.2) {Ứng viên $C$ ($N$ bài)\\tra bảng embedding\\$e_i \in \mathbb{R}^{N\times d}$};
+  \node[block, text width=45mm] (cat) at (0.0, 3.2) {\textbf{Category bias} (MINER)\\embedding $b(c_i), b(c_j) \in \mathbb{R}^{64}$\\$b_{ij}=\lambda_{\mathrm{cm}}\cos(b(c_i),b(c_j))$};
+  \node[block, text width=45mm] (cand) at (5.1, 3.2) {Ứng viên $C$ ($N$ bài)\\tra bảng embedding\\$E_C \in \mathbb{R}^{N\times d}$ ($e_i \in \mathbb{R}^d$)};
 
   \node[block, text width=45mm] (poly) at (-5.1, 0.4) {\textbf{Poly-attention MINER}\\$M=16$ sở thích ($N\times M\times L$)\\$\to s_1(i\mid H_u)$};
   \node[ext, text width=45mm] (caum) at (0.0, 0.4) {\textbf{Candidate-aware}\\đối sánh trực tiếp ($N\times L$)\\$\to g \cdot s_2(i\mid H_u)$};
@@ -48,7 +48,7 @@ PLM-MINER kết hợp bộ mã hóa văn bản BGE-base~\cite{baai2023bge} với
   \draw[line] (caum.south) -- (out.north);
   \draw[line] (prior.south) -- (5.1, -0.75) -| ([xshift=35mm]out.north);
 \end{tikzpicture}
-\caption{Kiến trúc PLM-MINER ($d=256$, $M=16$). Các khối nền xám thể hiện các phần mở rộng so với MINER gốc; đường nét đứt biểu diễn phép tra bảng embedding tính sẵn và thông tin chuyên mục.}
+\caption{Kiến trúc PLM-MINER ($d=256$, $M=16$). Ba khối nền xám thể hiện các phần mở rộng so với MINER gốc; đường nét đứt biểu diễn phép tra bảng embedding tính sẵn và category bias kế thừa từ MINER dùng chung cho cả hai nhánh.}
 \label{fig:miner-tensors}
 \end{figure}
 

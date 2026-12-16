@@ -1,0 +1,153 @@
+{
+  "bundle_dir": "artifacts/serving/current",
+  "sample_size": 2000,
+  "max_age_hours": 24.0,
+  "sources": {
+    "popularity_only": {
+      "max_age_hours": 24.0,
+      "evaluated_impressions": 2000,
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 3685.5,
+      "positive_coverage_in_window_pct": 73.42,
+      "future_items_retrieved": 0,
+      "metrics": {
+        "recall@50": 0.138008,
+        "recall@100": 0.168785,
+        "recall@200": 0.181216,
+        "recall@500": 0.181359,
+        "recall@800": 0.181359,
+        "hit_rate@50": 0.1875,
+        "hit_rate@100": 0.223,
+        "hit_rate@200": 0.2365,
+        "hit_rate@500": 0.2365,
+        "hit_rate@800": 0.2365
+      },
+      "end_to_end_at_200": {
+        "rerank_limit": 200,
+        "end_to_end_ndcg@10": 0.032565,
+        "end_to_end_recall@10": 0.063347,
+        "rank_latency_ms_p50": 2.661,
+        "rank_latency_ms_p95": 6.772
+      },
+      "retrieval_latency_ms": {
+        "p50": 0.493,
+        "p95": 0.822,
+        "p99": 1.849
+      },
+      "source_positive_hits": {
+        "popular": 528
+      },
+      "popularity_fill_rate": 0.9915
+    },
+    "faiss_only": {
+      "max_age_hours": 24.0,
+      "evaluated_impressions": 2000,
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 3685.5,
+      "positive_coverage_in_window_pct": 73.42,
+      "future_items_retrieved": 0,
+      "metrics": {
+        "recall@50": 0.054861,
+        "recall@100": 0.079312,
+        "recall@200": 0.118157,
+        "recall@500": 0.217891,
+        "recall@800": 0.246193,
+        "hit_rate@50": 0.0805,
+        "hit_rate@100": 0.1105,
+        "hit_rate@200": 0.1635,
+        "hit_rate@500": 0.2855,
+        "hit_rate@800": 0.3175
+      },
+      "end_to_end_at_200": {
+        "rerank_limit": 200,
+        "end_to_end_ndcg@10": 0.014713,
+        "end_to_end_recall@10": 0.026373,
+        "rank_latency_ms_p50": 4.228,
+        "rank_latency_ms_p95": 10.805
+      },
+      "retrieval_latency_ms": {
+        "p50": 5.21,
+        "p95": 15.941,
+        "p99": 22.439
+      },
+      "source_positive_hits": {
+        "sequential": 740
+      },
+      "popularity_fill_rate": 0.0
+    },
+    "single_interest_rrf": {
+      "max_age_hours": 24.0,
+      "evaluated_impressions": 2000,
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 3685.5,
+      "positive_coverage_in_window_pct": 73.42,
+      "future_items_retrieved": 0,
+      "metrics": {
+        "recall@50": 0.079587,
+        "recall@100": 0.122274,
+        "recall@200": 0.184907,
+        "recall@500": 0.346971,
+        "recall@800": 0.40058,
+        "hit_rate@50": 0.1185,
+        "hit_rate@100": 0.17,
+        "hit_rate@200": 0.253,
+        "hit_rate@500": 0.4375,
+        "hit_rate@800": 0.4955
+      },
+      "end_to_end_at_200": {
+        "rerank_limit": 200,
+        "end_to_end_ndcg@10": 0.017329,
+        "end_to_end_recall@10": 0.032454,
+        "rank_latency_ms_p50": 3.095,
+        "rank_latency_ms_p95": 4.038
+      },
+      "retrieval_latency_ms": {
+        "p50": 2.541,
+        "p95": 3.358,
+        "p99": 4.442
+      },
+      "source_positive_hits": {
+        "popular": 528,
+        "sequential": 881
+      },
+      "popularity_fill_rate": 0.027
+    },
+    "multi_interest_rrf": {
+      "max_age_hours": 24.0,
+      "evaluated_impressions": 2000,
+      "excluded_future_split_items": 26228,
+      "mean_allowed_catalog_size": 3685.5,
+      "positive_coverage_in_window_pct": 73.42,
+      "future_items_retrieved": 0,
+      "metrics": {
+        "recall@50": 0.063241,
+        "recall@100": 0.095525,
+        "recall@200": 0.147717,
+        "recall@500": 0.310078,
+        "recall@800": 0.3673,
+        "hit_rate@50": 0.092,
+        "hit_rate@100": 0.1315,
+        "hit_rate@200": 0.202,
+        "hit_rate@500": 0.3955,
+        "hit_rate@800": 0.455
+      },
+      "end_to_end_at_200": {
+        "rerank_limit": 200,
+        "end_to_end_ndcg@10": 0.01871,
+        "end_to_end_recall@10": 0.03559,
+        "rank_latency_ms_p50": 3.504,
+        "rank_latency_ms_p95": 6.227
+      },
+      "retrieval_latency_ms": {
+        "p50": 3.868,
+        "p95": 7.857,
+        "p99": 16.523
+      },
+      "source_positive_hits": {
+        "popular": 527,
+        "sequential": 740
+      },
+      "popularity_fill_rate": 0.027
+    }
+  }
+}

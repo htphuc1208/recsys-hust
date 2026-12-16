@@ -32,7 +32,7 @@ Trong đánh giá xếp hạng ngoại tuyến, mọi mô hình đều sắp x�
   \mathrm{DCG@}K=\sum_{r=1}^{K}\frac{y_r}{\log_2(r+1)},\qquad
   \mathrm{NDCG@}K=\frac{\mathrm{DCG@}K}{\mathrm{IDCG@}K},
 \end{equation}
-với $\mathrm{IDCG@}K$ là giá trị DCG ở thứ tự sắp xếp lý tưởng. Bên cạnh NDCG@$K$ và Recall@$K$, báo cáo dùng MRR@10 (nghịch đảo thứ hạng của bài được nhấp đầu tiên trong top-10) và AUC theo chuẩn MIND (tính trên toàn bộ danh sách ứng viên). Các chỉ số ngoài độ chính xác ở top-10 gồm catalog coverage (độ phủ danh mục), độ đa dạng chuyên mục (tỷ lệ cặp bài khác chuyên mục), tỷ lệ hiển thị bài long-tail và độ phân kỳ KL so với lịch sử đọc $C_{\mathrm{KL}}$@10. Toàn bộ chỉ số xếp hạng và hậu xử lý được làm tròn chuẩn đến 4 chữ số thập phân.
+với $\mathrm{IDCG@}K$ là giá trị DCG ở thứ tự sắp xếp lý tưởng. Bên cạnh NDCG@$K$ và Recall@$K$, báo cáo dùng MRR@10 (nghịch đảo thứ hạng của bài được nhấp đầu tiên trong top-10) và AUC theo chuẩn MIND (tính trên toàn bộ danh sách ứng viên). Các chỉ số ngoài độ chính xác ở top-10 gồm catalog coverage (độ phủ danh mục), độ đa dạng chuyên mục (tỷ lệ cặp bài khác chuyên mục), tỷ lệ hiển thị bài long-tail và độ phân kỳ KL so với lịch sử đọc $C_{\mathrm{KL}}$@10. Toàn bộ chỉ số xếp hạng và hậu xử lý được làm tròn chuẩn đến 4 chữ số thập phân; các mức chênh lệch $\Delta$ được tính từ giá trị gốc trước khi làm tròn nên có thể sai khác $\pm 0{,}0001$ so với hiệu hai số hiển thị trong bảng.
 
 Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), thứ tự mọi ứng viên được giữ nguyên nhưng chỉ các bài được nhấp thuộc nhóm đang xét mới nhận nhãn dương, phản ánh chính xác vị trí bài mới khi cạnh tranh trực tiếp với bài cũ. Người dùng thuộc nhóm mới hoặc ít lịch sử khi có tối đa 5 bài đọc hoặc chưa xuất hiện trong tập huấn luyện. Khoảng tin cậy 95\% trên toàn tập đánh giá và giá trị $p$ hai phía ở bước xếp hạng lại được ước lượng bằng user-cluster bootstrap~\cite{efron1993bootstrap} (1\,000 lần cho toàn tập và phân nhóm entropy; 500 lần cho lưới 14 cấu hình xếp hạng lại).
 
@@ -62,7 +62,7 @@ PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 \textbf{PLM-MINER (huấn luyện lại)} & \textbf{0,3788} & \textbf{0,4417} & \textbf{0,7059} & \textbf{0,3814} & \textbf{0,6973} \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize Dấu ``--'' ở cột AUC của năm mô hình đầu do chạy trước khi tích hợp phép đo AUC chuẩn MIND.
+\par\smallskip\noindent\footnotesize Dấu ``--'' ở năm baseline đầu do nhóm tập trung đo AUC chuẩn MIND trên nhóm phương pháp cạnh tranh nhất; năm baseline này đã thua rõ rệt trên cả bốn chỉ số Top-K (Random có AUC lý thuyết 0,5000).
 \end{table}
 
 Trong nhóm baseline dựa trên ID, ID-SASRec dẫn đầu rõ rệt với NDCG@10 đạt 0,3950 và AUC đạt 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Content + Popularity (0,3942) trên toàn tập nhờ mô hình hóa trực tiếp trình tự đọc trên toàn bộ 3,38 triệu lượt nhấp. Việc bổ sung nhánh fallback Popularity cho Content-Based khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
@@ -93,7 +93,7 @@ PLM-MINER (huấn luyện lại) & 0,4583 & \textbf{0,4277} \\
 
 Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của các mô hình dựa trên ID trước bài mới (RQ1). Trên bài đã biết, ID-SASRec đạt 0,3958, cao hơn Content + Popularity; nhưng trên 46\,547 lượt có nhấp bài mới, chỉ số rơi xuống 0,2790 (AUC chỉ 0,5368, gần mức ngẫu nhiên) vì các ID bài mới chưa có trong tập huấn luyện. Trái lại, PLM-MINER đạt 0,4583 trên bài mới (cao hơn ID-SASRec $+0{,}1793$ điểm, tức $+64{,}28\%$, với AUC đạt 0,7299) đồng thời dẫn đầu trên bài đã biết ở mức 0,4277.
 
-Đáng chú ý, trên riêng nhóm bài mới, Content-Based (0,5124) và Content + Popularity (0,5095) đạt NDCG@10 cao hơn PLM-MINER (0,4583). Nguyên nhân là mô hình Content-Based chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER đạt 0,4856 (cao hơn Content + Popularity $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng.
+Đáng chú ý, trên riêng nhóm bài mới, Content-Based (0,5124) và Content + Popularity (0,5095) đạt NDCG@10 cao hơn PLM-MINER (0,4583). Nguyên nhân là mô hình Content-Based chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER đạt 0,4856 (cao hơn Content + Popularity $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng. Riêng trên nhóm bài long-tail đã có lượt nhấp khi huấn luyện, ID-SASRec nhỉnh hơn nhẹ (0,3261 so với 0,3182) do khai thác trực tiếp tín hiệu đồng xuất hiện qua ID cho các bài ngách ít trùng lặp ngữ nghĩa với lịch sử đọc, trong khi PLM-MINER không dùng ID embedding.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -222,7 +222,7 @@ Toàn mẫu có lịch sử & 19\,453 & $-0{,}0115$ [$-0{,}0131$; $-0{,}0099$] &
 \par\smallskip\noindent\footnotesize Mọi giá trị $\Delta$ Đa dạng, $\Delta$ Long-tail và $\Delta C_{\mathrm{KL}}$ đều có $p < 0{,}001$.
 \end{table}
 
-Kiểm chứng cấu hình User-Adaptive mặc định trên toàn bộ 376\,471 lượt đánh giá ngày 15/11 (Bảng~\ref{tab:uap3-fulldev}) cho kết quả nhất quán với mẫu 20\,000 lượt: độ đa dạng tăng $+6{,}98$ điểm phần trăm, hiển thị bài long-tail tăng $+1{,}49$ điểm phần trăm, catalog coverage hầu như giữ nguyên ở mức 3,49\% và $C_{\mathrm{KL}}$ giảm 18,17\% trên 365\,201 lượt có lịch sử, đổi lại NDCG@10 giảm $-0{,}0119$. Đáng chú ý, trên 138\,487 lượt có nhấp vào bài 0 lượt nhấp khi huấn luyện, bộ xếp hạng lại thích ứng theo người dùng cải thiện cả NDCG@10 ($+0{,}0021$) lẫn MRR@10 ($+0{,}0068$, từ 0,3012 lên 0,3079), còn mức giảm NDCG@10 ở nhóm người dùng mới/ít lịch sử ($-0{,}0076$) chỉ bằng gần một nửa nhóm lịch sử đầy đủ ($-0{,}0134$).
+Kiểm chứng cấu hình User-Adaptive mặc định trên toàn bộ 376\,471 lượt đánh giá ngày 15/11 (Bảng~\ref{tab:uap3-fulldev}) cho kết quả nhất quán với mẫu 20\,000 lượt: độ đa dạng tăng $+6{,}98$ điểm phần trăm, hiển thị bài long-tail tăng $+1{,}49$ điểm phần trăm, catalog coverage hầu như giữ nguyên ở mức 3,49\% và $C_{\mathrm{KL}}$ giảm 18,17\% trên 365\,201 lượt có lịch sử, đổi lại NDCG@10 giảm $-0{,}0119$. Đáng chú ý, trên 138\,487 lượt có nhấp vào bài 0 lượt nhấp khi huấn luyện, bộ xếp hạng lại thích ứng theo người dùng cải thiện cả NDCG@10 ($+0{,}0021$) lẫn MRR@10 ($+0{,}0068$, từ 0,3012 lên 0,3079), còn mức giảm NDCG@10 ở nhóm người dùng mới/ít lịch sử ($-0{,}0076$) chỉ bằng gần một nửa nhóm lịch sử đầy đủ ($-0{,}0134$). Trái lại, trên tập con 46\,547 lượt bài mới, NDCG@10 giảm $-0{,}0188$ (từ 0,4583 xuống 0,4395): hạng tử long-tail $t_i$ thưởng đều mức 1,0 cho mọi bài 0 lượt nhấp (gồm cả hàng chục nghìn bài cũ chưa có nhấp lẫn bài mới ngày 15/11), nên khi mở rộng chuyên mục, một số bài cũ 0 lượt nhấp khác chủ đề được đẩy lên và làm giảm nhẹ thứ hạng các bài mới vốn đã xếp cao bởi PLM-MINER.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -255,7 +255,7 @@ Toàn bộ các mục 6.2--6.4 đều đánh giá bài toán xếp hạng ngoạ
 
 \subsection{Kiểm thử API, truy hồi và bộ lọc độ mới}
 
-Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng tương ứng bốn yêu cầu ở Mục~5.1: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách top-10 không trùng bài nào (44,3~ms và 57,7~ms); (3) bật xếp hạng lại thích ứng theo người dùng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn fallback trong 0,71~ms.
+Bộ kiểm thử tự động trên hệ thống phục vụ trực tuyến vượt qua toàn bộ bốn kịch bản chức năng tương ứng bốn yêu cầu ở Mục~5.1: (1) người dùng đã biết kết hợp đa nguồn và gợi ý đa chuyên mục trong 72,6~ms; (2) khách mới thay đổi lịch sử đọc trong phiên tạo ra hai danh sách top-10 không trùng bài nào (44,3~ms và 57,7~ms); (3) bật xếp hạng lại thích ứng theo người dùng thay đổi thứ tự gợi ý trong 45,3~ms; và (4) khách không có lịch sử nhận danh sách phổ biến kèm nhãn fallback trong 0,71~ms. Các độ trễ 44,3--72,6~ms ở bốn kịch bản khởi chạy này phản ánh trạng thái chưa làm nóng (cold cache) ngay sau khi bật dịch vụ; khi dịch vụ đã làm nóng ở Bảng~\ref{tab:product-checks} và Mục~6.5.2, độ trễ cá nhân hóa ổn định ở mức 16--24~ms.
 
 Để kiểm chứng sâu hơn mức độ sẵn sàng triển khai như một dịch vụ tin tức thực tế, nhóm bổ sung năm nhóm kịch bản gồm hành trình khách mới trong phiên, dữ liệu bẩn và ca biên API, so sánh xếp hạng lại thích ứng giữa hai kiểu độc giả và xử lý cold-start bài báo ở hai cấp độ (Bảng~\ref{tab:product-checks}).
 
@@ -281,25 +281,33 @@ Bài hoàn toàn mới ngoài MIND & 2 tin tiếng Anh mới (Tài chính, Thể
 \end{tabularx}
 \end{table}
 
-Hai phát hiện nổi bật từ Bảng~\ref{tab:product-checks} bổ sung trực tiếp góc nhìn vận hành cho đánh giá ngoại tuyến. Thứ nhất, ở bài toán cold-start bài báo thực tế, tệp delta weights (khoảng 29~MB) cho phép mã hóa tức thời tin mới xuất bản ngoài MIND vào đúng không gian 256 chiều mà không cần huấn luyện lại: tin Tài chính mới (về khả năng Cục Dự trữ Liên bang tạm dừng hạ lãi suất) khớp 5/5 láng giềng gần nhất trong kho tin về chủ đề lãi suất (cosine tối đa 0,7932) và được PLM-MINER chấm $+1{,}3019$ cho hồ sơ độc giả Tài chính so với $-0{,}9426$ cho hồ sơ Thể thao/Thời sự; ngược lại, tin Thể thao mới (trận ngược dòng tại giải NFL) khớp 5/5 láng giềng NFL (cosine tối đa 0,5872) và đảo chiều điểm số tương ứng ($+0{,}3674$ so với $-0{,}4086$). Thứ hai, khi thử nghiệm lịch sử đọc trộn cân bằng 3 bài Thể thao và 3 bài Tài chính, top-10 giữ được cả hai chủ đề nhưng vẫn nghiêng về Thể thao (9/1) do riêng chuyên mục Thể thao chiếm 31,58\% toàn kho tin (41\,170/130\,379 bài), gấp 5,4 lần Tài chính (5,80\%); điều này cho thấy truy hồi thuần túy theo độ tương đồng dễ bị áp đảo bởi chuyên mục có mật độ bài lớn nếu chưa có hạn mức theo từng nhánh sở thích.
+Hai phát hiện nổi bật từ Bảng~\ref{tab:product-checks} bổ sung trực tiếp góc nhìn vận hành cho đánh giá ngoại tuyến. Thứ nhất, ở bài toán cold-start bài báo thực tế, tệp delta weights (khoảng 29~MB) cho phép mã hóa tức thời tin mới xuất bản ngoài MIND vào đúng không gian 256 chiều mà không cần huấn luyện lại: tin Tài chính mới (về khả năng Cục Dự trữ Liên bang tạm dừng hạ lãi suất) khớp 5/5 láng giềng gần nhất trong kho tin về chủ đề lãi suất (cosine tối đa 0,7932) và được PLM-MINER chấm $+1{,}3019$ cho hồ sơ độc giả Tài chính so với $-0{,}9426$ cho hồ sơ Thể thao/Thời sự; ngược lại, tin Thể thao mới (trận ngược dòng tại giải NFL) khớp 5/5 láng giềng NFL (cosine tối đa 0,5872) và đảo chiều điểm số tương ứng ($+0{,}3674$ so với $-0{,}4086$). Thứ hai, khi thử nghiệm lịch sử đọc trộn cân bằng 3 bài Thể thao và 3 bài Tài chính, top-10 giữ được cả hai chủ đề nhưng vẫn nghiêng về Thể thao (9/1) do riêng chuyên mục Thể thao chiếm 31,58\% toàn kho tin (41\,170/130\,379 bài), gấp 5,4 lần Tài chính (5,80\%); điều này cho thấy truy hồi thuần túy theo độ tương đồng dễ bị áp đảo bởi chuyên mục có mật độ bài lớn nếu chưa có hạn mức theo từng nhánh sở thích. Bên cạnh đó, tỷ lệ 71,00\% bài 0 lượt nhấp trong top-10 trực tuyến phản ánh tỷ trọng 86,73\% bài 0 lượt nhấp của kho tin hợp nhất (gồm cả 26\,228 bài tập kiểm thử) và khi triển khai thực tế sẽ cân bằng lại cùng bộ lọc độ mới 24 giờ.
 
 Đánh giá tầng truy hồi thực hiện trên 2\,000 lượt đầu tập đánh giá với điều kiện lọc thời gian $t_0 \leq t$ (loại toàn bộ 26\,228 bài chỉ có ở tập kiểm thử; trung bình 102\,823,8 bài khả dụng mỗi lượt; 0 bài tương lai bị truy hồi). Khi không giới hạn tuổi bài, toàn luồng truy hồi đạt Recall@800 là 0,0697 (Hit Rate@800 là 10,60\%, trong đó nhánh FAISS đóng góp 158 lượt trúng so với 111 lượt của nhánh Popularity), nhưng Recall@200 toàn danh mục mới đạt 1,86\% (0,0186). Ba bảng~\ref{tab:retrieval-source}, \ref{tab:retrieval-freshness} và~\ref{tab:retrieval-e2e} lần lượt tách nguồn truy hồi, khảo sát bộ lọc độ mới 24--72 giờ và đo chất lượng toàn luồng cùng độ trễ trung vị (P50) và phân vị 95 (P95) theo số ứng viên đưa vào bộ xếp hạng.
 
 \begin{table}[htbp]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\caption{Recall và độ trễ P50 theo nguồn ứng viên trên 2\,000 lượt đánh giá (không giới hạn tuổi bài).}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{So sánh bốn nguồn truy hồi trên 2\,000 lượt đánh giá trước và sau khi áp dụng bộ lọc độ mới 24 giờ.}
 \label{tab:retrieval-source}
-\begin{tabularx}{\textwidth}{@{}Lrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrr@{}}
 \toprule
-\textbf{Nguồn truy hồi ứng viên} & \textbf{R@50} & \textbf{R@100} & \textbf{R@200} & \textbf{R@800} & \textbf{P50 (ms)} \\
+\textbf{Nguồn truy hồi ứng viên} & \textbf{R@50} & \textbf{R@100} & \textbf{R@200} & \textbf{R@800} & \textbf{NDCG@10} & \textbf{P50 (ms)} \\
 \midrule
-Chỉ dùng nguồn Popularity & 0,0035 & 0,0067 & 0,0216 & \textbf{0,0823} & 0,67 \\
-Chỉ dùng FAISS (4 sở thích) & 0,0058 & 0,0107 & 0,0184 & 0,0451 & 13,53 \\
-FAISS (1 sở thích trung bình) + RRF & \textbf{0,0073} & \textbf{0,0127} & \textbf{0,0229} & 0,0757 & 7,96 \\
-FAISS (4 sở thích) + RRF & 0,0058 & 0,0107 & 0,0186 & 0,0697 & 10,84 \\
+\multicolumn{7}{@{}l}{\textit{Không giới hạn tuổi bài (trung bình 102\,823,8 bài khả dụng)}} \\
+Chỉ dùng nguồn Popularity & 0,0035 & 0,0067 & 0,0216 & \textbf{0,0823} & -- & 0,67 \\
+Chỉ dùng FAISS (4 sở thích) & 0,0058 & 0,0107 & 0,0184 & 0,0451 & -- & 13,53 \\
+FAISS (1 sở thích trung bình) + RRF & \textbf{0,0073} & \textbf{0,0127} & \textbf{0,0229} & 0,0757 & -- & 7,96 \\
+FAISS (4 sở thích) + RRF & 0,0058 & 0,0107 & 0,0186 & 0,0697 & 0,0026 & 10,84 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Có bộ lọc độ mới 24 giờ (trung bình 3\,685,5 bài khả dụng)}} \\
+Chỉ dùng nguồn Popularity & \textbf{0,1380} & \textbf{0,1688} & 0,1812 & 0,1814 & \textbf{0,0326} & 0,49 \\
+Chỉ dùng FAISS (4 sở thích) & 0,0549 & 0,0793 & 0,1182 & 0,2462 & 0,0147 & 5,21 \\
+FAISS (1 sở thích trung bình) + RRF & 0,0796 & 0,1223 & \textbf{0,1849} & \textbf{0,4006} & 0,0173 & 2,54 \\
+FAISS (4 sở thích) + RRF & 0,0632 & 0,0955 & 0,1477 & 0,3673 & 0,0187 & 3,87 \\
 \bottomrule
 \end{tabularx}
+\par\smallskip\noindent\footnotesize NDCG@10 đo toàn luồng sau khi bộ xếp hạng chấm lại 200 ứng viên đầu (dấu ``--'' là các cấu hình chỉ đo tầng truy hồi ở mốc không giới hạn tuổi bài).
 \end{table}
 
 \begin{table}[htbp]
@@ -339,9 +347,9 @@ Không giới hạn & 102\,823,8 & 100,00\% & 0,0186 & 0,0697 & 10,60\% & 0,0026
 Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 \begin{enumerate}[itemsep=1pt, parsep=0pt, topsep=2pt]
 \item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (Hit Rate@800 là 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
-\item \textbf{So sánh một sở thích với bốn sở thích khi chưa lọc tuổi bài.} Tại $K=50$ và $100$ (Bảng~\ref{tab:retrieval-source}), FAISS vượt xa nguồn Popularity thuần túy; đồng thời phương án một vector trung bình + RRF đạt Recall@200 cao hơn và nhanh hơn bốn sở thích (0,0229 và 7,96~ms so với 0,0186 và 10,84~ms) do phép lấy điểm cực đại trên bốn hướng kéo thêm nhiều bài cũ thuộc chủ đề phụ khi kho tin chưa lọc tuổi.
+\item \textbf{Phân tách nguồn truy hồi trước và sau lọc 24 giờ.} Khi chưa lọc tuổi bài (phần trên Bảng~\ref{tab:retrieval-source}), \textbf{FAISS (1 sở thích trung bình) + RRF} vượt 4 sở thích ở mọi ngưỡng, thậm chí tại $K=200, 800$ cả hai đều thấp hơn Popularity do hơn 100 nghìn bài cũ làm nhiễu tìm kiếm vector. Khi áp dụng lọc 24 giờ (phần dưới Bảng~\ref{tab:retrieval-source}), Popularity bão hòa cứng ở R@800 = 18,14\% (không truy hồi được bài mới 0 lượt nhấp ngày 15/11), trong khi FAISS + RRF nâng R@800 lên 36,73--40,06\% (gấp hơn 2 lần). Dù 1 sở thích + RRF vẫn đạt R@200 cao hơn (0,1849 so với 0,1477) và nhanh hơn (2,54~ms so với 3,87~ms), khi đưa 200 ứng viên vào bộ xếp hạng PLM-MINER, \textbf{FAISS (4 sở thích) + RRF} lại cho NDCG@10 toàn luồng cao hơn (0,0187 so với 0,0173) nhờ kéo ứng viên khớp riêng từng mảng sở thích và giữ độ phủ đa chủ đề cho bước xếp hạng lại. Mức NDCG@10 = 0,0326 của Popularity (24 giờ) phản ánh nhóm tin nóng ngày 14/11 vẫn chiếm tỷ lệ nhấp lớn đầu ngày 15/11, cho thấy có thể tăng trọng số $w_{\mathrm{Pop}}$ khi triển khai lọc độ mới.
 \item \textbf{Bộ xếp hạng tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
-\item \textbf{Giới hạn từ hàm mục tiêu xếp hạng.} Ngay cả khi lọc 24 giờ, embedding bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị chứ chưa dùng two-tower loss (tối ưu đồng thời bộ mã hóa người dùng và bài báo trên toàn danh mục).
+\item \textbf{Giới hạn từ hàm mục tiêu xếp hạng và thiên lệch phơi bày.} Ngay cả khi lọc 24 giờ, NDCG@10 toàn luồng còn thấp (0,0187) vì hai lý do: embedding bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị thay vì two-tower loss trên toàn danh mục, đồng thời đánh giá ngoại tuyến chịu \textit{exposure bias} (thiên lệch phơi bày) khi nhiều bài hợp gu truy hồi từ khoảng 3\,700 tin mới không nằm trong vài chục bài MSN từng hiển thị lúc ghi nhật ký nên vẫn bị gán nhãn 0.
 \end{enumerate}
 
 \subsection{Đo tải đồng thời}
