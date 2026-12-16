@@ -368,3 +368,93 @@ class NRMSUserEncoder(nn.Module):
         if self.content_prior is not None:
             scores = scores + self.content_prior(candidates).squeeze(-1)
         return scores, scores.sum() * 0.0
+
+
+class CAUMUserEncoder(nn.Module):
+    """Candidate-Aware User Modeling baseline (CAUM-inspired) without MINER poly-attention."""
+
+    def __init__(
+        self,
+        dim: int = 256,
+        num_categories: int = 0,
+        category_dim: int = 64,
+        content_prior: bool = True,
+        dropout: float = 0.1,
+        recency_embedding: bool = True,
+        max_history: int = 50,
+    ):
+        super().__init__()
+        self.dim = dim
+        self.num_interests = 1
+        self.max_history = max_history
+        self.dropout = nn.Dropout(dropout)
+        self.caum_query = nn.Linear(dim, dim)
+        self.caum_key = nn.Linear(dim, dim)
+
+        if num_categories > 0:
+            self.category_embedding: nn.Embedding | None = nn.Embedding(
+                num_categories + 1, category_dim, padding_idx=0
+            )
+            self.category_lambda: nn.Parameter | None = nn.Parameter(torch.tensor(0.0))
+        else:
+            self.category_embedding = None
+            self.category_lambda = None
+
+        self.recency_emb: nn.Embedding | None = (
+            nn.Embedding(max_history + 1, dim, padding_idx=0) if recency_embedding else None
+        )
+        if self.recency_emb is not None:
+            nn.init.normal_(self.recency_emb.weight, mean=0.0, std=0.02)
+            with torch.no_grad():
+                self.recency_emb.weight[0].zero_()
+
+        self.content_prior: nn.Linear | None = (
+            nn.Linear(dim, 1, bias=False) if content_prior else None
+        )
+
+    def forward(
+        self,
+        history: torch.Tensor,
+        mask: torch.Tensor,
+        candidates: torch.Tensor,
+        history_categories: torch.Tensor | None = None,
+        candidate_categories: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        valid = mask.bool()
+        has_history = valid.any(dim=1)
+        hist = self.dropout(history) * valid.unsqueeze(-1).to(history.dtype)
+        if self.recency_emb is not None:
+            lengths = valid.long().sum(dim=1, keepdim=True)
+            pos = torch.arange(history.shape[1], device=history.device).unsqueeze(0)
+            recency_idx = torch.where(
+                valid,
+                (lengths - pos).clamp(1, self.max_history),
+                torch.zeros_like(pos),
+            )
+            hist = (hist + self.recency_emb(recency_idx).to(hist.dtype)) * valid.unsqueeze(-1).to(
+                hist.dtype
+            )
+
+        scale = 1.0 / math.sqrt(self.dim)
+        q = self.caum_query(candidates)
+        k = self.caum_key(hist)
+        attn_logits = torch.einsum("bnd,bld->bnl", q, k) * scale
+        if (
+            self.category_embedding is not None
+            and self.category_lambda is not None
+            and history_categories is not None
+            and candidate_categories is not None
+        ):
+            h_cat = F.normalize(self.category_embedding(history_categories.clamp_min(0)), dim=-1)
+            c_cat = F.normalize(self.category_embedding(candidate_categories.clamp_min(0)), dim=-1)
+            attn_logits = attn_logits + self.category_lambda * torch.einsum(
+                "bnc,blc->bnl", c_cat, h_cat
+            )
+        hidden = ~valid[:, None, :]
+        attn_logits = attn_logits.masked_fill(hidden, torch.finfo(attn_logits.dtype).min)
+        gamma = torch.softmax(attn_logits, dim=-1).masked_fill(hidden, 0.0)
+        cand_hist = torch.einsum("bnd,bld->bnl", candidates, hist) * scale
+        scores = (gamma * cand_hist).sum(dim=-1) * has_history.to(cand_hist.dtype).unsqueeze(1)
+        if self.content_prior is not None:
+            scores = scores + self.content_prior(candidates).squeeze(-1)
+        return scores, scores.sum() * 0.0

@@ -855,3 +855,31 @@ def test_mid_epoch_resume_across_different_microbatch_and_refit(tmp_path):
     assert refit_done.training_summary["total_clicks"] == 48
 
 
+def test_caum_user_encoder_shapes_empty_history_and_gradients():
+    from src.models.plm_miner.user_encoder import CAUMUserEncoder
+
+    torch.manual_seed(3)
+    enc = CAUMUserEncoder(
+        dim=16, num_categories=5, category_dim=8, content_prior=True, recency_embedding=True
+    )
+    history = torch.randn(3, 6, 16)
+    mask = torch.tensor(
+        [[1, 1, 1, 0, 0, 0], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0]], dtype=torch.bool
+    )
+    candidates = torch.randn(3, 5, 16)
+    h_cat = torch.tensor([[1, 2, 3, 0, 0, 0], [2, 2, 1, 4, 5, 1], [0, 0, 0, 0, 0, 0]])
+    c_cat = torch.tensor([[1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [1, 2, 3, 4, 5]])
+
+    scores, dis = enc(history, mask, candidates, history_categories=h_cat, candidate_categories=c_cat)
+    assert scores.shape == (3, 5)
+    assert torch.isfinite(scores).all()
+    assert float(dis.detach()) == 0.0
+    # Empty history row must equal pure content prior
+    expected_empty = enc.content_prior(candidates[2]).squeeze(-1)
+    assert torch.allclose(scores[2], expected_empty, atol=1e-6)
+    scores.sum().backward()
+    assert enc.caum_query.weight.grad is not None
+    assert enc.category_lambda.grad is not None
+
+
+
