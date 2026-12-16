@@ -1,7 +1,39 @@
-\documentclass[a4paper, 12pt]{extreport}
+% !TeX program = xelatex
+\documentclass[a4paper, 12pt]{report}
 
-% 1. Ngôn ngữ và Mã hóa
-\usepackage[utf8]{vietnam}
+% 1. Ngôn ngữ, Font chữ & Mã hóa (hỗ trợ cả XeLaTeX/LuaLaTeX lẫn pdfLaTeX)
+\usepackage{iftex}
+\ifPDFTeX
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+  \pdfglyphtounicode{summationdisplay}{2211}
+  \pdfglyphtounicode{summationtext}{2211}
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfglyphtounicode{radicalbig}{221A}
+  \pdfglyphtounicode{radicalBig}{221A}
+  \pdfglyphtounicode{radicalbigg}{221A}
+  \pdfglyphtounicode{radicalBigg}{221A}
+  \pdfglyphtounicode{tildewide}{0303}
+  \pdfglyphtounicode{hatwide}{0302}
+  \usepackage[utf8]{vietnam}
+  \renewcommand{\labelitemi}{\ensuremath{\bullet}}
+  \renewcommand{\listtablename}{Danh sách bảng}
+\else
+  \renewcommand{\contentsname}{Mục lục}
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}
+  \renewcommand{\listtablename}{Danh sách bảng}
+  \renewcommand{\figurename}{Hình}
+  \renewcommand{\tablename}{Bảng}
+  \renewcommand{\chaptername}{Chương}
+  \renewcommand{\bibname}{Tài liệu tham khảo}
+\fi
 \usepackage{pifont}
 
 % 2. Định dạng trang, Lề & Giãn dòng
@@ -24,11 +56,21 @@
 \usepackage{longtable}
 \usepackage{float}
 
-% 4. Toán học
+% 4. Toán học & Font Unicode (tránh lỗi font Type 1 CMEX10 trên một số trình xem PDF)
 \usepackage{amsmath}
-\usepackage{amssymb}
 \usepackage{amsthm}
 \newtheorem{lemma}{Lemma}
+\ifPDFTeX
+  \usepackage{amssymb}
+\else
+  \usepackage{fontspec}
+  \usepackage{unicode-math}
+  \setmainfont{Liberation Serif}
+  \setsansfont{Liberation Sans}
+  \setmonofont{Liberation Mono}[Scale=0.88]
+  \setmathfont{Latin Modern Math}
+  \AtBeginDocument{\Umathcode`\:="3 "0 "003A }
+\fi
 
 % 5. Hình ảnh & Đồ họa
 \usepackage{graphicx}
@@ -60,7 +102,9 @@
 % 8. Hiển thị Mã nguồn (Code) & Lệnh tùy chỉnh
 \usepackage{listings}
 \newcommand{\code}[1]{{\small\ttfamily #1}}
-\DeclareUnicodeCharacter{00A0}{ }
+\ifPDFTeX
+  \DeclareUnicodeCharacter{00A0}{ }
+\fi
 
 \definecolor{dkgreen}{rgb}{0,0.6,0}
 \definecolor{gray}{rgb}{0.5,0.5,0.5}
@@ -97,7 +141,9 @@
 \def\UrlBigBreaks{\do\/\do\_\do\-}
 \Urlmuskip=0mu plus 1mu
 \usepackage[unicode, pdfencoding=auto]{hyperref}
-\DeclareTextAccent{\h}{PU}{"0309} % Ánh xạ dấu hỏi tiếng Việt cho PDF bookmark
+\ifPDFTeX
+  \DeclareTextAccent{\h}{PU}{"0309} % Ánh xạ dấu hỏi tiếng Việt cho PDF bookmark
+\fi
 \hypersetup{
   colorlinks=true,
   urlcolor=black,

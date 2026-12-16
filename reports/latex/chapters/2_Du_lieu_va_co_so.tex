@@ -94,7 +94,7 @@ Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\textwidth]{images/eda-mind.pdf}
+\includegraphics[width=0.84\textwidth]{images/eda-mind.pdf}
 \caption{Phân bố độ dài lịch sử, số chuyên mục, độ phân tán chuyên mục chuẩn hóa (Shannon entropy) trên tập đánh giá đầy đủ và phân bố lượt nhấp khi huấn luyện.}
 \label{fig:eda}
 \end{figure}
@@ -114,7 +114,7 @@ Tổng hợp từ quy trình chia tập ở Mục~2.2 và các đặc trưng d�
 
 \begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.12}
+\renewcommand{\arraystretch}{1.08}
 \caption{Ranh giới sử dụng thông tin theo từng bước của quy trình thực nghiệm.}
 \label{tab:leakage-boundary}
 \begin{tabularx}{\textwidth}{@{}p{34mm}LL@{}}
@@ -122,13 +122,13 @@ Tổng hợp từ quy trình chia tập ở Mục~2.2 và các đặc trưng d�
 \textbf{Giai đoạn} & \textbf{Dữ liệu được phép dùng} & \textbf{Quy tắc kiểm soát} \\
 \midrule
 Ánh xạ mã định danh & Mã người dùng ở tập huấn luyện; kho bài hợp nhất toàn cục. & Chỉ dùng để tra cứu văn bản và mã hóa; mọi thống kê tương tác đều giới hạn theo đúng phạm vi huấn luyện. \\
-\addlinespace[3pt]
+\addlinespace[2pt]
 Trích xuất đặc trưng văn bản & Bài thuộc tập huấn luyện con (97\,165 bài ở giai đoạn 1) hoặc tập huấn luyện đầy đủ (101\,527 bài ở giai đoạn 2). & Bài nằm ngoài tập khớp được biến đổi suy luận bằng bộ từ vựng đã học. \\
-\addlinespace[3pt]
+\addlinespace[2pt]
 Thống kê phổ biến & Lượt nhấp trong phạm vi huấn luyện quy định trong cấu hình. & Mọi mô hình báo cáo trên ngày 15/11 đều chốt thống kê hết ngày 14/11. \\
-\addlinespace[3pt]
+\addlinespace[2pt]
 Chọn siêu tham số & Tập xác thực ngày 14/11. & Khóa toàn bộ siêu tham số và số bước huấn luyện trước khi huấn luyện lại. \\
-\addlinespace[3pt]
+\addlinespace[2pt]
 Mô phỏng truy hồi & Thời điểm xuất hiện đầu tiên $t_0$ trong tập huấn luyện và đánh giá. & Chỉ giữ bài có $t_0 \leq t$ tại mốc truy vấn; loại bỏ toàn bộ 26\,228 bài chỉ có ở tập kiểm thử. \\
 \bottomrule
 \end{tabularx}
