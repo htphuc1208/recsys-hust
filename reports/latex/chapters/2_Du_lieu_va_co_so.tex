@@ -36,7 +36,7 @@ Do tập kiểm thử của MIND Large ẩn nhãn, mọi phép đánh giá có n
 \textbf{Phân vùng} & \textbf{Vai trò trong thực nghiệm} & \textbf{Số lượt hiển thị} \\
 \midrule
 Tập huấn luyện con (09--13/11) & Huấn luyện mô hình và khớp bộ đặc trưng ở giai đoạn 1 & 1\,801\,231 \\
-Tập xác thực theo thời gian (14/11) & Chọn siêu tham số, điểm dừng sớm và trọng số tái xếp hạng & 431\,517 \\
+Tập xác thực theo thời gian (14/11) & Chọn siêu tham số, điểm dừng sớm và trọng số xếp hạng lại & 431\,517 \\
 Tập huấn luyện đầy đủ (09--14/11) & Huấn luyện lại mô hình với cấu hình đã cố định & 2\,232\,748 \\
 Tập đánh giá đầy đủ (15/11) & Đánh giá xếp hạng chính thức một lần duy nhất & 376\,471 \\
 \bottomrule
@@ -90,7 +90,7 @@ Tập đánh giá ghi nhận 574\,845 lượt nhấp trên 14\,085\,557 lượt 
 
 \subsection{Lịch sử đọc và phân bố long-tail}
 
-Để xác định độ dài cửa sổ lịch sử phù hợp cũng như thiết kế cơ chế đa sở thích và tái xếp hạng, Hình~\ref{fig:eda} tổng hợp bốn đặc trưng hành vi chính của người đọc và độ tập trung lượt nhấp trên MIND Large.
+Để xác định độ dài cửa sổ lịch sử phù hợp cũng như thiết kế cơ chế đa sở thích và xếp hạng lại, Hình~\ref{fig:eda} tổng hợp bốn đặc trưng hành vi chính của người đọc và độ tập trung lượt nhấp trên MIND Large.
 
 \begin{figure}[htbp]
 \centering
@@ -106,7 +106,7 @@ Số chuyên mục và độ phân tán chuyên mục chuẩn hóa được th�
 \end{equation}
 với $|\mathcal{C}| = 18$ là số chuyên mục chính của MIND Large và quy ước $0\ln 0 = 0$. Khi người dùng chỉ đọc một chuyên mục thì $E_u = 0$; khi đọc đều trên toàn bộ chuyên mục thì $E_u = 1$.
 
-Trên tập đánh giá, độ dài lịch sử đọc có trung vị 19 bài (phân vị thứ 95 là 109 bài) và chỉ 19,93\% lượt dài quá 50 bài; cửa sổ 50 bài gần nhất vì thế giữ trọn lịch sử cho hơn 80\% lượt đọc. Trong cửa sổ này, 80,90\% lượt bao phủ từ bốn chuyên mục trở lên, nhưng mức độ tập trung vào một chủ đề chính vẫn khác biệt lớn giữa các độc giả, khiến $E_u$ trở thành chỉ báo thích ứng chính xác hơn phép đếm chuyên mục đơn thuần cho tầng tái xếp hạng. Ở góc phải dưới Hình~\ref{fig:eda}, phân bố lượt nhấp tập trung rất mạnh ở phần đầu: chỉ 2\,551 bài có từ 100 lượt nhấp trở lên đã chiếm 95,39\% tổng lượt nhấp khi huấn luyện, đòi hỏi phải đánh giá riêng nhóm bài phổ biến, bài long-tail và bài 0 lượt nhấp.
+Trên tập đánh giá, độ dài lịch sử đọc có trung vị 19 bài (phân vị thứ 95 là 109 bài) và chỉ 19,93\% lượt dài quá 50 bài; cửa sổ 50 bài gần nhất vì thế giữ trọn lịch sử cho hơn 80\% lượt đọc. Trong cửa sổ này, 80,90\% lượt bao phủ từ bốn chuyên mục trở lên, nhưng mức độ tập trung vào một chủ đề chính vẫn khác biệt lớn giữa các độc giả, khiến $E_u$ trở thành chỉ báo thích ứng chính xác hơn phép đếm chuyên mục đơn thuần cho tầng xếp hạng lại. Ở góc phải dưới Hình~\ref{fig:eda}, phân bố lượt nhấp tập trung rất mạnh ở phần đầu: chỉ 2\,551 bài có từ 100 lượt nhấp trở lên đã chiếm 95,39\% tổng lượt nhấp khi huấn luyện, đòi hỏi phải đánh giá riêng nhóm bài phổ biến, bài long-tail và bài 0 lượt nhấp.
 
 \section{Kiểm soát rò rỉ dữ liệu}
 

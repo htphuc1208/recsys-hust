@@ -5,7 +5,7 @@
 
 Tin tức trực tuyến có vòng đời ngắn hơn nhiều so với phim ảnh hay hàng hóa thương mại điện tử. Danh mục bài báo thay đổi liên tục theo từng giờ, khiến phần lớn tin mới đăng chưa kịp tích lũy lượt nhấp để các thuật toán lọc cộng tác dựa trên ID học được. Trên tập đánh giá của bộ dữ liệu Microsoft MIND Large~\cite{wu2020mind}, 73,86\% lượt nhấp rơi vào các bài xuất hiện trong vòng 24 giờ và có tới 46\,547 lượt hiển thị ghi nhận người đọc nhấp vào bài chưa từng có mặt trong tập huấn luyện. Song song với bài toán cold-start, mỗi độc giả thường theo dõi nhiều chủ đề cùng lúc, chẳng hạn vừa đọc thể thao vừa quan tâm tài chính hoặc thời sự. Khi nén toàn bộ lịch sử thành một vector duy nhất, mô hình dễ làm nhòa các mối quan tâm phụ và đẩy danh sách gợi ý lệch về chủ đề chiếm đa số.
 
-Các hệ gợi ý tin tức hiện đại kết hợp trực tiếp ngữ nghĩa văn bản (tiêu đề, tóm tắt, chuyên mục) với biểu diễn đa sở thích từ lịch sử tương tác. Bộ dữ liệu MIND Large cung cấp đầy đủ siêu dữ liệu bài báo và nhật ký hiển thị thực tế trên MSN, cho phép đánh giá đồng thời xếp hạng tin mới, mô hình hóa đa sở thích và mức đánh đổi độ liên quan--đa dạng. Đồ án hướng tới kịch bản vận hành thực tế: người đọc chưa có lịch sử nhận danh sách phổ biến, còn ngay khi có lượt đọc đầu tiên trong phiên, hệ thống lập tức cá nhân hóa bảng tin và hỗ trợ thêm bước tái xếp hạng nhằm cân bằng giữa độ liên quan với độ đa dạng chuyên mục.
+Các hệ gợi ý tin tức hiện đại kết hợp trực tiếp ngữ nghĩa văn bản (tiêu đề, tóm tắt, chuyên mục) với biểu diễn đa sở thích từ lịch sử tương tác. Bộ dữ liệu MIND Large cung cấp đầy đủ siêu dữ liệu bài báo và nhật ký hiển thị thực tế trên MSN, cho phép đánh giá đồng thời xếp hạng tin mới, mô hình hóa đa sở thích và mức đánh đổi độ liên quan--đa dạng. Đồ án hướng tới kịch bản vận hành thực tế: người đọc chưa có lịch sử nhận danh sách phổ biến, còn ngay khi có lượt đọc đầu tiên trong phiên, hệ thống lập tức cá nhân hóa bảng tin và hỗ trợ thêm bước xếp hạng lại nhằm cân bằng giữa độ liên quan với độ đa dạng chuyên mục.
 
 \section{Phát biểu bài toán}
 
@@ -14,7 +14,7 @@ Các hệ gợi ý tin tức hiện đại kết hợp trực tiếp ngữ nghĩ
 Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến và vận hành trực tuyến:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
 \item \textbf{Xếp hạng ngoại tuyến.} Tập ứng viên $C$ lấy nguyên trạng từ nhật ký MIND, còn nhãn nhấp $R$ dùng để đo chất lượng thứ tự xếp hạng.
-\item \textbf{Phục vụ trực tuyến hai giai đoạn.} Từ lịch sử $H_u$, tầng truy hồi lọc ra một tập ứng viên nhỏ $C$ từ danh mục tin khả dụng tại mốc $t$; tầng xếp hạng chấm điểm lại tập $C$ và tùy chọn chạy thêm bước tái xếp hạng trước khi trả về tối đa $K$ bài đứng đầu.
+\item \textbf{Phục vụ trực tuyến hai giai đoạn.} Từ lịch sử $H_u$, tầng truy hồi lọc ra một tập ứng viên nhỏ $C$ từ danh mục tin khả dụng tại mốc $t$; tầng xếp hạng chấm điểm lại tập $C$ và tùy chọn chạy thêm bước xếp hạng lại trước khi trả về tối đa $K$ bài đứng đầu.
 \end{itemize}
 
 \section{Mục tiêu và câu hỏi nghiên cứu}
@@ -23,7 +23,7 @@ Bài toán xét hai chế độ tương ứng với đánh giá ngoại tuyến 
 Đồ án hướng tới ba mục tiêu cụ thể:
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
 \item Thiết lập quy trình chia dữ liệu hai giai đoạn theo mốc thời gian trên Microsoft MIND Large nhằm so sánh công bằng các nhóm mô hình baseline và mô hình đề xuất trên toàn bộ tập đánh giá (376\,471 lượt hiển thị), phân tách rõ kết quả giữa bài báo mới và bài báo đã xuất hiện khi huấn luyện.
-\item Xây dựng và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng mô hình ngôn ngữ tiền huấn luyện, kết hợp \textbf{bộ tái xếp hạng thích ứng} để cân bằng giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát phân bố chủ đề trong lịch sử đọc.
+\item Xây dựng và huấn luyện kiến trúc đa sở thích \textbf{PLM-MINER} dùng mô hình ngôn ngữ tiền huấn luyện, kết hợp \textbf{bước xếp hạng lại thích ứng theo người dùng} để cân bằng giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát phân bố chủ đề trong lịch sử đọc.
 \item Triển khai hệ thống gợi ý trực tuyến hai giai đoạn kèm giao diện web và gói tài nguyên tự chứa để thuận tiện kiểm thử và tái lập kết quả.
 \end{enumerate}
 
@@ -42,7 +42,7 @@ RQ1 & Đặc trưng nội dung văn bản và mô hình ngôn ngữ tiền huấ
 \addlinespace[2pt]
 RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với các baseline dựa trên ID và dựa trên nội dung? & So sánh toàn tập với các baseline mạnh nhất của nhóm nội dung và nhóm tuần tự theo NDCG@10, Recall@10, MRR@10 và AUC (kèm khoảng tin cậy 95\%), kết hợp phân tích lỗi định lượng. \\
 \addlinespace[2pt]
-RQ3 & Bộ tái xếp hạng thích ứng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với các phương pháp tái xếp hạng không thích ứng và chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài long-tail và độ phân kỳ KL. \\
+RQ3 & Bộ xếp hạng lại thích ứng theo người dùng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với các phương pháp xếp hạng lại không thích ứng và chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài long-tail và độ phân kỳ KL. \\
 \addlinespace[2pt]
 RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử các kịch bản hoạt động chính của dịch vụ, đo Recall có lọc thời gian và bộ lọc độ mới, đồng thời đo chất lượng toàn luồng, độ trễ xử lý và thông lượng chịu tải đồng thời. \\
 \bottomrule
@@ -55,8 +55,8 @@ Bốn câu hỏi được sắp xếp theo trình tự từ bài toán mô hình
 
 \begin{enumerate}[itemsep=3pt, topsep=2pt]
 \item \textbf{Thiết lập quy trình đánh giá theo thời gian chống rò rỉ dữ liệu (data leakage).} Xây dựng quy trình hai giai đoạn tách bạch bước chọn cấu hình với bước huấn luyện lại và đánh giá một lần duy nhất, phân tách rõ hiệu năng giữa bài báo mới, bài đã biết và từng nhóm người dùng.
-\item \textbf{Đề xuất mô hình đa sở thích PLM-MINER và bộ tái xếp hạng thích ứng.} Kết hợp biểu diễn ngữ nghĩa văn bản với cơ chế mô hình hóa đa sở thích để xử lý đồng thời bài báo mới và lịch sử đọc đa chủ đề, đi kèm bước hậu xử lý tự điều chỉnh mức độ đa dạng hóa theo thói quen đọc của từng độc giả.
+\item \textbf{Đề xuất mô hình đa sở thích PLM-MINER và bộ xếp hạng lại thích ứng theo người dùng.} Kết hợp biểu diễn ngữ nghĩa văn bản với cơ chế mô hình hóa đa sở thích để xử lý đồng thời bài báo mới và lịch sử đọc đa chủ đề, đi kèm bước hậu xử lý tự điều chỉnh mức độ đa dạng hóa theo thói quen đọc của từng độc giả.
 \item \textbf{Hoàn thiện hệ thống gợi ý trực tuyến hai giai đoạn có khả năng tái lập.} Xây dựng trọn luồng từ truy hồi ứng viên, xếp hạng cá nhân hóa, cơ chế fallback khi quá tải đến giao diện web minh họa, kèm đánh giá thực nghiệm về khoảng cách giữa xếp hạng ngoại tuyến và truy hồi trên toàn kho tin.
 \end{enumerate}
 
-Phần còn lại của báo cáo được tổ chức theo mạch xuyên suốt từ dữ liệu đến vận hành: Chương~\ref{chap:data} khảo sát bộ dữ liệu MIND Large và thiết lập quy trình chống rò rỉ dữ liệu; Chương~\ref{chap:baselines} trình bày các mô hình baseline và hướng học sâu làm nền tảng; Chương~\ref{chap:method} đề xuất kiến trúc PLM-MINER cùng bộ tái xếp hạng thích ứng; Chương~\ref{chap:system} mô tả hệ thống gợi ý trực tuyến hai giai đoạn; Chương~\ref{chap:evaluation} trình bày kết quả thực nghiệm trả lời bốn câu hỏi nghiên cứu; và Chương~\ref{chap:conclusion} tổng kết, nêu giới hạn cùng hướng phát triển.
+Phần còn lại của báo cáo được tổ chức theo mạch xuyên suốt từ dữ liệu đến vận hành: Chương~\ref{chap:data} khảo sát bộ dữ liệu MIND Large và thiết lập quy trình chống rò rỉ dữ liệu; Chương~\ref{chap:baselines} trình bày các mô hình baseline và hướng học sâu làm nền tảng; Chương~\ref{chap:method} đề xuất kiến trúc PLM-MINER cùng bộ xếp hạng lại thích ứng theo người dùng; Chương~\ref{chap:system} mô tả hệ thống gợi ý trực tuyến hai giai đoạn; Chương~\ref{chap:evaluation} trình bày kết quả thực nghiệm trả lời bốn câu hỏi nghiên cứu; và Chương~\ref{chap:conclusion} tổng kết, nêu giới hạn cùng hướng phát triển.

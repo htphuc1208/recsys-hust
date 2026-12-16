@@ -3,23 +3,23 @@
 
 \section{Yêu cầu hệ thống}
 
-Chương~\ref{chap:method} đã hoàn thiện bộ xếp hạng PLM-MINER và bộ tái xếp hạng thích ứng ở mức mô hình. Khi triển khai lên một cổng tin tức điện tử thực tế, hệ thống không còn nhận sẵn vài chục ứng viên như nhật ký ngoại tuyến mà phải tự chọn ứng viên từ hơn 130 nghìn bài báo trong thời gian thực, đồng thời xử lý các yêu cầu gửi kèm lịch sử vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện lúc huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
+Chương~\ref{chap:method} đã hoàn thiện bộ xếp hạng PLM-MINER và bộ xếp hạng lại thích ứng theo người dùng ở mức mô hình. Khi triển khai lên một cổng tin tức điện tử thực tế, hệ thống không còn nhận sẵn vài chục ứng viên như nhật ký ngoại tuyến mà phải tự chọn ứng viên từ hơn 130 nghìn bài báo trong thời gian thực, đồng thời xử lý các yêu cầu gửi kèm lịch sử vừa đọc trong phiên ngay cả khi mã người dùng chưa từng xuất hiện lúc huấn luyện. Do đó, dịch vụ tách riêng thông tin định danh và lịch sử đọc, đáp ứng bốn yêu cầu cốt lõi:
 \begin{itemize}
 \item \textbf{Cá nhân hóa theo phiên cho khách mới.} Khi có lịch sử đọc hợp lệ, bộ mã hóa tạo biểu diễn đa sở thích để cá nhân hóa ngay cả khi không có mã người dùng; chỉ khi thiếu cả định danh lẫn lịch sử mới chuyển sang danh sách bài phổ biến.
 \item \textbf{Hỗ trợ đầy đủ bài báo mới.} Tầng truy hồi lập chỉ mục toàn bộ 130\,379 bài dựa trên embedding văn bản, bao gồm cả bài có 0 lượt nhấp.
-\item \textbf{Bật hoặc tắt tái xếp hạng theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái fallback.
+\item \textbf{Bật hoặc tắt xếp hạng lại theo yêu cầu.} Mỗi yêu cầu cho phép chọn số bài $K$, ẩn bài đã đọc và bật/tắt xếp hạng lại thích ứng theo người dùng; phản hồi trả về thứ hạng, điểm số, nhãn giải thích, độ trễ xử lý và trạng thái fallback.
 \item \textbf{Ổn định độ trễ có cơ chế fallback khi quá tải.} Áp đặt ngân sách thời gian nội bộ và giới hạn hàng đợi để tránh nghẽn dịch vụ khi tải tăng cao.
 \end{itemize}
 
 \section{Kiến trúc và gói phục vụ}
 
-Để đáp ứng đồng thời bốn yêu cầu trên mà không phải chạy lại mô hình ngôn ngữ lớn cho từng yêu cầu trực tuyến, hệ thống tách biệt giai đoạn huấn luyện ngoại tuyến khỏi dịch vụ suy luận hai giai đoạn (Hình~\ref{fig:architecture}), sử dụng thư viện tìm kiếm vector \textbf{FAISS}~\cite{douze2024faiss} cho tầng truy hồi. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ tái xếp hạng thích ứng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
+Để đáp ứng đồng thời bốn yêu cầu trên mà không phải chạy lại mô hình ngôn ngữ lớn cho từng yêu cầu trực tuyến, hệ thống tách biệt giai đoạn huấn luyện ngoại tuyến khỏi dịch vụ suy luận hai giai đoạn (Hình~\ref{fig:architecture}), sử dụng thư viện tìm kiếm vector \textbf{FAISS}~\cite{douze2024faiss} cho tầng truy hồi. Trong gói tài nguyên phục vụ, nhóm đóng gói đồng bộ trọng số bộ xếp hạng, bảng ánh xạ ID, chỉ mục FAISS, danh sách bài phổ biến và dữ liệu chuyên mục cho bộ xếp hạng lại thích ứng theo người dùng, đi kèm tệp manifest chứa mã băm SHA-256 để kiểm tra toàn vẹn khi khởi động.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   node distance=7mm and 15mm,
-  stage/.style={draw, rounded corners=1pt, align=center, text width=51mm,
+  stage/.style={draw, rounded corners=1pt, align=center, text width=55mm,
     minimum height=9mm, inner sep=3pt, font=\small},
   flow/.style={-{Stealth[length=2mm]}, semithick}
 ]
@@ -29,7 +29,7 @@ Chương~\ref{chap:method} đã hoàn thiện bộ xếp hạng PLM-MINER và b�
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
   \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Phổ biến, trộn bằng RRF};
   \node[stage,below=of retrieve] (rank) {Xếp hạng 200 ứng viên\\ bằng PLM-MINER};
-  \node[stage,below=of rank] (output) {Tái xếp hạng thích ứng (nếu bật),\\ trả danh sách và nhãn giải thích};
+  \node[stage,below=of rank] (output) {Xếp hạng lại theo người dùng\\ (nếu bật), trả danh sách và lý do};
   \draw[flow] (data) -- (train);
   \draw[flow] (train) -- (bundle);
   \draw[flow] (bundle.east) -- ++(4mm,0) |- (retrieve.west);
@@ -60,7 +60,7 @@ Trọng số bộ xếp hạng & Chứa bảng embedding toàn danh mục (kho�
 \addlinespace[3pt]
 Chỉ mục FAISS & Chỉ mục phẳng tìm kiếm chính xác theo tích vô hướng trên toàn bộ 130\,379 bài. \\
 \addlinespace[3pt]
-Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh fallback người dùng mới và bộ tái xếp hạng thích ứng. \\
+Tần suất nhấp và chuyên mục & Phục vụ nhánh truy hồi phổ biến, nhánh fallback người dùng mới và bộ xếp hạng lại thích ứng theo người dùng. \\
 \addlinespace[3pt]
 Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫn và 11 hồ sơ mẫu cho giao diện web. \\
 \bottomrule
@@ -71,13 +71,13 @@ Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫ
 
 \section{Truy hồi, xếp hạng và fallback}
 
-Khi một yêu cầu gợi ý gửi đến kèm lịch sử đọc, dịch vụ làm sạch đầu vào (bỏ mã bài không tồn tại, khử trùng lặp nhưng vẫn giữ thứ tự đọc gần đây nhất và cắt cửa sổ 50 bài) rồi xử lý qua ba bước liên tiếp: truy hồi ứng viên từ toàn kho tin, chấm điểm lại bằng PLM-MINER và tùy chọn áp dụng bộ tái xếp hạng thích ứng. Ở bước truy hồi, từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
+Khi một yêu cầu gợi ý gửi đến kèm lịch sử đọc, dịch vụ làm sạch đầu vào (bỏ mã bài không tồn tại, khử trùng lặp nhưng vẫn giữ thứ tự đọc gần đây nhất và cắt cửa sổ 50 bài) rồi xử lý qua ba bước liên tiếp: truy hồi ứng viên từ toàn kho tin, chấm điểm lại bằng PLM-MINER và tùy chọn áp dụng bộ xếp hạng lại thích ứng theo người dùng. Ở bước truy hồi, từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
 Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{Reciprocal Rank Fusion (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER; tham số $K \in [1, 500]$ được kiểm tra ở tầng lược đồ (từ chối đầu vào không hợp lệ bằng mã HTTP 422) và tự mở rộng tập ứng viên chấm điểm khi $K > 200$. Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên top-50 ứng viên và gắn mã giải thích riêng (\path{DIVERSIFIED_FOR_YOU}, hiển thị là \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}) cho những bài được đẩy từ ngoài top-$K$ lên để tăng độ đa dạng. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER; tham số $K \in [1, 500]$ được kiểm tra ở tầng lược đồ (từ chối đầu vào không hợp lệ bằng mã HTTP 422) và tự mở rộng tập ứng viên chấm điểm khi $K > 200$. Khi bật đa dạng hóa, bộ xếp hạng lại thích ứng theo người dùng xử lý trên top-50 ứng viên và gắn mã giải thích riêng (\path{DIVERSIFIED_FOR_YOU}, hiển thị là \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}) cho những bài được đẩy từ ngoài top-$K$ lên để tăng độ đa dạng. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
 
 Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ fallback (Bảng~\ref{tab:serving-fallback}).
 
@@ -114,7 +114,7 @@ Toàn bộ luồng truy hồi, xếp hạng và fallback ở Mục~5.3 được 
 \toprule
 \textbf{Endpoint} & \textbf{Chức năng} \\
 \midrule
-\code{GET /} & Mở giao diện web chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
+\code{GET /} & Mở giao diện web chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt xếp hạng lại thích ứng theo người dùng. \\
 \addlinespace[0.5pt]
 \code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
 \addlinespace[0.5pt]
@@ -127,7 +127,7 @@ Toàn bộ luồng truy hồi, xếp hạng và fallback ở Mục~5.3 được 
 \end{tabularx}
 \end{table}
 
-Giao diện web minh họa trực quan toàn bộ chu trình phục vụ từ góc nhìn độc giả đến kỹ sư tích hợp. Hình~\ref{fig:app-overview} trình bày màn hình chính cho hồ sơ đọc rộng \code{U107107} (82 bài thuộc \textit{Thời sự}, \textit{Đời sống}, \textit{Ẩm thực} và \textit{Truyền hình}): thanh trái chọn 11 hồ sơ mẫu, tạo hồ sơ mới hoặc xóa bài đã đọc; thanh điều khiển chọn số bài $K$, lọc bài đã đọc và bật/tắt tái xếp hạng thích ứng; mỗi thẻ bài có chuyên mục, nhãn giải thích và nút \textit{Đánh dấu đã đọc} để cập nhật tức thời trong phiên.
+Giao diện web minh họa trực quan toàn bộ chu trình phục vụ từ góc nhìn độc giả đến kỹ sư tích hợp. Hình~\ref{fig:app-overview} trình bày màn hình chính cho hồ sơ đọc rộng \code{U107107} (82 bài thuộc \textit{Thời sự}, \textit{Đời sống}, \textit{Ẩm thực} và \textit{Truyền hình}): thanh trái chọn 11 hồ sơ mẫu, tạo hồ sơ mới hoặc xóa bài đã đọc; thanh điều khiển chọn số bài $K$, lọc bài đã đọc và bật/tắt xếp hạng lại thích ứng theo người dùng; mỗi thẻ bài có chuyên mục, nhãn giải thích và nút \textit{Đánh dấu đã đọc} để cập nhật tức thời trong phiên.
 
 \begin{figure}[htbp]
 \centering
@@ -136,12 +136,12 @@ Giao diện web minh họa trực quan toàn bộ chu trình phục vụ từ g�
 \label{fig:app-overview}
 \end{figure}
 
-Để quan sát trực tiếp hiệu ứng hậu xử lý, Hình~\ref{fig:app-screen} so sánh 10 bài gợi ý cho cùng hồ sơ \code{U107107} khi tắt và bật tái xếp hạng thích ứng. Khi tắt (trái), 10 bài tập trung vào 4 chuyên mục (\textit{Thời sự}, \textit{Tài chính}, \textit{Du lịch}, \textit{Truyền hình}); khi bật (phải), bộ tái xếp hạng điều chỉnh 7/10 vị trí thành 6 chuyên mục, đẩy hai bài \textit{Thể thao} (hạng 26 lên 6) và \textit{Video} (hạng 32 lên 7) kèm nhãn \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}, tách bạch với các bài gợi ý theo độ liên quan trực tiếp.
+Để quan sát trực tiếp hiệu ứng hậu xử lý, Hình~\ref{fig:app-screen} so sánh 10 bài gợi ý cho cùng hồ sơ \code{U107107} khi tắt và bật xếp hạng lại thích ứng theo người dùng. Khi tắt (trái), 10 bài tập trung vào 4 chuyên mục (\textit{Thời sự}, \textit{Tài chính}, \textit{Du lịch}, \textit{Truyền hình}); khi bật (phải), bộ xếp hạng lại điều chỉnh 7/10 vị trí thành 6 chuyên mục, đẩy hai bài \textit{Thể thao} (hạng 26 lên 6) và \textit{Video} (hạng 32 lên 7) kèm nhãn \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}, tách bạch với các bài gợi ý theo độ liên quan trực tiếp.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{images/web-ui.jpg}
-\caption{So sánh danh sách 10 bài gợi ý cho hồ sơ \code{U107107} khi tắt (trái, 4 chuyên mục) và bật bộ tái xếp hạng thích ứng (phải, 6 chuyên mục).}
+\caption{So sánh danh sách 10 bài gợi ý cho hồ sơ \code{U107107} khi tắt (trái, 4 chuyên mục) và bật xếp hạng lại thích ứng theo người dùng (phải, 6 chuyên mục).}
 \label{fig:app-screen}
 \end{figure}
 
@@ -154,7 +154,7 @@ Với người đọc mới chưa có lịch sử, giao diện tự động chuy
 \label{fig:app-guest}
 \end{figure}
 
-Ở góc độ kiểm thử và tích hợp với bên thứ ba, giao diện cung cấp hộp thoại thông số lượt gợi ý hiển thị phiên bản mô hình, độ trễ xử lý, trạng thái tái xếp hạng và nội dung phản hồi JSON đầy đủ (Hình~\ref{fig:app-api}a), song song với trang tài liệu API tương tác Swagger UI tại \code{/docs} liệt kê toàn bộ endpoint và lược đồ dữ liệu (Hình~\ref{fig:app-api}b).
+Ở góc độ kiểm thử và tích hợp với bên thứ ba, giao diện cung cấp hộp thoại thông số lượt gợi ý hiển thị phiên bản mô hình, độ trễ xử lý, trạng thái xếp hạng lại và nội dung phản hồi JSON đầy đủ (Hình~\ref{fig:app-api}a), song song với trang tài liệu API tương tác Swagger UI tại \code{/docs} liệt kê toàn bộ endpoint và lược đồ dữ liệu (Hình~\ref{fig:app-api}b).
 
 \begin{figure}[htbp]
 \centering

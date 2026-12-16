@@ -14,7 +14,7 @@ MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển t
 \addlinespace[3pt]
 BGE-base, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, cache 10 lớp đóng băng, nhánh candidate-aware attention, huấn luyện hai giai đoạn, xuất bảng embedding và lưu delta weights. \\
 \addlinespace[3pt]
-BPR, SASRec, RRF và hiệu chuẩn & Các mô hình baseline, hợp nhất truy hồi và tiêu chí calibration theo KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào quy trình MIND (gồm ID-SASRec) và mô-đun tái xếp hạng thích ứng. \\
+BPR, SASRec, RRF và hiệu chuẩn & Các mô hình baseline, hợp nhất truy hồi và tiêu chí calibration theo KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào quy trình MIND (gồm ID-SASRec đầy đủ) và mô-đun tái xếp hạng thích ứng. \\
 \addlinespace[3pt]
 PyTorch, Transformers, SciPy, scikit-learn, PyArrow & Huấn luyện GPU/CPU, mã hóa văn bản, xử lý ma trận thưa và đọc/ghi Parquet. \\
 \addlinespace[3pt]
@@ -25,7 +25,7 @@ Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt của Trường C
 \end{tabularx}
 \end{table}
 
-Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, tám mô hình baseline, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
+Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, chín mô hình baseline, kiến trúc PLM-MINER, mô-đun tái xếp hạng thích ứng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
 
 \chapter{Hướng dẫn tái lập}
 \label{app:commands}
@@ -56,7 +56,7 @@ python -m src.features.news_content \
   --fit-item-mask data/processed/mind_large/temporal/subtrain_item_mask.npy
 \end{lstlisting}
 
-Trên máy GPU (ví dụ NVIDIA L40S, seed 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá toàn bộ tập đánh giá và huấn luyện ID-SASRec (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
+Trên máy GPU (ví dụ NVIDIA L40S, seed 42), kịch bản một lệnh thực thi tuần tự giai đoạn 1, giai đoạn 2 huấn luyện lại (khóa bước 43\,658), đánh giá toàn bộ tập đánh giá và huấn luyện ID-SASRec đầy đủ (tắt gradient checkpointing để khớp đúng cấu hình thực nghiệm):
 \begin{lstlisting}[language=bash]
 BATCH_SIZE=128 GRAD_ACCUM=1 GRADIENT_CHECKPOINTING=0 \
   bash scripts/gpu/run_cloud_gpu.sh

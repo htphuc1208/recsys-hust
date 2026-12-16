@@ -1,7 +1,7 @@
 \chapter{Phương pháp đề xuất}
 \label{chap:method}
 
-Chương~\ref{chap:baselines} chỉ ra rằng việc nén lịch sử đọc thành một vector duy nhất dễ làm nhòa sở thích phụ, trong khi MINER và CAUM mở ra hai cơ chế bổ trợ nhau để khai thác lịch sử đa chủ đề. Xuất phát từ đó, chương này trình bày phương pháp đề xuất gồm hai thành phần nối tiếp: kiến trúc xếp hạng \textbf{PLM-MINER} giải quyết đồng thời bài mới và đa sở thích, đi kèm \textbf{bộ tái xếp hạng thích ứng} nhằm cân bằng độ liên quan và độ đa dạng ở đầu ra.
+Chương~\ref{chap:baselines} chỉ ra rằng việc nén lịch sử đọc thành một vector duy nhất dễ làm nhòa sở thích phụ, trong khi MINER và CAUM mở ra hai cơ chế bổ trợ nhau để khai thác lịch sử đa chủ đề. Xuất phát từ đó, chương này trình bày phương pháp đề xuất gồm hai thành phần nối tiếp: kiến trúc xếp hạng \textbf{PLM-MINER} giải quyết đồng thời bài mới và đa sở thích, đi kèm \textbf{bộ xếp hạng lại thích ứng theo người dùng} nhằm cân bằng độ liên quan và độ đa dạng ở đầu ra.
 
 \section{Kiến trúc PLM-MINER}
 
@@ -119,18 +119,18 @@ Bộ tối ưu AdamW dùng tốc độ học $10^{-4}$ cho các lớp mới, $2\
 \item \textbf{Giai đoạn 2 (huấn luyện lại trên toàn tập huấn luyện).} Khởi tạo lại từ trọng số BGE-base gốc và huấn luyện trên toàn bộ 3\,383\,656 lượt nhấp ngày 09--14/11 mà không tiếp cận tập đánh giá ngày 15/11, khóa ngân sách bước theo đúng tỷ lệ số lượt nhấp giữa hai tập: $T_2 = \mathrm{round}(T_1^* \times 3\,383\,656 / 2\,712\,612)$.
 \end{itemize}
 
-\section{Bộ tái xếp hạng thích ứng}
+\section{Xếp hạng lại thích ứng theo người dùng}
 
 \subsection{Công thức chấm điểm}
 
-Ngay cả khi PLM-MINER xếp hạng chính xác theo độ liên quan lịch sử, việc chỉ tối ưu xác suất nhấp vẫn dễ đẩy top-10 tập trung vào một vài chuyên mục chiếm ưu thế hoặc bài phổ biến. Các bộ tái xếp hạng tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài long-tail) giúp cải thiện độ đa dạng nhưng lại áp đặt cùng một mức can thiệp cho mọi người dùng, kể cả độc giả chỉ thích đọc chuyên sâu một chủ đề. \textbf{Bộ tái xếp hạng thích ứng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (đã định nghĩa ở Chương~\ref{chap:data}), đồng thời tích hợp hạng tử hiệu chuẩn (calibration) phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
+Ngay cả khi PLM-MINER xếp hạng chính xác theo độ liên quan lịch sử, việc chỉ tối ưu xác suất nhấp vẫn dễ đẩy top-10 tập trung vào một vài chuyên mục chiếm ưu thế hoặc bài phổ biến. Các bộ xếp hạng lại tham lam trọng số cố định kết hợp ba mục tiêu (độ liên quan, độ đa dạng chuyên mục và mức ưu tiên bài long-tail) giúp cải thiện độ đa dạng nhưng lại áp đặt cùng một mức can thiệp cho mọi người dùng, kể cả độc giả chỉ thích đọc chuyên sâu một chủ đề. \textbf{Bộ xếp hạng lại thích ứng theo người dùng} khắc phục nhược điểm này bằng cách tự động điều chỉnh trọng số đa dạng hóa theo độ phân tán chuyên mục lịch sử $E_u$ (đã định nghĩa ở Chương~\ref{chap:data}), đồng thời tích hợp hạng tử hiệu chuẩn (calibration) phân bố chuyên mục dựa trên độ phân kỳ KL của Steck~\cite{steck2018calibrated}. Tại mỗi bước chọn tham lam (với $S$ là tập bài đã chọn), thuật toán chọn bài $i$ tối đa hóa:
 \begin{equation}
   g(i\mid S,u)=w_r(u)\,r_i+w_d(u)\,d(i,S)+w_t(u)\,t_i+w_c(u)\,c(i,S,u),
   \label{eq:uap3}
 \end{equation}
 trong đó:
 \begin{itemize}
-\item $r_i \in [0,1]$: điểm liên quan chuẩn hóa min--max trong tập ứng viên đưa vào tái xếp hạng;
+\item $r_i \in [0,1]$: điểm liên quan chuẩn hóa min--max trong tập ứng viên đưa vào xếp hạng lại;
 \item $d(i,S) \in \{0,1\}$: bằng 1 nếu chuyên mục của bài $i$ chưa xuất hiện trong $S$, ngược lại bằng 0;
 \item $t_i \in [0,1]$: điểm ưu tiên bài long-tail $1 - \log(1 + c_{\mathrm{hl}}(i)) / \log(1 + \max c_{\mathrm{hl}})$ tính từ số lượt nhấp khi huấn luyện;
 \item $c(i,S,u) \in [0,1]$: độ lợi hiệu chuẩn, chuẩn hóa min--max từ $-D_{\mathrm{KL}}(p_u\|\tilde{q})$ giữa phân bố chuyên mục lịch sử $p_u$ và phân bố danh sách làm mịn $\tilde{q}=0{,}99q+0{,}01p_u$ sau khi thêm bài $i$.
@@ -153,7 +153,7 @@ và $w_r(u) = 1 - w_d(u) - w_t(u) - w_c(u)$ (chuẩn hóa lại nếu tổng vư
 
 \begin{table}[htbp]
 \centering\small
-\caption{Trọng số của bộ tái xếp hạng thích ứng tại ba mức độ phân tán sau làm mịn $\widetilde{E}_u$.}
+\caption{Trọng số của bộ xếp hạng lại thích ứng theo người dùng tại ba mức độ phân tán sau làm mịn $\widetilde{E}_u$.}
 \label{tab:uaweights}
 \begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
 \toprule
@@ -166,4 +166,4 @@ $\widetilde{E}_u$ & \textbf{Liên quan ($w_r$)} & \textbf{Đa dạng ($w_d$)} & 
 \end{tabularx}
 \end{table}
 
-Với kiến trúc xếp hạng và bộ tái xếp hạng đã hoàn thiện ở mức thuật toán, Chương~\ref{chap:system} trình bày cách tích hợp hai thành phần này vào hệ thống gợi ý trực tuyến hai giai đoạn có khả năng truy hồi từ toàn kho hơn 130 nghìn bài báo.
+Với kiến trúc xếp hạng và bộ xếp hạng lại đã hoàn thiện ở mức thuật toán, Chương~\ref{chap:system} trình bày cách tích hợp hai thành phần này vào hệ thống gợi ý trực tuyến hai giai đoạn có khả năng truy hồi từ toàn kho hơn 130 nghìn bài báo.

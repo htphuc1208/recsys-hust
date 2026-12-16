@@ -4,7 +4,7 @@
 \section{Thiết lập và chỉ số đánh giá}
 \label{sec:eval-protocol}
 
-Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ tái xếp hạng thích ứng và hệ thống trực tuyến đã xây dựng ở các Chương~\ref{chap:data}--\ref{chap:system} nhằm trả lời lần lượt bốn câu hỏi nghiên cứu đặt ra ở Chương~\ref{chap:introduction}. Toàn bộ kết quả chính được đo trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị) cùng tám mô hình baseline. Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:reproducibility} và~\ref{app:commands}). Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
+Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ tái xếp hạng thích ứng và hệ thống trực tuyến đã xây dựng ở các Chương~\ref{chap:data}--\ref{chap:system} nhằm trả lời lần lượt bốn câu hỏi nghiên cứu đặt ra ở Chương~\ref{chap:introduction}. Toàn bộ kết quả chính được đo trên tập đánh giá ngày 15/11 (376\,471 lượt hiển thị) cùng chín mô hình baseline. Mọi mã nguồn, cấu hình và kết quả chi tiết đều được lưu trữ để tái lập trên kho mã nguồn (xem Phụ lục~\ref{app:reproducibility} và~\ref{app:commands}). Bảng~\ref{tab:exp-map} tóm tắt phạm vi và vị trí từng nhóm kết quả.
 
 \begin{table}[htbp]
 \centering\small
@@ -16,7 +16,7 @@ Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ tá
 \toprule
 \textbf{RQ} & \textbf{Nhóm thí nghiệm} & \textbf{Mô hình và phạm vi mẫu} & \textbf{Bảng / Hình} \\
 \midrule
-RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 8 baseline + PLM-MINER; toàn bộ 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
+RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 9 baseline + PLM-MINER; toàn bộ 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
 RQ1--2 & Hội tụ huấn luyện và phân tích lỗi & PLM-MINER (hai giai đoạn); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
@@ -38,7 +38,7 @@ Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), 
 
 \section{Kết quả xếp hạng}
 
-Để trả lời RQ1 và RQ2 trên mặt bằng so sánh công bằng, Bảng~\ref{tab:results} tổng hợp kết quả xếp hạng của tám mô hình baseline (Chương~\ref{chap:baselines}) và PLM-MINER ở hai giai đoạn huấn luyện (Chương~\ref{chap:method}) trên toàn bộ 376\,471 lượt đánh giá ngày 15/11.
+Để trả lời RQ1 và RQ2 trên mặt bằng so sánh công bằng, Bảng~\ref{tab:results} tổng hợp kết quả xếp hạng của chín mô hình baseline (Chương~\ref{chap:baselines}) và PLM-MINER ở hai giai đoạn huấn luyện (Chương~\ref{chap:method}) trên toàn bộ 376\,471 lượt đánh giá ngày 15/11.
 
 \begin{table}[htbp]
 \centering\small
@@ -51,12 +51,13 @@ Khi đánh giá từng nhóm bài báo (như bài mới hay bài phổ biến), 
 \midrule
 Ngẫu nhiên & 0,2239 & 0,2872 & 0,5243 & 0,2269 & -- \\
 ItemKNN & 0,2276 & 0,2907 & 0,5269 & 0,2314 & -- \\
-MF (BCE) & 0,2306 & 0,2929 & 0,5354 & 0,2337 & -- \\
+MF (BCE, 500\,000 mẫu) & 0,2306 & 0,2929 & 0,5354 & 0,2337 & -- \\
 Phổ biến & 0,2452 & 0,3079 & 0,5557 & 0,2439 & -- \\
+ID-SASRec (50\,000 mẫu) & 0,2465 & 0,3106 & 0,5555 & 0,2511 & 0,5372 \\
 BPR-MF & 0,2909 & 0,3572 & 0,6152 & 0,2947 & -- \\
 Dựa trên nội dung & 0,3352 & 0,3936 & 0,6371 & 0,3392 & 0,6228 \\
 Nội dung + Phổ biến & 0,3357 & 0,3942 & 0,6381 & 0,3395 & 0,6239 \\
-ID-SASRec & 0,3345 & 0,3950 & 0,6493 & 0,3375 & 0,6400 \\
+ID-SASRec (đầy đủ) & 0,3345 & 0,3950 & 0,6493 & 0,3375 & 0,6400 \\
 \midrule
 PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 \textbf{PLM-MINER (huấn luyện lại)} & \textbf{0,3788} & \textbf{0,4417} & \textbf{0,7059} & \textbf{0,3814} & \textbf{0,6973} \\
@@ -65,9 +66,9 @@ PLM-MINER (giai đoạn 1) & 0,3690 & 0,4312 & 0,6896 & 0,3730 & 0,6837 \\
 \par\smallskip\noindent\footnotesize Dấu ``--'' ở cột AUC của năm mô hình đầu do chạy trước khi tích hợp phép đo AUC chuẩn MIND.
 \end{table}
 
-Trong nhóm baseline dựa trên ID, ID-SASRec dẫn đầu rõ rệt với NDCG@10 đạt 0,3950 và AUC đạt 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Nội dung + Phổ biến (0,3942) trên toàn tập nhờ mô hình hóa trực tiếp trình tự đọc trên toàn bộ 3,38 triệu lượt nhấp. Việc bổ sung nhánh fallback Phổ biến cho Dựa trên nội dung khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
+Trong nhóm baseline dựa trên ID, khi mở rộng huấn luyện từ 50\,000 mẫu lên toàn bộ 3,38 triệu lượt nhấp, ID-SASRec tăng mạnh NDCG@10 từ 0,3106 lên 0,3950 và AUC từ 0,5372 lên 0,6400, vượt BPR-MF (0,3572) và nhỉnh hơn Nội dung + Phổ biến (0,3942) trên toàn tập. Việc bổ sung nhánh fallback Phổ biến cho Dựa trên nội dung khi lịch sử rỗng giúp NDCG@10 tăng từ 0,3936 lên 0,3942 (và từ 0,3838 lên 0,3858 ở nhóm người dùng mới/ít lịch sử).
 
-\textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec và 0,4709 của Nội dung + Phổ biến) và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Catalog coverage ở top-10 đạt 3,49\%, cao hơn ID-SASRec (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
+\textbf{PLM-MINER (huấn luyện lại)} dẫn đầu ở mọi chỉ số: NDCG@10 đạt 0,4417 (CI 95\%: $[0{,}4406;\, 0{,}4429]$), NDCG@5 đạt 0,3788, Recall@5 đạt 0,5279 (so với 0,4766 của ID-SASRec đầy đủ và 0,4709 của Nội dung + Phổ biến) và AUC đạt 0,6973 (riêng trên 279\,786 lượt người dùng có lịch sử đầy đủ, AUC đạt 0,7096). So với ID-SASRec đầy đủ (CI 95\% NDCG@10: $[0{,}3940;\, 0{,}3962]$), mô hình vượt $+0{,}0466$ điểm NDCG@10 ($+11{,}80\%$) và $+0{,}0573$ điểm AUC; so với Nội dung + Phổ biến, mức tăng là $+0{,}0475$ điểm NDCG@10 ($+12{,}05\%$) và $+0{,}0734$ điểm AUC. Catalog coverage ở top-10 đạt 3,49\%, cao hơn ID-SASRec đầy đủ (2,90\%) và BPR-MF (2,68\%), tiệm cận Nội dung + Phổ biến (3,71\%). Việc huấn luyện lại bổ sung ngày 14/11 giúp NDCG@10 tăng thêm $+0{,}0105$ và AUC tăng $+0{,}0136$ so với giai đoạn 1.
 
 \subsection{Phân tích theo bài báo và người dùng}
 
@@ -82,7 +83,8 @@ Các chỉ số trung bình trên toàn tập ở Bảng~\ref{tab:results} chưa
 \textbf{Mô hình} & \textbf{Bài mới (46\,547 lượt)} & \textbf{Bài đã biết (348\,829 lượt)} \\
 \midrule
 BPR-MF & 0,2934 & 0,3527 \\
-ID-SASRec & 0,2790 & 0,3958 \\
+ID-SASRec (50\,000 mẫu) & 0,2617 & 0,3058 \\
+ID-SASRec (đầy đủ) & 0,2790 & 0,3958 \\
 Dựa trên nội dung & \textbf{0,5124} & 0,3701 \\
 Nội dung + Phổ biến & 0,5095 & 0,3710 \\
 PLM-MINER (giai đoạn 1) & 0,4609 & 0,4165 \\
@@ -91,9 +93,9 @@ PLM-MINER (huấn luyện lại) & 0,4583 & \textbf{0,4277} \\
 \end{tabularx}
 \end{table}
 
-Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của các mô hình dựa trên ID trước bài mới (RQ1). Trên bài đã biết, ID-SASRec đạt 0,3958, cao hơn Nội dung + Phổ biến; nhưng trên 46\,547 lượt có nhấp bài mới, chỉ số rơi xuống 0,2790 (AUC chỉ 0,5368, gần mức ngẫu nhiên) vì các ID bài mới chưa có trong tập huấn luyện. Trái lại, PLM-MINER đạt 0,4583 trên bài mới (cao hơn ID-SASRec $+0{,}1793$ điểm, tức $+64{,}28\%$, với AUC đạt 0,7299) đồng thời dẫn đầu trên bài đã biết ở mức 0,4277.
+Bảng~\ref{tab:cold} bộc lộ hạn chế cố hữu của các mô hình dựa trên ID trước bài mới (RQ1). Trên bài đã biết, ID-SASRec đầy đủ đạt 0,3958, cao hơn Nội dung + Phổ biến; nhưng trên 46\,547 lượt có nhấp bài mới, chỉ số rơi xuống 0,2790 (AUC chỉ 0,5368, gần mức ngẫu nhiên) vì các ID bài mới chưa có trong tập huấn luyện. Trái lại, PLM-MINER đạt 0,4583 trên bài mới (cao hơn ID-SASRec đầy đủ $+0{,}1793$ điểm, tức $+64{,}28\%$, với AUC đạt 0,7299) đồng thời dẫn đầu trên bài đã biết ở mức 0,4277.
 
-Đáng chú ý, trên riêng nhóm bài mới, Dựa trên nội dung (0,5124) và Nội dung + Phổ biến (0,5095) đạt NDCG@10 cao hơn PLM-MINER (0,4583). Nguyên nhân là mô hình Dựa trên nội dung chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER đạt 0,4856 (cao hơn Nội dung + Phổ biến $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng.
+Đáng chú ý, trên riêng nhóm bài mới, Dựa trên nội dung (0,5124) và Nội dung + Phổ biến (0,5095) đạt NDCG@10 cao hơn PLM-MINER (0,4583). Nguyên nhân là mô hình Dựa trên nội dung chỉ đo tương đồng văn bản mà không học xác suất nhấp theo độ phổ biến; trong khi PLM-MINER học phân bố nhấp từ tập huấn luyện nên khi bài mới cạnh tranh trực tiếp với bài phổ biến cùng lượt hiển thị, điểm ưu tiên bài cũ có xu hướng kéo thứ hạng bài mới xuống nhẹ. Giả thuyết này khớp với Bảng~\ref{tab:other-slices} và Hình~\ref{fig:eval-summary} (trái): trên nhóm bài phổ biến, PLM-MINER đạt 0,4856 (cao hơn Nội dung + Phổ biến $+0{,}1123$ điểm và tiệm cận BPR-MF), trong khi vẫn giữ 0,3784 trên nhóm bài 0 lượt nhấp (cao hơn ID-SASRec đầy đủ $+0{,}1582$ điểm) và dẫn đầu ở cả hai nhóm người dùng.
 
 \begin{table}[htbp]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -110,7 +112,7 @@ Bài long-tail có lượt nhấp & 158\,659 & 0,2158 & \textbf{0,3261} & 0,2970
 Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \textbf{0,3924} & 0,3784 \\
 \bottomrule
 \end{tabularx}
-\par\smallskip\noindent\footnotesize PLM-MINER là phiên bản huấn luyện lại.
+\par\smallskip\noindent\footnotesize ID-SASRec là phiên bản huấn luyện đầy đủ; PLM-MINER là phiên bản huấn luyện lại.
 \end{table}
 
 \begin{figure}[htbp]

@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Thời gian trong pipeline', Number.isFinite(result.latency_ms) ? `${result.latency_ms.toFixed(1)} ms` : '—'],
             ['Thời gian HTTP', `${state.httpMs} ms`],
             ['Số bài trả về', result.recommendations.length],
-            ['Tái xếp hạng thích ứng', result.diversified ? 'Đã áp dụng' : 'Không'],
+            ['Xếp hạng lại theo người dùng', result.diversified ? 'Đã áp dụng' : 'Không'],
             ['Trạng thái', result.degraded ? `Dùng dự phòng (${result.fallback_reason || 'không rõ'})` : 'Hoàn tất'],
         ] : [['Trạng thái', 'Chưa có kết quả của hồ sơ hiện tại']];
         $('request-details').innerHTML = rows.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join('');
