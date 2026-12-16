@@ -10,6 +10,7 @@ class ReasonCode(str, Enum):
     MATCHES_YOUR_TASTE = "MATCHES_YOUR_TASTE"
     TRENDING_IN_CATEGORY = "TRENDING_IN_CATEGORY"
     POPULAR_NOW = "POPULAR_NOW"
+    DIVERSIFIED_FOR_YOU = "DIVERSIFIED_FOR_YOU"
 
 
 class FallbackReason(str, Enum):
@@ -36,14 +37,14 @@ class RecommendationRequest(BaseModel):
         max_length=500,
         description="External news IDs ordered from oldest to newest",
     )
-    top_k: int = Field(default=10, ge=1, le=100, description="Number of items to recommend")
+    top_k: int = Field(default=10, ge=1, le=500, description="Number of items to recommend")
     filter_seen: bool = Field(
         default=True, description="Whether to filter out previously interacted items"
     )
     context: RequestContext = Field(default_factory=RequestContext)
     diversify: bool | None = Field(
         default=None,
-        description="Apply responsible re-ranking (P3/UA-P3); null uses the server default",
+        description="Apply user-adaptive diversity and calibration re-ranking; null uses the server default",
     )
     explain: bool = Field(
         default=False, description="Return the ranker's mean branch weights (CA-Gate) on top-k"

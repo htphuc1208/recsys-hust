@@ -230,3 +230,50 @@ def test_submit_failure_falls_back_and_frees_the_slot():
         assert pipeline.resources.rank_slots.acquire(blocking=False)
     finally:
         pipeline.resources.close()
+
+
+def test_dirty_history_invalid_and_duplicate_ids_handled_gracefully():
+    pipeline = _pipeline(ranker=RecordingRanker())
+    try:
+        invalid_only = pipeline.recommend(
+            RecommendationRequest(user_id="UNKNOWN", history_news_ids=["INVALID_ID"], top_k=2)
+        )
+        deduped = pipeline.recommend(
+            RecommendationRequest(user_id="U1", history_news_ids=["N5", "N4", "N5"], top_k=3)
+        )
+        clean = pipeline.recommend(
+            RecommendationRequest(user_id="U1", history_news_ids=["N4", "N5"], top_k=3)
+        )
+    finally:
+        pipeline.resources.close()
+    assert invalid_only.fallback_reason == FallbackReason.COLD_USER
+    assert len(invalid_only.recommendations) == 2
+    assert [r.news_id for r in deduped.recommendations] == [r.news_id for r in clean.recommendations]
+
+
+def test_promoted_rerank_item_receives_diversified_reason_code():
+    from src.serving.schemas import ReasonCode
+
+    pipeline = _pipeline(ranker=RecordingRanker(), reranker=_p3())
+    try:
+        diverse = pipeline.recommend(
+            RecommendationRequest(
+                user_id="U1", history_news_ids=["N5"], top_k=3, diversify=True
+            )
+        )
+    finally:
+        pipeline.resources.close()
+    promoted = [r for r in diverse.recommendations if r.reason_code == ReasonCode.DIVERSIFIED_FOR_YOU]
+    assert promoted, "Expected reranker-promoted items to carry DIVERSIFIED_FOR_YOU reason"
+    assert all(r.reason_evidence.get("promoted_by_rerank") is True for r in promoted)
+
+
+def test_top_k_bounds_allow_250_and_reject_non_positive():
+    import pytest
+    from pydantic import ValidationError
+
+    req = RecommendationRequest(user_id="U1", top_k=250)
+    assert req.top_k == 250
+    for bad_k in (0, -1, 501):
+        with pytest.raises(ValidationError):
+            RecommendationRequest(user_id="U1", top_k=bad_k)

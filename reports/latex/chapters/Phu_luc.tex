@@ -83,6 +83,8 @@ pip install -e ".[serving]"
 python scripts/setup_demo.py
 python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 8000
 python scripts/verify_demo.py --base-url http://127.0.0.1:8000
+python scripts/verify_product_readiness.py --base-url http://127.0.0.1:8000
+python scripts/encode_new_article.py --demo-suite
 \end{lstlisting}
 
 \section{Lệnh huấn luyện và đánh giá}

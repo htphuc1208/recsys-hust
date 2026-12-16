@@ -10,6 +10,7 @@ from src.serving.reasons import reason_for
 from src.serving.resources import ServingResources
 from src.serving.schemas import (
     FallbackReason,
+    ReasonCode,
     RecommendationRequest,
     RecommendationResponse,
     RecommendedItem,
@@ -24,11 +25,14 @@ class RecommendationPipeline:
         start = time.perf_counter()
         mappings = self.resources.mappings
         user_idx = mappings.user_to_idx.get(request.user_id) if request.user_id else None
-        history = tuple(
-            mappings.news_to_idx[news_id]
-            for news_id in request.history_news_ids
-            if news_id in mappings.news_to_idx
-        )
+        seen_history: set[int] = set()
+        dedup_rev: list[int] = []
+        for news_id in reversed(request.history_news_ids):
+            idx = mappings.news_to_idx.get(news_id)
+            if idx is not None and idx not in seen_history:
+                seen_history.add(idx)
+                dedup_rev.append(idx)
+        history = tuple(reversed(dedup_rev))
         filter_items = frozenset(history) if request.filter_seen else frozenset()
         query = RetrievalQuery(
             user_idx=user_idx,
@@ -104,6 +108,11 @@ class RecommendationPipeline:
                 matched_history = explain_history(history, [c.item_idx for c in ranked])
             except Exception:  # noqa: BLE001 - best-effort grounding
                 matched_history = None
+        pre_rerank_rank: dict[int, int] = (
+            {int(pos): rank for rank, pos in enumerate(ranked_positions, start=1)}
+            if diversified
+            else {}
+        )
         recommendations: list[RecommendedItem] = []
         for idx_in_top, (position, candidate) in enumerate(
             zip(top_positions, ranked, strict=True)
@@ -112,6 +121,13 @@ class RecommendationPipeline:
             if news_id is None:
                 continue
             reason_code, evidence = reason_for(candidate)
+            if diversified:
+                orig_rank = pre_rerank_rank.get(int(position))
+                if orig_rank is not None and orig_rank > request.top_k:
+                    reason_code = ReasonCode.DIVERSIFIED_FOR_YOU
+                    evidence = dict(evidence)
+                    evidence["promoted_by_rerank"] = True
+                    evidence["pre_rerank_rank"] = orig_rank
             if matched_history is not None and idx_in_top < len(matched_history):
                 matched_raw = matched_history[idx_in_top]
                 if matched_raw is not None:

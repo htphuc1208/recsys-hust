@@ -1,0 +1,146 @@
+{
+  "delta_checkpoint": "artifacts/release/exp06_refit_news_encoder_trainable.pt",
+  "delta_size_mb": 27.81,
+  "encoder": {
+    "model_name": "BAAI/bge-base-en-v1.5",
+    "dim": 256,
+    "max_tokens": 96,
+    "trainable_layers": 2,
+    "text_format": "cat_title_abstract"
+  },
+  "batch2_encode_latency_ms_cpu": 212.85,
+  "articles": [
+    {
+      "article": {
+        "id": "UNSEEN_FINANCE_01",
+        "category": "finance",
+        "subcategory": "markets",
+        "title": "Federal Reserve signals cautious pause on interest rate cuts amid resilient hiring",
+        "abstract": "Treasury yields climbed as central bank officials emphasized waiting for clearer inflation progress before lowering benchmark borrowing costs."
+      },
+      "encode_latency_ms_cpu": 123.61,
+      "embedding_norm": 12.351,
+      "nearest_mind_neighbors": [
+        {
+          "news_id": "N50713",
+          "cosine": 0.7932,
+          "category": "finance",
+          "title": "Fed officials hint at potential pause in interest rate cuts"
+        },
+        {
+          "news_id": "N47050",
+          "cosine": 0.769,
+          "category": "finance",
+          "title": "Fed likely to defy history with steady rates through elections"
+        },
+        {
+          "news_id": "N100",
+          "cosine": 0.7479,
+          "category": "finance",
+          "title": "Fed Seen Cutting Rates Next Week and Then Hitting Pause Button"
+        },
+        {
+          "news_id": "N67411",
+          "cosine": 0.7468,
+          "category": "finance",
+          "title": "Fed expected to cut rates but might offer little guidance"
+        },
+        {
+          "news_id": "N9970",
+          "cosine": 0.7381,
+          "category": "finance",
+          "title": "US Fed cuts interest rates, signals it is on hold"
+        }
+      ],
+      "scores_by_reader": {
+        "finance_reader": {
+          "reader_id": "U655197",
+          "score": 1.3019,
+          "hypothetical_rank_in_top200": 135,
+          "top200_max_score": 3.2923,
+          "top200_median_score": 1.6148
+        },
+        "sports_reader": {
+          "reader_id": "U254959",
+          "score": -0.9426,
+          "hypothetical_rank_in_top200": 201,
+          "top200_max_score": 2.5475,
+          "top200_median_score": 0.6646
+        },
+        "empty_history_prior": {
+          "reader_id": null,
+          "score": -1.1517,
+          "hypothetical_rank_in_top200": null,
+          "top200_max_score": null,
+          "top200_median_score": null
+        }
+      }
+    },
+    {
+      "article": {
+        "id": "UNSEEN_SPORTS_01",
+        "category": "sports",
+        "subcategory": "football_nfl",
+        "title": "Quarterback leads fourth-quarter comeback to clinch AFC division title in overtime",
+        "abstract": "A 78-yard game-winning drive sealed the playoff berth as the defense forced two late turnovers in freezing stadium conditions."
+      },
+      "encode_latency_ms_cpu": 128.01,
+      "embedding_norm": 12.2257,
+      "nearest_mind_neighbors": [
+        {
+          "news_id": "N41792",
+          "cosine": 0.5872,
+          "category": "sports",
+          "title": "Colts post second straight victory"
+        },
+        {
+          "news_id": "N37041",
+          "cosine": 0.5801,
+          "category": "sports",
+          "title": "WATCH: Colts grab turnover, score TD to take lead vs. Dolphins"
+        },
+        {
+          "news_id": "N53559",
+          "cosine": 0.5769,
+          "category": "sports",
+          "title": "Week 7 Post Game Wrap"
+        },
+        {
+          "news_id": "N4191",
+          "cosine": 0.5735,
+          "category": "sports",
+          "title": "NFL standings: Updated AFC, NFC playoff picture after Week 11"
+        },
+        {
+          "news_id": "N118667",
+          "cosine": 0.5674,
+          "category": "sports",
+          "title": "Stephon Gilmore wins AFC Defensive Player of the Month"
+        }
+      ],
+      "scores_by_reader": {
+        "finance_reader": {
+          "reader_id": "U655197",
+          "score": -0.4086,
+          "hypothetical_rank_in_top200": 201,
+          "top200_max_score": 3.2923,
+          "top200_median_score": 1.6148
+        },
+        "sports_reader": {
+          "reader_id": "U254959",
+          "score": 0.3674,
+          "hypothetical_rank_in_top200": 113,
+          "top200_max_score": 2.5475,
+          "top200_median_score": 0.6646
+        },
+        "empty_history_prior": {
+          "reader_id": null,
+          "score": -0.2668,
+          "hypothetical_rank_in_top200": null,
+          "top200_max_score": null,
+          "top200_median_score": null
+        }
+      }
+    }
+  ]
+}

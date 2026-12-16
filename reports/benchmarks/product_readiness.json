@@ -1,0 +1,219 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "checks": {
+    "1a_guest_to_session": {
+      "guest_latency_ms": 1.276,
+      "guest_fallback": "COLD_USER",
+      "guest_categories": {
+        "news": 4,
+        "music": 2,
+        "sports": 1,
+        "tv": 1,
+        "finance": 1,
+        "lifestyle": 1
+      },
+      "session_latency_ms": 17.916,
+      "session_categories": {
+        "sports": 10
+      },
+      "overlap_before_after": 0,
+      "seen_hidden": true,
+      "passed": true
+    },
+    "1b_multi_interest_2topics": {
+      "history_ids": [
+        "N36512",
+        "N37658",
+        "N102846",
+        "N5165",
+        "N123901",
+        "N84430"
+      ],
+      "rerank_off_categories": {
+        "sports": 9,
+        "finance": 1
+      },
+      "rerank_off_has_both": true,
+      "rerank_on_categories": {
+        "sports": 9,
+        "finance": 1
+      },
+      "rerank_on_has_both": true,
+      "rerank_off_latency_ms": 21.25,
+      "rerank_on_latency_ms": 18.15,
+      "passed": true
+    },
+    "1c_adaptive_focused_vs_broad": {
+      "focused_1cat_reader": {
+        "user_id": "U375076",
+        "history_len": 24,
+        "off_categories": {
+          "sports": 10
+        },
+        "on_categories": {
+          "sports": 10
+        },
+        "distinct_cats_off": 1,
+        "distinct_cats_on": 1,
+        "new_items_entered_top10": 0,
+        "positions_changed": 0,
+        "promoted_items": []
+      },
+      "broad_multitopic_reader": {
+        "user_id": "U107107",
+        "history_len": 82,
+        "off_categories": {
+          "news": 5,
+          "finance": 2,
+          "travel": 2,
+          "tv": 1
+        },
+        "on_categories": {
+          "news": 5,
+          "tv": 1,
+          "travel": 1,
+          "finance": 1,
+          "sports": 1,
+          "video": 1
+        },
+        "distinct_cats_off": 4,
+        "distinct_cats_on": 6,
+        "new_items_entered_top10": 2,
+        "positions_changed": 7,
+        "promoted_items": [
+          {
+            "rank": 6,
+            "news_id": "N86804",
+            "category": "sports",
+            "reason_code": "DIVERSIFIED_FOR_YOU",
+            "pre_rerank_rank": 26
+          },
+          {
+            "rank": 7,
+            "news_id": "N38285",
+            "category": "video",
+            "reason_code": "DIVERSIFIED_FOR_YOU",
+            "pre_rerank_rank": 32
+          }
+        ]
+      },
+      "u655197_k5_off_categories": {
+        "entertainment": 4,
+        "lifestyle": 1
+      },
+      "u655197_k5_on_categories": {
+        "entertainment": 4,
+        "lifestyle": 1
+      },
+      "u655197_k5_on_rank5_reason": "CONTINUES_RECENT_INTEREST",
+      "u655197_k5_on_rank5_evidence": {
+        "source": "sequential",
+        "source_rank": 2,
+        "matched_history_news_id": "N84306"
+      },
+      "passed": true
+    },
+    "2_dirty_data_and_boundaries": {
+      "invalid_id_status": 200,
+      "invalid_id_fallback": "COLD_USER",
+      "duplicate_history_matches_clean": true,
+      "long_history_80_status": 200,
+      "long_history_80_latency_ms": 23.494,
+      "valid_k_checks": {
+        "k_1": {
+          "status": 200,
+          "returned": 1,
+          "latency_ms": 21.746,
+          "degraded": false
+        },
+        "k_5": {
+          "status": 200,
+          "returned": 5,
+          "latency_ms": 29.633,
+          "degraded": false
+        },
+        "k_10": {
+          "status": 200,
+          "returned": 10,
+          "latency_ms": 20.14,
+          "degraded": false
+        },
+        "k_20": {
+          "status": 200,
+          "returned": 20,
+          "latency_ms": 24.81,
+          "degraded": false
+        },
+        "k_250": {
+          "status": 200,
+          "returned": 250,
+          "latency_ms": 39.393,
+          "degraded": false
+        }
+      },
+      "invalid_k_422_checks": {
+        "k_0": 422,
+        "k_-1": 422,
+        "k_501": 422
+      },
+      "passed": true
+    },
+    "3a_catalog_zero_click_cold_start": {
+      "total_indexed_articles": 130379,
+      "zero_click_articles_in_index": 113075,
+      "zero_click_share_pct": 86.73,
+      "warm_personas_tested": 10,
+      "zero_click_items_in_top10_total": 71,
+      "zero_click_share_in_top10_pct": 71.0,
+      "sample_top10_zero_click_items": [
+        {
+          "persona_id": "U134050",
+          "rank": 2,
+          "news_id": "N20142",
+          "category": "news",
+          "title": "No 'answers' after university freshman found dead in gorge after frat party",
+          "score": 3.3855
+        },
+        {
+          "persona_id": "U134050",
+          "rank": 3,
+          "news_id": "N72890",
+          "category": "lifestyle",
+          "title": "Kate Middleton Just Wore a Tiara For a Very Special Reason",
+          "score": 3.1564
+        },
+        {
+          "persona_id": "U134050",
+          "rank": 5,
+          "news_id": "N23721",
+          "category": "lifestyle",
+          "title": "Kate Middleton Took Public Transit to Her Royal Engagement Today",
+          "score": 2.921
+        },
+        {
+          "persona_id": "U134050",
+          "rank": 6,
+          "news_id": "N54005",
+          "category": "lifestyle",
+          "title": "Kate Middleton Wore a Shalwar Kameez for the First Time While Arriving in Pakistan",
+          "score": 2.8176
+        },
+        {
+          "persona_id": "U134050",
+          "rank": 7,
+          "news_id": "N87018",
+          "category": "news",
+          "title": "Parents of Cornell student found dead after frat party offering $10K reward",
+          "score": 2.8125
+        }
+      ],
+      "passed": true
+    }
+  },
+  "all_passed": true,
+  "ready": {
+    "status": "ready",
+    "model_version": "v2.1.0-plm-miner-refit"
+  },
+  "personas_count": 11
+}

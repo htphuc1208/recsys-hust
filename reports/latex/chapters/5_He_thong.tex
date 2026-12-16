@@ -71,13 +71,13 @@ Metadata bài báo & Lưu tiêu đề, chuyên mục, tóm tắt, đường dẫ
 
 \section{Truy hồi, xếp hạng và fallback}
 
-Khi một yêu cầu gợi ý gửi đến kèm lịch sử đọc, dịch vụ xử lý qua ba bước liên tiếp: truy hồi ứng viên từ toàn kho tin, chấm điểm lại bằng PLM-MINER và tùy chọn áp dụng bộ tái xếp hạng thích ứng. Ở bước truy hồi, từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
+Khi một yêu cầu gợi ý gửi đến kèm lịch sử đọc, dịch vụ làm sạch đầu vào (bỏ mã bài không tồn tại, khử trùng lặp nhưng vẫn giữ thứ tự đọc gần đây nhất và cắt cửa sổ 50 bài) rồi xử lý qua ba bước liên tiếp: truy hồi ứng viên từ toàn kho tin, chấm điểm lại bằng PLM-MINER và tùy chọn áp dụng bộ tái xếp hạng thích ứng. Ở bước truy hồi, từ lịch sử đọc hợp lệ, bộ mã hóa chọn tối đa bốn vector sở thích nổi bật và ít trùng lặp nhất để truy vấn tìm kiếm chính xác theo tích vô hướng trên chỉ mục phẳng FAISS (tối đa 600 ứng viên, thời hạn 100~ms), giữ điểm cao nhất nếu một bài khớp nhiều sở thích. Ở quy mô 130 nghìn bài, chỉ mục phẳng loại bỏ hoàn toàn sai số xấp xỉ; khi danh mục mở rộng đến hàng triệu bài có thể chuyển sang các chỉ mục tìm kiếm gần đúng (ANN).
 
 Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 ứng viên (thời hạn 50~ms). Hai danh sách được trộn bằng \textbf{Reciprocal Rank Fusion (RRF)}~\cite{cormack2009rrf}:
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER (tự mở rộng nếu $K > 200$). Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên top-50 ứng viên. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER; tham số $K \in [1, 500]$ được kiểm tra ở tầng lược đồ (từ chối đầu vào không hợp lệ bằng mã HTTP 422) và tự mở rộng tập ứng viên chấm điểm khi $K > 200$. Khi bật đa dạng hóa, bộ tái xếp hạng thích ứng xử lý trên top-50 ứng viên và gắn mã giải thích riêng (\path{DIVERSIFIED_FOR_YOU}, hiển thị là \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}) cho những bài được đẩy từ ngoài top-$K$ lên để tăng độ đa dạng. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
 
 Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ fallback (Bảng~\ref{tab:serving-fallback}).
 
@@ -105,35 +105,62 @@ Tài nguyên chưa sẵn sàng & Endpoint \code{/ready} trả mã HTTP 503. & Ch
 
 Toàn bộ luồng truy hồi, xếp hạng và fallback ở Mục~5.3 được đóng gói thành dịch vụ web bằng FastAPI đi kèm giao diện thử nghiệm trực quan. Bảng~\ref{tab:api} liệt kê năm endpoint chính của dịch vụ. Mỗi bài gợi ý đi kèm nhãn lý do (nguồn truy hồi) và mã bài lịch sử có trọng số attention cao nhất ở nhánh candidate-aware attention, phản ánh đóng góp nội bộ của mô hình thay vì quan hệ nhân quả hành vi.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering\small
-\renewcommand{\arraystretch}{1.06}
+\renewcommand{\arraystretch}{1.02}
 \caption{Các endpoint HTTP chính của dịch vụ FastAPI.}
 \label{tab:api}
 \begin{tabularx}{\textwidth}{@{}lL@{}}
 \toprule
 \textbf{Endpoint} & \textbf{Chức năng} \\
 \midrule
-\code{GET /} & Mở giao diện web cho phép chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
-\addlinespace[1.5pt]
+\code{GET /} & Mở giao diện web chọn hồ sơ mẫu, chỉnh lịch sử đọc, ẩn bài đã đọc và bật/tắt tái xếp hạng thích ứng. \\
+\addlinespace[0.5pt]
 \code{GET /ready} & Kiểm tra trạng thái sẵn sàng và phiên bản mô hình đang phục vụ. \\
-\addlinespace[1.5pt]
+\addlinespace[0.5pt]
 \code{GET /docs} & Mở Swagger UI (tài liệu API tương tác) để thử nghiệm yêu cầu trực tiếp. \\
-\addlinespace[1.5pt]
+\addlinespace[0.5pt]
 \code{POST /recommend} & Nhận mã người dùng, lịch sử đọc, số bài $K$ và tùy chọn đa dạng hóa; trả danh sách, điểm số, lý do và trạng thái fallback. \\
-\addlinespace[1.5pt]
+\addlinespace[0.5pt]
 \code{POST /api/recommend-rich} & Bổ sung tiêu đề, chuyên mục, tóm tắt và đường dẫn bài báo cho giao diện web. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{figure}[H]
+Giao diện web minh họa trực quan toàn bộ chu trình phục vụ từ góc nhìn độc giả đến kỹ sư tích hợp. Hình~\ref{fig:app-overview} trình bày màn hình chính cho hồ sơ đọc rộng \code{U107107} (82 bài thuộc \textit{Thời sự}, \textit{Đời sống}, \textit{Ẩm thực} và \textit{Truyền hình}): thanh trái chọn 11 hồ sơ mẫu, tạo hồ sơ mới hoặc xóa bài đã đọc; thanh điều khiển chọn số bài $K$, lọc bài đã đọc và bật/tắt tái xếp hạng thích ứng; mỗi thẻ bài có chuyên mục, nhãn giải thích và nút \textit{Đánh dấu đã đọc} để cập nhật tức thời trong phiên.
+
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.78\textwidth]{images/web-ui.jpg}
-\caption{Minh họa giao diện web cho cùng một hồ sơ khi tắt (trái) và bật bộ tái xếp hạng thích ứng (phải).}
+\includegraphics[width=0.92\textwidth]{images/web-ui-overview.jpg}
+\caption{Toàn cảnh giao diện web phục vụ gợi ý tin tức trực tuyến cho hồ sơ đọc rộng \code{U107107}.}
+\label{fig:app-overview}
+\end{figure}
+
+Để quan sát trực tiếp hiệu ứng hậu xử lý, Hình~\ref{fig:app-screen} so sánh 10 bài gợi ý cho cùng hồ sơ \code{U107107} khi tắt và bật tái xếp hạng thích ứng. Khi tắt (trái), 10 bài tập trung vào 4 chuyên mục (\textit{Thời sự}, \textit{Tài chính}, \textit{Du lịch}, \textit{Truyền hình}); khi bật (phải), bộ tái xếp hạng điều chỉnh 7/10 vị trí thành 6 chuyên mục, đẩy hai bài \textit{Thể thao} (hạng 26 lên 6) và \textit{Video} (hạng 32 lên 7) kèm nhãn \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}, tách bạch với các bài gợi ý theo độ liên quan trực tiếp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/web-ui.jpg}
+\caption{So sánh danh sách 10 bài gợi ý cho hồ sơ \code{U107107} khi tắt (trái, 4 chuyên mục) và bật bộ tái xếp hạng thích ứng (phải, 6 chuyên mục).}
 \label{fig:app-screen}
 \end{figure}
 
-Hình~\ref{fig:app-screen} minh họa hai danh sách 5 bài gợi ý cho hồ sơ \code{U655197} với lịch sử gồm hai bài \code{N32909} (Tài chính) và \code{N84306} (Giải trí) ở chế độ ẩn bài đã đọc. Khi tắt tái xếp hạng thích ứng, cả năm bài đều thuộc chuyên mục \textit{Tài chính}; khi bật, một bài \textit{Giải trí} xuất hiện ở vị trí thứ 5, nâng độ đa dạng chuyên mục theo đúng thói quen đọc.
+Với người đọc mới chưa có lịch sử, giao diện tự động chuyển sang luồng fallback trả danh sách tin phổ biến trải rộng nhiều chuyên mục kèm thông báo trạng thái rõ ràng (Hình~\ref{fig:app-guest}); ngay khi độc giả bấm \textit{Đánh dấu đã đọc} trên vài bài báo, hệ thống lập tức chuyển sang chế độ cá nhân hóa theo phiên mà không cần đăng nhập hay huấn luyện lại.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/web-ui-guest.jpg}
+\caption{Trạng thái khách mới (lịch sử đọc rỗng) kích hoạt luồng fallback sang danh sách tin phổ biến kèm nút đánh dấu đã đọc để cá nhân hóa trong phiên.}
+\label{fig:app-guest}
+\end{figure}
+
+Ở góc độ kiểm thử và tích hợp với bên thứ ba, giao diện cung cấp hộp thoại thông số lượt gợi ý hiển thị phiên bản mô hình, độ trễ xử lý, trạng thái tái xếp hạng và nội dung phản hồi JSON đầy đủ (Hình~\ref{fig:app-api}a), song song với trang tài liệu API tương tác Swagger UI tại \code{/docs} liệt kê toàn bộ endpoint và lược đồ dữ liệu (Hình~\ref{fig:app-api}b).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/web-ui-details-swagger.jpg}
+\caption{Góc nhìn kỹ thuật cho tích hợp và kiểm thử: (a) hộp thoại thông số lượt gợi ý cùng phản hồi JSON và (b) tài liệu API tương tác Swagger UI tại \code{/docs}.}
+\label{fig:app-api}
+\end{figure}
 
 Quy trình cài đặt, khôi phục gói phục vụ tự chứa và khởi chạy dịch vụ trực tuyến được trình bày chi tiết tại Phụ lục~\ref{app:commands}. Sau khi hoàn thiện mô hình và hệ thống trực tuyến, Chương~\ref{chap:evaluation} tiến hành đánh giá thực nghiệm toàn diện để lần lượt trả lời bốn câu hỏi nghiên cứu.

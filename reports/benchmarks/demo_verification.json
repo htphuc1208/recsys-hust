@@ -1,9 +1,9 @@
 {
-  "base_url": "http://127.0.0.1:8019",
+  "base_url": "http://127.0.0.1:8765",
   "scenarios": {
     "1_warm_user": {
       "user_id": "U134050",
-      "latency_ms": 72.587,
+      "latency_ms": 16.276,
       "strategy": "hybrid",
       "distinct_categories": 2,
       "top_reasons": [
@@ -14,14 +14,14 @@
       "passed": true
     },
     "2_session_cold_user": {
-      "latency_ms_a": 44.318,
-      "latency_ms_b": 57.684,
+      "latency_ms_a": 16.197,
+      "latency_ms_b": 16.777,
       "overlap_after_history_switch": 0,
       "adapted": true,
       "passed": true
     },
     "3_uap3_diversify": {
-      "latency_ms": 45.263,
+      "latency_ms": 17.64,
       "diversified": true,
       "distinct_categories_before": 2,
       "distinct_categories_after": 2,
@@ -29,7 +29,7 @@
       "passed": true
     },
     "4_pure_cold_fallback": {
-      "latency_ms": 0.713,
+      "latency_ms": 0.602,
       "strategy": "popular",
       "fallback_reason": "COLD_USER",
       "passed": true

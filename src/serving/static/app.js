@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
         CONTINUES_RECENT_INTEREST: ['📌', 'Tiếp nối chủ đề bạn đang theo dõi'],
         TRENDING_IN_CATEGORY: ['📈', 'Đang nổi trong chuyên mục'],
         POPULAR_NOW: ['🔥', 'Nhiều người đang đọc'],
+        DIVERSIFIED_FOR_YOU: ['🌈', 'Mở rộng chuyên mục theo hồ sơ đọc'],
     };
     const avatarHues = [140, 25, 215, 350, 265, 45, 195, 300, 95, 5, 170, 230];
     const state = {
@@ -325,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Thời gian trong pipeline', Number.isFinite(result.latency_ms) ? `${result.latency_ms.toFixed(1)} ms` : '—'],
             ['Thời gian HTTP', `${state.httpMs} ms`],
             ['Số bài trả về', result.recommendations.length],
-            ['Tái xếp hạng đa dạng (UA-P3)', result.diversified ? 'Đã áp dụng' : 'Không'],
+            ['Tái xếp hạng thích ứng', result.diversified ? 'Đã áp dụng' : 'Không'],
             ['Trạng thái', result.degraded ? `Dùng dự phòng (${result.fallback_reason || 'không rõ'})` : 'Hoàn tất'],
         ] : [['Trạng thái', 'Chưa có kết quả của hồ sơ hiện tại']];
         $('request-details').innerHTML = rows.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join('');
