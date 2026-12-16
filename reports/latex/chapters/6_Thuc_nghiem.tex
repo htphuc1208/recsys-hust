@@ -351,8 +351,8 @@ Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
 Bên cạnh chất lượng truy hồi, một hệ gợi ý trực tuyến cần duy trì độ trễ ổn định khi nhiều yêu cầu gửi đến cùng lúc. Phép đo chịu tải được thực hiện trên một tiến trình dịch vụ đơn lẻ chạy trên máy tính cá nhân phổ thông không dùng bộ tăng tốc phần cứng. Tải thử nghiệm rút ngẫu nhiên từ 2\,000 yêu cầu thật thuộc tập đánh giá (gồm cả khách mới không có lịch sử), chạy 20 yêu cầu làm nóng rồi đo 8 giây ở mỗi mức tải với các phân vị độ trễ P50, P95 và P99 (Bảng~\ref{tab:http-load}).
 
 \begin{table}[htbp]
-\centering\small
-\renewcommand{\arraystretch}{1.04}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.0}
 \caption{Độ trễ, thông lượng và tỷ lệ fallback ở bốn mức tải đồng thời trên một tiến trình dịch vụ.}
 \label{tab:http-load}
 \begin{tabularx}{\textwidth}{@{}Lrrrrrr@{}}
@@ -369,7 +369,7 @@ Bên cạnh chất lượng truy hồi, một hệ gợi ý trực tuyến cần
 \end{table}
 
 Mọi yêu cầu ở cả bốn mức tải đều nhận mã HTTP 200 (0\% lỗi):
-\begin{itemize}[itemsep=1pt, parsep=0pt, topsep=2pt]
+\begin{itemize}[itemsep=0pt, parsep=0pt, topsep=1pt]
 \item Từ 1 đến 10 yêu cầu đồng thời, P95 tăng từ 21,1~ms lên 163,4~ms (P99 đạt 178,2~ms, thấp hơn ngân sách 300~ms) với thông lượng 77--82 yêu cầu/giây và \textbf{0 lượt quá hạn hay quá tải bộ xếp hạng}; tỷ lệ fallback dưới 0,85\% hoàn toàn đến từ 4--5 phiên khách mới không có lịch sử.
 \item Ở 20 yêu cầu đồng thời, tiến trình đạt ngưỡng bão hòa xử lý (P95 = 347,5~ms), kích hoạt fallback trả thứ tự RRF cho 99,31\% yêu cầu (chủ yếu do quá hạn hoặc vượt giới hạn hàng đợi 16 tác vụ), vẫn giữ 89,0 yêu cầu/giây và 0\% lỗi máy chủ (HTTP 5xx).
 \end{itemize}
