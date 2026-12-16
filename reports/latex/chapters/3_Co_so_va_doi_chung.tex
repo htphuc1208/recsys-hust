@@ -9,7 +9,7 @@ Các phân tích ở Chương~\ref{chap:data} cho thấy dữ liệu MIND Large 
 
 Trước tiên, nhóm triển khai sáu mô hình chỉ sử dụng lịch sử tương tác (không khai thác văn bản bài báo) trên cùng quy trình MIND Large nhằm làm rõ khả năng và giới hạn của hướng tiếp cận dựa trên ID.
 
-\textbf{Ngẫu nhiên} sắp xếp ngẫu nhiên danh sách ứng viên với random seed cố định để tạo mốc tham chiếu dưới. \textbf{Phổ biến} xếp hạng theo tổng số lượt nhấp trong tập huấn luyện, trả về cùng một thứ tự cho mọi người dùng và kiêm vai trò nhánh fallback ở tầng phục vụ khi thiếu lịch sử đọc.
+\textbf{Random} sắp xếp ngẫu nhiên danh sách ứng viên với random seed cố định để tạo mốc tham chiếu dưới. \textbf{Popularity} xếp hạng theo tổng số lượt nhấp trong tập huấn luyện, trả về cùng một thứ tự cho mọi người dùng và kiêm vai trò nhánh fallback ở tầng phục vụ khi thiếu lịch sử đọc.
 
 \textbf{ItemKNN} khai thác quan hệ đồng xuất hiện giữa các bài báo dựa trên tập người dùng cùng tương tác. Gọi $A_{uj}$ là số lượt tương tác quan sát được của người dùng $u$ với bài $j$ và đặt $D = A^\top A$; độ tương đồng cosine có làm mịn giữa hai bài $i, j$ là
 \begin{equation}
@@ -30,15 +30,15 @@ với $\sigma(\cdot)$ là hàm sigmoid. BPR-MF vượt trội MF (BCE) trên d�
 
 \subsection{Baseline dựa trên nội dung}
 
-Nhằm khắc phục điểm yếu cố hữu của nhóm dựa trên ID trước các bài cold-start, mô hình \textbf{Dựa trên nội dung} khai thác trực tiếp văn bản và siêu dữ liệu bài báo. Với mỗi nhóm đặc trưng $f$, gọi $x_i^{(f)}$ là vector của bài $i$ và $p_u^{(f)}$ là trung bình cộng chuẩn hóa $L_2$ các vector bài trong lịch sử người dùng $u$; điểm liên quan là tổ hợp tuyến tính có trọng số của các độ tương đồng cosine:
+Nhằm khắc phục điểm yếu cố hữu của nhóm dựa trên ID trước các bài cold-start, mô hình \textbf{Content-Based} khai thác trực tiếp văn bản và siêu dữ liệu bài báo. Với mỗi nhóm đặc trưng $f$, gọi $x_i^{(f)}$ là vector của bài $i$ và $p_u^{(f)}$ là trung bình cộng chuẩn hóa $L_2$ các vector bài trong lịch sử người dùng $u$; điểm liên quan là tổ hợp tuyến tính có trọng số của các độ tương đồng cosine:
 \begin{equation}
-  s_{\mathrm{ND}}(u,i)=\sum_f w_f\,\cos\!\left(p_u^{(f)},x_i^{(f)}\right),
+  s_{\mathrm{CB}}(u,i)=\sum_f w_f\,\cos\!\left(p_u^{(f)},x_i^{(f)}\right),
   \qquad w_f\geq 0,\quad \sum_f w_f=1.
   \label{eq:content}
 \end{equation}
 Năm nhóm đặc trưng gồm tiêu đề (TF-IDF), tóm tắt (TF-IDF), chuyên mục (one-hot), chuyên mục con (one-hot) và trung bình entity embedding tiêu đề. Bộ trọng số tối ưu $(0{,}55;\, 0{,}30;\, 0;\, 0{,}10;\, 0{,}05)$ được chọn bằng grid search trên tập xác thực ngày 14/11 với bộ trích xuất khớp riêng trên tập huấn luyện con, sau đó giữ cố định khi khớp lại đặc trưng trên tập huấn luyện đầy đủ.
 
-Biến thể \textbf{Nội dung + Phổ biến} dùng cùng bộ trọng số và công thức~\eqref{eq:content} khi người dùng có lịch sử đọc, chỉ khác biệt ở trường hợp lịch sử rỗng (2,99\% tập đánh giá): thay vì gán điểm 0 như Dựa trên nội dung, mô hình chuyển sang xếp hạng theo số lượt nhấp trong tập huấn luyện.
+Biến thể \textbf{Content + Popularity} dùng cùng bộ trọng số và công thức~\eqref{eq:content} khi người dùng có lịch sử đọc, chỉ khác biệt ở trường hợp lịch sử rỗng (2,99\% tập đánh giá): thay vì gán điểm 0 như Content-Based, mô hình chuyển sang xếp hạng theo số lượt nhấp trong tập huấn luyện.
 
 \section{Gợi ý tin tức bằng học sâu}
 

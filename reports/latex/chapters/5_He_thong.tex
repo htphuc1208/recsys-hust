@@ -27,7 +27,7 @@ Chương~\ref{chap:method} đã hoàn thiện bộ xếp hạng PLM-MINER và b�
   \node[stage,below=of data] (train) {Tiền xử lý và huấn luyện\\ mô hình PLM-MINER};
   \node[stage,below=of train] (bundle) {Bảng vector bài $130\,379\times 256$,\\ chỉ mục FAISS và gói phục vụ};
   \node[stage,right=of data] (input) {Lịch sử đọc và yêu cầu API};
-  \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Phổ biến, trộn bằng RRF};
+  \node[stage,below=of input] (retrieve) {Truy hồi FAISS (4 sở thích chính)\\ và Popularity, trộn bằng RRF};
   \node[stage,below=of retrieve] (rank) {Xếp hạng 200 ứng viên\\ bằng PLM-MINER};
   \node[stage,below=of rank] (output) {Xếp hạng lại theo người dùng\\ (nếu bật), trả danh sách và lý do};
   \draw[flow] (data) -- (train);
@@ -77,7 +77,7 @@ Song song với FAISS, nhánh truy hồi phổ biến trả về tối đa 500 �
 \begin{equation}
   \mathrm{RRF}(i)=\sum_{b:\,i\in b}\frac{w_b}{60+r_b(i)},
 \end{equation}
-trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{PB}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER; tham số $K \in [1, 500]$ được kiểm tra ở tầng lược đồ (từ chối đầu vào không hợp lệ bằng mã HTTP 422) và tự mở rộng tập ứng viên chấm điểm khi $K > 200$. Khi bật đa dạng hóa, bộ xếp hạng lại thích ứng theo người dùng xử lý trên top-50 ứng viên và gắn mã giải thích riêng (\path{DIVERSIFIED_FOR_YOU}, hiển thị là \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}) cho những bài được đẩy từ ngoài top-$K$ lên để tăng độ đa dạng. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
+trong đó $r_b(i)$ là thứ hạng của bài $i$ trong nguồn $b$, với trọng số $w_{\mathrm{FAISS}} = 1{,}0$ và $w_{\mathrm{Pop}} = 0{,}25$. Sau khi hợp nhất (tối đa 800 ứng viên) và lọc bài đã đọc nếu được yêu cầu, hệ thống chấm điểm lại tối đa 200 ứng viên đứng đầu bằng PLM-MINER; tham số $K \in [1, 500]$ được kiểm tra ở tầng lược đồ (từ chối đầu vào không hợp lệ bằng mã HTTP 422) và tự mở rộng tập ứng viên chấm điểm khi $K > 200$. Khi bật đa dạng hóa, bộ xếp hạng lại thích ứng theo người dùng xử lý trên top-50 ứng viên và gắn mã giải thích riêng (\path{DIVERSIFIED_FOR_YOU}, hiển thị là \textit{``Mở rộng chuyên mục theo hồ sơ đọc''}) cho những bài được đẩy từ ngoài top-$K$ lên để tăng độ đa dạng. Khi khởi động, máy chủ giới hạn số luồng tính toán nội bộ và cache kết quả mã hóa lịch sử đọc nhằm hạn chế tranh chấp tài nguyên khi phục vụ đồng thời.
 
 Bộ điều phối áp đặt ngân sách xử lý nội bộ 300~ms cho mỗi yêu cầu; bước xếp hạng dùng phần thời gian còn lại sau truy hồi (tối đa 150~ms) và giới hạn tối đa 16 tác vụ đang xử lý hoặc chờ. Khi vượt giới hạn hoặc hết thời gian chờ, hệ thống bỏ qua bước chấm điểm lại và trả ngay thứ tự RRF kèm cờ fallback (Bảng~\ref{tab:serving-fallback}).
 
