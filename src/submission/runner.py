@@ -15,7 +15,7 @@ import yaml
 
 from src.models.base import BaseRecommender
 from src.reranking.pipeline import RerankingPipeline
-from src.submission.inference import infer_ranks
+from src.submission.inference import infer_ranks_batch
 from src.submission.io import (
     iter_impressions,
     iter_original_behaviors,
@@ -161,6 +161,36 @@ def run_submission(
             partial.truncate(intact_bytes)  # drop the torn / zero-filled tail
         print(f"Resume: dùng lại {len(reused):,} dòng hợp lệ của {temporary_txt.name}")
     started = time.perf_counter()
+    use_batch = callable(getattr(model, "predict_batch", None))
+    infer_chunk_size = max(batch_size, 4096) if use_batch else 1
+    pending_ids: list[int] = []
+    pending_rows: list[tuple[int, list[int], list[int] | None, int | None]] = []
+
+    def _flush_pending(file_handle: Any) -> None:
+        nonlocal total, unknown_candidates
+        if not pending_rows:
+            return
+        batch_results = infer_ranks_batch(
+            model,
+            pending_rows,
+            reranker=reranker,
+            predict_batch_size=64,
+        )
+        for imp_id, result in zip(pending_ids, batch_results, strict=True):
+            file_handle.write(format_prediction_line(imp_id, result.ranks))
+            total += 1
+            unknown_candidates += result.unknown_candidates
+            if result.p3_fallback_reason:
+                p3_fallbacks[result.p3_fallback_reason] += 1
+            if total % PROGRESS_EVERY == 0:
+                # fsync: máy sập thì chỉ mất phần sau mốc này, và --resume chạy tiếp được.
+                file_handle.flush()
+                os.fsync(file_handle.fileno())
+                rate = (total - len(reused)) / max(1e-9, time.perf_counter() - started)
+                print(f"Đã dự đoán {total:,} impressions ({rate:.1f}/s)", flush=True)
+        pending_ids.clear()
+        pending_rows.clear()
+
     try:
         with temporary_txt.open("a" if reused else "w", encoding="utf-8", newline="\n") as handle:
             for row in iter_impressions(impression_source, batch_size=batch_size):
@@ -181,18 +211,19 @@ def run_submission(
                     raise ValueError(
                         f"Dev impression {impression_id}: labels và candidates không khớp."
                     )
+                seen_count = total + len(pending_rows)
                 if original_iterator is not None:
                     reference = next(original_iterator, None)
                     if reference is None:
                         raise ValueError("Parquet có nhiều impression hơn raw behaviors.tsv.")
-                    verify_original_row(impression_id, candidate_ids, reference, total + 1)
+                    verify_original_row(impression_id, candidate_ids, reference, seen_count + 1)
 
-                if total < len(reused):
+                if seen_count < len(reused):
                     # Dòng của lần chạy trước: phải đúng impression và đúng số candidate.
-                    done_id, done_ranks = reused[total]
+                    done_id, done_ranks = reused[seen_count]
                     if done_id != impression_id or done_ranks != len(candidate_items):
                         raise ValueError(
-                            f"Không resume được: dòng {total + 1} của {temporary_txt.name} là "
+                            f"Không resume được: dòng {seen_count + 1} của {temporary_txt.name} là "
                             f"impression {done_id}, còn input là {impression_id}."
                         )
                     total += 1
@@ -201,27 +232,23 @@ def run_submission(
                         break
                     continue
 
-                result = infer_ranks(
-                    model,
-                    user_idx=int(row["user_idx"]),
-                    candidate_item_idxs=candidate_items,
-                    history_item_idxs=row["history_item_idxs"] or [],
-                    reranker=reranker,
-                    impression_time=_unix_seconds(row.get("timestamp")),
+                pending_ids.append(impression_id)
+                pending_rows.append(
+                    (
+                        int(row["user_idx"]),
+                        candidate_items,
+                        row["history_item_idxs"] or [],
+                        _unix_seconds(row.get("timestamp")),
+                    )
                 )
-                handle.write(format_prediction_line(impression_id, result.ranks))
-                total += 1
-                unknown_candidates += result.unknown_candidates
-                if result.p3_fallback_reason:
-                    p3_fallbacks[result.p3_fallback_reason] += 1
-                if total % PROGRESS_EVERY == 0:
-                    # fsync: máy sập thì chỉ mất phần sau mốc này, và --resume chạy tiếp được.
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                    rate = (total - len(reused)) / max(1e-9, time.perf_counter() - started)
-                    print(f"Đã dự đoán {total:,} impressions ({rate:.1f}/s)")
+                if (
+                    len(pending_rows) >= infer_chunk_size
+                    or (limit is not None and total + len(pending_rows) >= limit)
+                ):
+                    _flush_pending(handle)
                 if limit is not None and total >= limit:
                     break
+            _flush_pending(handle)
             if total < len(reused):
                 raise ValueError(
                     f"Không resume được: {temporary_txt.name} có {len(reused):,} dòng "

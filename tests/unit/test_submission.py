@@ -479,3 +479,54 @@ def test_infer_ranks_passes_history_to_user_adaptive_reranker():
     assert focused.ranks != explorer.ranks
     assert sorted(focused.ranks) == list(range(1, 13))
     assert sorted(explorer.ranks) == list(range(1, 13))
+
+
+def test_batched_submission_matches_single_row_inference(tmp_path, monkeypatch):
+    from src.submission.inference import infer_ranks_batch
+
+    class BatchedDummyModel(DummyModel):
+        def __init__(self):
+            self.batch_calls = 0
+
+        def predict_batch(self, histories, candidate_lists, *, batch_size=64):
+            self.batch_calls += 1
+            return [np.asarray(c, dtype=np.float64) for c in candidate_lists]
+
+    rows = [
+        (-1, [0, 3, 1, 2], [], None),
+        (3, [-1, 4], [1], None),
+        (5, [-1, -2], [], None),
+    ]
+    batched_model = BatchedDummyModel()
+    single_results = [
+        infer_ranks(DummyModel(), user_idx=u, candidate_item_idxs=c, history_item_idxs=h)
+        for u, c, h, _ in rows
+    ]
+    batch_results = infer_ranks_batch(batched_model, rows, predict_batch_size=2)
+    assert batched_model.batch_calls == 1
+    assert batch_results == single_results
+
+    monkeypatch.setattr(runner, "iter_impressions", FakeDataset(ROWS))
+    monkeypatch.setattr(validate, "iter_impressions", FakeDataset(ROWS))
+    cfg = tmp_path / "conf.yaml"
+    cfg.write_text("experiment_name: batch_test\nmodel: {name: plm_miner}\n", encoding="utf-8")
+    raw = tmp_path / "behaviors.tsv"
+    raw.write_text(
+        "24481\tU1\t11/20/2019 01:00:00 PM\t\tN1 N2 N3 N4\n"
+        "24482\tU2\t11/20/2019 01:00:00 PM\tN1\tN8 N9\n",
+        encoding="utf-8",
+    )
+    run_model = BatchedDummyModel()
+    manifest = runner.run_submission(
+        config_path=cfg,
+        model=run_model,
+        output_dir=tmp_path / "out",
+        raw_behaviors=raw,
+        require_raw=True,
+    )
+    assert run_model.batch_calls == 1
+    assert (tmp_path / "out" / "prediction.txt").read_text(encoding="utf-8") == (
+        "24481 [4,1,3,2]\n24482 [2,1]\n"
+    )
+    assert manifest["submission_ready"] is True
+    assert manifest["unknown_candidates"] == 1

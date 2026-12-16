@@ -184,6 +184,10 @@ class PLMMINERRecommender(BaseRecommender):
         if not needs_model:
             return results
 
+        # Bucket by (candidate_count, history_count) to minimize padding overhead;
+        # each item retains its original index so output order is unchanged.
+        needs_model.sort(key=lambda item: (item[2].size, item[1].size))
+
         orig_device = next(self.user_encoder.parameters()).device
         table_t = torch.from_numpy(self.news_table).to(target)
         cat_t = (
