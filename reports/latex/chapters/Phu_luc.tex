@@ -12,7 +12,7 @@
 \midrule
 MIND Large~\cite{wu2020mind} & Văn bản bài báo, nhật ký lượt hiển thị, nhãn nhấp và entity embedding đi kèm bộ dữ liệu. \\
 \addlinespace[3pt]
-BGE-base, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, cache 10 lớp đóng băng, nhánh candidate-aware attention, huấn luyện hai giai đoạn, xuất bảng embedding và lưu delta weights. \\
+BGE-base, MINER, CAUM & Trọng số tiền huấn luyện và nguyên lý mô hình hóa lịch sử~\cite{baai2023bge,li2022miner,qi2022caum}. Nhóm tự cài đặt khâu ghép đa trường văn bản, cache 10 lớp đóng băng, nhánh candidate-aware attention, bộ ablation 10 cấu hình dùng chung BGE-base, bộ truy hồi Two-Tower (Hybrid InfoNCE), huấn luyện hai giai đoạn, xuất bảng embedding và lưu delta weights. \\
 \addlinespace[3pt]
 BPR, SASRec, RRF và hiệu chuẩn & Các mô hình baseline, hợp nhất truy hồi và tiêu chí calibration theo KL~\cite{rendle2009bpr,kang2018sasrec,cormack2009rrf,steck2018calibrated}. Nhóm tích hợp vào quy trình MIND (gồm ID-SASRec) và mô-đun xếp hạng lại thích ứng theo người dùng. \\
 \addlinespace[3pt]
@@ -25,7 +25,7 @@ Mẫu LaTeX SoICT & Mẫu trình bày báo cáo tiếng Việt của Trường C
 \end{tabularx}
 \end{table}
 
-Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, tám mô hình baseline, kiến trúc PLM-MINER, mô-đun xếp hạng lại thích ứng theo người dùng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
+Bảng~\ref{tab:resources} phân tách rõ phần kế thừa và phần tự hiện thực của nhóm. Nhóm trực tiếp phát triển quy trình tiền xử lý MIND theo mốc thời gian, tám mô hình baseline, kiến trúc PLM-MINER, bộ thực nghiệm ablation 10 cấu hình, bộ truy hồi Two-Tower, mô-đun xếp hạng lại thích ứng theo người dùng, công cụ phân tích lỗi, dịch vụ trực tuyến, giao diện web, tiện ích đóng gói bản demo và bộ kiểm thử tự động. Toàn bộ danh mục tệp cấu hình, mã nguồn và kết quả JSON được liệt kê trong \path{README.md} và \path{pyproject.toml} trên kho mã nguồn.
 
 \chapter{Hướng dẫn tái lập}
 \label{app:commands}

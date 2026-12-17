@@ -3,7 +3,7 @@
 Hệ thống gợi ý tin tức **end-to-end**, nhận thức bài lạnh (*cold-start*), tái xếp hạng có trách nhiệm và phục vụ trực tuyến gọn nhẹ trên bộ dữ liệu **Microsoft MIND Large** (`130,379` bài báo · `2.23M` Train · `376K` Dev · `2.37M` Test impressions).
 
 > - **Tài liệu kiến trúc chi tiết & tham khảo:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-> - **Báo cáo đồ án IT4613:** [PDF](reports/IT4613_BaoCao_RecSys_HUST.pdf) · [LaTeX](reports/latex/DoAn.tex)
+> - **Báo cáo đồ án IT4613:** [PDF (45 trang)](reports/IT4613_BaoCao_RecSys_HUST.pdf) · [LaTeX (main.tex)](reports/latex/main.tex) · [Gói Overleaf ZIP](dist/he_goi_y___report.zip)
 
 ---
 
@@ -28,28 +28,29 @@ Kiến trúc trên nhánh `main` được tinh gọn thành một pipeline duy n
 
 Giao thức hai giai đoạn (**Option B**) dùng **Temporal Val (14/11)** để chọn siêu tham số và bước tối ưu trước khi refit trên **Full Train (09–14/11)** (không nhìn Dev trong suốt quá trình huấn luyện). Số liệu dưới đây đo trực tiếp trên **Full Dev (15/11)** từ `reports/metrics/*_dev.json`:
 
-| Thí nghiệm | Mô hình | Dữ liệu huấn luyện | NDCG@10 | Recall@10 | MRR@10 | AUC | MRR | Catalog-Cold NDCG@10 |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| `exp00` | Random | — | 0.2872 | 0.5243 | 0.2269 | — | — | — |
-| `exp02` | ItemKNN | Full Train (`3.38M` clicks) | 0.2907 | 0.5269 | 0.2314 | — | — | — |
-| `exp03` | Matrix Factorization (BCE) | Full Train *(giới hạn `500K` mẫu)* | 0.2929 | 0.5354 | 0.2337 | — | — | — |
-| `exp01` | Popularity | Full Train (`3.38M` clicks) | 0.3079 | 0.5557 | 0.2439 | — | — | — |
-| `exp05` | ID-SASRec (50K) | Full Train *(giới hạn `50K` mẫu)* | 0.3106 | 0.5555 | 0.2511 | — | — | 0.2617 |
-| `exp04` | BPR-MF | Full Train (`16.15M` pointwise) | 0.3572 | 0.6152 | 0.2947 | — | — | 0.2934 |
-| `exp05` | Content-Based | Full Train (`b4`, trọng số chọn trên Temporal Val) | 0.39365 | 0.63705 | 0.33915 | — | — | **0.51241** |
-| `exp05b` | Content + Popularity | Full Train (`b4` + số lượt nhấp) | 0.39417 | 0.63807 | 0.33949 | — | — | 0.50952 |
-| `exp05c` | ID-SASRec (Full) | Full Train (`3.38M` clicks — GPU L40S) | 0.39504 | 0.64928 | 0.33752 | 0.64001 | 0.30422 | 0.27899 |
-| `exp06` stage 1 | PLM-MINER v2 (Sub-Train) | Sub-Train (`2.71M` clicks, best step `35,000`) | 0.43117 | 0.68962 | 0.37299 | 0.68366 | 0.33409 | 0.46093 |
-| **`exp06` refit** | **PLM-MINER v2 (BGE-base + Recency + CAUM)** | **Full Train (`3.38M` clicks, khóa `43,658` bước)** | **0.44167** | **0.70590** | **0.38136** | **0.69728** | **0.34100** | 0.45832 |
+| Thí nghiệm | Mô hình | Dữ liệu huấn luyện | NDCG@10 | Recall@10 | MRR@10 | AUC | Bài mới (Catalog-Cold) |
+|---|---|---|---:|---:|---:|---:|---:|
+| `exp00` | Random | — | 0.2872 | 0.5243 | 0.2269 | — | — |
+| `exp02` | ItemKNN | Full Train (`3.38M` clicks) | 0.2907 | 0.5269 | 0.2314 | — | — |
+| `exp03` | Matrix Factorization (BCE) | Full Train *(giới hạn `500K` mẫu)* | 0.2929 | 0.5354 | 0.2337 | — | — |
+| `exp01` | Popularity | Full Train (`3.38M` clicks) | 0.3079 | 0.5557 | 0.2439 | — | — |
+| `exp04` | BPR-MF | Full Train (`16.15M` pointwise) | 0.3572 | 0.6152 | 0.2947 | — | 0.2934 |
+| `exp05` | Content-Based | Full Train (`b4`, trọng số chọn trên Temporal Val) | 0.3936 | 0.6371 | 0.3392 | 0.6228 | **0.5124** |
+| `exp05b` | Content + Popularity | Full Train (`b4` + số lượt nhấp) | 0.3942 | 0.6381 | 0.3395 | 0.6239 | 0.5095 |
+| `exp05c` | ID-SASRec | Full Train (`3.38M` clicks — GPU L40S) | 0.3950 | 0.6493 | 0.3375 | 0.6400 | 0.2790 |
+| `exp06` stage 1 | PLM-MINER (giai đoạn 1) | Sub-Train (`2.71M` clicks, best step `35,000`) | 0.4312 | 0.6896 | 0.3730 | 0.6837 | 0.4609 |
+| **`exp06` refit** | **PLM-MINER (huấn luyện lại)** | **Full Train (`3.38M` clicks, khóa `43,658` bước)** | **0.4417** | **0.7059** | **0.3814** | **0.6973** | 0.4583 |
 
-- **Kiểm định thống kê Paired Bootstrap (`20,000` Dev impressions, `1,000` resamples gom cụm theo user — [compare_plm_miner_vs_content.json](reports/metrics/compare_plm_miner_vs_content.json)):** `PLM-MINER v2 Refit` vượt `Content + Pop` (`exp05b`) có ý nghĩa thống kê (`p < 0.001`) ở **Overall** (`+0.04618` NDCG@10 / `+11.64%`, 95% CI `[+0.04226, +0.05019]`; `+0.07001` AUC), **Cold User** (`+0.05004` / `+12.67%`), **Empty History** (`+0.03459` / `+10.90%`, `p = 0.004`) và **Impression có bài lạnh** (`+0.04873` / `+13.65%`). Trên `Warm User`, `PLM-MINER v2 Refit` đạt `AUC = 0.70958`, còn trên `Catalog-Cold Item` vượt `ID-SASRec Full` **`+0.17933`** (`0.45832` vs `0.27899`).
-- **Tái xếp hạng có trách nhiệm `UA-P3` (chọn trên Temporal Val [uap3_plm_miner_val.json](reports/reranking/uap3_plm_miner_val.json) → báo cáo trên Dev [uap3_plm_miner_dev.json](reports/reranking/uap3_plm_miner_dev.json)):**
-  - `UA-P3 (0.80 / 0.15 / 0.05, cal=0.05)` (cấu hình phục vụ mặc định khi bật `diversify: true`): tăng `Category Diversity@10` từ **`0.8274 → 0.8979`** (`+7.05%`), tăng `Long-Tail@10` từ **`0.5774 → 0.5928`**, giảm sai lệch hiệu chuẩn $C_{\text{KL}}@10$ từ **`1.5721 → 1.2902`** (`-17.9%`) với `NDCG@10 = 0.4315`.
-  - Biến thể thuần hiệu chuẩn `Calibrated-only (cal=0.10)` thậm chí **cải thiện đồng thời cả độ chính xác lẫn hiệu chuẩn**: `NDCG@10 = 0.4428 → 0.4443` (`+0.0015`, 95% CI `[+0.0005, +0.0025]`) và $C_{\text{KL}}@10 = 1.5721 → 1.3653$.
-- **Truy hồi FAISS & Xác minh Demo trực tuyến ([retrieval_dev.json](reports/metrics/retrieval_dev.json), [demo_verification.json](reports/benchmarks/demo_verification.json)):**
-  - Truy hồi lọc chặt theo timestamp trên Dev (`0` bài Test tương lai lọt vào, loại bỏ đúng `26,228` bài Test): độ trễ **`p50 = 41.5 ms`**, **`p95 = 56.8 ms`**, **`p99 = 58.4 ms`**, nguồn `sequential` tìm trúng nhiều hơn `popular` (`158` vs `111`).
-  - Xác minh 4 kịch bản demo trực tuyến (`scripts/verify_demo.py`): **4/4 đạt (`ok = true`)**, độ trễ `42–73 ms` (warm & session-cold thích nghi tức thì với `0` bài trùng khi đổi lịch sử), `0.7 ms` (pure cold fallback `COLD_USER`).
-- **Biến thể kiểm tra CPU `exp06s`:** dùng `FeatureNewsEncoder` đạt `NDCG@10 = 0.36851` trên mẫu Temporal Val (`2,000` lượt hiển thị, [it4613_cpu_training_v2.json](reports/benchmarks/it4613_cpu_training_v2.json)).
+- **Thực nghiệm Ablation & đối chiếu công bằng 10 cấu hình dùng chung `BGE-base` đóng băng (Full Train `3.38M` clicks → Full Dev `376,471` impressions — [ablation_10models_frozen_bge.json](reports/benchmarks/ablation_10models_frozen_bge.json)):**
+  - `BGE + Mean Pooling` (`0.4295`) < `BGE + CAUM` (`0.4363`) / `BGE + NRMS` (`0.4375`) / `PLM-MINER` bỏ $\mathcal{L}_d$ (`0.4379`) < `PLM-MINER` fine-tune 2 lớp BGE (`0.4417`, `+0.0089` so với mốc đóng băng `0.4328`).
+  - Lược bỏ từng thành phần trên mốc `PLM-MINER` đóng băng (`0.4328`): bỏ **Candidate-aware Attention** giảm mạnh nhất (`-0.0032` NDCG@10, `-0.0208` bài mới); bỏ **Content Prior** làm nhóm người dùng mới/ít lịch sử tụt `-0.0124` (`0.4299 → 0.4175`) và AUC giảm `-0.0097`; bỏ **Diversity Loss** khiến 16 vector sở thích suy biến (`cosine` tăng từ `0.1597 → 0.9790`) dù NDCG@10 tăng lên `0.4379` (cho thấy hệ số `0.4` quá nặng khi đóng băng backbone).
+- **Xếp hạng lại thích ứng theo người dùng (`UA-P3` — chọn trên Temporal Val [uap3_plm_miner_val.json](reports/reranking/uap3_plm_miner_val.json) → xác nhận trên Full Dev `376,471` lượt [exp07_mind_plm_miner_uap3_dev.json](reports/metrics/exp07_mind_plm_miner_uap3_dev.json) & phân nhóm entropy [uap3_plm_miner_entropy_dev.json](reports/reranking/uap3_plm_miner_entropy_dev.json)):**
+  - Trên trọn `376,471` lượt đánh giá, cấu hình mặc định tăng `Category Diversity@10` từ **`0.8285 → 0.8982`** (`+6.98` điểm phần trăm), `Long-Tail@10` từ **`0.5778 → 0.5928`**, giảm $C_{\text{KL}}@10$ từ **`1.5739 → 1.2879`** (`-18.17%`), tăng `NDCG@10` trên bài 0 lượt nhấp (`+0.0021`), với `NDCG@10` toàn tập `0.4298` (`-0.0119`).
+  - Phân nhóm theo Shannon entropy $E_u$ trên `20,000` lượt chứng minh độc giả chuyên sâu ($E_u < 1/3$) không bị giảm độ liên quan có ý nghĩa thống kê (`Δ = -0.0029`, `p = 0.118`), còn biến thể `Calibrated-Only (0.10)` nâng đồng thời `NDCG@10` từ `0.4428 → 0.4443` (`p < 0.001`) và giảm $C_{\text{KL}}$ xuống `1.3653`.
+- **Truy hồi FAISS, lọc độ mới 24h, Two-Tower (Hybrid InfoNCE) & Chịu tải trực tuyến 256d ([refit_retrieval_freshness.json](reports/benchmarks/refit_retrieval_freshness.json), [two_tower_e2e_refit.json](reports/benchmarks/two_tower_e2e_refit.json), [refit_http.json](reports/benchmarks/refit_http.json), [product_readiness.json](reports/benchmarks/product_readiness.json), [unseen_article_cold_start.json](reports/benchmarks/unseen_article_cold_start.json)):**
+  - Lọc cửa sổ độ mới **24 giờ** (giữ `3,686` bài hợp lệ, `0` bài Test tương lai) kéo `Recall@200` của embedding ranker từ **`1.86% → 14.77%`** (`P50 = 3.10 ms`). Khi tách riêng bộ truy hồi **Two-Tower (Hybrid InfoNCE)** kết hợp lọc 24h, `Recall@200` đạt **`32.53%`** (gấp **17.5×**), `Hit@800` đạt **`62.10%`**, và `NDCG@10` toàn luồng sau ranker `PLM-MINER` tăng **9.3×** (`0.0026 → 0.0242`, `E2E Recall@10 = 0.0460`).
+  - Chịu tải trực tuyến 256d trên 1 tiến trình CPU: **100% HTTP 200** ở mọi mức `1–20` luồng; phục vụ cá nhân hóa với **0 lượt quá hạn** tới **10 yêu cầu đồng thời** (`P95 = 163.4 ms`, `P99 = 178.2 ms`, `77.4 req/s`), hạ cấp an toàn sang RRF ở 20 luồng (`89.0 req/s`). Mã hóa tin mới ngoài MIND bằng `delta weights` mất `124–128 ms/bài` với `5/5` láng giềng đúng chuyên mục.
+- **Tệp nộp tập kiểm thử MIND Large Test (`2,370,727` impressions):** Đã sinh và xác thực 100% hợp lệ (`submission_ready: true`, `0` lỗi) tại `reports/submissions/mind_large/test/exp06_mind_plm_miner_refit/prediction.zip` (sẵn sàng tải lên CodaBench MIND).
 
 ---
 
@@ -119,8 +120,14 @@ recsys-hust/
 │   ├── gpu/run_cloud_gpu.sh                   # Script train GPU Option B + Full Dev eval + auto-resume 1 lệnh
 │   ├── gpu/sync_progress.sh                   # Đồng bộ tiến độ & checkpoint an toàn về máy local qua rsync
 │   ├── gpu/handoff_to_gpu.sh                  # Chuyển tiếp tiến độ sang máy GPU mới khi hết budget
+│   ├── gpu/run_ablation_suite.py              # Ablation 10 cấu hình dùng chung BGE-base đóng băng trên GPU
+│   ├── gpu/run_two_tower_retrieval.py         # Huấn luyện Two-Tower Contrastive Retrieval (Hybrid InfoNCE) trên GPU
+│   ├── eval_two_tower_e2e.py                  # Đánh giá nối luồng Two-Tower -> PLM-MINER Refit ranker
 │   ├── run_plm_miner_analyses.py              # Chạy trọn bộ phân tích sau train & build serving bundle
+│   ├── run_refit_benchmarks.py                # Benchmark 256d: phân nhóm entropy, nguồn truy hồi, lọc độ mới & HTTP load
 │   ├── verify_demo.py                         # Xác minh tự động 4 kịch bản demo API trực tuyến
+│   ├── verify_product_readiness.py            # Kiểm thử ca biên, dữ liệu bẩn và cold-start trên dịch vụ trực tuyến
+│   ├── encode_new_article.py                  # Mã hóa bài báo mới ngoài MIND bằng delta weights (29 MB)
 │   ├── extract_thesis_eda.py                  # Trích xuất thống kê EDA mở rộng cho MIND Large
 │   └── package_source.py                      # Đóng gói ZIP mã nguồn sạch (không gồm data/checkpoint)
 ├── src/
@@ -352,24 +359,14 @@ MPLBACKEND=Agg pytest tests -q
 
 *(Windows PowerShell: đặt `$env:MPLBACKEND = "Agg"` trước khi chạy `python -m pytest tests -q`.)*
 
-Biên dịch báo cáo từ thư mục `reports/latex` bằng `latexmk -pdf DoAn.tex`, với TeX Live có VnTeX, TikZ, Biber và `biblatex-ieee`. Khi đưa lên Overleaf, tải cả thư mục `reports/latex`, chọn `DoAn.tex` làm tài liệu chính và dùng pdfLaTeX.
+Biên dịch báo cáo từ thư mục `reports/latex` bằng `latexmk -xelatex main.tex` (khuyến nghị `XeLaTeX` dùng font Unicode `Liberation Serif` + `Latin Modern Math`, đồng thời tương thích đầy đủ `pdfLaTeX` qua nhánh `\ifPDFTeX`) với TeX Live có `biber` và `biblatex-ieee`. Gói sẵn cho Overleaf được đóng tại `dist/he_goi_y___report.zip` (chọn `main.tex` làm tài liệu chính và trình biên dịch `XeLaTeX`).
 
-Đóng ZIP từ gốc bản Git đang chỉnh sửa bằng Bash. Tùy chọn `--include` thêm các tệp được chọn, kể cả khi chưa được Git theo dõi.
+Đóng ZIP mã nguồn sạch từ gốc bản Git bằng `scripts/package_source.py`:
 
 ```bash
-extra=()
-for path in reports/latex/*.tex reports/latex/*.bib reports/latex/Chuong/*.tex \
-  reports/latex/Hinhve/* reports/IT4613_BaoCao_RecSys_HUST.pdf \
-  reports/benchmarks/it4613_cpu_*.json reports/tables/it4613_eda_report.json \
-  reports/benchmarks/demo_verification.json \
-  reports/metrics/exp05b_mind_content_pop_dev.json \
-  reports/content_tuning/exp05_mind_content_val_tuning/fine_val/weight_sweep_summary.json \
-  configs/experiment/exp05_mind_content_val_tuning.yaml \
-  configs/experiment/exp06[a-d]_*.yaml \
-  configs/experiment/exp06_mind_plm_miner_refit.yaml; do
-  extra+=(--include "$path")
-done
-python scripts/package_source.py --output dist/recsys-hust-source.zip "${extra[@]}"
+python scripts/package_source.py --output dist/recsys-hust-source.zip \
+  --include reports/IT4613_BaoCao_RecSys_HUST.pdf \
+  --include dist/he_goi_y___report.zip
 ```
 
 ---
