@@ -86,9 +86,10 @@ class RecommendationPipeline:
 
         order = np.lexsort((retrieval.item_ids[ranking_positions], -scores[ranking_positions]))
         ranked_positions = ranking_positions[order]
-        top_positions, diversified = self._select_top(
+        top_positions, diversified, active_rerank_mode = self._select_top(
             request, retrieval.item_ids, scores, ranked_positions, history
         )
+        reader_profile = self._reader_profile(history, active_rerank_mode)
         ranked = [retrieval.candidate(int(position)) for position in top_positions]
         branch_weights = None
         ranker_succeeded = not (ranker_failed or ranker_timed_out or ranker_overloaded)
@@ -128,6 +129,7 @@ class RecommendationPipeline:
                     evidence = dict(evidence)
                     evidence["promoted_by_rerank"] = True
                     evidence["pre_rerank_rank"] = orig_rank
+                    evidence["rerank_mode"] = active_rerank_mode
             if matched_history is not None and idx_in_top < len(matched_history):
                 matched_raw = matched_history[idx_in_top]
                 if matched_raw is not None:
@@ -174,6 +176,8 @@ class RecommendationPipeline:
             latency_ms=round((time.perf_counter() - start) * 1000.0, 3),
             cold_user=user_idx is None,
             diversified=diversified,
+            rerank_mode=active_rerank_mode,
+            reader_profile=reader_profile,
             branch_weights=branch_weights,
         )
 
@@ -255,15 +259,25 @@ class RecommendationPipeline:
         scores: np.ndarray,
         ranked_positions: np.ndarray,
         history: tuple[int, ...],
-    ) -> tuple[np.ndarray, bool]:
-        """Take the top-k positions, optionally re-ranked by the responsible stage."""
+    ) -> tuple[np.ndarray, bool, str]:
+        """Take the top-k positions, optionally re-ranked by calibrated or UA-P3 stage."""
         top_k = request.top_k
-        reranker = self.resources.reranker
         config = self.resources.config
         default_on = config.reranking.default_on if config is not None else False
-        wants = request.diversify if request.diversify is not None else default_on
-        if not wants or reranker is None or len(ranked_positions) < 2:
-            return ranked_positions[:top_k], False
+        if request.rerank_mode is not None:
+            mode = request.rerank_mode
+        else:
+            wants = request.diversify if request.diversify is not None else default_on
+            mode = "ua_p3" if wants else "off"
+        if mode == "off" or len(ranked_positions) < 2:
+            return ranked_positions[:top_k], False, "off"
+        reranker = (
+            self.resources.calibrated_reranker
+            if mode == "calibrated"
+            else self.resources.reranker
+        )
+        if reranker is None:
+            return ranked_positions[:top_k], False, "off"
         pool_size = config.reranking.pool_size if config is not None else 50
         pool = ranked_positions[: max(pool_size, top_k)]
         try:
@@ -271,7 +285,45 @@ class RecommendationPipeline:
                 item_ids[pool], scores[pool], min(top_k, len(pool)), history_item_idxs=history
             )
         except Exception:  # noqa: BLE001 - never fail a request because of re-ranking
-            return ranked_positions[:top_k], False
+            return ranked_positions[:top_k], False, "off"
         position_of = {int(item_ids[position]): int(position) for position in pool}
         chosen = np.asarray([position_of[int(item)] for item in ordered_items[:top_k]])
-        return chosen.astype(np.int64), True
+        return chosen.astype(np.int64), True, mode
+
+    def _reader_profile(
+        self, history: tuple[int, ...], active_mode: str
+    ) -> dict[str, object] | None:
+        if not history:
+            return None
+        inspector = (
+            self.resources.calibrated_reranker
+            if active_mode == "calibrated" and self.resources.calibrated_reranker is not None
+            else self.resources.reranker
+        )
+        if inspector is None or not hasattr(inspector, "user_profile"):
+            return None
+        try:
+            from src.reranking.user_adaptive import normalized_entropy
+
+            profile = inspector.user_profile(history)
+            if float(profile.sum()) <= 0.0:
+                return None
+            raw_h = float(normalized_entropy(profile))
+            weights = inspector.user_weights(profile, history_length=len(history))
+            segment = (
+                "focused" if raw_h < (1.0 / 3.0) else ("medium" if raw_h < (2.0 / 3.0) else "broad")
+            )
+            return {
+                "history_length": len(history),
+                "raw_entropy": round(raw_h, 4),
+                "smoothed_entropy": round(float(weights.entropy), 4),
+                "segment": segment,
+                "weights": {
+                    "relevance": round(float(weights.relevance), 3),
+                    "diversity": round(float(weights.diversity), 3),
+                    "long_tail": round(float(weights.long_tail), 3),
+                    "calibration": round(float(weights.calibration), 3),
+                },
+            }
+        except Exception:  # noqa: BLE001 - diagnostic metadata only
+            return None

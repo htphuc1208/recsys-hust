@@ -90,3 +90,12 @@ def test_manifest_validates_required_file_and_checksum(tmp_path):
     artifact.write_text("changed", encoding="utf-8")
     with pytest.raises(ValueError, match="checksum mismatch"):
         manifest.validate_files(tmp_path)
+
+
+def test_encode_article_request_validates_title_length():
+    from src.serving.schemas import EncodeArticleRequest
+
+    req = EncodeArticleRequest(title="Fed holds interest rates steady", category="finance")
+    assert req.category == "finance"
+    with pytest.raises(ValidationError):
+        EncodeArticleRequest(title="Hi")

@@ -12,8 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600&display=swap">
-    <link rel="stylesheet" href="/static/style.css?v=4">
-    <script src="/static/app.js?v=5" defer></script>
+    <link rel="stylesheet" href="/static/style.css?v=5">
+    <script src="/static/app.js?v=6" defer></script>
 </head>
 
 <body>
@@ -30,6 +30,9 @@
                 <span class="connection-status" id="connection-status" role="status" data-state="checking">
                     <span class="status-dot" aria-hidden="true"></span><span id="connection-label">Đang kết nối</span>
                 </span>
+                <button class="ghost-button accent-ghost" id="new-article-button" type="button" aria-haspopup="dialog" title="Mã hóa trực tiếp bài báo mới ngoài MIND bằng delta weights 29 MB">
+                    <span aria-hidden="true">⚡</span> Thử bài mới
+                </button>
                 <button class="ghost-button" id="help-button" type="button" aria-haspopup="dialog">
                     <span aria-hidden="true">?</span> Hướng dẫn
                 </button>
@@ -80,6 +83,7 @@
                     <div class="interest-row" id="interest-row" hidden>
                         <span class="interest-label">Bạn hay đọc</span>
                         <span class="interest-chips" id="interest-chips"></span>
+                        <span class="entropy-pill" id="entropy-pill" hidden></span>
                     </div>
                 </div>
                 <div class="hero-avatar" id="hero-avatar" aria-hidden="true">👋</div>
@@ -100,11 +104,17 @@
                     <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
                     <span>Ẩn bài đã đọc</span>
                 </label>
-                <label class="switch" for="diversify" title="Xếp hạng lại thích ứng theo người dùng: cân bằng độ liên quan, đa dạng chuyên mục và hiệu chuẩn theo lịch sử đọc">
-                    <input type="checkbox" id="diversify" role="switch">
-                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-                    <span>Đa dạng hóa</span>
-                </label>
+                <div class="toolbar-group">
+                    <span class="toolbar-label" id="rerank-label">Xếp hạng lại</span>
+                    <div class="segmented" id="rerank-mode" role="radiogroup" aria-labelledby="rerank-label">
+                        <button type="button" role="radio" data-rerank="off" aria-checked="false"
+                            title="PLM-MINER gốc không hậu xử lý (NDCG@10 = 0,4417)">Tắt</button>
+                        <button type="button" role="radio" data-rerank="calibrated" aria-checked="true"
+                            title="Calibrated-Only (cal = 0,10): cấu hình mạnh nhất (NDCG@10 = 0,4443, giảm KL −13,2%)">Hiệu chuẩn</button>
+                        <button type="button" role="radio" data-rerank="ua_p3" aria-checked="false"
+                            title="Thích ứng theo người dùng: tăng đa dạng +6,98 đpt, giảm KL −18,17%, bảo vệ độc giả chuyên sâu">Đa dạng</button>
+                    </div>
+                </div>
                 <button class="primary-button" id="recommend-button" type="button" disabled>
                     <span class="button-icon" aria-hidden="true">↻</span><span id="recommend-button-label">Làm mới gợi
                         ý</span>
@@ -145,6 +155,7 @@
         <div class="dialog-category" id="article-dialog-category"></div>
         <h2 id="article-dialog-title"></h2>
         <p class="reason-pill" id="article-dialog-reason"></p>
+        <p class="caum-match dialog-caum" id="article-dialog-caum" hidden></p>
         <p class="article-dialog-abstract" id="article-dialog-abstract"></p>
         <p class="dialog-note">Nội dung tóm tắt từ bộ dữ liệu MIND. Bài gốc có thể đã được chuyển hoặc lưu trữ.</p>
         <div class="dialog-actions">
@@ -158,8 +169,11 @@
         <button class="close-button" type="button" data-close-dialog aria-label="Đóng hồ sơ tùy chọn">×</button>
         <p class="eyebrow">Hồ sơ của riêng bạn</p>
         <h2 id="custom-dialog-title">Thử với lịch sử của bạn</h2>
-        <p class="dialog-description">Nhập mã người đọc có trong dữ liệu, hoặc để trống nếu bạn muốn bắt đầu như một
-            người đọc mới.</p>
+        <p class="dialog-description">Nhập mã người đọc có trong dữ liệu, dùng nhanh hồ sơ trộn đa sở thích bên dưới, hoặc để trống nếu muốn bắt đầu như người đọc mới.</p>
+        <div class="preset-block" id="preset-block" hidden>
+            <p class="field-label">Kịch bản nhanh kiểm chứng đa sở thích <span>1 lần bấm</span></p>
+            <div class="preset-row" id="preset-row"></div>
+        </div>
         <form id="custom-reader-form">
             <label class="field-label" for="custom-user-id">Mã người đọc <span>không bắt buộc</span></label>
             <input class="text-input" id="custom-user-id" name="user-id" placeholder="Ví dụ: U134050" autocomplete="off"
@@ -219,6 +233,51 @@
             <summary>Xem phản hồi API (JSON)</summary>
             <pre id="response-json">Chưa có phản hồi.</pre>
         </details>
+    </dialog>
+
+    <dialog class="encode-dialog" id="new-article-dialog" aria-labelledby="encode-dialog-title">
+        <button class="close-button" type="button" data-close-dialog aria-label="Đóng thử bài mới">×</button>
+        <p class="eyebrow">Cold-start bài viết trực tuyến · Delta weights 29 MB</p>
+        <h2 id="encode-dialog-title">Thử bài báo hoàn toàn mới ngoài MIND</h2>
+        <p class="dialog-description">Nhập một tiêu đề và tóm tắt tiếng Anh bất kỳ. Hệ thống sẽ mã hóa trực tiếp bằng 2 lớp tinh chỉnh của BGE-base về không gian 256 chiều, tìm 5 bài gần nhất trong 130.379 bài và chấm điểm tức thời cho từng độc giả.</p>
+        <div class="preset-row encode-samples">
+            <button type="button" class="preset-chip" data-sample-article="finance">📈 Mẫu Tài chính (Fed lãi suất)</button>
+            <button type="button" class="preset-chip" data-sample-article="sports">🏈 Mẫu Thể thao (NFL Overtime)</button>
+        </div>
+        <form id="encode-article-form">
+            <div class="form-row-2">
+                <div>
+                    <label class="field-label" for="encode-category">Chuyên mục</label>
+                    <select class="text-input" id="encode-category">
+                        <option value="finance">Tài chính (finance)</option>
+                        <option value="sports">Thể thao (sports)</option>
+                        <option value="news">Thời sự (news)</option>
+                        <option value="health">Sức khỏe (health)</option>
+                        <option value="travel">Du lịch (travel)</option>
+                        <option value="foodanddrink">Ẩm thực (foodanddrink)</option>
+                        <option value="lifestyle">Đời sống (lifestyle)</option>
+                        <option value="autos">Xe (autos)</option>
+                        <option value="entertainment">Giải trí (entertainment)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="encode-subcategory">Chuyên mục con <span>tùy chọn</span></label>
+                    <input class="text-input" id="encode-subcategory" placeholder="Ví dụ: markets, football_nfl" maxlength="80">
+                </div>
+            </div>
+            <label class="field-label" for="encode-title">Tiêu đề bài báo (tiếng Anh)</label>
+            <input class="text-input" id="encode-title" required minlength="3" maxlength="300"
+                placeholder="Federal Reserve signals cautious pause on interest rate cuts amid resilient hiring">
+            <label class="field-label" for="encode-abstract">Tóm tắt ngắn <span>tùy chọn</span></label>
+            <textarea class="text-input" id="encode-abstract" rows="3" maxlength="1500"
+                placeholder="Treasury yields climbed as central bank officials emphasized waiting for clearer inflation progress..."></textarea>
+            <p class="form-error" id="encode-form-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button class="secondary-button" type="button" data-close-dialog>Đóng</button>
+                <button class="primary-button" id="encode-submit-button" type="submit">⚡ Mã hóa &amp; Chấm điểm ngay</button>
+            </div>
+        </form>
+        <div class="encode-results" id="encode-results" hidden></div>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

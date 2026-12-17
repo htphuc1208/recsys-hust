@@ -164,3 +164,43 @@ def test_pipeline_attaches_model_grounded_matched_history_evidence():
         item.reason_evidence.get("matched_history_news_id") == "N1"
         for item in response.recommendations
     )
+
+
+def test_pipeline_supports_off_calibrated_and_uap3_modes():
+    from src.serving.config import RerankServingConfig
+    from src.serving.reranking import build_calibrated_reranker, build_serving_reranker
+
+    categories = ["sports", "sports", "finance", "news", "health"]
+    clicks = np.array([100, 80, 10, 5, 0], dtype=np.int64)
+    pipeline = _pipeline()
+    pipeline.resources.reranker = build_serving_reranker(
+        RerankServingConfig(method="ua_p3", relevance=0.80, diversity=0.15, long_tail=0.05, calibration=0.05),
+        categories,
+        clicks,
+    )
+    pipeline.resources.calibrated_reranker = build_calibrated_reranker(
+        categories, clicks, calibration_weight=0.10, entropy_shrinkage=5.0
+    )
+    try:
+        r_off = pipeline.recommend(
+            RecommendationRequest(user_id="U1", history_news_ids=["N1"], top_k=3, rerank_mode="off")
+        )
+        r_cal = pipeline.recommend(
+            RecommendationRequest(
+                user_id="U1", history_news_ids=["N1"], top_k=3, rerank_mode="calibrated"
+            )
+        )
+        r_ua = pipeline.recommend(
+            RecommendationRequest(
+                user_id="U1", history_news_ids=["N1"], top_k=3, rerank_mode="ua_p3"
+            )
+        )
+    finally:
+        pipeline.resources.close()
+
+    assert r_off.rerank_mode == "off" and r_off.diversified is False
+    assert r_cal.rerank_mode == "calibrated" and r_cal.diversified is True
+    assert r_ua.rerank_mode == "ua_p3" and r_ua.diversified is True
+    assert r_ua.reader_profile is not None
+    assert r_ua.reader_profile["segment"] == "focused"
+    assert r_ua.reader_profile["raw_entropy"] == 0.0

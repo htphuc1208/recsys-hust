@@ -84,3 +84,23 @@ def build_serving_reranker(
         categories=categories, train_click_counts=click_counts, weights=weights, top_k=20
     )
     return P3ServingReranker(base)
+
+
+def build_calibrated_reranker(
+    categories: list[str],
+    click_counts: np.ndarray,
+    *,
+    calibration_weight: float = 0.10,
+    entropy_shrinkage: float = 5.0,
+) -> Any:
+    """Calibrated-Only post-ranker (relevance=1.0, cal=0.10 — highest NDCG@10=0.4443)."""
+    from src.reranking.user_adaptive import UserAdaptiveReranker
+
+    return UserAdaptiveReranker(
+        categories=categories,
+        train_click_counts=click_counts,
+        base_weights=RerankingWeights(relevance=1.0, diversity=0.0, long_tail=0.0),
+        calibration_weight=calibration_weight,
+        entropy_shrinkage=entropy_shrinkage,
+        adaptive=False,
+    )

@@ -1,7 +1,9 @@
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+
+RerankMode = Literal["off", "calibrated", "ua_p3"]
 
 
 class ReasonCode(str, Enum):
@@ -46,6 +48,14 @@ class RecommendationRequest(BaseModel):
         default=None,
         description="Apply user-adaptive diversity and calibration re-ranking; null uses the server default",
     )
+    rerank_mode: RerankMode | None = Field(
+        default=None,
+        description=(
+            "Explicit post-ranking strategy: 'off' (raw PLM-MINER), "
+            "'calibrated' (Calibrated-Only cal=0.10, highest NDCG@10=0.4443), "
+            "or 'ua_p3' (User-Adaptive diversity & calibration). Overrides diversify when set."
+        ),
+    )
     explain: bool = Field(
         default=False, description="Return the ranker's mean branch weights (CA-Gate) on top-k"
     )
@@ -69,8 +79,30 @@ class RecommendationResponse(BaseModel):
     latency_ms: float = Field(ge=0)
     cold_user: bool = Field(default=False, description="User ID unknown to the model")
     diversified: bool = Field(default=False, description="Responsible re-ranking was applied")
+    rerank_mode: str = Field(
+        default="off", description="Active post-ranking mode applied: off, calibrated, or ua_p3"
+    )
+    reader_profile: dict[str, Any] | None = Field(
+        default=None,
+        description="Normalized Shannon category entropy (E_u) and adaptive re-ranking weights",
+    )
     branch_weights: dict[str, float] | None = Field(
         default=None, description="Mean gate weight per ranker branch over the returned items"
+    )
+
+
+class EncodeArticleRequest(BaseModel):
+    title: str = Field(..., min_length=3, max_length=300, description="Article headline")
+    abstract: str = Field(default="", max_length=1500, description="Short article abstract")
+    category: str = Field(default="news", max_length=60, description="Primary MIND category")
+    subcategory: str = Field(default="", max_length=80, description="Optional subcategory")
+    history_news_ids: list[str] = Field(
+        default_factory=list,
+        max_length=500,
+        description="Optional active reader history to score the unseen article against",
+    )
+    reader_label: str | None = Field(
+        default=None, max_length=120, description="Optional display label for the active reader"
     )
 
 

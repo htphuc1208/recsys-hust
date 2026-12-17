@@ -150,6 +150,8 @@ class ServingResources:
     config: ServingConfig | None = None
     ranker_executor: ThreadPoolExecutor | None = None
     reranker: Any | None = None
+    calibrated_reranker: Any | None = None
+    train_click_counts: np.ndarray | None = None
     rank_slots: threading.BoundedSemaphore | None = None
 
     def __post_init__(self) -> None:
@@ -296,12 +298,25 @@ class ServingResources:
         retrievers.extend(cls._vector_retrievers(root, manifest, ranker, branches, config=config))
 
         reranker = None
+        calibrated_reranker = None
+        train_click_counts = None
         rerank_path = cls._artifact_path(root, manifest, "rerank_metadata", required=False)
         if config.reranking.enabled and rerank_path is not None:
-            from src.serving.reranking import build_serving_reranker, load_rerank_metadata
+            from src.serving.reranking import (
+                build_calibrated_reranker,
+                build_serving_reranker,
+                load_rerank_metadata,
+            )
 
             categories, click_counts = load_rerank_metadata(rerank_path)
+            train_click_counts = click_counts
             reranker = build_serving_reranker(config.reranking, categories, click_counts)
+            calibrated_reranker = build_calibrated_reranker(
+                categories,
+                click_counts,
+                calibration_weight=0.10,
+                entropy_shrinkage=config.reranking.entropy_shrinkage,
+            )
 
         resources = cls(
             manifest=manifest,
@@ -310,6 +325,8 @@ class ServingResources:
             ranker=ranker,
             config=config,
             reranker=reranker,
+            calibrated_reranker=calibrated_reranker,
+            train_click_counts=train_click_counts,
         )
         if config.warmup:
             resources.warm_up()
