@@ -40,11 +40,11 @@ Các thực nghiệm ở Chương~\ref{chap:evaluation} tập trung trả lời 
 \midrule
 RQ1 & Đặc trưng nội dung văn bản và mô hình ngôn ngữ tiền huấn luyện cải thiện việc xếp hạng bài báo mới đến mức nào? & So sánh nhóm baseline dựa trên ID (lọc cộng tác, gợi ý tuần tự) với nhóm dựa trên nội dung và PLM-MINER trên toàn tập đánh giá; xét riêng bài mới ngoài tập huấn luyện và bài chưa có lượt nhấp qua NDCG@10 và AUC. \\
 \addlinespace[2pt]
-RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với các baseline dựa trên ID và dựa trên nội dung? & So sánh toàn tập với các baseline mạnh nhất của nhóm nội dung và nhóm tuần tự theo NDCG@10, Recall@10, MRR@10 và AUC (kèm khoảng tin cậy 95\%), kết hợp phân tích lỗi định lượng. \\
+RQ2 & Kiến trúc đa sở thích PLM-MINER nâng cao chất lượng xếp hạng ra sao so với các baseline dựa trên ID, dựa trên nội dung và các biến thể cùng BGE-base? & So sánh toàn tập với các baseline mạnh nhất (kèm khoảng tin cậy 95\%), thực nghiệm ablation 10 cấu hình dùng chung BGE-base đóng băng và phân tích lỗi định lượng theo NDCG@10, Recall@10, MRR@10, AUC. \\
 \addlinespace[2pt]
 RQ3 & Bộ xếp hạng lại thích ứng theo người dùng tạo ra mức đánh đổi nào giữa độ liên quan, độ đa dạng chuyên mục và mức độ bám sát hồ sơ đọc? & Chọn cấu hình trên tập xác thực rồi đánh giá ghép cặp trên tập đánh giá của PLM-MINER (so với các phương pháp xếp hạng lại không thích ứng và chỉ hiệu chuẩn) theo NDCG@10, độ đa dạng chuyên mục, tỷ lệ bài long-tail và độ phân kỳ KL. \\
 \addlinespace[2pt]
-RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử các kịch bản hoạt động chính của dịch vụ, đo Recall có lọc thời gian và bộ lọc độ mới, đồng thời đo chất lượng toàn luồng, độ trễ xử lý và thông lượng chịu tải đồng thời. \\
+RQ4 & Chất lượng truy hồi trên toàn kho tin và hiệu năng phục vụ trực tuyến của hệ thống hai giai đoạn đạt mức nào? & Kiểm thử dịch vụ trực tuyến, đo Recall có lọc thời gian, bộ lọc độ mới và bộ truy hồi Two-Tower (InfoNCE), đồng thời đo chất lượng toàn luồng, độ trễ và thông lượng chịu tải đồng thời. \\
 \bottomrule
 \end{tabularx}
 \end{table}

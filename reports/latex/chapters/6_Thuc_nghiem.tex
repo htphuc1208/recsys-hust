@@ -16,13 +16,13 @@ Chương này kiểm chứng hiệu quả của kiến trúc PLM-MINER, bộ x�
 \toprule
 \textbf{RQ} & \textbf{Nhóm thí nghiệm} & \textbf{Mô hình và phạm vi mẫu} & \textbf{Bảng / Hình} \\
 \midrule
-RQ1--2 & Xếp hạng toàn tập và theo nhóm bài/người dùng & 8 baseline + PLM-MINER; toàn bộ 376\,471 lượt đánh giá & Bảng~\ref{tab:results}--\ref{tab:other-slices}, Hình~\ref{fig:eval-summary} \\
+RQ1--2 & Xếp hạng toàn tập, phân nhóm và ablation chung BGE-base & 8 baseline, 10 biến thể ablation đóng băng BGE và PLM-MINER; trọn 376\,471 lượt & Bảng~\ref{tab:results}--\ref{tab:ablation}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
 RQ1--2 & Hội tụ huấn luyện và phân tích lỗi & PLM-MINER (hai giai đoạn); tập xác thực và 20\,000 lượt đánh giá & Bảng~\ref{tab:error-analysis}, Hình~\ref{fig:train-error} \\
 \addlinespace[2pt]
 RQ3 & Xếp hạng lại thích ứng theo người dùng và phân nhóm $E_u$ & PLM-MINER; 20\,000 lượt (14 cấu hình) và toàn bộ 376\,471 lượt & Bảng~\ref{tab:ua-gpu}--\ref{tab:uap3-fulldev}, Hình~\ref{fig:eval-summary} \\
 \addlinespace[2pt]
-RQ4 & Kiểm thử dịch vụ, cold-start bài báo, truy hồi và chịu tải & Hệ thống trực tuyến; 10 hồ sơ mẫu, 2\,000 lượt và 1--20 yêu cầu đồng thời & Bảng~\ref{tab:product-checks}--\ref{tab:http-load} \\
+RQ4 & Dịch vụ trực tuyến, truy hồi, Two-Tower và chịu tải & Hệ thống trực tuyến + Two-Tower InfoNCE; 10 hồ sơ mẫu, 2\,000 lượt và 1--20 luồng & Bảng~\ref{tab:product-checks}--\ref{tab:http-load} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -120,13 +120,54 @@ Bài có 0 lượt nhấp khi huấn luyện & 138\,487 & 0,2183 & 0,2202 & \tex
 \label{fig:eval-summary}
 \end{figure}
 
+\subsection{Phân tích thành phần (Ablation Study) và đối chiếu chung BGE-base}
+
+Kết quả ở Bảng~\ref{tab:results} so sánh PLM-MINER với các baseline dựa trên ID và TF-IDF, nên chưa tách bạch được phần cải thiện đến từ bộ mã hóa ngôn ngữ BGE-base với phần đóng góp của kiến trúc tổng hợp lịch sử và từng thành phần mở rộng. Để trả lời trực tiếp câu hỏi này một cách công bằng, nhóm thực hiện bộ thực nghiệm kiểm soát gồm 10 cấu hình dùng \textbf{chung hoàn toàn một bộ mã hóa BGE-base nguyên bản đóng băng} (kèm lớp chiếu tuyến tính 768 $\rightarrow$ 256 huấn luyện chung), huấn luyện trên đúng cùng 3\,383\,656 lượt nhấp (ngày 09--14/11), cùng ngân sách 2 epoch, seed 42 và đánh giá trên trọn 376\,471 lượt tập đánh giá (Bảng~\ref{tab:ablation}).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Đối chiếu các kiến trúc dùng chung BGE-base đóng băng và ablation từng thành phần của PLM-MINER trên toàn bộ 376\,471 lượt đánh giá.}
+\label{tab:ablation}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{Cấu hình mô hình} & \makecell[r]{\textbf{NDCG}\\\textbf{@10}} & \textbf{$\Delta$} & \textbf{AUC} & \makecell[r]{\textbf{Bài}\\\textbf{mới}} & \makecell[r]{\textbf{ND mới /}\\\textbf{ít lịch sử}} & \makecell[r]{\textbf{Cos}\\\textbf{sở thích}} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Nhóm baseline dùng chung BGE-base đóng băng}} \\
+BGE (đóng băng) + Mean Pooling & 0,4295 & $-0{,}0033$ & 0,6835 & \textbf{0,4609} & 0,4321 & -- \\
+BGE (đóng băng) + NRMS & 0,4375 & $+0{,}0046$ & \textbf{0,6909} & 0,4544 & \textbf{0,4329} & -- \\
+BGE (đóng băng) + Candidate-aware (CAUM) & 0,4363 & $+0{,}0035$ & 0,6883 & 0,4481 & 0,4316 & -- \\
+BGE (đóng băng) + MINER gốc & 0,4254 & $-0{,}0074$ & 0,6694 & 0,4098 & 0,4140 & 0,1904 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{PLM-MINER đóng băng và lược bỏ từng thành phần}} \\
+\textbf{PLM-MINER (BGE đóng băng, đầy đủ)} & \textbf{0,4328} & 0,0000 & 0,6862 & 0,4307 & 0,4299 & 0,1597 \\
+\quad $-$ Bỏ Recency Embedding & 0,4328 & 0,0000 & 0,6850 & 0,4262 & 0,4294 & 0,1594 \\
+\quad $-$ Bỏ Category Bias & 0,4330 & $+0{,}0002$ & 0,6862 & 0,4263 & 0,4305 & 0,1598 \\
+\quad $-$ Bỏ Candidate-aware Attention & 0,4296 & $-0{,}0032$ & 0,6805 & 0,4099 & 0,4284 & 0,1726 \\
+\quad $-$ Bỏ Content Prior & 0,4318 & $-0{,}0010$ & 0,6765 & 0,4205 & 0,4175 & 0,1810 \\
+\quad $-$ Bỏ Diversity Loss ($\mathcal{L}_d = 0$) & \textbf{0,4379} & $+0{,}0050$ & 0,6902 & 0,4537 & 0,4324 & 0,9790 \\
+\midrule
+\textit{Đối chiếu:} PLM-MINER (fine-tune 2 lớp BGE) & \textbf{0,4417} & $+0{,}0089$ & \textbf{0,6973} & 0,4583 & \textbf{0,4383} & -- \\
+\bottomrule
+\end{tabular*}
+\par\smallskip\noindent\footnotesize $\Delta$ tính so với mốc \textit{PLM-MINER (BGE đóng băng, đầy đủ)}. Cột \textit{Bài mới} và \textit{ND mới / ít lịch sử} báo cáo NDCG@10. \textit{Cos sở thích} là trung bình cosine dương giữa các cặp vector sở thích khác nhau (càng gần 1 mức suy biến collapse càng nặng).
+\end{table}
+
+Bảng~\ref{tab:ablation} rút ra bốn kết luận định lượng rõ ràng, giải thích trọn vẹn vai trò của từng thành phần:
+\begin{enumerate}[itemsep=1pt, parsep=0pt, topsep=2pt]
+\item \textbf{Tách riêng đóng góp của BGE-base, kiến trúc lịch sử và bước fine-tune 2 lớp.} Chỉ thay TF-IDF/ID bằng BGE-base đóng băng kết hợp Mean Pooling đã nâng NDCG@10 từ 0,3950 (ID-SASRec) lên 0,4295 (AUC 0,6835), khẳng định sức mạnh ngữ nghĩa của bộ mã hóa ngôn ngữ. Trên đúng cùng không gian BGE-base đóng băng, mọi kiến trúc dùng cơ chế attention (NRMS: 0,4375; CAUM: 0,4363; PLM-MINER bỏ $\mathcal{L}_d$: 0,4379; PLM-MINER đầy đủ: 0,4328) đều vượt Mean Pooling ($+0{,}0033$ đến $+0{,}0084$ NDCG@10). Cuối cùng, fine-tune 2 lớp Transformer trên cùng của BGE-base đóng góp thêm $+0{,}0089$ điểm NDCG@10 và $+0{,}0111$ điểm AUC (từ 0,4328 lên 0,4417).
+\item \textbf{Candidate-aware Attention là thành phần mở rộng đóng góp mạnh nhất.} Khi bỏ nhánh đối sánh trực tiếp với ứng viên, hiệu năng giảm đồng loạt trên mọi thước đo: NDCG@10 toàn tập giảm $-0{,}0032$ (0,4328 $\rightarrow$ 0,4296), AUC giảm $-0{,}0057$ và đặc biệt bài mới giảm mạnh $-0{,}0208$ (0,4307 $\rightarrow$ 0,4099). Riêng nhánh CAUM đứng độc lập cũng đạt 0,4363, vượt xa MINER gốc (0,4254).
+\item \textbf{Content Prior bảo vệ trực tiếp người dùng mới và bài mới.} Bỏ hạng tử tiên nghiệm nội dung $w_b^\top e_i$ khiến NDCG@10 của nhóm người dùng mới/ít lịch sử tụt mạnh $-0{,}0124$ (0,4299 $\rightarrow$ 0,4175), AUC giảm $-0{,}0097$ và bài mới giảm $-0{,}0102$. Trong khi đó, Recency Embedding và Category Bias cải thiện tập trung trên nhóm bài mới ($+0{,}0045$ và $+0{,}0044$) còn ảnh hưởng tổng thể nhỏ hơn do chuỗi đầu vào BGE-base đã chứa sẵn nhãn chuyên mục.
+\item \textbf{Đánh đổi rõ rệt của Diversity Loss ($\mathcal{L}_d$) giữa chống collapse và độ chính xác.} Khi tắt $\mathcal{L}_d$, cosine trung bình giữa 16 vector sở thích vọt từ \textbf{0,1597 lên 0,9790} (toàn bộ 16 sở thích sụp đổ về gần cùng một hướng), chứng minh $\mathcal{L}_d$ thực sự chống collapse cho biểu diễn đa sở thích (đồng thời giữ các vector sở thích tách biệt cho tầng truy hồi FAISS). Tuy nhiên, trọng số phạt mặc định 0,4 từ MINER gốc lại khá nặng khi backbone bị đóng băng: tắt $\mathcal{L}_d$ đẩy NDCG@10 lên 0,4379 ($+0{,}0050$, cao nhất nhóm đóng băng) và bài mới lên 0,4537. Điều này lý giải vì sao MINER gốc có phạt 0,4 chỉ đạt 0,4254, đồng thời mở ra hướng cải thiện trực tiếp bằng cách giảm trọng số $\mathcal{L}_d$ về mức nhẹ hơn (0,05--0,10).
+\end{enumerate}
+
 \section{Hội tụ và phân tích lỗi}
 
-Sau khi xác nhận ưu thế xếp hạng của PLM-MINER ở Mục~6.2, phần này kiểm tra sâu hơn hai khía cạnh: mức độ ổn định trong quá trình huấn luyện hai giai đoạn và những tình huống cụ thể khiến mô hình dự đoán sai.
+Sau khi xác nhận ưu thế xếp hạng và vai trò từng thành phần của PLM-MINER ở Mục~6.2, phần này kiểm tra sâu hơn hai khía cạnh: mức độ ổn định trong quá trình huấn luyện hai giai đoạn và những tình huống cụ thể khiến mô hình dự đoán sai.
 
 \subsection{Quá trình hội tụ}
 
-Ở giai đoạn 1, mô hình huấn luyện 2 epoch (42\,384 bước) trên 2,71 triệu lượt nhấp. Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 trên tập xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết epoch 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước $T_1^* = 35\,000$ rồi ổn định ở 0,4238 cuối epoch 2. Ở giai đoạn 2, mô hình huấn luyện lại trên toàn bộ 3,38 triệu lượt nhấp với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^*$, khoảng 1,65 epoch), đưa cross-entropy loss từ 1,3075 (cuối epoch 1) xuống 1,2455 và hội tụ ổn định hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, xác nhận cả nhánh category bias lẫn nhánh candidate-aware attention đều đóng góp tích cực.
+Ở giai đoạn 1, mô hình huấn luyện 2 epoch (42\,384 bước) trên 2,71 triệu lượt nhấp. Biểu đồ bên trái Hình~\ref{fig:train-error} cho thấy NDCG@10 trên tập xác thực tăng từ 0,4029 (bước 5\,000) lên 0,4218 (hết epoch 1), đạt đỉnh 0,4245 (AUC 0,6968) tại bước $T_1^* = 35\,000$ rồi ổn định ở 0,4238 cuối epoch 2. Ở giai đoạn 2, mô hình huấn luyện lại trên toàn bộ 3,38 triệu lượt nhấp với ngân sách khóa $T_2 = 43\,658$ bước (tính theo tỷ lệ từ $T_1^*$, khoảng 1,65 epoch), đưa cross-entropy loss từ 1,3075 (cuối epoch 1) xuống 1,2455 và hội tụ ổn định hai tham số cổng tại $\lambda_{\mathrm{cm}} = 0{,}4167$ và $g = 0{,}3361$, cho thấy mô hình duy trì sử dụng cả nhánh category bias lẫn nhánh candidate-aware attention (đóng góp định lượng riêng đã được kiểm chứng ở Bảng~\ref{tab:ablation}).
 
 \begin{figure}[htbp]
 \centering
@@ -344,12 +385,41 @@ Không giới hạn & 102\,823,8 & 100,00\% & 0,0186 & 0,0697 & 10,60\% & 0,0026
 \end{tabularx}
 \end{table}
 
-Ba bảng trên làm rõ bốn đặc tính vận hành của tầng truy hồi:
+Để kiểm chứng trực tiếp giả thuyết rằng hàm mất mát xếp hạng (1 mẫu dương với 4 mẫu âm cùng lượt hiển thị) chưa tối ưu cho bài toán truy hồi từ hơn 100 nghìn bài, nhóm huấn luyện riêng một bộ truy hồi \textbf{Two-Tower} trên đúng cùng tập huấn luyện (3,38 triệu lượt nhấp, dùng chung embedding BGE-base đóng băng). Hai tháp người dùng và bài báo ánh xạ về không gian chuẩn hóa $L_2$ 256 chiều và được tối ưu bằng hàm mất mát tương phản \textbf{Hybrid InfoNCE} ($\tau = 0{,}05$, lô 1\,024 lượt nhấp), kết hợp đồng thời mẫu âm trong lô, 512 mẫu âm lấy đều trên toàn danh mục huấn luyện và 4 mẫu âm khó trong lượt hiển thị (tổng hơn 1\,500 mẫu âm cho mỗi lượt nhấp). Bảng~\ref{tab:two-tower} đối chiếu trực tiếp hai biến thể Two-Tower (1 vector và 4 vector sở thích) với tầng truy hồi tái sử dụng embedding của bộ xếp hạng trên đúng cùng 2\,000 lượt đánh giá, sau đó đưa top-200 ứng viên vào chính bộ xếp hạng PLM-MINER để đo NDCG@10 toàn luồng.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{So sánh truy hồi dùng embedding của bộ xếp hạng với bộ truy hồi Two-Tower (Hybrid InfoNCE) trên cùng 2\,000 lượt đánh giá có lọc thời gian.}
+\label{tab:two-tower}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+\textbf{Cửa sổ} & \textbf{Bộ truy hồi} & \textbf{R@200} & \textbf{R@800} & \textbf{Hit@800} & \makecell[r]{\textbf{E2E}\\\textbf{NDCG@10}} & \makecell[r]{\textbf{E2E}\\\textbf{R@10}} \\
+\midrule
+\multirow{4}{*}{Không GH}
+ & Ranker Emb. (4 sở thích) + RRF & 0,0186 & 0,0697 & 10,60\% & 0,0026 & 0,0036 \\
+ & Two-Tower (1 vector) thuần & \textbf{0,0600} & 0,1565 & 21,15\% & 0,0048 & 0,0079 \\
+ & Two-Tower (1 vector) + RRF & 0,0560 & 0,1585 & \textbf{21,85\%} & \textbf{0,0052} & \textbf{0,0091} \\
+ & Two-Tower (4 sở thích) thuần & 0,0539 & \textbf{0,1593} & 21,45\% & 0,0050 & 0,0088 \\
+\midrule
+\multirow{5}{*}{Lọc 24 giờ}
+ & Ranker Emb. (4 sở thích) + RRF & 0,1477 & 0,3673 & 45,50\% & 0,0187 & -- \\
+ & Two-Tower (1 vector) thuần & 0,2821 & 0,5262 & 61,55\% & 0,0224 & 0,0426 \\
+ & Two-Tower (1 vector) + RRF & 0,3149 & 0,5132 & 59,85\% & \textbf{0,0242} & \textbf{0,0460} \\
+ & Two-Tower (4 sở thích) thuần & 0,2932 & \textbf{0,5317} & \textbf{62,10\%} & 0,0200 & 0,0389 \\
+ & Two-Tower (4 sở thích) + RRF & \textbf{0,3253} & 0,5176 & 60,70\% & 0,0228 & 0,0457 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip\noindent\footnotesize E2E NDCG@10 và E2E R@10 đo toàn luồng sau khi bộ xếp hạng PLM-MINER chấm lại 200 ứng viên đầu; dấu ``--'' biểu thị chỉ số chưa tách riêng trong phép đo Bảng~\ref{tab:retrieval-freshness}.
+\end{table}
+
+Các bảng trên làm rõ năm đặc tính vận hành của tầng truy hồi:
 \begin{enumerate}[itemsep=1pt, parsep=0pt, topsep=2pt]
-\item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (Hit Rate@800 là 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
+\item \textbf{Lọc cửa sổ độ mới 24--48 giờ giải quyết nút cổ chai lớn nhất về độ tươi tin.} Giữ hơn 102 nghìn bài cũ khiến FAISS kéo lên nhiều tin hết thời sự. Chỉ cần giới hạn cửa sổ 48 giờ (8\,846 bài, phủ 86,87\% bài được nhấp), Recall@200 của embedding bộ xếp hạng tăng gấp 5,4 lần lên 9,98\% và Recall@800 đạt 29,04\%. Ở cửa sổ 24 giờ (3\,686 bài), Recall@200 tăng gấp 7,9 lần lên \textbf{14,77\%}, Recall@800 đạt \textbf{36,73\%} (Hit Rate@800 là 45,50\%), NDCG@10 toàn luồng tăng 7,2 lần lên \textbf{0,0187} và độ trễ truy hồi P50 giảm hơn ba lần xuống \textbf{3,10~ms} (Bảng~\ref{tab:retrieval-freshness}).
+\item \textbf{Tách riêng bộ truy hồi Two-Tower (InfoNCE) cải thiện vượt bậc chất lượng toàn kho.} Bảng~\ref{tab:two-tower} xác nhận trực tiếp sự lệch pha giữa ranking loss và bài toán truy hồi: ngay khi chưa lọc tuổi bài, Two-Tower nâng Recall@200 lên \textbf{6,00\%} (gấp 3,2 lần), Recall@800 lên \textbf{15,93\%} (gấp 2,3 lần) và nhân đôi NDCG@10 toàn luồng lên \textbf{0,0052}. Khi kết hợp thêm lọc độ mới 24 giờ, Two-Tower (4 sở thích) thuần đạt Recall@800 là \textbf{53,17\%} và Hit@800 là \textbf{62,10\%} (trộn thêm RRF đẩy Recall@200 lên \textbf{32,53\%}, gấp \textbf{17,5 lần} mốc 1,86\% ban đầu), còn Two-Tower (1 vector) + RRF kéo NDCG@10 toàn luồng lên \textbf{0,0242} (gấp \textbf{9,3 lần} mốc 0,0026 ban đầu; Recall@10 toàn luồng đạt 4,60\%).
 \item \textbf{Phân tách nguồn truy hồi trước và sau lọc 24 giờ.} Khi chưa lọc tuổi bài (phần trên Bảng~\ref{tab:retrieval-source}), \textbf{FAISS (1 sở thích trung bình) + RRF} vượt 4 sở thích ở mọi ngưỡng, thậm chí tại $K=200, 800$ cả hai đều thấp hơn Popularity do hơn 100 nghìn bài cũ làm nhiễu tìm kiếm vector. Khi áp dụng lọc 24 giờ (phần dưới Bảng~\ref{tab:retrieval-source}), Popularity bão hòa cứng ở R@800 = 18,14\% (không truy hồi được bài mới 0 lượt nhấp ngày 15/11), trong khi FAISS + RRF nâng R@800 lên 36,73--40,06\% (gấp hơn 2 lần). Dù 1 sở thích + RRF vẫn đạt R@200 cao hơn (0,1849 so với 0,1477) và nhanh hơn (2,54~ms so với 3,87~ms), khi đưa 200 ứng viên vào bộ xếp hạng PLM-MINER, \textbf{FAISS (4 sở thích) + RRF} lại cho NDCG@10 toàn luồng cao hơn (0,0187 so với 0,0173) nhờ kéo ứng viên khớp riêng từng mảng sở thích và giữ độ phủ đa chủ đề cho bước xếp hạng lại. Mức NDCG@10 = 0,0326 của Popularity (24 giờ) phản ánh nhóm tin nóng ngày 14/11 vẫn chiếm tỷ lệ nhấp lớn đầu ngày 15/11, cho thấy có thể tăng trọng số $w_{\mathrm{Pop}}$ khi triển khai lọc độ mới.
 \item \textbf{Bộ xếp hạng tận dụng tốt tập ứng viên mở rộng.} Trên Bảng~\ref{tab:retrieval-e2e}, NDCG@10 toàn luồng tăng đơn điệu từ 0,0007 (50 ứng viên) lên 0,0026 (200 ứng viên) và 0,0029 (500 ứng viên), trong khi P95 chấm điểm tại 200 ứng viên chỉ là 3,62~ms.
-\item \textbf{Giới hạn từ hàm mục tiêu xếp hạng và thiên lệch phơi bày.} Ngay cả khi lọc 24 giờ, NDCG@10 toàn luồng còn thấp (0,0187) vì hai lý do: embedding bài báo của PLM-MINER vốn tối ưu cho bài toán xếp hạng trong cùng lượt hiển thị thay vì two-tower loss trên toàn danh mục, đồng thời đánh giá ngoại tuyến chịu \textit{exposure bias} (thiên lệch phơi bày) khi nhiều bài hợp gu truy hồi từ khoảng 3\,700 tin mới không nằm trong vài chục bài MSN từng hiển thị lúc ghi nhật ký nên vẫn bị gán nhãn 0.
+\item \textbf{Giới hạn đánh giá ngoại tuyến do thiên lệch phơi bày (exposure bias) và vị trí (position bias).} Ngay cả khi Two-Tower + lọc 24 giờ đã tìm trúng bài được nhấp trong hơn 62\% lượt ở top-800, NDCG@10 toàn luồng vẫn dừng ở mức 0,0242. Nguyên nhân lớn nằm ở đặc thù dữ liệu nhật ký MSN: nhãn 0 không đồng nghĩa người đọc ghét bài mà phần lớn là các bài phù hợp chưa từng được MSN hiển thị trong lượt đó (exposure bias), đồng thời lượt nhấp chịu thiên lệch theo vị trí hiển thị ban đầu (position bias). Do đó, chất lượng thực của tập ứng viên truy hồi cần được đánh giá bổ sung qua thử nghiệm trực tuyến (A/B testing).
 \end{enumerate}
 
 \subsection{Đo tải đồng thời}

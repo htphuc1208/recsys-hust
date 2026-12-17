@@ -74,6 +74,9 @@ python -m src.indexing.evaluate_retrieval \
 python scripts/run_refit_benchmarks.py retrieval-sources
 python scripts/run_refit_benchmarks.py retrieval-sources-24h
 python scripts/run_refit_benchmarks.py retrieval-freshness
+python scripts/gpu/run_ablation_suite.py --epochs 2 --batch-size 256 --lr 3e-4
+python scripts/gpu/run_two_tower_retrieval.py --epochs 2 --batch-size 1024
+python scripts/eval_two_tower_e2e.py
 python -m src.serving.benchmark_payloads
 python -m src.serving.benchmark --config configs/benchmark/serving.yaml
 \end{lstlisting}

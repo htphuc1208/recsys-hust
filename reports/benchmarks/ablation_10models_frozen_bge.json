@@ -1,0 +1,545 @@
+{
+  "protocol": {
+    "backbone": "BAAI/bge-base-en-v1.5 (frozen vanilla CLS 768d + trainable 768->256 projection)",
+    "train_clicks": 3383656,
+    "dev_impressions": 376471,
+    "epochs": 2,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "seed": 42,
+    "num_negatives": 4,
+    "device": "Tesla T4"
+  },
+  "results": {
+    "bge_mean_pooling": {
+      "name": "bge_mean_pooling",
+      "label": "BGE (frozen) + Mean Pooling",
+      "group": "shared_bge_baseline",
+      "spec": {
+        "name": "bge_mean_pooling",
+        "label": "BGE (frozen) + Mean Pooling",
+        "group": "shared_bge_baseline",
+        "user_encoder": "mean_pooling",
+        "content_prior": true,
+        "disagreement_weight": 0.0
+      },
+      "trainable_params": 197632,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.290754,
+      "train_seconds": 150.26,
+      "learned_params": {},
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.367943,
+          "ndcg@10": 0.429522,
+          "recall@10": 0.689603,
+          "mrr@10": 0.370004,
+          "auc": 0.683548
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.460893,
+          "auc": 0.728918
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.414298,
+          "auc": 0.678334
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.432099
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.428632
+        },
+        "eval_seconds": 148.24
+      }
+    },
+    "bge_nrms": {
+      "name": "bge_nrms",
+      "label": "BGE (frozen) + NRMS",
+      "group": "shared_bge_baseline",
+      "spec": {
+        "name": "bge_nrms",
+        "label": "BGE (frozen) + NRMS",
+        "group": "shared_bge_baseline",
+        "user_encoder": "nrms",
+        "content_prior": true,
+        "disagreement_weight": 0.0
+      },
+      "trainable_params": 527360,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.258134,
+      "train_seconds": 357.47,
+      "learned_params": {},
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.375935,
+          "ndcg@10": 0.437454,
+          "recall@10": 0.697442,
+          "mrr@10": 0.378918,
+          "auc": 0.69086
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.454386,
+          "auc": 0.712064
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.42404,
+          "auc": 0.688277
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.432945
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.439012
+        },
+        "eval_seconds": 153.45
+      }
+    },
+    "bge_caum_only": {
+      "name": "bge_caum_only",
+      "label": "BGE (frozen) + Candidate-aware (CAUM)",
+      "group": "shared_bge_baseline",
+      "spec": {
+        "name": "bge_caum_only",
+        "label": "BGE (frozen) + Candidate-aware (CAUM)",
+        "group": "shared_bge_baseline",
+        "user_encoder": "caum",
+        "recency_embedding": true,
+        "category_aware": true,
+        "content_prior": true,
+        "disagreement_weight": 0.0
+      },
+      "trainable_params": 343489,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.262735,
+      "train_seconds": 233.54,
+      "learned_params": {
+        "category_lambda": 0.416921
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.374351,
+          "ndcg@10": 0.436326,
+          "recall@10": 0.694705,
+          "mrr@10": 0.378284,
+          "auc": 0.688345
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.448093,
+          "auc": 0.71899
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.423353,
+          "auc": 0.684998
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.431598
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.43796
+        },
+        "eval_seconds": 150.35
+      }
+    },
+    "bge_miner_base": {
+      "name": "bge_miner_base",
+      "label": "BGE (frozen) + MINER gốc",
+      "group": "shared_bge_baseline",
+      "spec": {
+        "name": "bge_miner_base",
+        "label": "BGE (frozen) + MINER gốc",
+        "group": "shared_bge_baseline",
+        "user_encoder": "miner",
+        "recency_embedding": false,
+        "category_aware": true,
+        "candidate_cross_attn": false,
+        "content_prior": false,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 334273,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.379043,
+      "train_seconds": 320.29,
+      "learned_params": {
+        "category_lambda": 1.874614
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.364428,
+          "ndcg@10": 0.425395,
+          "recall@10": 0.682951,
+          "mrr@10": 0.366976,
+          "auc": 0.669425
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.409774,
+          "auc": 0.666325
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.415768,
+          "auc": 0.669876
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.414015
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.429327
+        },
+        "eval_seconds": 151.03,
+        "mean_interest_disagreement": 0.190404
+      }
+    },
+    "plm_miner_frozen_full": {
+      "name": "plm_miner_frozen_full",
+      "label": "PLM-MINER (frozen BGE, đầy đủ)",
+      "group": "ablation_anchor",
+      "spec": {
+        "name": "plm_miner_frozen_full",
+        "label": "PLM-MINER (frozen BGE, đầy đủ)",
+        "group": "ablation_anchor",
+        "user_encoder": "miner",
+        "recency_embedding": true,
+        "category_aware": true,
+        "candidate_cross_attn": true,
+        "content_prior": true,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 479170,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.32581,
+      "train_seconds": 389.43,
+      "learned_params": {
+        "category_lambda": 0.671866,
+        "caum_gate": 0.756559
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.37098,
+          "ndcg@10": 0.432819,
+          "recall@10": 0.693626,
+          "mrr@10": 0.373338,
+          "auc": 0.68622
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.430711,
+          "auc": 0.702218
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.421337,
+          "auc": 0.684354
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.429867
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.43384
+        },
+        "eval_seconds": 149.33,
+        "mean_interest_disagreement": 0.159733
+      }
+    },
+    "ablation_no_recency": {
+      "name": "ablation_no_recency",
+      "label": "PLM-MINER bỏ Recency",
+      "group": "ablation",
+      "spec": {
+        "name": "ablation_no_recency",
+        "label": "PLM-MINER bỏ Recency",
+        "group": "ablation",
+        "user_encoder": "miner",
+        "recency_embedding": false,
+        "category_aware": true,
+        "candidate_cross_attn": true,
+        "content_prior": true,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 466114,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.328997,
+      "train_seconds": 365.87,
+      "learned_params": {
+        "category_lambda": 0.690723,
+        "caum_gate": 0.715095
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.370972,
+          "ndcg@10": 0.432791,
+          "recall@10": 0.693222,
+          "mrr@10": 0.373474,
+          "auc": 0.68497
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.426192,
+          "auc": 0.699188
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.421771,
+          "auc": 0.683179
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.429383
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.433969
+        },
+        "eval_seconds": 148.33,
+        "mean_interest_disagreement": 0.159438
+      }
+    },
+    "ablation_no_category_bias": {
+      "name": "ablation_no_category_bias",
+      "label": "PLM-MINER bỏ Category Bias",
+      "group": "ablation",
+      "spec": {
+        "name": "ablation_no_category_bias",
+        "label": "PLM-MINER bỏ Category Bias",
+        "group": "ablation",
+        "user_encoder": "miner",
+        "recency_embedding": true,
+        "category_aware": false,
+        "candidate_cross_attn": true,
+        "content_prior": true,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 477953,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.326703,
+      "train_seconds": 305.98,
+      "learned_params": {
+        "caum_gate": 0.767704
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.371751,
+          "ndcg@10": 0.433028,
+          "recall@10": 0.693654,
+          "mrr@10": 0.373362,
+          "auc": 0.686249
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.42632,
+          "auc": 0.697315
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.422125,
+          "auc": 0.684968
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.430541
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.433888
+        },
+        "eval_seconds": 143.91,
+        "mean_interest_disagreement": 0.159769
+      }
+    },
+    "ablation_no_caum": {
+      "name": "ablation_no_caum",
+      "label": "PLM-MINER bỏ Candidate-aware",
+      "group": "ablation",
+      "spec": {
+        "name": "ablation_no_caum",
+        "label": "PLM-MINER bỏ Candidate-aware",
+        "group": "ablation",
+        "user_encoder": "miner",
+        "recency_embedding": true,
+        "category_aware": true,
+        "candidate_cross_attn": false,
+        "content_prior": true,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 347585,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.346374,
+      "train_seconds": 345.54,
+      "learned_params": {
+        "category_lambda": 2.041205
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.368242,
+          "ndcg@10": 0.429572,
+          "recall@10": 0.689799,
+          "mrr@10": 0.370099,
+          "auc": 0.680472
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.409896,
+          "auc": 0.685282
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.420024,
+          "auc": 0.679678
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.428427
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.429968
+        },
+        "eval_seconds": 148.42,
+        "mean_interest_disagreement": 0.172574
+      }
+    },
+    "ablation_no_content_prior": {
+      "name": "ablation_no_content_prior",
+      "label": "PLM-MINER bỏ Content Prior",
+      "group": "ablation",
+      "spec": {
+        "name": "ablation_no_content_prior",
+        "label": "PLM-MINER bỏ Content Prior",
+        "group": "ablation",
+        "user_encoder": "miner",
+        "recency_embedding": true,
+        "category_aware": true,
+        "candidate_cross_attn": true,
+        "content_prior": false,
+        "disagreement_weight": 0.4
+      },
+      "trainable_params": 478914,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.355357,
+      "train_seconds": 381.79,
+      "learned_params": {
+        "category_lambda": 0.552848,
+        "caum_gate": 0.677981
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.371204,
+          "ndcg@10": 0.43182,
+          "recall@10": 0.689263,
+          "mrr@10": 0.373774,
+          "auc": 0.676512
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.420516,
+          "auc": 0.674245
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.421737,
+          "auc": 0.677084
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.417498
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.436769
+        },
+        "eval_seconds": 149.69,
+        "mean_interest_disagreement": 0.180987
+      }
+    },
+    "ablation_no_diversity_loss": {
+      "name": "ablation_no_diversity_loss",
+      "label": "PLM-MINER bỏ Diversity Loss",
+      "group": "ablation",
+      "spec": {
+        "name": "ablation_no_diversity_loss",
+        "label": "PLM-MINER bỏ Diversity Loss",
+        "group": "ablation",
+        "user_encoder": "miner",
+        "recency_embedding": true,
+        "category_aware": true,
+        "candidate_cross_attn": true,
+        "content_prior": true,
+        "disagreement_weight": 0.0
+      },
+      "trainable_params": 479170,
+      "epochs": 2,
+      "steps": 26436,
+      "final_train_loss": 1.2632,
+      "train_seconds": 387.14,
+      "learned_params": {
+        "category_lambda": 0.435405,
+        "caum_gate": 0.49239
+      },
+      "metrics": {
+        "overall": {
+          "count": 376471,
+          "ndcg@5": 0.376063,
+          "ndcg@10": 0.437867,
+          "recall@10": 0.696563,
+          "mrr@10": 0.379719,
+          "auc": 0.690163
+        },
+        "cold_item": {
+          "count": 46547,
+          "ndcg@10": 0.453654,
+          "auc": 0.723299
+        },
+        "warm_item": {
+          "count": 348829,
+          "ndcg@10": 0.424406,
+          "auc": 0.686474
+        },
+        "cold_user": {
+          "count": 96685,
+          "ndcg@10": 0.432418
+        },
+        "warm_user": {
+          "count": 279786,
+          "ndcg@10": 0.43975
+        },
+        "eval_seconds": 151.17,
+        "mean_interest_disagreement": 0.97901
+      }
+    }
+  }
+}
